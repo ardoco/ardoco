@@ -15,6 +15,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodeItem;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodeItemRepository;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.ProgrammingLanguage;
 import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
+import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.extraction.typescript.TypeScriptExtractor;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.code.java.JavaExtractor;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.code.shell.ShellExtractor;
 
@@ -26,8 +27,10 @@ public final class AllLanguagesExtractor extends CodeExtractor {
 
     public AllLanguagesExtractor(CodeItemRepository codeItemRepository, String path, Metamodel metamodelToExtract) {
         super(codeItemRepository, path, metamodelToExtract);
-        this.codeExtractors = Map.of(ProgrammingLanguage.JAVA, new JavaExtractor(codeItemRepository, path, metamodelToExtract), ProgrammingLanguage.SHELL,
-                new ShellExtractor(codeItemRepository, path, metamodelToExtract));
+        this.codeExtractors = Map.of(//
+                ProgrammingLanguage.JAVA, new JavaExtractor(codeItemRepository, path, metamodelToExtract),//
+                ProgrammingLanguage.SHELL, new ShellExtractor(codeItemRepository, path, metamodelToExtract),//
+                ProgrammingLanguage.TYPESCRIPT, new TypeScriptExtractor(codeItemRepository, path));
     }
 
     @Override

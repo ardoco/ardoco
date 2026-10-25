@@ -144,6 +144,21 @@
               <clean>true</clean>
             </configuration>
           </execution>
+          <execution>
+            <!-- Compile TypeScript Grammar -->
+            <id>generate-typescript-parser</id>
+            <goals>
+              <goal>antlr4</goal>
+            </goals>
+            <phase>generate-sources</phase>
+            <configuration>
+              <sourceDirectory>${project.basedir}/src/main/antlr/grammar/typescript</sourceDirectory>
+              <outputDirectory>${project.basedir}/src/main/antlr-generated/edu/kit/kastel/mcse/ardoco/tlr/models/antlr4/typescript</outputDirectory>
+              <packageName>edu.kit.kastel.mcse.ardoco.tlr.models.antlr4.typescript</packageName>
+              <visitor>true</visitor>
+              <clean>true</clean>
+            </configuration>
+          </execution>
         </executions>
       </plugin>
       <plugin>
