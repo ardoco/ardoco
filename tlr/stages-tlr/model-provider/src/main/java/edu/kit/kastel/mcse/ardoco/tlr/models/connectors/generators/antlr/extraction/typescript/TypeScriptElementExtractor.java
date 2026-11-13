@@ -96,8 +96,12 @@ public class TypeScriptElementExtractor extends ElementExtractor {
         List<Path> typeScriptFiles = new ArrayList<>();
         try (var files = Files.walk(dir)) {
             // Same extensions as other languages, plus skip declaration/test noise for TLR structure.
-            typeScriptFiles.addAll(files.filter(Files::isRegularFile).filter(f -> f.toString().endsWith(".ts")).filter(f -> !f.toString().endsWith(".d.ts"))
-                    .filter(f -> !f.getFileName().toString().endsWith(".test.ts")).filter(f -> !f.getFileName().toString().endsWith(".spec.ts")).toList());
+            typeScriptFiles.addAll(files.filter(Files::isRegularFile)
+                    .filter(f -> f.toString().endsWith(".ts"))
+                    .filter(f -> !f.toString().endsWith(".d.ts"))
+                    .filter(f -> !f.getFileName().toString().endsWith(".test.ts"))
+                    .filter(f -> !f.getFileName().toString().endsWith(".spec.ts"))
+                    .toList());
         } catch (IOException e) {
             logger.error("I/O operation failed", e);
         }
@@ -412,10 +416,13 @@ public class TypeScriptElementExtractor extends ElementExtractor {
 
     private List<String> getParentClasses(ClassDeclarationContext ctx) {
         List<String> parentClasses = new ArrayList<>();
-        if (ctx.classHeritage() != null && ctx.classHeritage().classExtendsClause() != null && ctx.classHeritage().classExtendsClause().typeReference() != null) {
+        if (ctx.classHeritage() != null && ctx.classHeritage().classExtendsClause() != null && ctx.classHeritage()
+                .classExtendsClause()
+                .typeReference() != null) {
             parentClasses.add(ctx.classHeritage().classExtendsClause().typeReference().getText());
         }
-        if (ctx.classHeritage() != null && ctx.classHeritage().implementsClause() != null && ctx.classHeritage().implementsClause()
+        if (ctx.classHeritage() != null && ctx.classHeritage().implementsClause() != null && ctx.classHeritage()
+                .implementsClause()
                 .classOrInterfaceTypeList() != null) {
             for (TypeScriptParser.TypeReferenceContext typeReference : ctx.classHeritage().implementsClause().classOrInterfaceTypeList().typeReference()) {
                 parentClasses.add(typeReference.getText());

@@ -34,7 +34,10 @@ class TypeScriptCodeModelSerializationTest {
 
         CodeModel restored = CodeExtractor.readInCodeModel(acmFile, Metamodel.CODE_WITH_COMPILATION_UNITS);
         Assertions.assertNotNull(restored);
-        Assertions.assertTrue(restored.getEndpoints().stream().filter(CodeCompilationUnit.class::isInstance).map(CodeCompilationUnit.class::cast).anyMatch(
-                unit -> ProgrammingLanguage.TYPESCRIPT == unit.getLanguage()));
+        Assertions.assertTrue(restored.getEndpoints()
+                .stream()
+                .filter(CodeCompilationUnit.class::isInstance)
+                .map(CodeCompilationUnit.class::cast)
+                .anyMatch(unit -> ProgrammingLanguage.TYPESCRIPT == unit.getLanguage()));
     }
 }

@@ -1,4 +1,4 @@
-/* Licensed under MIT. Sourced from antlr/grammars-v4 (TypeScript). */
+/* Licensed under MIT 2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.models.antlr4.typescript;
 
 import org.antlr.v4.runtime.Lexer;
@@ -10,8 +10,7 @@ import org.antlr.v4.runtime.TokenStream;
  * All parser methods that used in grammar (p, prev, notLineTerminator, etc.)
  * should start with lower case char similar to parser rules.
  */
-public abstract class TypeScriptParserBase extends Parser
-{
+public abstract class TypeScriptParserBase extends Parser {
     public TypeScriptParserBase(TokenStream input) {
         super(input);
     }
@@ -50,26 +49,25 @@ public abstract class TypeScriptParserBase extends Parser
 
     protected boolean notOpenBraceAndNotFunctionAndNotInterface() {
         int nextTokenType = _input.LT(1).getType();
-        return nextTokenType != TypeScriptParser.OpenBrace && nextTokenType != TypeScriptParser.Function_
-                && nextTokenType != TypeScriptParser.Interface;
+        return nextTokenType != TypeScriptParser.OpenBrace && nextTokenType != TypeScriptParser.Function_ && nextTokenType != TypeScriptParser.Interface;
     }
 
     protected boolean closeBrace() {
         return _input.LT(1).getType() == TypeScriptParser.CloseBrace;
     }
-    
+
     /**
      * Returns {@code true} iff on the current index of the parser's
      * token stream a token of the given {@code type} exists on the
      * {@code HIDDEN} channel.
      *
      * @param type
-     *         the type of the token on the {@code HIDDEN} channel
-     *         to check.
+     *             the type of the token on the {@code HIDDEN} channel
+     *             to check.
      *
      * @return {@code true} iff on the current index of the parser's
-     * token stream a token of the given {@code type} exists on the
-     * {@code HIDDEN} channel.
+     *         token stream a token of the given {@code type} exists on the
+     *         {@code HIDDEN} channel.
      */
     private boolean here(final int type) {
 
@@ -81,7 +79,7 @@ public abstract class TypeScriptParserBase extends Parser
         // provided type.
         return (ahead.getChannel() == Lexer.HIDDEN) && (ahead.getType() == type);
     }
-    
+
     /**
      * Returns {@code true} iff on the current index of the parser's
      * token stream a token exists on the {@code HIDDEN} channel which
@@ -89,9 +87,9 @@ public abstract class TypeScriptParserBase extends Parser
      * contains a line terminator.
      *
      * @return {@code true} iff on the current index of the parser's
-     * token stream a token exists on the {@code HIDDEN} channel which
-     * either is a line terminator, or is a multi line comment that
-     * contains a line terminator.
+     *         token stream a token exists on the {@code HIDDEN} channel which
+     *         either is a line terminator, or is a multi line comment that
+     *         contains a line terminator.
      */
     protected boolean lineTerminatorAhead() {
 
@@ -120,7 +118,6 @@ public abstract class TypeScriptParserBase extends Parser
         int type = ahead.getType();
 
         // Check if the token is, or contains a line terminator.
-        return (type == TypeScriptParser.MultiLineComment && (text.contains("\r") || text.contains("\n"))) ||
-                (type == TypeScriptParser.LineTerminator);
+        return (type == TypeScriptParser.MultiLineComment && (text.contains("\r") || text.contains("\n"))) || (type == TypeScriptParser.LineTerminator);
     }
 }

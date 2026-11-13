@@ -1,4 +1,4 @@
-/* Licensed under MIT. Sourced from antlr/grammars-v4 (TypeScript). */
+/* Licensed under MIT 2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.models.antlr4.typescript;
 
 import java.util.ArrayDeque;
@@ -12,8 +12,7 @@ import org.antlr.v4.runtime.Token;
  * All lexer methods that used in grammar (IsStrictMode)
  * should start with Upper Case Char similar to Lexer rules.
  */
-public abstract class TypeScriptLexerBase extends Lexer
-{
+public abstract class TypeScriptLexerBase extends Lexer {
     /**
      * Stores values of nested modes. By default mode is strict or
      * defined externally (useStrictDefault)
@@ -98,26 +97,21 @@ public abstract class TypeScriptLexerBase extends Lexer
         return next;
     }
 
-    protected void ProcessOpenBrace()
-    {
+    protected void ProcessOpenBrace() {
         bracesDepth++;
         useStrictCurrent = scopeStrictModes.size() > 0 && scopeStrictModes.peek() ? true : useStrictDefault;
         scopeStrictModes.push(useStrictCurrent);
     }
 
-    protected void ProcessCloseBrace()
-    {
+    protected void ProcessCloseBrace() {
         bracesDepth--;
         useStrictCurrent = scopeStrictModes.size() > 0 ? scopeStrictModes.pop() : useStrictDefault;
     }
 
-    protected void ProcessStringLiteral()
-    {
-        if (lastToken == null || lastToken.getType() == TypeScriptLexer.OpenBrace)
-        {
+    protected void ProcessStringLiteral() {
+        if (lastToken == null || lastToken.getType() == TypeScriptLexer.OpenBrace) {
             String text = getText();
-            if (text.equals("\"use strict\"") || text.equals("'use strict'"))
-            {
+            if (text.equals("\"use strict\"") || text.equals("'use strict'")) {
                 if (scopeStrictModes.size() > 0)
                     scopeStrictModes.pop();
                 useStrictCurrent = true;
@@ -138,13 +132,13 @@ public abstract class TypeScriptLexerBase extends Lexer
      * Returns {@code true} if the lexer can match a regex literal.
      */
     protected boolean IsRegexPossible() {
-                                       
+
         if (this.lastToken == null) {
             // No token has been produced yet: at the start of the input,
             // no division is possible, so a regex literal _is_ possible.
             return true;
         }
-        
+
         switch (this.lastToken.getType()) {
             case TypeScriptLexer.Identifier:
             case TypeScriptLexer.NullLiteral:
