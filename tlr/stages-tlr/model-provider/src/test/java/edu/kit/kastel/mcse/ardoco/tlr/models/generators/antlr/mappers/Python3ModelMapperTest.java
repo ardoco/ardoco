@@ -16,6 +16,7 @@ class Python3ModelMapperTest {
     @Test
     void testPython3ModelMapper() {
         CodeItemRepository repository = new CodeItemRepository();
+        // Two-arg constructor defaults to TREE_SITTER; package count unchanged vs ANTLR.
         Python3Extractor extractor = new Python3Extractor(repository, "src/test/resources/python/interface/edu/");
         CodeModel codeModel = extractor.extractModel();
 
@@ -27,6 +28,7 @@ class Python3ModelMapperTest {
     @Test
     void importsArePopulatedOnCompilationUnits() {
         CodeItemRepository repository = new CodeItemRepository();
+        // Two-arg constructor → TREE_SITTER (imports parity with ANTLR).
         Python3Extractor extractor = new Python3Extractor(repository, "src/test/resources/python/interface/edu/");
         CodeModel codeModel = extractor.extractModel();
 
@@ -41,6 +43,7 @@ class Python3ModelMapperTest {
     @Test
     void compilationUnitsHaveParentPackage() {
         CodeItemRepository repository = new CodeItemRepository();
+        // Two-arg constructor → TREE_SITTER.
         Python3Extractor extractor = new Python3Extractor(repository, "src/test/resources/python/interface/edu/");
         CodeModel codeModel = extractor.extractModel();
 

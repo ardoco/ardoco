@@ -26,6 +26,6 @@ class Python3ExtractorTest {
 
     private Python3Extractor buildPython3Extractor(String sourcePath) {
         CodeItemRepository repository = new CodeItemRepository();
-        return new Python3Extractor(repository, sourcePath);
+        return new Python3Extractor(repository, sourcePath, Python3Extractor.StructureBackend.ANTLR);
     }
 }
