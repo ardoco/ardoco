@@ -1,4 +1,4 @@
-/* Licensed under MIT 2025. */
+/* Licensed under MIT 2025-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.models.generators.antlr.extraction.cpp;
 
 import org.junit.jupiter.api.Assertions;
@@ -25,7 +25,7 @@ class CppExtractorTest {
 
     private CppExtractor buildCppExtractor(String sourcePath) {
         CodeItemRepository repository = new CodeItemRepository();
-        return new CppExtractor(repository, sourcePath);
+        return new CppExtractor(repository, sourcePath, CppExtractor.StructureBackend.ANTLR);
     }
 
 }

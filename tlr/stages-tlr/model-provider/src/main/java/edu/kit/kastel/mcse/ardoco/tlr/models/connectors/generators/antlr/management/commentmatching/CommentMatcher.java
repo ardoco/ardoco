@@ -1,8 +1,12 @@
-/* Licensed under MIT 2025. */
+/* Licensed under MIT 2025-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.management.commentmatching;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.elements.Comment;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.elements.Element;
 
@@ -13,37 +17,43 @@ import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.element
  * The rules for what is considered the closest elements must be implemented in
  * the subclasses.
  */
+@Deterministic
 public class CommentMatcher {
 
     public void matchComments(List<Comment> comments, List<Element> allElements) {
-        for (Comment comment : comments) {
-            Element closestElement = findClosestElement(comment, allElements);
+        if (comments == null || comments.isEmpty() || allElements == null || allElements.isEmpty()) {
+            return;
+        }
+        // Index by path so each comment only scans same-file elements (same filter as before, O(n) not O(n²)).
+        Map<String, List<Element>> elementsByPath = new LinkedHashMap<>();
+        for (Element element : allElements) {
+            elementsByPath.computeIfAbsent(element.getIdentifier().path(), key -> new ArrayList<>()).add(element);
+        }
 
+        for (Comment comment : comments) {
+            List<Element> samePath = elementsByPath.get(comment.path());
+            if (samePath == null || samePath.isEmpty()) {
+                continue;
+            }
+            Element closestElement = findClosestElement(comment, samePath);
             if (closestElement != null) {
                 setCommentToElement(closestElement, comment);
             }
         }
     }
 
-    private Element findClosestElement(Comment comment, List<Element> allElements) {
+    private Element findClosestElement(Comment comment, List<Element> candidates) {
         int closestLineDifferenceSoFar = Integer.MAX_VALUE;
         Element closestElement = null;
 
-        for (Element element : allElements) {
-            if (hasSamePath(comment, element)) {
-                int calculatedLineDifference = calculateDistance(comment, element);
-
-                if (calculatedLineDifference < closestLineDifferenceSoFar) {
-                    closestLineDifferenceSoFar = calculatedLineDifference;
-                    closestElement = element;
-                }
+        for (Element element : candidates) {
+            int calculatedLineDifference = calculateDistance(comment, element);
+            if (calculatedLineDifference < closestLineDifferenceSoFar) {
+                closestLineDifferenceSoFar = calculatedLineDifference;
+                closestElement = element;
             }
         }
         return closestElement;
-    }
-
-    private boolean hasSamePath(Comment comment, Element element) {
-        return element.getIdentifier().path().equals(comment.path());
     }
 
     private void setCommentToElement(Element element, Comment comment) {

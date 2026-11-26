@@ -82,6 +82,16 @@
     </dependency>
     <dependency>
       <groupId>io.github.bonede</groupId>
+      <artifactId>tree-sitter-c</artifactId>
+      <version>0.23.2</version>
+    </dependency>
+    <dependency>
+      <groupId>io.github.bonede</groupId>
+      <artifactId>tree-sitter-cpp</artifactId>
+      <version>0.23.4</version>
+    </dependency>
+    <dependency>
+      <groupId>io.github.bonede</groupId>
       <artifactId>tree-sitter-typescript</artifactId>
       <version>0.23.2</version>
     </dependency>
