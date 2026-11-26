@@ -1,4 +1,4 @@
-/* Licensed under MIT 2025. */
+/* Licensed under MIT 2025-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.models.generators.antlr.extraction.cpp;
 
 import java.io.IOException;
@@ -76,6 +76,23 @@ class CppVariableExtractorTest {
         Assertions.assertEquals("std::string", variables.get(6).getDataType());
         Assertions.assertEquals("Mechanic", variables.get(6).getParentIdentifier().name());
         Assertions.assertEquals(Type.CLASS, variables.get(6).getParentIdentifier().type());
+    }
+
+    @Test
+    void variableExtractorBitFieldsDoNotThrowAndStoreNamedFields() throws IOException {
+        String filePath = "src/test/resources/cpp/bitfields/BitFields.h";
+        List<VariableElement> variables = extractVariablesFromFile(filePath);
+
+        Assertions.assertEquals(2, variables.size());
+        Assertions.assertEquals("count", variables.get(0).getName());
+        Assertions.assertEquals("unsignedint", variables.get(0).getDataType());
+        Assertions.assertEquals("Flags", variables.get(0).getParentIdentifier().name());
+        Assertions.assertEquals(Type.CLASS, variables.get(0).getParentIdentifier().type());
+        Assertions.assertEquals("ready", variables.get(1).getName());
+        Assertions.assertEquals("unsignedint", variables.get(1).getDataType());
+        Assertions.assertEquals("Flags", variables.get(1).getParentIdentifier().name());
+        Assertions.assertEquals(Type.CLASS, variables.get(1).getParentIdentifier().type());
+        Assertions.assertTrue(variables.stream().noneMatch(v -> v.getName().isBlank()), "Anonymous bit-fields must not be stored");
     }
 
     private List<VariableElement> extractVariablesFromFile(String filePath) throws IOException {

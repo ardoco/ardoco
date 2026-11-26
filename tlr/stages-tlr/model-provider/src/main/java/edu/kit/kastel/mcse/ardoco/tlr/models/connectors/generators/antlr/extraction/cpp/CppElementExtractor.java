@@ -256,6 +256,14 @@ public class CppElementExtractor extends ElementExtractor {
             if (isMemberDeclaratorAFunction(memberDec)) {
                 continue;
             }
+            // Bit-fields use Identifier? ':' constantExpression — declarator() is null.
+            // Named: "unsigned int count : 16;"; anonymous: "unsigned : 4;" (skip).
+            if (memberDec.declarator() == null) {
+                if (memberDec.Identifier() != null) {
+                    varNames.add(memberDec.Identifier().getText());
+                }
+                continue;
+            }
             varNames.add(memberDec.declarator().getText());
         }
         return varNames;
@@ -265,7 +273,7 @@ public class CppElementExtractor extends ElementExtractor {
         List<String> varNames = new ArrayList<>();
         for (CPP14Parser.InitDeclaratorContext initDec : ctx.initDeclarator()) {
             // Skip if it is a function or Constructor
-            if (isMemberDeclaratorAConstructor(initDec)) {
+            if (isMemberDeclaratorAConstructor(initDec) || initDec.declarator() == null) {
                 continue;
             }
             varNames.add(initDec.declarator().getText());

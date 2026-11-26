@@ -1,7 +1,9 @@
 /* Licensed under MIT 2025-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.mapping.cpp.mappers;
 
+import java.util.List;
 import java.util.SortedSet;
+import java.util.TreeSet;
 
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.ClassUnit;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodeItem;
@@ -35,11 +37,27 @@ public class ClassMapper extends AbstractCppCodeItemMapper {
 
     private CodeItem buildClassUnit(ElementIdentifier identifier) {
         ClassElement classElement = this.elementRegistry.getClass(identifier);
-        SortedSet<CodeItem> content = buildContent(identifier);
+        // Skip self-ids: multiple anonymous structs can share name+path and would recurse forever.
+        SortedSet<CodeItem> content = buildContentSkippingSelf(identifier);
 
         ClassUnit classUnit = new ClassUnit(this.codeItemRepository, classElement.getName(), content, classElement.getStartLine(), classElement.getEndLine());
         classUnit.setComment(classElement.getComment());
         return classUnit;
+    }
+
+    private SortedSet<CodeItem> buildContentSkippingSelf(ElementIdentifier identifier) {
+        SortedSet<CodeItem> content = new TreeSet<>();
+        List<Element> elements = getContentOfIdentifier(identifier);
+        for (Element element : elements) {
+            if (identifier.equals(element.getIdentifier())) {
+                continue;
+            }
+            CodeItem codeItem = buildCodeItemFromStrategy(element);
+            if (codeItem != null) {
+                content.add(codeItem);
+            }
+        }
+        return content;
     }
 
 }
