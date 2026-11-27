@@ -70,7 +70,7 @@ class ArtemisNamedEntityResaveTest extends AbstractPersistenceTest implements Cl
             });
         } finally {
             PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "memory"));
-            PersistenceBridge.setHandler(null);
+            PersistenceBridge.clearHandler();
         }
 
         String key = PersistenceBridge.namedArchitectureEntityKey(CLASS_TARGET, entity);

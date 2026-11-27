@@ -47,7 +47,7 @@ class PersistenceBridgeDeferredWritesTest {
 
     @AfterEach
     void tearDown() {
-        PersistenceBridge.setHandler(null);
+        PersistenceBridge.clearHandler();
         configure("memory");
     }
 

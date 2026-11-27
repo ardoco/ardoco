@@ -31,7 +31,7 @@ class PersistenceBridgeTest {
 
     @AfterEach
     void resetStorage() {
-        PersistenceBridge.setHandler(null);
+        PersistenceBridge.clearHandler();
         PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.empty());
     }
 
@@ -45,7 +45,7 @@ class PersistenceBridgeTest {
 
         Assertions.assertEquals(PersistenceStorage.NEO4J, PersistenceBridge.getStorage());
         Assertions.assertTrue(PersistenceBridge.isNeo4jStorage());
-        Assertions.assertSame(throwingHandler, PersistenceBridge.getHandler());
+        Assertions.assertSame(throwingHandler, PersistenceBridge.requireHandler());
     }
 
     @Test
@@ -59,7 +59,7 @@ class PersistenceBridgeTest {
 
         Assertions.assertEquals(PersistenceStorage.MEMORY, PersistenceBridge.getStorage());
         Assertions.assertFalse(PersistenceBridge.isNeo4jStorage());
-        Assertions.assertNull(PersistenceBridge.getHandler());
+        Assertions.assertThrows(IllegalStateException.class, PersistenceBridge::requireHandler);
     }
 
     @Test
@@ -75,7 +75,7 @@ class PersistenceBridgeTest {
             Assertions.assertEquals(PersistenceStorage.MEMORY, withoutUri);
             Assertions.assertEquals(withoutUri, PersistenceBridge.getStorage());
             Assertions.assertFalse(PersistenceBridge.isNeo4jStorage());
-            Assertions.assertNull(PersistenceBridge.getHandler());
+            Assertions.assertThrows(IllegalStateException.class, PersistenceBridge::requireHandler);
             environment.verify(() -> Environment.getEnv(ArgumentMatchers.anyString()), Mockito.never());
         }
     }
@@ -123,7 +123,7 @@ class PersistenceBridgeTest {
     void missingHandlerInNeo4jStorageIsAnError() {
         PersistenceBridge.setHandler(new ThrowingPersistenceHandler());
         PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j"));
-        PersistenceBridge.setHandler(null);
+        PersistenceBridge.clearHandler();
 
         IllegalStateException exception = Assertions.assertThrows(IllegalStateException.class, () -> PersistenceBridge.saveNounMapping(null));
         Assertions.assertTrue(exception.getMessage().contains("PersistenceBridge::storage=neo4j"));
@@ -132,7 +132,7 @@ class PersistenceBridgeTest {
     @Test
     @DisplayName("storage=neo4j without a registered PersistenceHandlerProvider aborts with a clear message")
     void storageNeo4jWithoutProviderAborts() {
-        PersistenceBridge.setHandler(null);
+        PersistenceBridge.clearHandler();
 
         var config = SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j");
         PersistenceBridge bridge = PersistenceBridge.getInstance();

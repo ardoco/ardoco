@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -70,7 +71,8 @@ public class PersistenceBridge extends AbstractConfigurable {
      */
     private static final int WRITE_CHUNK_SIZE = 2000;
 
-    private static PersistenceHandler handler;
+    /** Stage name logged for a write-behind scope opened without one, see {@link #withDeferredWrites(Supplier)}. */
+    private static final String UNNAMED_STAGE = "<unnamed>";
 
     /** Write scope of the current thread, see {@link #withDeferredWrites(Supplier)}. */
     private static final ThreadLocal<DeferredWrites> DEFERRED_WRITES = new ThreadLocal<>();
@@ -79,33 +81,75 @@ public class PersistenceBridge extends AbstractConfigurable {
     @Configurable
     private PersistenceStorage storage = PersistenceStorage.MEMORY;
 
-    /** Storage mode in effect, set only after a configuration has been applied completely (a failed bootstrap leaves memory). */
-    private PersistenceStorage appliedStorage = PersistenceStorage.MEMORY;
+    /** Settings in effect, replaced only after a configuration has been applied completely (a failed bootstrap leaves {@link Settings.Memory}). */
+    private Settings applied = new Settings.Memory();
 
-    /** Connection key of the handler bootstrapped here, or {@code null} if the handler was set from outside (tests, Spring activator). */
-    private String bootstrappedConnection;
-
-    /** Connection key of the applied configuration in neo4j mode, {@code null} in memory mode. */
-    private String appliedConnection;
-
-    /** The applied configuration in neo4j mode, {@code null} in memory mode. */
-    private ImmutableSortedMap<String, String> appliedConfiguration;
+    /** The registered handler and where it came from. */
+    private Registration registration = new None();
 
     /**
-     * Storage mode, connection and configuration in effect. The connection is a key of uri, username and a SHA-256 digest of the password. The
-     * configuration is the whole configuration map a neo4j run reads from {@link #getLastAppliedConfiguration()} (for its run metadata and its
-     * configured export path), so two runners with the same connection but another configuration have different settings. {@link #toString()}
-     * shows only the storage mode, so the value can be compared but never leaks connection details or configuration values into a message.
-     *
-     * @param storage       the storage mode
-     * @param connection    the connection key in neo4j mode, {@code null} in memory mode
-     * @param configuration the applied configuration in neo4j mode, {@code null} in memory mode
+     * Storage mode, connection and configuration in effect: {@link Memory} in memory mode, {@link Neo4j} in neo4j mode. Two settings are equal if
+     * they have the same storage mode and, in neo4j mode, the same connection and an equal configuration, so a runner can detect that another runner
+     * changed them. {@link #toString()} shows only the storage mode, so a value can be compared but never leaks connection details or configuration
+     * values into a message.
      */
-    public record Settings(PersistenceStorage storage, String connection, ImmutableSortedMap<String, String> configuration) {
-        @Override
-        public String toString() {
-            return String.valueOf(this.storage);
+    public sealed interface Settings {
+
+        /**
+         * @return the storage mode of these settings
+         */
+        PersistenceStorage storage();
+
+        /**
+         * Memory mode: nothing is written to Neo4j.
+         */
+        record Memory() implements Settings {
+            @Override
+            public PersistenceStorage storage() {
+                return PersistenceStorage.MEMORY;
+            }
+
+            @Override
+            public String toString() {
+                return String.valueOf(storage());
+            }
         }
+
+        /**
+         * Neo4j mode. The connection is a key of uri, username and a SHA-256 digest of the password. The configuration is the whole configuration map
+         * a neo4j run reads from {@link #getLastAppliedConfiguration()} (for its run metadata and its configured export path), so two runners with the
+         * same connection but another configuration have different settings.
+         *
+         * @param connection    the connection key
+         * @param configuration the applied configuration
+         */
+        record Neo4j(String connection, ImmutableSortedMap<String, String> configuration) implements Settings {
+            @Override
+            public PersistenceStorage storage() {
+                return PersistenceStorage.NEO4J;
+            }
+
+            @Override
+            public String toString() {
+                return String.valueOf(storage());
+            }
+        }
+    }
+
+    /**
+     * The registered handler: {@link None}, {@link External} (set by a test or the Spring activator) or {@link Bootstrapped} (created here via
+     * {@link ServiceLoader} for a connection key).
+     */
+    private sealed interface Registration permits None, External, Bootstrapped {
+    }
+
+    private record None() implements Registration {
+    }
+
+    private record External(PersistenceHandler handler) implements Registration {
+    }
+
+    private record Bootstrapped(PersistenceHandler handler, String connection) implements Registration {
     }
 
     private PersistenceBridge() {
@@ -116,57 +160,71 @@ public class PersistenceBridge extends AbstractConfigurable {
         return INSTANCE;
     }
 
+    /**
+     * Registers a handler set from outside (a test or the Spring activator). It is used in neo4j mode and is never replaced by a bootstrapped one.
+     *
+     * @param newHandler the handler to register
+     */
     public static void setHandler(PersistenceHandler newHandler) {
-        handler = newHandler;
-        INSTANCE.bootstrappedConnection = null;
+        INSTANCE.registration = new External(Objects.requireNonNull(newHandler, "handler"));
     }
 
+    /**
+     * Removes the registered handler, so the next neo4j configuration bootstraps one via {@link ServiceLoader}.
+     */
+    public static void clearHandler() {
+        INSTANCE.registration = new None();
+    }
+
+    /**
+     * Removes the registered handler if it is the given one.
+     *
+     * @param registered the handler to remove
+     */
     public static void clearHandlerIfRegistered(PersistenceHandler registered) {
-        if (handler == registered) {
-            setHandler(null);
+        boolean isRegistered = switch (INSTANCE.registration) {
+            case None none -> false;
+            case External external -> external.handler() == registered;
+            case Bootstrapped bootstrapped -> bootstrapped.handler() == registered;
+        };
+        if (isRegistered) {
+            clearHandler();
         }
     }
 
     public static PersistenceStorage getStorage() {
-        return INSTANCE.appliedStorage;
+        return INSTANCE.applied.storage();
     }
 
     public static boolean isNeo4jStorage() {
-        return INSTANCE.appliedStorage == PersistenceStorage.NEO4J;
+        return INSTANCE.applied instanceof Settings.Neo4j;
     }
 
     /**
      * @return the storage mode, connection and, in neo4j mode, the configuration of the last completely applied configuration
      */
     public static Settings currentSettings() {
-        return new Settings(INSTANCE.appliedStorage, INSTANCE.appliedConnection, INSTANCE.appliedConfiguration);
-    }
-
-    public static PersistenceHandler getHandler() {
-        if (!isNeo4jStorage()) {
-            return null;
-        }
-        if (handler == null) {
-            throw new IllegalStateException(KEY_STORAGE + "=neo4j but no PersistenceHandler is registered");
-        }
-        return handler;
+        return INSTANCE.applied;
     }
 
     /**
-     * Returns the registered handler for a caller that needs Neo4j storage, such as a Neo4j run that is already in progress. Unlike
-     * {@link #getHandler()} it never returns {@code null}.
+     * Returns the registered handler for a caller that needs Neo4j storage, such as a write in neo4j mode or a Neo4j run that is already in
+     * progress.
      *
      * @return the registered handler
      * @throws IllegalStateException if the storage mode is not neo4j (for example because another configuration was applied during the run) or
      *                               no handler is registered
      */
     public static PersistenceHandler requireHandler() {
-        PersistenceHandler current = getHandler();
-        if (current == null) {
+        if (!isNeo4jStorage()) {
             throw new IllegalStateException(
                     KEY_STORAGE + " is " + getStorage() + ", not neo4j, so no PersistenceHandler is available; " + "the persistence settings were changed while a Neo4j run was in progress");
         }
-        return current;
+        return switch (INSTANCE.registration) {
+            case None none -> throw new IllegalStateException(KEY_STORAGE + "=neo4j but no PersistenceHandler is registered");
+            case External external -> external.handler();
+            case Bootstrapped bootstrapped -> bootstrapped.handler();
+        };
     }
 
     /**
@@ -185,7 +243,7 @@ public class PersistenceBridge extends AbstractConfigurable {
             scope.deferNounMappingSave(nounMapping);
             return;
         }
-        getHandler().saveNounMapping(nounMapping);
+        requireHandler().saveNounMapping(nounMapping);
     }
 
     /**
@@ -203,7 +261,7 @@ public class PersistenceBridge extends AbstractConfigurable {
             scope.deferTraceLinks(traceLinks);
             return;
         }
-        getHandler().saveTraceLinks(traceLinks);
+        requireHandler().saveTraceLinks(traceLinks);
     }
 
     /**
@@ -221,7 +279,7 @@ public class PersistenceBridge extends AbstractConfigurable {
             scope.deferInconsistencies(inconsistencies);
             return;
         }
-        getHandler().addInconsistencies(inconsistencies);
+        requireHandler().addInconsistencies(inconsistencies);
     }
 
     /**
@@ -241,7 +299,7 @@ public class PersistenceBridge extends AbstractConfigurable {
             scope.deferNamedArchitectureEntity(entity, target, unlinked);
             return;
         }
-        getHandler().saveNamedArchitectureEntity(entity, target, unlinked);
+        requireHandler().saveNamedArchitectureEntity(entity, target, unlinked);
     }
 
     /**
@@ -271,7 +329,7 @@ public class PersistenceBridge extends AbstractConfigurable {
             scope.deferNounMappingDeletion(ardocoId);
             return;
         }
-        getHandler().deleteNounMapping(ardocoId);
+        requireHandler().deleteNounMapping(ardocoId);
     }
 
     /**
@@ -291,7 +349,7 @@ public class PersistenceBridge extends AbstractConfigurable {
             scope.deferRecommendedInstanceSave(recommendedInstance, metamodel);
             return;
         }
-        getHandler().saveRecommendedInstance(recommendedInstance, metamodel);
+        requireHandler().saveRecommendedInstance(recommendedInstance, metamodel);
     }
 
     /**
@@ -302,7 +360,7 @@ public class PersistenceBridge extends AbstractConfigurable {
      * @return the result of {@code body}
      */
     public static <T> T withDeferredWrites(Supplier<T> body) {
-        return withDeferredWrites(null, body);
+        return withDeferredWrites(UNNAMED_STAGE, body);
     }
 
     /**
@@ -317,7 +375,7 @@ public class PersistenceBridge extends AbstractConfigurable {
      * run, which wipes the database regardless (see the run lifecycle), so flushing a partial, possibly inconsistent batch first would be wasted
      * work and risk. If a flush itself fails, its exception propagates and the remaining writes of the scope are not flushed.
      *
-     * @param stageName the name to log the flush under (e.g. the pipeline step id), or {@code null} for an unnamed scope
+     * @param stageName the name to log the flush under (e.g. the pipeline step id)
      * @param body      the code to run
      * @param <T>       the result type
      * @return the result of {@code body}
@@ -403,14 +461,14 @@ public class PersistenceBridge extends AbstractConfigurable {
             flushTraceLinks();
             flushInconsistencies();
             for (List<String> batch : chunk(new ArrayList<>(this.pendingNounMappingDeletions))) {
-                getHandler().deleteNounMappings(batch);
+                requireHandler().deleteNounMappings(batch);
             }
             logFlush();
         }
 
         private void flushNounMappingSaves() {
             for (List<NounMapping> batch : chunk(new ArrayList<>(this.pendingNounMappingSaves.values()))) {
-                getHandler().saveNounMappings(batch);
+                requireHandler().saveNounMappings(batch);
             }
         }
 
@@ -421,39 +479,34 @@ public class PersistenceBridge extends AbstractConfigurable {
             }
             for (Map.Entry<Metamodel, List<RecommendedInstance>> entry : byMetamodel.entrySet()) {
                 for (List<RecommendedInstance> batch : chunk(entry.getValue())) {
-                    getHandler().saveRecommendedInstances(batch, entry.getKey());
+                    requireHandler().saveRecommendedInstances(batch, entry.getKey());
                 }
             }
         }
 
         private void flushNamedArchitectureEntitySaves() {
-            Map<String, List<NamedArchitectureEntity>> byTargetAndLinkage = new LinkedHashMap<>();
-            Map<String, ArtemisTarget> targetByKey = new LinkedHashMap<>();
-            Map<String, Boolean> unlinkedByKey = new LinkedHashMap<>();
+            Map<NamedArchitectureEntityBucket, List<NamedArchitectureEntity>> byTargetAndLinkage = new LinkedHashMap<>();
             for (NamedArchitectureEntitySave save : this.pendingNamedArchitectureEntitySaves.values()) {
-                String bucketKey = save.target().getId() + "|" + save.unlinked();
-                byTargetAndLinkage.computeIfAbsent(bucketKey, ignored -> new ArrayList<>()).add(save.entity());
-                targetByKey.put(bucketKey, save.target());
-                unlinkedByKey.put(bucketKey, save.unlinked());
+                NamedArchitectureEntityBucket bucket = new NamedArchitectureEntityBucket(save.target(), save.unlinked());
+                byTargetAndLinkage.computeIfAbsent(bucket, ignored -> new ArrayList<>()).add(save.entity());
             }
-            for (Map.Entry<String, List<NamedArchitectureEntity>> entry : byTargetAndLinkage.entrySet()) {
-                ArtemisTarget target = targetByKey.get(entry.getKey());
-                boolean unlinked = unlinkedByKey.get(entry.getKey());
+            for (Map.Entry<NamedArchitectureEntityBucket, List<NamedArchitectureEntity>> entry : byTargetAndLinkage.entrySet()) {
+                NamedArchitectureEntityBucket bucket = entry.getKey();
                 for (List<NamedArchitectureEntity> batch : chunk(entry.getValue())) {
-                    getHandler().saveNamedArchitectureEntities(batch, target, unlinked);
+                    requireHandler().saveNamedArchitectureEntities(batch, bucket.target(), bucket.unlinked());
                 }
             }
         }
 
         private void flushTraceLinks() {
             if (!this.pendingTraceLinks.isEmpty()) {
-                getHandler().saveTraceLinks(this.pendingTraceLinks);
+                requireHandler().saveTraceLinks(this.pendingTraceLinks);
             }
         }
 
         private void flushInconsistencies() {
             for (List<Inconsistency> batch : chunk(this.pendingInconsistencies)) {
-                getHandler().addInconsistencies(batch);
+                requireHandler().addInconsistencies(batch);
             }
         }
 
@@ -469,7 +522,7 @@ public class PersistenceBridge extends AbstractConfigurable {
             appendCount(counts, "TraceLinks", this.pendingTraceLinks.size());
             appendCount(counts, "Inconsistencies", this.pendingInconsistencies.size());
             appendCount(counts, "NounMapping deletions", this.pendingNounMappingDeletions.size());
-            LOGGER.info("Flushed persistence for stage {}: {}", this.stageName == null ? "<unnamed>" : this.stageName, counts);
+            LOGGER.info("Flushed persistence for stage {}: {}", this.stageName, counts);
         }
 
         private static void appendCount(StringBuilder builder, String label, int count) {
@@ -489,11 +542,12 @@ public class PersistenceBridge extends AbstractConfigurable {
     private record NamedArchitectureEntitySave(NamedArchitectureEntity entity, ArtemisTarget target, boolean unlinked) {
     }
 
+    private record NamedArchitectureEntityBucket(ArtemisTarget target, boolean unlinked) {
+    }
+
     @Override
     protected void delegateApplyConfigurationToInternalObjects(ImmutableSortedMap<String, String> additionalConfiguration) {
-        this.appliedStorage = PersistenceStorage.MEMORY;
-        this.appliedConnection = null;
-        this.appliedConfiguration = null;
+        this.applied = new Settings.Memory();
         for (String legacyKey : LEGACY_KEYS) {
             if (additionalConfiguration.containsKey(legacyKey)) {
                 throw new IllegalArgumentException(legacyKey + " is no longer supported; use " + KEY_STORAGE + "=memory|neo4j instead");
@@ -502,20 +556,22 @@ public class PersistenceBridge extends AbstractConfigurable {
         if (!additionalConfiguration.containsKey(KEY_STORAGE)) {
             this.storage = PersistenceStorage.MEMORY;
         }
-        String connection = null;
-        if (this.storage == PersistenceStorage.NEO4J) {
-            String uri = resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_URI, "NEO4J_URI", DEFAULT_NEO4J_URI);
-            String username = resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_USERNAME, "NEO4J_USERNAME", DEFAULT_NEO4J_USERNAME);
-            String password = resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_PASSWORD, "NEO4J_PASSWORD", DEFAULT_NEO4J_PASSWORD);
-            connection = connectionKey(uri, username, password);
-            if (handler == null || (this.bootstrappedConnection != null && !this.bootstrappedConnection.equals(connection))) {
-                bootstrapHandler(uri, username, password);
-                this.bootstrappedConnection = connection;
-            }
+        if (this.storage != PersistenceStorage.NEO4J) {
+            return;
         }
-        this.appliedConnection = connection;
-        this.appliedConfiguration = this.storage == PersistenceStorage.NEO4J ? additionalConfiguration : null;
-        this.appliedStorage = this.storage;
+        String uri = resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_URI, "NEO4J_URI", DEFAULT_NEO4J_URI);
+        String username = resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_USERNAME, "NEO4J_USERNAME", DEFAULT_NEO4J_USERNAME);
+        String password = resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_PASSWORD, "NEO4J_PASSWORD", DEFAULT_NEO4J_PASSWORD);
+        String connection = connectionKey(uri, username, password);
+        boolean needsBootstrap = switch (this.registration) {
+            case None none -> true;
+            case External external -> false;
+            case Bootstrapped bootstrapped -> !bootstrapped.connection().equals(connection);
+        };
+        if (needsBootstrap) {
+            this.registration = bootstrapHandler(uri, username, password, connection);
+        }
+        this.applied = new Settings.Neo4j(connection, additionalConfiguration);
     }
 
     private static String connectionKey(String uri, String username, String password) {
@@ -544,22 +600,24 @@ public class PersistenceBridge extends AbstractConfigurable {
     }
 
     /**
-     * Looks up a {@link PersistenceHandlerProvider} via {@link ServiceLoader} and registers the handler it creates, after the provider's
-     * connectivity check. Called when no handler is registered yet, or when the handler was bootstrapped here for other connection settings (a
-     * handler set by a test or the Spring activator wins). On any failure no handler stays registered, so the next configuration bootstraps again.
+     * Looks up a {@link PersistenceHandlerProvider} via {@link ServiceLoader} and returns the registration of the handler it creates, after the
+     * provider's connectivity check. Called when no handler is registered yet, or when the handler was bootstrapped here for other connection
+     * settings (a handler set by a test or the Spring activator wins). On any failure no handler stays registered, so the next configuration
+     * bootstraps again.
      *
+     * @return the registration of the created handler for the given connection key
      * @throws IllegalStateException if no provider is registered, or the provider could not connect
      */
-    private static void bootstrapHandler(String uri, String username, String password) {
+    private static Registration bootstrapHandler(String uri, String username, String password, String connection) {
         try {
-            createAndRegisterHandler(uri, username, password);
+            return new Bootstrapped(createHandler(uri, username, password), connection);
         } catch (RuntimeException ex) {
-            setHandler(null);
+            clearHandler();
             throw ex;
         }
     }
 
-    private static void createAndRegisterHandler(String uri, String username, String password) {
+    private static PersistenceHandler createHandler(String uri, String username, String password) {
         PersistenceHandlerProvider provider = ServiceLoader.load(PersistenceHandlerProvider.class)
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException(
@@ -580,7 +638,7 @@ public class PersistenceBridge extends AbstractConfigurable {
         if (created == null) {
             throw new IllegalStateException("PersistenceHandlerProvider " + provider.getClass().getName() + " returned no handler for " + uri);
         }
-        setHandler(created);
         LOGGER.info("Neo4j persistence bootstrapped via ServiceLoader provider {} (uri={}, username={})", provider.getClass().getName(), uri, username);
+        return created;
     }
 }

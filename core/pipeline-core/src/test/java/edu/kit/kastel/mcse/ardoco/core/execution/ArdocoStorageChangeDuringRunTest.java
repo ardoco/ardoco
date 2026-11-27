@@ -32,7 +32,7 @@ class ArdocoStorageChangeDuringRunTest {
 
     @AfterEach
     void resetStorage() {
-        PersistenceBridge.setHandler(null);
+        PersistenceBridge.clearHandler();
         PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.empty());
     }
 

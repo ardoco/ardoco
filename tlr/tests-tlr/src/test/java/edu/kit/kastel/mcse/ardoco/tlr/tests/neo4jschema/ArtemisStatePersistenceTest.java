@@ -69,7 +69,7 @@ class ArtemisStatePersistenceTest extends AbstractPersistenceTest implements Cla
             fillStates(fixture, component, classUnit, codeFile);
         } finally {
             PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "memory"));
-            PersistenceBridge.setHandler(null);
+            PersistenceBridge.clearHandler();
         }
 
         Assertions.assertEquals(6L, count("MATCH (n:NamedArchitectureEntity) RETURN count(n) AS c", Map.of()));
@@ -100,7 +100,7 @@ class ArtemisStatePersistenceTest extends AbstractPersistenceTest implements Cla
             PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "memory"));
             fillStates(new Fixture(), component, classUnit, codeFile);
         } finally {
-            PersistenceBridge.setHandler(null);
+            PersistenceBridge.clearHandler();
         }
 
         Assertions.assertEquals(0L, count("MATCH (n:NamedArchitectureEntity) RETURN count(n) AS c", Map.of()));

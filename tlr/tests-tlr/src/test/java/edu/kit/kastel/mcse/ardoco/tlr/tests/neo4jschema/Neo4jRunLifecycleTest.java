@@ -157,7 +157,7 @@ class Neo4jRunLifecycleTest extends AbstractPersistenceTest {
         runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), getConfigsWithNeo4jStorage(), outputDir);
         testRunnerAssertions(runner);
 
-        PersistenceHandler realHandler = PersistenceBridge.getHandler();
+        PersistenceHandler realHandler = PersistenceBridge.requireHandler();
         Assertions.assertNotNull(realHandler, "storage=neo4j must have a handler available (registered by the Spring test context)");
         // Since 1.3a, NounMapping saves are deferred per stage and flushed as one saveNounMappings(Collection) batch at the end of
         // TextExtraction, not one saveNounMapping(NounMapping) call per mapping during the stage.

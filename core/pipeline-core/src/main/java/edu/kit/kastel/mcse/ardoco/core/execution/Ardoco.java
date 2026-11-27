@@ -116,7 +116,7 @@ public final class Ardoco extends Pipeline {
         boolean neo4jMode = PersistenceBridge.isNeo4jStorage();
         if (neo4jMode) {
             classLogger.info("Neo4j mode: cleaning the database before the run (a crashed earlier run may have left data behind)");
-            PersistenceBridge.getHandler().deleteAllData();
+            PersistenceBridge.requireHandler().deleteAllData();
         }
 
         try {
@@ -149,13 +149,13 @@ public final class Ardoco extends Pipeline {
         } catch (JacksonException e) {
             throw new IllegalStateException("Failed to serialize the run configuration for run metadata", e);
         }
-        PersistenceBridge.getHandler().saveRunMetadataStart(this.projectName, Instant.now().toString(), configurationJson);
+        PersistenceBridge.requireHandler().saveRunMetadataStart(this.projectName, Instant.now().toString(), configurationJson);
     }
 
     private void writeProjectMetadata() {
         this.getDataRepository()
                 .getData(InputTextData.ID, InputTextData.class)
-                .ifPresent(inputText -> PersistenceBridge.getHandler().saveProjectMetadata(this.projectName, inputText.getText()));
+                .ifPresent(inputText -> PersistenceBridge.requireHandler().saveProjectMetadata(this.projectName, inputText.getText()));
     }
 
     /**

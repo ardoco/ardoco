@@ -54,7 +54,7 @@ public final class ModelStates implements PipelineStepData {
     public void addModel(Metamodel id, Model model) {
         this.models.put(id, model);
         if ((id.isArchitectureModel() || id.isCodeModel()) && PersistenceBridge.isNeo4jStorage() && markPersisted(model)) {
-            PersistenceBridge.getHandler().saveModel(id, model);
+            PersistenceBridge.requireHandler().saveModel(id, model);
         }
     }
 

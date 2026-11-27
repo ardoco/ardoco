@@ -29,7 +29,7 @@ class ModelStatesTest {
 
     @AfterEach
     void resetFlags() {
-        PersistenceBridge.setHandler(null);
+        PersistenceBridge.clearHandler();
         PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "memory"));
     }
 

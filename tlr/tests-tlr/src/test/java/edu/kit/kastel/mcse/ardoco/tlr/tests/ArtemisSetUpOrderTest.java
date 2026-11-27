@@ -29,7 +29,7 @@ class ArtemisSetUpOrderTest {
 
     @AfterEach
     void resetPersistence() {
-        PersistenceBridge.setHandler(null);
+        PersistenceBridge.clearHandler();
         PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.empty());
     }
 

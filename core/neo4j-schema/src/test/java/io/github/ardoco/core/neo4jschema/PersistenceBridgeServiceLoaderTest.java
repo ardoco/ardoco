@@ -46,7 +46,7 @@ class PersistenceBridgeServiceLoaderTest {
 
     @AfterEach
     void resetBridge() {
-        PersistenceBridge.setHandler(null);
+        PersistenceBridge.clearHandler();
         PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.empty());
         Neo4jPersistenceHandlerProvider.resetForTesting();
     }
@@ -54,12 +54,12 @@ class PersistenceBridgeServiceLoaderTest {
     @Test
     @DisplayName("storage=neo4j bootstraps a Neo4jPersistenceHandler via ServiceLoader, connected to this container (not e.g. a live Neo4j Desktop)")
     void bootstrapsHandlerViaServiceLoader() {
-        PersistenceBridge.setHandler(null);
+        PersistenceBridge.clearHandler();
 
         PersistenceBridge.getInstance().applyConfiguration(configFor(container.getBoltUrl(), "neo4j", container.getAdminPassword()));
 
         Assertions.assertTrue(PersistenceBridge.isNeo4jStorage());
-        PersistenceHandler handler = PersistenceBridge.getHandler();
+        PersistenceHandler handler = PersistenceBridge.requireHandler();
         Assertions.assertInstanceOf(Neo4jPersistenceHandler.class, handler);
 
         // A property-precedence bug once caused the provider to silently connect to a live Neo4j Desktop instance
@@ -79,7 +79,7 @@ class PersistenceBridgeServiceLoaderTest {
     @Test
     @DisplayName("storage=neo4j with a bad connection aborts with a clear message, never containing the password")
     void badConnectionAborts() {
-        PersistenceBridge.setHandler(null);
+        PersistenceBridge.clearHandler();
 
         ImmutableSortedMap<String, String> configWithBadUri = configFor("bolt://127.0.0.1:1", "neo4j", "wrong-password");
         PersistenceBridge bridge = PersistenceBridge.getInstance();
@@ -94,12 +94,12 @@ class PersistenceBridgeServiceLoaderTest {
     void changedConnectionSettingsRebootstrapTheHandler() {
         try (Neo4jContainer<?> second = new Neo4jContainer<>("neo4j:5")) {
             second.start();
-            PersistenceBridge.setHandler(null);
+            PersistenceBridge.clearHandler();
             PersistenceBridge.getInstance().applyConfiguration(configFor(container.getBoltUrl(), "neo4j", container.getAdminPassword()));
             PersistenceBridge.getInstance().applyConfiguration(configFor(second.getBoltUrl(), "neo4j", second.getAdminPassword()));
 
             String marker = "rebootstrap-marker-" + System.nanoTime();
-            PersistenceBridge.getHandler().saveProjectMetadata(marker, "x");
+            PersistenceBridge.requireHandler().saveProjectMetadata(marker, "x");
 
             Assertions.assertEquals(1, countProjects(second.getBoltUrl(), second.getAdminPassword(), marker), "the marker must be in the second database");
             Assertions.assertEquals(0, countProjects(container.getBoltUrl(), container.getAdminPassword(), marker),
@@ -110,7 +110,7 @@ class PersistenceBridgeServiceLoaderTest {
     @Test
     @DisplayName("An unreachable database configured twice fails both times")
     void unreachableDatabaseFailsEveryTime() {
-        PersistenceBridge.setHandler(null);
+        PersistenceBridge.clearHandler();
         ImmutableSortedMap<String, String> configWithBadUri = configFor("bolt://127.0.0.1:1", "neo4j", "wrong-password");
         PersistenceBridge bridge = PersistenceBridge.getInstance();
 
@@ -121,7 +121,7 @@ class PersistenceBridgeServiceLoaderTest {
     @Test
     @DisplayName("A failed bootstrap after a good one leaves no handler, so configuring the good database again bootstraps a working handler")
     void failedBootstrapAfterGoodOneClearsTheHandler() {
-        PersistenceBridge.setHandler(null);
+        PersistenceBridge.clearHandler();
         ImmutableSortedMap<String, String> goodConfig = configFor(container.getBoltUrl(), "neo4j", container.getAdminPassword());
         ImmutableSortedMap<String, String> configWithBadUri = configFor("bolt://127.0.0.1:1", "neo4j", "wrong-password");
         PersistenceBridge bridge = PersistenceBridge.getInstance();
@@ -131,7 +131,7 @@ class PersistenceBridgeServiceLoaderTest {
         bridge.applyConfiguration(goodConfig);
 
         String marker = "rebootstrap-after-failure-marker-" + System.nanoTime();
-        PersistenceBridge.getHandler().saveProjectMetadata(marker, "x");
+        PersistenceBridge.requireHandler().saveProjectMetadata(marker, "x");
         Assertions.assertEquals(1, countProjects(container.getBoltUrl(), container.getAdminPassword(), marker), "the marker must be written to the database");
         deleteProjects(container.getBoltUrl(), container.getAdminPassword(), marker);
     }

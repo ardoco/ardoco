@@ -71,7 +71,7 @@ class TraceLinkBatchWritePersistenceTest extends AbstractNeo4jTest {
 
     @AfterEach
     void tearDown() {
-        PersistenceBridge.setHandler(null);
+        PersistenceBridge.clearHandler();
         PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.empty());
         neo4jClient.query("MATCH (n) DETACH DELETE n").run();
     }

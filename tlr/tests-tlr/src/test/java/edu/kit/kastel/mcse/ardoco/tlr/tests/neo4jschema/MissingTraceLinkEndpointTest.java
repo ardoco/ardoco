@@ -33,7 +33,7 @@ class MissingTraceLinkEndpointTest extends AbstractPersistenceTest {
                 getConfigsWithNeo4jStorage(), runOutputDirectory);
         testRunnerAssertions(runner);
 
-        PersistenceHandler realHandler = PersistenceBridge.getHandler();
+        PersistenceHandler realHandler = PersistenceBridge.requireHandler();
         Assertions.assertNotNull(realHandler);
         List<String> deletedIds = new ArrayList<>();
         PersistenceBridge.setHandler(deletingFirstRecommendedInstance(realHandler, deletedIds));

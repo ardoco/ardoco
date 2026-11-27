@@ -104,7 +104,7 @@ class ArtemisTraceLinkCombinerPersistenceTest extends AbstractPersistenceTest im
             }
         } finally {
             PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "memory"));
-            PersistenceBridge.setHandler(null);
+            PersistenceBridge.clearHandler();
         }
 
         long sentenceArchitectureEdges = countTraceLinksOfType("SENTENCE_ARCHITECTURE");

@@ -277,7 +277,7 @@ public final class DataRepositoryHelper {
     public static void putPreprocessingData(DataRepository dataRepository, PreprocessingData preprocessingData) {
         dataRepository.addData(PreprocessingData.ID, preprocessingData);
         if (PersistenceBridge.isNeo4jStorage()) {
-            PersistenceBridge.getHandler().savePreprocessedText(preprocessingData.getText(), PreprocessingData.ID);
+            PersistenceBridge.requireHandler().savePreprocessedText(preprocessingData.getText(), PreprocessingData.ID);
         }
     }
 
@@ -291,7 +291,7 @@ public final class DataRepositoryHelper {
     public static void putSimplePreprocessingData(DataRepository dataRepository, SimplePreprocessingData preprocessingData) {
         dataRepository.addData(SimplePreprocessingData.ID, preprocessingData);
         if (PersistenceBridge.isNeo4jStorage()) {
-            PersistenceBridge.getHandler().saveSimpleText(preprocessingData.getText(), SimplePreprocessingData.ID);
+            PersistenceBridge.requireHandler().saveSimpleText(preprocessingData.getText(), SimplePreprocessingData.ID);
         }
     }
 }
