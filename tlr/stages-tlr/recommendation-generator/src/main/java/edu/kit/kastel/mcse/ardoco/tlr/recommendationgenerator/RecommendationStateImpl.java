@@ -40,13 +40,6 @@ public class RecommendationStateImpl extends AbstractState implements Recommenda
     }
 
     /**
-     * Creates a new recommendation state without a metamodel (tests / legacy).
-     */
-    public RecommendationStateImpl() {
-        this(null);
-    }
-
-    /**
      * Returns all recommended instances.
      *
      * @return all recommended instances as list

@@ -48,7 +48,7 @@ public final class RecommendedInstanceImpl extends RecommendedInstance implement
     private final Confidence internalConfidence;
     private final MutableList<NounMapping> typeMappings;
     private final MutableList<NounMapping> nameMappings;
-    private Metamodel metamodel;
+    private @Nullable Metamodel metamodel;
 
     /**
      * Creates a recommended instance with a predefined entity id (e.g. mapper {@code toDomain}).
@@ -135,7 +135,7 @@ public final class RecommendedInstanceImpl extends RecommendedInstance implement
     }
 
     @Override
-    public Metamodel getMetamodel() {
+    public @Nullable Metamodel getMetamodel() {
         return this.metamodel;
     }
 
@@ -255,7 +255,10 @@ public final class RecommendedInstanceImpl extends RecommendedInstance implement
     }
 
     private void persistIfEnabled() {
-        PersistenceBridge.saveRecommendedInstance(this, this.metamodel);
+        Metamodel currentMetamodel = this.metamodel;
+        if (currentMetamodel != null) {
+            PersistenceBridge.saveRecommendedInstance(this, currentMetamodel);
+        }
     }
 
     @Override
