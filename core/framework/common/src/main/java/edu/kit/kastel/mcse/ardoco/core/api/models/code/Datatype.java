@@ -13,9 +13,11 @@ import org.jspecify.annotations.Nullable;
 
 import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonTypeName;
+import com.fasterxml.jackson.annotation.Nulls;
 
 /**
  * Represents a datatype in the code model. Can be a class or interface and serves as a base for {@link ClassUnit} and {@link InterfaceUnit}.
@@ -40,10 +42,13 @@ public sealed class Datatype extends CodeItem permits ClassUnit, InterfaceUnit {
     @JsonProperty
     private int endLine = -1;
     @JsonProperty
+    @JsonSetter(nulls = Nulls.AS_EMPTY)
     private List<String> extendedDataTypesIds;
     @JsonProperty
+    @JsonSetter(nulls = Nulls.AS_EMPTY)
     private List<String> implementedDataTypesIds;
     @JsonProperty
+    @JsonSetter(nulls = Nulls.AS_EMPTY)
     private List<String> datatypeReferencesIds;
     @JsonProperty
     private List<String> content;
@@ -52,6 +57,9 @@ public sealed class Datatype extends CodeItem permits ClassUnit, InterfaceUnit {
     @SuppressWarnings("NullAway.Init")
     Datatype() {
         // Jackson
+        this.extendedDataTypesIds = new ArrayList<>();
+        this.implementedDataTypesIds = new ArrayList<>();
+        this.datatypeReferencesIds = new ArrayList<>();
     }
 
     /**
@@ -188,9 +196,6 @@ public sealed class Datatype extends CodeItem permits ClassUnit, InterfaceUnit {
      * @return sorted set of datatype references
      */
     public SortedSet<Datatype> getDatatypeReferences() {
-        if (this.datatypeReferencesIds == null) {
-            return new TreeSet<>();
-        }
         return this.datatypeReferencesIds.stream().map(id -> {
             CodeItem codeItem = this.codeItemRepository.getCodeItem(id);
             if (codeItem instanceof Datatype datatype) {
@@ -306,10 +311,10 @@ public sealed class Datatype extends CodeItem permits ClassUnit, InterfaceUnit {
     }
 
     /**
-     * Returns the raw list of extended-datatype ids exactly as stored (may be {@code null} and may contain ids that do not resolve to a datatype in the current
-     * repository). Intended for persistence layers that need to round-trip the state verbatim; prefer {@link #getExtendedTypes()} for resolved access.
+     * Returns the raw list of extended-datatype ids exactly as stored (may contain ids that do not resolve to a datatype in the current repository). Intended
+     * for persistence layers that need to round-trip the state verbatim; prefer {@link #getExtendedTypes()} for resolved access.
      *
-     * @return the raw extended-datatype id list, possibly {@code null}
+     * @return the raw extended-datatype id list
      */
     public List<String> getExtendedDataTypesIds() {
         return this.extendedDataTypesIds;
@@ -318,16 +323,16 @@ public sealed class Datatype extends CodeItem permits ClassUnit, InterfaceUnit {
     /**
      * Replaces the raw list of extended-datatype ids. See {@link #getExtendedDataTypesIds()} for the semantics.
      *
-     * @param extendedDataTypesIds the raw id list to set (may be {@code null})
+     * @param extendedDataTypesIds the raw id list to set
      */
     public void setExtendedDataTypesIds(List<String> extendedDataTypesIds) {
         this.extendedDataTypesIds = extendedDataTypesIds;
     }
 
     /**
-     * Returns the raw list of implemented-datatype ids exactly as stored (may be {@code null}). See {@link #getExtendedDataTypesIds()} for the semantics.
+     * Returns the raw list of implemented-datatype ids exactly as stored. See {@link #getExtendedDataTypesIds()} for the semantics.
      *
-     * @return the raw implemented-datatype id list, possibly {@code null}
+     * @return the raw implemented-datatype id list
      */
     public List<String> getImplementedDataTypesIds() {
         return this.implementedDataTypesIds;
@@ -336,16 +341,16 @@ public sealed class Datatype extends CodeItem permits ClassUnit, InterfaceUnit {
     /**
      * Replaces the raw list of implemented-datatype ids. See {@link #getExtendedDataTypesIds()} for the semantics.
      *
-     * @param implementedDataTypesIds the raw id list to set (may be {@code null})
+     * @param implementedDataTypesIds the raw id list to set
      */
     public void setImplementedDataTypesIds(List<String> implementedDataTypesIds) {
         this.implementedDataTypesIds = implementedDataTypesIds;
     }
 
     /**
-     * Returns the raw list of datatype-reference ids exactly as stored (may be {@code null}). See {@link #getExtendedDataTypesIds()} for the semantics.
+     * Returns the raw list of datatype-reference ids exactly as stored. See {@link #getExtendedDataTypesIds()} for the semantics.
      *
-     * @return the raw datatype-reference id list, possibly {@code null}
+     * @return the raw datatype-reference id list
      */
     public List<String> getDatatypeReferencesIds() {
         return this.datatypeReferencesIds;
@@ -354,7 +359,7 @@ public sealed class Datatype extends CodeItem permits ClassUnit, InterfaceUnit {
     /**
      * Replaces the raw list of datatype-reference ids. See {@link #getExtendedDataTypesIds()} for the semantics.
      *
-     * @param datatypeReferencesIds the raw id list to set (may be {@code null})
+     * @param datatypeReferencesIds the raw id list to set
      */
     public void setDatatypeReferencesIds(List<String> datatypeReferencesIds) {
         this.datatypeReferencesIds = datatypeReferencesIds;

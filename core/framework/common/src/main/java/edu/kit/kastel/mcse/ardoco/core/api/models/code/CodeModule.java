@@ -12,9 +12,11 @@ import org.jspecify.annotations.Nullable;
 
 import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonTypeName;
+import com.fasterxml.jackson.annotation.Nulls;
 
 /**
  * Represents a module in the code model. Modules contain other code items, such as packages, compilation units, or assemblies.
@@ -34,12 +36,12 @@ public sealed class CodeModule extends CodeItem permits CodeAssembly, CodeCompil
     @JsonProperty
     private @Nullable String parentId;
     @JsonProperty
+    @JsonSetter(nulls = Nulls.AS_EMPTY)
     private List<String> content;
 
-    // Jackson sets the fields reflectively during deserialization.
-    @SuppressWarnings("NullAway.Init")
     CodeModule() {
         // Jackson
+        this.content = new ArrayList<>();
     }
 
     /**
@@ -85,10 +87,10 @@ public sealed class CodeModule extends CodeItem permits CodeAssembly, CodeCompil
     }
 
     /**
-     * Returns the raw content-id list exactly as stored (may be {@code null}). Prefer {@link #getContent()} for resolved access; use this for lossless
-     * persistence round trips where {@code null} vs empty and dangling ids must be preserved.
+     * Returns the raw content-id list exactly as stored. Prefer {@link #getContent()} for resolved access; use this for lossless persistence round trips where
+     * dangling ids must be preserved.
      *
-     * @return the raw content id list, possibly {@code null}
+     * @return the raw content id list
      */
     public List<String> getRawContentIds() {
         return this.content;
@@ -97,7 +99,7 @@ public sealed class CodeModule extends CodeItem permits CodeAssembly, CodeCompil
     /**
      * Replaces the raw content-id list. See {@link #getRawContentIds()} for the semantics.
      *
-     * @param contentIds the raw id list to set (may be {@code null})
+     * @param contentIds the raw id list to set
      */
     public void setRawContentIds(List<String> contentIds) {
         this.content = contentIds;
