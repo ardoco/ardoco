@@ -4,6 +4,7 @@ package io.github.ardoco.core.neo4jschema.entities.codemodel;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.neo4j.core.schema.Node;
 import org.springframework.data.neo4j.core.schema.Relationship;
 
@@ -13,9 +14,10 @@ import io.github.ardoco.core.neo4jschema.entities.tracelink.TraceableNode;
 @Node("CodeItem")
 public class CodeItemNode extends TraceableNode implements Comparable<CodeItemNode> {
 
+    @SuppressWarnings("NullAway.Init")
     private String name;
 
-    private String comment;
+    private @Nullable String comment;
 
     /**
      * The id of the parent {@code CodeModule}, if any. Stored explicitly (rather than derived from the containment hierarchy) because the domain model
@@ -24,7 +26,7 @@ public class CodeItemNode extends TraceableNode implements Comparable<CodeItemNo
      * parent
      * from containment would fabricate parent links that were not present in the original model and break round-trip equality.
      */
-    private String parentModuleId;
+    private @Nullable String parentModuleId;
 
     /**
      * The ordered ids of this item's content, stored verbatim as a node property.
@@ -33,7 +35,7 @@ public class CodeItemNode extends TraceableNode implements Comparable<CodeItemNo
      * relationships are unordered whereas the domain content list is order-sensitive ({@code CodeModule}/{@code ClassUnit#equals} compare the content lists in
      * order). The verbatim id list here is the source of truth used to rebuild the domain content in its original order.
      */
-    private List<String> contentIds;
+    private @Nullable List<String> contentIds;
 
     @Relationship(type = "CONTAINS_CODE_ITEM", direction = Relationship.Direction.OUTGOING)
     private List<CodeItemNode> content = new ArrayList<>();
@@ -59,27 +61,27 @@ public class CodeItemNode extends TraceableNode implements Comparable<CodeItemNo
         return name;
     }
 
-    public String getComment() {
+    public @Nullable String getComment() {
         return comment;
     }
 
-    public void setComment(String comment) {
+    public void setComment(@Nullable String comment) {
         this.comment = comment;
     }
 
-    public String getParentModuleId() {
+    public @Nullable String getParentModuleId() {
         return parentModuleId;
     }
 
-    public void setParentModuleId(String parentModuleId) {
+    public void setParentModuleId(@Nullable String parentModuleId) {
         this.parentModuleId = parentModuleId;
     }
 
-    public List<String> getContentIds() {
+    public @Nullable List<String> getContentIds() {
         return contentIds;
     }
 
-    public void setContentIds(List<String> contentIds) {
+    public void setContentIds(@Nullable List<String> contentIds) {
         this.contentIds = contentIds;
     }
 

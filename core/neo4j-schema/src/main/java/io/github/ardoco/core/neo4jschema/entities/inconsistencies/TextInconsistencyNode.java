@@ -9,6 +9,7 @@ public class TextInconsistencyNode extends InconsistencyNode {
 
     private double confidence;
 
+    @SuppressWarnings("NullAway.Init")
     private String name;
 
     public TextInconsistencyNode(String name, int sentenceNumber, double confidence, String reason, String type) {

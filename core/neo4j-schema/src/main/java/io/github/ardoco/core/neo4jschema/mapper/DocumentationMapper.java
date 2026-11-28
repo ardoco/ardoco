@@ -16,6 +16,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.text.Phrase;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Sentence;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Text;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Word;
+import io.github.ardoco.core.neo4jschema.CypherRows;
 import io.github.ardoco.core.neo4jschema.adapter.Neo4jPhrase;
 import io.github.ardoco.core.neo4jschema.adapter.Neo4jSentence;
 import io.github.ardoco.core.neo4jschema.adapter.Neo4jText;
@@ -91,25 +92,31 @@ public class DocumentationMapper {
     }
 
     public SentenceNode convertMapToSentenceNode(Map<String, Object> data) {
-        SentenceNode sNode = new SentenceNode(((Number) data.get("sentenceNumber")).intValue(), (String) data.get("text"));
+        String sentenceContext = "sentence row";
+        int sentenceNumber = CypherRows.required(data, "sentenceNumber", Number.class, sentenceContext).intValue();
+        SentenceNode sNode = new SentenceNode(sentenceNumber, CypherRows.required(data, "text", String.class, sentenceContext));
 
-        List<Map<String, Object>> wordsData = (List<Map<String, Object>>) data.get("words");
+        String wordContext = "word of sentence " + sentenceNumber;
+        List<Map<String, Object>> wordsData = CypherRows.required(data, "words", List.class, sentenceContext);
         Map<Integer, WordNode> wordLookup = new HashMap<>();
         for (Map<String, Object> w : wordsData) {
-            WordNode wn = new WordNode(((Number) w.get("position")).intValue(), (String) w.get("text"), (String) w.get("lemma"), (String) w.get("posTag"));
+            WordNode wn = new WordNode(CypherRows.required(w, "position", Number.class, wordContext).intValue(), CypherRows.required(w, "text", String.class,
+                    wordContext), CypherRows.required(w, "lemma", String.class, wordContext), CypherRows.required(w, "posTag", String.class, wordContext));
             wordLookup.put(wn.getPosition(), wn);
         }
         sNode.setWords(new ArrayList<>(wordLookup.values()));
 
-        List<String> rootPhraseIds = (List<String>) data.get("rootPhraseIds");
-        List<Map<String, Object>> phrasesData = (List<Map<String, Object>>) data.get("phrases");
+        List<String> rootPhraseIds = CypherRows.required(data, "rootPhraseIds", List.class, sentenceContext);
+        List<Map<String, Object>> phrasesData = CypherRows.required(data, "phrases", List.class, sentenceContext);
+        String phraseContext = "phrase of sentence " + sentenceNumber;
 
         Map<String, PhraseNode> phraseLookup = new HashMap<>();
         Map<String, List<String>> hierarchyMap = new HashMap<>();
 
         for (Map<String, Object> pMap : phrasesData) {
             String id = (String) pMap.get("id");
-            PhraseNode pNode = new PhraseNode((String) pMap.get("text"), (String) pMap.get("phraseType"));
+            PhraseNode pNode = new PhraseNode(CypherRows.required(pMap, "text", String.class, phraseContext), CypherRows.required(pMap, "phraseType",
+                    String.class, phraseContext));
 
             // Link Words to this specific Phrase
             List<Object> wordPos = (List<Object>) pMap.get("containedWords");

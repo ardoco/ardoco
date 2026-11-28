@@ -13,6 +13,7 @@ import io.github.ardoco.core.neo4jschema.entities.tracelink.TraceableNode;
 @Node("NamedArchitectureEntityOccurrence")
 public class NamedArchitectureEntityOccurrenceNode extends TraceableNode {
 
+    @SuppressWarnings("NullAway.Init")
     private String name;
     private int sentenceNumber;
 

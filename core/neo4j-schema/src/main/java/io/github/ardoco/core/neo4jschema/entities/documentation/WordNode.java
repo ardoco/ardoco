@@ -4,6 +4,7 @@ package io.github.ardoco.core.neo4jschema.entities.documentation;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.neo4j.core.schema.GeneratedValue;
 import org.springframework.data.neo4j.core.schema.Id;
 import org.springframework.data.neo4j.core.schema.Node;
@@ -15,15 +16,18 @@ public class WordNode {
 
     @Id
     @GeneratedValue(generatorClass = UUIDStringGenerator.class)
-    private String id;
+    private @Nullable String id;
 
     private int position;
+    @SuppressWarnings("NullAway.Init")
     private String text;
+    @SuppressWarnings("NullAway.Init")
     private String lemma;
+    @SuppressWarnings("NullAway.Init")
     private String posTag;
 
     @Relationship(type = "NEXT_WORD", direction = Relationship.Direction.OUTGOING)
-    private WordNode nextWord;
+    private @Nullable WordNode nextWord;
 
     @Relationship(type = "DEPENDENCY", direction = Relationship.Direction.OUTGOING)
     private List<DependencyRelationship> dependencies = new ArrayList<>();
@@ -42,11 +46,11 @@ public class WordNode {
         this.dependencies.add(new DependencyRelationship(type, target));
     }
 
-    public void setNextWord(WordNode nextWord) {
+    public void setNextWord(@Nullable WordNode nextWord) {
         this.nextWord = nextWord;
     }
 
-    public String getId() {
+    public @Nullable String getId() {
         return id;
     }
 
@@ -66,7 +70,7 @@ public class WordNode {
         return posTag;
     }
 
-    public WordNode getNextWord() {
+    public @Nullable WordNode getNextWord() {
         return nextWord;
     }
 

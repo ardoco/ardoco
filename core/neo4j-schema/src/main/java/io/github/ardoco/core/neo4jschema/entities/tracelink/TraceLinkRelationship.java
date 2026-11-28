@@ -1,6 +1,7 @@
 /* Licensed under MIT 2026. */
 package io.github.ardoco.core.neo4jschema.entities.tracelink;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.neo4j.core.schema.GeneratedValue;
 import org.springframework.data.neo4j.core.schema.Id;
 import org.springframework.data.neo4j.core.schema.RelationshipProperties;
@@ -11,12 +12,14 @@ public class TraceLinkRelationship {
 
     @Id
     @GeneratedValue
-    protected String id;
+    protected @Nullable String id;
 
+    @SuppressWarnings("NullAway.Init")
     private TraceLinkType traceLinkType;
-    private Double confidence;
+    private @Nullable Double confidence;
 
     @TargetNode
+    @SuppressWarnings("NullAway.Init")
     private TraceableNode targetNode;
 
     public TraceLinkRelationship() {
@@ -29,7 +32,7 @@ public class TraceLinkRelationship {
      * @param confidence    the confidence value associated with the trace link relationship
      * @param traceLinkType the type of the trace link relationship
      */
-    public TraceLinkRelationship(TraceableNode targetNode, Double confidence, TraceLinkType traceLinkType) {
+    public TraceLinkRelationship(TraceableNode targetNode, @Nullable Double confidence, TraceLinkType traceLinkType) {
         this.targetNode = targetNode;
         this.confidence = confidence;
         this.traceLinkType = traceLinkType;
@@ -45,14 +48,13 @@ public class TraceLinkRelationship {
     public TraceLinkRelationship(TraceableNode targetNode, TraceLinkType traceLinkType) {
         this.targetNode = targetNode;
         this.traceLinkType = traceLinkType;
-        this.confidence = null;
     }
 
     public TraceableNode getTargetNode() {
         return this.targetNode;
     }
 
-    public Double getConfidence() {
+    public @Nullable Double getConfidence() {
         return confidence;
     }
 

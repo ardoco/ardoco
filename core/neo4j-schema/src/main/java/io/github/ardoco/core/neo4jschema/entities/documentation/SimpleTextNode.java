@@ -14,8 +14,10 @@ import org.springframework.data.neo4j.core.schema.Node;
 public class SimpleTextNode {
 
     @Id
+    @SuppressWarnings("NullAway.Init")
     private String identifier;
 
+    @SuppressWarnings("NullAway.Init")
     private String text;
 
     private List<String> lines = new ArrayList<>();
@@ -23,8 +25,10 @@ public class SimpleTextNode {
     public SimpleTextNode() {
     }
 
-    public SimpleTextNode(String identifier) {
+    public SimpleTextNode(String identifier, String text, List<String> lines) {
         this.identifier = identifier;
+        this.text = text;
+        this.lines = lines;
     }
 
     public String getIdentifier() {

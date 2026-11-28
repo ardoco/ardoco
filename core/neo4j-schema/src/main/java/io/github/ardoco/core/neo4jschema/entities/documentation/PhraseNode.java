@@ -4,6 +4,7 @@ package io.github.ardoco.core.neo4jschema.entities.documentation;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.neo4j.core.schema.GeneratedValue;
 import org.springframework.data.neo4j.core.schema.Id;
 import org.springframework.data.neo4j.core.schema.Node;
@@ -15,12 +16,14 @@ public class PhraseNode {
 
     @Id
     @GeneratedValue(generatorClass = UUIDStringGenerator.class)
-    private String id;
+    private @Nullable String id;
 
     public PhraseNode() {
     }
 
+    @SuppressWarnings("NullAway.Init")
     private String text;
+    @SuppressWarnings("NullAway.Init")
     private String phraseType; // e.g., NP, VP
 
     @Relationship(type = "HAS_CHILD_PHRASE", direction = Relationship.Direction.OUTGOING)
@@ -42,7 +45,7 @@ public class PhraseNode {
         this.containedWords.add(word);
     }
 
-    public String getId() {
+    public @Nullable String getId() {
         return id;
     }
 

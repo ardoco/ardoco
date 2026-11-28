@@ -8,6 +8,7 @@ import java.util.SortedMap;
 import org.eclipse.collections.api.factory.SortedSets;
 import org.eclipse.collections.api.set.sorted.ImmutableSortedSet;
 import org.eclipse.collections.api.set.sorted.MutableSortedSet;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.neo4j.core.Neo4jClient;
@@ -106,14 +107,14 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
         }
     }
 
-    public Model loadModel(Metamodel metamodel) {
+    public @Nullable Model loadModel(Metamodel metamodel) {
         logger.info("Loading model of type: {}", metamodel);
         if (metamodel.isCodeModel()) {
             return codeService.loadCodeModel(metamodel).orElse(null);
         } else if (metamodel.isArchitectureModel()) {
             return architectureService.loadArchitectureModel(metamodel).orElse(null);
         }
-        return null;
+        throw new IllegalArgumentException("Unknown model type for loading: " + metamodel);
     }
 
     public ImmutableSortedSet<Metamodel> getStoredMetamodels() {
@@ -129,7 +130,7 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
         this.documentationService.savePreprocessedText(text, identifier);
     }
 
-    public Text loadPreprocessedText(String identifier) {
+    public @Nullable Text loadPreprocessedText(String identifier) {
         logger.info("Loading preprocessed text for {}", identifier);
 
         Text text = this.documentationService.loadPreprocessedText(identifier).orElse(null);
@@ -299,7 +300,13 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
                 MATCH (:RecommendedInstance)-[r:TRACES_TO]->(:Traceable)
                 WHERE r.traceLinkType = $type
                 RETURN count(r) AS c
-                """).bind(type.name()).to("type").fetch().one().map(row -> ((Number) row.get("c")).longValue()).orElse(0L);
+                """)
+                .bind(type.name())
+                .to("type")
+                .fetch()
+                .one()
+                .map(row -> CypherRows.required(row, "c", Number.class, "count of " + type + " links").longValue())
+                .orElse(0L);
     }
 
     @Transactional(readOnly = true)
@@ -325,7 +332,7 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
         return this.simpleTextService.hasSimpleText(identifier);
     }
 
-    public SimpleText loadSimpleText(String identifier) {
+    public @Nullable SimpleText loadSimpleText(String identifier) {
         logger.info("Loading SimpleText for {}", identifier);
         return this.simpleTextService.loadSimpleText(identifier).orElse(null);
     }
@@ -340,11 +347,11 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
         return this.projectService.hasProjectMetadata(projectName);
     }
 
-    public String loadProjectInputText(String projectName) {
+    public @Nullable String loadProjectInputText(String projectName) {
         return this.projectService.loadProjectInputText(projectName).orElse(null);
     }
 
-    public String loadSoleProjectName() {
+    public @Nullable String loadSoleProjectName() {
         return this.projectService.loadSoleProjectName().orElse(null);
     }
 
@@ -360,7 +367,7 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
         this.runMetadataService.saveRunMetadataFinish(projectName, finishTimestamp);
     }
 
-    public RunMetadataNode loadRunMetadata(String projectName) {
+    public @Nullable RunMetadataNode loadRunMetadata(String projectName) {
         return this.runMetadataService.loadRunMetadata(projectName).orElse(null);
     }
 

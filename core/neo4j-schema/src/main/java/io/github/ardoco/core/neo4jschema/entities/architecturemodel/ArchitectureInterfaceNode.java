@@ -4,18 +4,19 @@ package io.github.ardoco.core.neo4jschema.entities.architecturemodel;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.neo4j.core.schema.Node;
 import org.springframework.data.neo4j.core.schema.Relationship;
 
 @Node("ArchitectureInterface")
 public class ArchitectureInterfaceNode extends ArchitectureItemNode implements Comparable<ArchitectureInterfaceNode> {
 
-    private String type;
+    private @Nullable String type;
 
     @Relationship(type = "HAS_METHOD", direction = Relationship.Direction.OUTGOING)
     private SortedSet<ArchitectureMethodNode> methodSignatures = new TreeSet<>();
 
-    public ArchitectureInterfaceNode(String name, String type, String ardocoId) {
+    public ArchitectureInterfaceNode(String name, @Nullable String type, String ardocoId) {
         super(name, ardocoId);
         this.type = type;
     }
@@ -27,7 +28,7 @@ public class ArchitectureInterfaceNode extends ArchitectureItemNode implements C
         this.methodSignatures.add(methodNode);
     }
 
-    public String getType() {
+    public @Nullable String getType() {
         return type;
     }
 

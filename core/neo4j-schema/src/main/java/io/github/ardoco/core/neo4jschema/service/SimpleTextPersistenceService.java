@@ -33,11 +33,9 @@ public class SimpleTextPersistenceService {
     @Transactional
     public void saveSimpleText(SimpleText simpleText, String identifier) {
         repository.deleteByIdentifier(identifier);
-        SimpleTextNode node = new SimpleTextNode(identifier);
-        node.setText(simpleText.getText());
         List<String> lines = new ArrayList<>();
         simpleText.getLines().forEach(lines::add);
-        node.setLines(lines);
+        SimpleTextNode node = new SimpleTextNode(identifier, simpleText.getText(), lines);
         repository.save(node);
         persistLineSentences(identifier, lines);
         logger.debug("Saved SimpleText {}", identifier);

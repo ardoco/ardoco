@@ -1,10 +1,12 @@
 /* Licensed under MIT 2026. */
 package io.github.ardoco.core.neo4jschema.entities.codemodel;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.neo4j.core.schema.Node;
 import org.springframework.data.neo4j.core.schema.Relationship;
 
@@ -16,26 +18,25 @@ public abstract class DatatypeNode extends CodeItemNode {
      * is
      * preserved verbatim on a save/load round trip rather than being re-derived from the containment hierarchy.
      */
-    private String compilationUnitId;
+    private @Nullable String compilationUnitId;
 
     /**
      * The id of the parent datatype, if any. Stored explicitly for the same reason as {@link #compilationUnitId}.
      */
-    private String parentDatatypeId;
+    private @Nullable String parentDatatypeId;
 
     /**
      * The raw extended/implemented/referenced datatype id lists, stored verbatim as node properties.
      *
      * <p>These duplicate the information in the {@code EXTENDS}/{@code IMPLEMENTS}/{@code REFERENCES_DATATYPE} relationships below on purpose: the
      * relationships
-     * are kept for graph queries/visualization, but they can only ever point to datatypes that actually exist as nodes and they carry no ordering or
-     * {@code null}-vs-empty information. The domain model, however, treats these id lists verbatim (order-sensitive, and a {@code null} list is distinct from
-     * an
-     * empty one), so the raw lists are persisted here to allow a lossless round trip.
+     * are kept for graph queries/visualization, but they can only ever point to datatypes that actually exist as nodes and they carry no ordering. The domain
+     * model, however, treats these id lists verbatim (order-sensitive, possibly with ids that do not resolve), so the raw lists are persisted here to allow a
+     * lossless round trip. The lists are never {@code null}; a list without entries is empty.
      */
-    private List<String> extendedDataTypesIds;
-    private List<String> implementedDataTypesIds;
-    private List<String> datatypeReferencesIds;
+    private List<String> extendedDataTypesIds = new ArrayList<>();
+    private List<String> implementedDataTypesIds = new ArrayList<>();
+    private List<String> datatypeReferencesIds = new ArrayList<>();
 
     @Relationship(type = "EXTENDS", direction = Relationship.Direction.OUTGOING)
     private Set<DatatypeNode> extendedTypes = new HashSet<>();
@@ -77,19 +78,19 @@ public abstract class DatatypeNode extends CodeItemNode {
         return referencedDatatypes;
     }
 
-    public String getCompilationUnitId() {
+    public @Nullable String getCompilationUnitId() {
         return compilationUnitId;
     }
 
-    public void setCompilationUnitId(String compilationUnitId) {
+    public void setCompilationUnitId(@Nullable String compilationUnitId) {
         this.compilationUnitId = compilationUnitId;
     }
 
-    public String getParentDatatypeId() {
+    public @Nullable String getParentDatatypeId() {
         return parentDatatypeId;
     }
 
-    public void setParentDatatypeId(String parentDatatypeId) {
+    public void setParentDatatypeId(@Nullable String parentDatatypeId) {
         this.parentDatatypeId = parentDatatypeId;
     }
 

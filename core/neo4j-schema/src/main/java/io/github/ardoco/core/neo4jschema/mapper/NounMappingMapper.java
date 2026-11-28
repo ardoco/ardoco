@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import org.eclipse.collections.api.factory.Lists;
@@ -144,7 +145,7 @@ public class NounMappingMapper {
                 unresolved.add(descriptionByKey.get(key));
                 continue;
             }
-            List<String> phraseIds = phraseIdsByMapping.get(mappingByKey.get(key));
+            List<String> phraseIds = Objects.requireNonNull(phraseIdsByMapping.get(mappingByKey.get(key)), () -> "No phrase id list for lookup " + key);
             if (!phraseIds.contains(phraseId)) {
                 phraseIds.add(phraseId);
             }

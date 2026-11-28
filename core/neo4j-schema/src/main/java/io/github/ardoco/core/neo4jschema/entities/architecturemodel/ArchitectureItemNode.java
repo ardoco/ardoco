@@ -9,6 +9,7 @@ import io.github.ardoco.core.neo4jschema.entities.tracelink.TraceableNode;
 @Node("ArchitectureItem")
 public abstract class ArchitectureItemNode extends TraceableNode {
 
+    @SuppressWarnings("NullAway.Init")
     protected String name;
 
     protected ArchitectureItemNode(String name, String ardocoId) {

@@ -26,6 +26,8 @@ public class Neo4jSentence implements Sentence {
     public Neo4jSentence(int sentenceNumber, String text) {
         this.sentenceNumber = sentenceNumber;
         this.text = text;
+        this.words = List.of();
+        this.phrases = List.of();
     }
 
     @Override

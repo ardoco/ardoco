@@ -10,6 +10,7 @@ public class ModelInconsistencyNode extends InconsistencyNode {
 
     private static final String INCONSISTENCY_TYPE_NAME = "ModelEntityAbsentFromText";
 
+    @SuppressWarnings("NullAway.Init")
     private String modelArdocoId;
 
     public ModelInconsistencyNode(String modelArdocoId, String reason) {

@@ -24,7 +24,7 @@ public class ProjectPersistenceService {
 
     @Transactional
     public void saveProjectMetadata(String projectName, String inputText) {
-        ProjectNode node = repository.findByProjectName(projectName).orElseGet(() -> new ProjectNode(projectName));
+        ProjectNode node = repository.findByProjectName(projectName).orElseGet(() -> new ProjectNode(projectName, inputText));
         node.setInputText(inputText);
         repository.save(node);
         logger.debug("Saved Project metadata for {}", projectName);

@@ -4,6 +4,7 @@ package io.github.ardoco.core.neo4jschema.entities.documentation;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.neo4j.core.schema.GeneratedValue;
 import org.springframework.data.neo4j.core.schema.Id;
 import org.springframework.data.neo4j.core.schema.Node;
@@ -15,11 +16,12 @@ public class TextNode {
 
     @Id
     @GeneratedValue(generatorClass = UUIDStringGenerator.class)
-    private String id;
+    private @Nullable String id;
 
     @Relationship(type = "HAS_SENTENCE", direction = Relationship.Direction.OUTGOING)
     private List<SentenceNode> sentences = new ArrayList<>();
 
+    @SuppressWarnings("NullAway.Init")
     private String ardocoId;
 
     public TextNode(String ardocoId) {
@@ -33,7 +35,7 @@ public class TextNode {
         this.sentences.add(sentence);
     }
 
-    public String getId() {
+    public @Nullable String getId() {
         return id;
     }
 

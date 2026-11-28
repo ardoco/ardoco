@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
 
 import org.eclipse.collections.api.map.sorted.ImmutableSortedMap;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.Banner;
@@ -39,8 +40,16 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
 
     private static final ReentrantLock LOCK = new ReentrantLock();
 
-    private static ConfigurableApplicationContext context;
-    private static ImmutableSortedMap<String, String> activeProperties;
+    private static @Nullable ActiveContext active;
+
+    /**
+     * The running Spring context together with the connection properties it was started for.
+     *
+     * @param context    the running context
+     * @param properties the connection properties of the context
+     */
+    private record ActiveContext(ConfigurableApplicationContext context, ImmutableSortedMap<String, String> properties) {
+    }
 
     static {
         Runtime.getRuntime().addShutdownHook(new Thread(Neo4jPersistenceHandlerProvider::closeContext, "neo4j-persistence-context-shutdown"));
@@ -59,8 +68,9 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
     }
 
     private static ConfigurableApplicationContext getOrStartContext(ImmutableSortedMap<String, String> properties) {
-        if (context != null && context.isActive() && properties.equals(activeProperties)) {
-            return context;
+        ActiveContext current = active;
+        if (current != null && current.context().isActive() && properties.equals(current.properties())) {
+            return current.context();
         }
         closeContext();
 
@@ -88,8 +98,7 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
                         .getPropertySources()
                         .addFirst(new MapPropertySource("persistenceBridgeConnectionProperties", connectionProperties)))
                 .run();
-        context = started;
-        activeProperties = properties;
+        active = new ActiveContext(started, properties);
         return started;
     }
 
@@ -103,27 +112,27 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
 
     private void verifyConnectivity(ConfigurableApplicationContext ctx, ImmutableSortedMap<String, String> properties) {
         Neo4jClient client = ctx.getBean(Neo4jClient.class);
-        RuntimeException lastFailure = null;
-        for (int attempt = 1; attempt <= VERIFY_CONNECTIVITY_ATTEMPTS; attempt++) {
+        for (int attempt = 1; attempt < VERIFY_CONNECTIVITY_ATTEMPTS; attempt++) {
             try {
                 client.query("RETURN 1").run();
                 return;
             } catch (RuntimeException ex) {
-                lastFailure = ex;
                 // A freshly started database (e.g. a Testcontainers instance right after its wait strategy passes)
                 // can briefly reject the very first connection while its auth subsystem finishes initializing. A
                 // couple of short retries absorb that without weakening fail-fast: a truly dead database still
                 // aborts within about a second.
-                if (attempt < VERIFY_CONNECTIVITY_ATTEMPTS) {
-                    sleepBriefly();
-                }
+                sleepBriefly();
             }
         }
-        // Neo4jInitializer swallows its own index-creation failures; without this explicit check, a dead database
-        // would otherwise look like a successfully bootstrapped handler.
-        closeContext();
-        throw new IllegalStateException("Could not connect to Neo4j at " + properties.get(PROPERTY_URI) + " as " + properties.get(
-                PROPERTY_USERNAME) + ": " + lastFailure.getMessage(), lastFailure);
+        try {
+            client.query("RETURN 1").run();
+        } catch (RuntimeException lastFailure) {
+            // Neo4jInitializer swallows its own index-creation failures; without this explicit check, a dead database
+            // would otherwise look like a successfully bootstrapped handler.
+            closeContext();
+            throw new IllegalStateException("Could not connect to Neo4j at " + properties.get(PROPERTY_URI) + " as " + properties.get(
+                    PROPERTY_USERNAME) + ": " + lastFailure.getMessage(), lastFailure);
+        }
     }
 
     private static void sleepBriefly() {
@@ -137,14 +146,14 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
     private static void closeContext() {
         LOCK.lock();
         try {
-            if (context != null) {
+            ActiveContext current = active;
+            if (current != null) {
                 try {
-                    context.close();
+                    current.context().close();
                 } catch (RuntimeException ex) {
                     LOGGER.warn("Failed to close the previous Neo4j persistence context cleanly: {}", ex.toString());
                 }
-                context = null;
-                activeProperties = null;
+                active = null;
             }
         } finally {
             LOCK.unlock();

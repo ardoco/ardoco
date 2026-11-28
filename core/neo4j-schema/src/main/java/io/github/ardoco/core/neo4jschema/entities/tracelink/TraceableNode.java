@@ -15,6 +15,7 @@ import io.github.ardoco.core.neo4jschema.entities.inconsistencies.InconsistencyN
 public abstract class TraceableNode {
 
     @Id
+    @SuppressWarnings("NullAway.Init")
     protected String ardocoId;
 
     @Relationship(type = "TRACES_TO", direction = Relationship.Direction.OUTGOING)

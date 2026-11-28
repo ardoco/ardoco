@@ -3,6 +3,7 @@ package io.github.ardoco.core.neo4jschema.entities.inconsistencies;
 
 import java.util.Objects;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.neo4j.core.schema.GeneratedValue;
 import org.springframework.data.neo4j.core.schema.Id;
 import org.springframework.data.neo4j.core.schema.Node;
@@ -16,36 +17,36 @@ public abstract class InconsistencyNode {
 
     @Id
     @GeneratedValue(generatorClass = UUIDStringGenerator.class)
-    private String id;
+    private @Nullable String id;
 
+    @SuppressWarnings("NullAway.Init")
     protected String reason;
 
+    @SuppressWarnings("NullAway.Init")
     protected String type;
 
     @Relationship(type = "HAS_INCONSISTENCY", direction = Relationship.Direction.INCOMING)
-    protected TraceableNode traceableNode;
+    protected @Nullable TraceableNode traceableNode;
 
     protected InconsistencyNode(String reason, String type) {
         this.reason = reason;
         this.type = type;
-        traceableNode = null;
     }
 
     protected InconsistencyNode() {
-        traceableNode = null;
     }
 
     public abstract <T> T accept(InconsistencyNodeVisitor<T> visitor);
 
-    public void setTraceableNode(TraceableNode traceableNode) {
+    public void setTraceableNode(@Nullable TraceableNode traceableNode) {
         this.traceableNode = traceableNode;
     }
 
-    public TraceableNode getTraceableNode() {
+    public @Nullable TraceableNode getTraceableNode() {
         return traceableNode;
     }
 
-    public String getId() {
+    public @Nullable String getId() {
         return id;
     }
 

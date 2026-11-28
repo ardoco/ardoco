@@ -19,9 +19,12 @@ import io.github.ardoco.core.neo4jschema.entities.documentation.WordNode;
 public class NounMappingNode {
 
     @Id
+    @SuppressWarnings("NullAway.Init")
     private String ardocoId;
 
+    @SuppressWarnings("NullAway.Init")
     private String reference;
+    @SuppressWarnings("NullAway.Init")
     private String kind;
     private double probability;
     private boolean isCompound;

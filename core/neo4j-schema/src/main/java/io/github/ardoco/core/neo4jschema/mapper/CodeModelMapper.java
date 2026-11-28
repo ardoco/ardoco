@@ -42,7 +42,7 @@ public class CodeModelMapper {
         // latter are stored verbatim (not derived) because the domain keeps them independent of the content lists (see CodeItemNode#getParentModuleId()).
         for (Map.Entry<String, CodeItem> entry : allItems.entrySet()) {
             CodeItem item = entry.getValue();
-            CodeItemNode itemNode = cache.get(entry.getKey());
+            CodeItemNode itemNode = Objects.requireNonNull(cache.get(entry.getKey()), () -> "No node was created for code item " + entry.getKey());
             for (CodeItem child : item.getContent()) {
                 CodeItemNode childNode = cache.get(child.getId());
                 if (childNode != null) {
@@ -74,7 +74,6 @@ public class CodeModelMapper {
                 if (parentDatatype != null) {
                     datatypeNode.setParentDatatypeId(parentDatatype.getId());
                 }
-                // Persist the raw datatype-reference id lists verbatim (order and null-vs-empty preserved) for a lossless round trip.
                 datatypeNode.setExtendedDataTypesIds(datatype.getExtendedDataTypesIds());
                 datatypeNode.setImplementedDataTypesIds(datatype.getImplementedDataTypesIds());
                 datatypeNode.setDatatypeReferencesIds(datatype.getDatatypeReferencesIds());
@@ -86,7 +85,7 @@ public class CodeModelMapper {
         for (String id : modelContentIds) {
             CodeItem item = itemRepo.getCodeItem(id);
             if (item != null && isRootInModel(item, modelContentIds)) {
-                modelNode.addContent(cache.get(id));
+                modelNode.addContent(Objects.requireNonNull(cache.get(id), () -> "No node was created for root code item " + id));
             }
         }
 
@@ -160,11 +159,9 @@ public class CodeModelMapper {
             if (currentItem == null)
                 continue;
 
-            // Containment (content lists), restored from the verbatim contentIds property. Prefer setting the raw id list directly so null-vs-empty and dangling
-            // ids are preserved exactly (addContent would both initialize empty lists and drop null contentIds).
             List<String> contentIds = itemNode.getContentIds();
             if (currentItem instanceof CodeModule module) {
-                module.setRawContentIds(copyOrNull(contentIds));
+                module.setRawContentIds(contentIds == null ? new ArrayList<>() : new ArrayList<>(contentIds));
             } else if (currentItem instanceof ClassUnit classUnit) {
                 // ClassUnit never uses a null content list in the domain (Jackson + constructors always initialize it to []).
                 classUnit.setRawContentIds(contentIds == null ? new ArrayList<>() : new ArrayList<>(contentIds));
@@ -191,11 +188,9 @@ public class CodeModelMapper {
                     if (parentDatatype instanceof Datatype parentDt)
                         dtItem.setParentDatatype(parentDt);
                 }
-                // Restore the raw datatype-reference id lists verbatim (see toNode). Copy the lists but preserve a null list as null, because the domain treats a
-                // null list as distinct from an empty one in equals().
-                dtItem.setExtendedDataTypesIds(copyOrNull(dtNode.getExtendedDataTypesIds()));
-                dtItem.setImplementedDataTypesIds(copyOrNull(dtNode.getImplementedDataTypesIds()));
-                dtItem.setDatatypeReferencesIds(copyOrNull(dtNode.getDatatypeReferencesIds()));
+                dtItem.setExtendedDataTypesIds(new ArrayList<>(dtNode.getExtendedDataTypesIds()));
+                dtItem.setImplementedDataTypesIds(new ArrayList<>(dtNode.getImplementedDataTypesIds()));
+                dtItem.setDatatypeReferencesIds(new ArrayList<>(dtNode.getDatatypeReferencesIds()));
             }
         }
 
@@ -211,11 +206,15 @@ public class CodeModelMapper {
                     ProgrammingLanguage.valueOf(c.getLanguage()));
             case ClassUnitNode c -> new ClassUnit(id, repo, c.getName(), new TreeSet<>());
             case InterfaceUnitNode i -> new InterfaceUnit(id, repo, i.getName(), new TreeSet<>());
-            case CodeAssemblyNode a -> new CodeAssembly(id, repo, a.getName(), new TreeSet<>(), a.getLanguage());
+            case CodeAssemblyNode a -> new CodeAssembly(id, repo, a.getName(), new TreeSet<>(), Objects.requireNonNull(a.getLanguage(),
+                    () -> "CodeAssembly " + id + " has no language; a code assembly can only be restored with its language"));
             case ControlElementNode c -> new ControlElement(id, repo, c.getName());
             default -> throw new IllegalArgumentException("Unknown node type: " + node.getClass().getSimpleName());
         };
-        item.setComment(node.getComment());
+        String comment = node.getComment();
+        if (comment != null) {
+            item.setComment(comment);
+        }
         return item;
     }
 
@@ -236,18 +235,20 @@ public class CodeModelMapper {
     }
 
     private void linkTypeReferencesToNode(Datatype dt, DatatypeNode node, Map<String, CodeItemNode> cache) {
-        dt.getExtendedTypes().forEach(t -> node.addExtendedType((DatatypeNode) cache.get(t.getId())));
-        dt.getImplementedTypes().forEach(t -> node.addImplementedType((DatatypeNode) cache.get(t.getId())));
-        dt.getDatatypeReferences().forEach(t -> node.addReferencedDatatype((DatatypeNode) cache.get(t.getId())));
+        dt.getExtendedTypes().forEach(t -> node.addExtendedType(datatypeNodeOf(t, cache)));
+        dt.getImplementedTypes().forEach(t -> node.addImplementedType(datatypeNodeOf(t, cache)));
+        dt.getDatatypeReferences().forEach(t -> node.addReferencedDatatype(datatypeNodeOf(t, cache)));
     }
 
-    private static List<String> copyOrNull(List<String> ids) {
-        return ids == null ? null : new ArrayList<>(ids);
+    private static DatatypeNode datatypeNodeOf(Datatype datatype, Map<String, CodeItemNode> cache) {
+        return (DatatypeNode) Objects.requireNonNull(cache.get(datatype.getId()), () -> "No node was created for referenced datatype " + datatype.getId());
     }
 
     private boolean isRootInModel(CodeItem item, Set<String> modelContent) {
-        if (item instanceof CodeModule cm)
-            return !cm.hasParent() || !modelContent.contains(cm.getParent().getId());
+        if (item instanceof CodeModule cm) {
+            CodeModule parent = cm.getParent();
+            return parent == null || !modelContent.contains(parent.getId());
+        }
         if (item instanceof Datatype dt) {
             return (dt.getCompilationUnit() == null || !modelContent.contains(dt.getCompilationUnit().getId())) && (dt
                     .getParentDatatype() == null || !modelContent.contains(dt.getParentDatatype().getId()));

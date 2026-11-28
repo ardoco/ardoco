@@ -6,6 +6,7 @@ import java.util.Objects;
 import org.eclipse.collections.api.list.ImmutableList;
 import org.eclipse.collections.api.multimap.list.MutableListMultimap;
 import org.eclipse.collections.impl.factory.Multimaps;
+import org.jspecify.annotations.Nullable;
 
 import edu.kit.kastel.mcse.ardoco.core.api.text.DependencyTag;
 import edu.kit.kastel.mcse.ardoco.core.api.text.POSTag;
@@ -25,9 +26,9 @@ public class Neo4jWord implements Word {
     private final Neo4jSentence parentSentence;
     private final MutableListMultimap<DependencyTag, Word> outgoingDependencies = Multimaps.mutable.list.empty();
     private final MutableListMultimap<DependencyTag, Word> incomingDependencies = Multimaps.mutable.list.empty();
-    private Neo4jWord nextWord;
-    private Neo4jWord preWord;
-    private Phrase phrase;
+    private @Nullable Neo4jWord nextWord;
+    private @Nullable Neo4jWord preWord;
+    private @Nullable Phrase phrase;
 
     public Neo4jWord(int position, String text, String lemma, String posTagStr, Neo4jSentence parentSentence) {
         this.position = position;
@@ -76,32 +77,35 @@ public class Neo4jWord implements Word {
     }
 
     @Override
-    public Word getPreWord() {
+    public @Nullable Word getPreWord() {
         return preWord;
     }
 
-    public void setPreWord(Neo4jWord preWord) {
+    public void setPreWord(@Nullable Neo4jWord preWord) {
         this.preWord = preWord;
     }
 
     @Override
-    public Word getNextWord() {
+    public @Nullable Word getNextWord() {
         return nextWord;
     }
 
-    public void setNextWord(Neo4jWord nextWord) {
+    public void setNextWord(@Nullable Neo4jWord nextWord) {
         this.nextWord = nextWord;
     }
 
     @Override
     public Phrase getPhrase() {
-        if (this.phrase == null) {
-            this.phrase = findDeepestPhrase(parentSentence.getPhrases(), this);
+        Phrase current = this.phrase;
+        if (current == null) {
+            current = Objects.requireNonNull(findDeepestPhrase(parentSentence.getPhrases(), this),
+                    () -> "No phrase of sentence " + getSentenceNumber() + " contains the word at position " + position);
+            this.phrase = current;
         }
-        return this.phrase;
+        return current;
     }
 
-    private Phrase findDeepestPhrase(ImmutableList<Phrase> phrases, Word word) {
+    private @Nullable Phrase findDeepestPhrase(ImmutableList<Phrase> phrases, Word word) {
         for (Phrase p : phrases) {
             if (p.getContainedWords().contains(word)) {
                 Phrase deeper = findDeepestPhrase(p.getSubphrases(), word);

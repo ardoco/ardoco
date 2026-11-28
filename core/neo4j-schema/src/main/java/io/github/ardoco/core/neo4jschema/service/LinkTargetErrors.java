@@ -9,13 +9,22 @@ import java.util.TreeMap;
 
 import org.slf4j.Logger;
 
+import io.github.ardoco.core.neo4jschema.CypherRows;
+
 final class LinkTargetErrors {
 
     private static final int MAX_EXAMPLES = 5;
 
     private final String kind;
-    private final SortedMap<String, long[]> countsByRelation = new TreeMap<>();
-    private final SortedMap<String, List<String>> examplesByRelation = new TreeMap<>();
+    private final SortedMap<String, RelationStats> statsByRelation = new TreeMap<>();
+
+    /**
+     * Missing and ambiguous counts of one relation and the first examples.
+     */
+    private static final class RelationStats {
+        private final long[] counts = new long[2];
+        private final List<String> examples = new ArrayList<>();
+    }
 
     LinkTargetErrors(String kind) {
         this.kind = kind;
@@ -39,14 +48,16 @@ final class LinkTargetErrors {
     }
 
     void recordEdges(String relation, List<Map<String, Object>> unresolvedRows) {
+        String context = "unresolved " + relation + " edge";
         for (Map<String, Object> row : unresolvedRows) {
-            recordEdge(relation, row.get("sourceId"), row.get("targetId"), ((Number) row.get("sourceMatches")).longValue(), ((Number) row.get("targetMatches"))
-                    .longValue());
+            recordEdge(relation, CypherRows.required(row, "sourceId", Object.class, context), CypherRows.required(row, "targetId", Object.class, context),
+                    CypherRows.required(row, "sourceMatches", Number.class, context).longValue(), CypherRows.required(row, "targetMatches", Number.class,
+                            context).longValue());
         }
     }
 
     boolean hasErrors() {
-        return !countsByRelation.isEmpty();
+        return !statsByRelation.isEmpty();
     }
 
     void throwIfAny(Logger logger) {
@@ -59,10 +70,10 @@ final class LinkTargetErrors {
     }
 
     private void add(String relation, int slot, long count, String example) {
-        countsByRelation.computeIfAbsent(relation, ignored -> new long[2])[slot] += count;
-        List<String> examples = examplesByRelation.computeIfAbsent(relation, ignored -> new ArrayList<>());
-        if (examples.size() < MAX_EXAMPLES) {
-            examples.add(example);
+        RelationStats stats = statsByRelation.computeIfAbsent(relation, ignored -> new RelationStats());
+        stats.counts[slot] += count;
+        if (stats.examples.size() < MAX_EXAMPLES) {
+            stats.examples.add(example);
         }
     }
 
@@ -70,12 +81,12 @@ final class LinkTargetErrors {
         long total = 0;
         List<String> perRelation = new ArrayList<>();
         List<String> examples = new ArrayList<>();
-        for (var entry : countsByRelation.entrySet()) {
-            long missingCount = entry.getValue()[0];
-            long ambiguousCount = entry.getValue()[1];
+        for (var entry : statsByRelation.entrySet()) {
+            long missingCount = entry.getValue().counts[0];
+            long ambiguousCount = entry.getValue().counts[1];
             total += missingCount + ambiguousCount;
             perRelation.add(entry.getKey() + ": " + missingCount + " missing, " + ambiguousCount + " ambiguous");
-            for (String example : examplesByRelation.get(entry.getKey())) {
+            for (String example : entry.getValue().examples) {
                 examples.add(entry.getKey() + ": " + example);
             }
         }

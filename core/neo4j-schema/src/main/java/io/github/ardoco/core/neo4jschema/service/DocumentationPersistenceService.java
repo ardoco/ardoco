@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import edu.kit.kastel.mcse.ardoco.core.api.text.DependencyTag;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Text;
+import io.github.ardoco.core.neo4jschema.CypherRows;
 import io.github.ardoco.core.neo4jschema.adapter.Neo4jSentence;
 import io.github.ardoco.core.neo4jschema.adapter.Neo4jText;
 import io.github.ardoco.core.neo4jschema.adapter.Neo4jWord;
@@ -125,7 +126,7 @@ public class DocumentationPersistenceService {
                 hasMore = false;
             } else {
                 for (Map<String, Object> row : rows) {
-                    Map<String, Object> data = (Map<String, Object>) row.get("sentenceData");
+                    Map<String, Object> data = CypherRows.required(row, "sentenceData", Map.class, "sentence page of text " + identifier);
                     SentenceNode sNode = documentationMapper.convertMapToSentenceNode(data);
                     allDomainSentences.add(documentationMapper.mapSentenceToDomain(sNode, globalWordMap));
                 }
@@ -135,9 +136,10 @@ public class DocumentationPersistenceService {
 
         // Fetch dependencies between words
         neo4jClient.query(DEPENDENCY_QUERY).bind(identifier).to("id").fetch().all().forEach(row -> {
-            Integer sPos = ((Long) row.get("sourcePos")).intValue();
-            Integer tPos = ((Long) row.get("targetPos")).intValue();
-            String type = (String) row.get("type");
+            String dependencyContext = "dependency of text " + identifier;
+            Integer sPos = CypherRows.required(row, "sourcePos", Long.class, dependencyContext).intValue();
+            Integer tPos = CypherRows.required(row, "targetPos", Long.class, dependencyContext).intValue();
+            String type = CypherRows.required(row, "type", String.class, dependencyContext);
 
             Neo4jWord sourceWord = globalWordMap.get(sPos);
             Neo4jWord targetWord = globalWordMap.get(tPos);

@@ -15,10 +15,14 @@ import org.springframework.data.neo4j.core.schema.Relationship;
 public class NamedArchitectureEntityNode {
 
     @Id
+    @SuppressWarnings("NullAway.Init")
     private String ardocoId;
 
+    @SuppressWarnings("NullAway.Init")
     private String name;
+    @SuppressWarnings("NullAway.Init")
     private String metamodel;
+    @SuppressWarnings("NullAway.Init")
     private String entityType;
     private boolean unlinked;
     private List<String> alternativeNames = new ArrayList<>();

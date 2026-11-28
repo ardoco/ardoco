@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.neo4j.core.schema.GeneratedValue;
 import org.springframework.data.neo4j.core.schema.Id;
 import org.springframework.data.neo4j.core.schema.Node;
@@ -17,9 +18,11 @@ public class CodeModelNode {
 
     @Id
     @GeneratedValue(generatorClass = UUIDStringGenerator.class)
-    private String id;
+    private @Nullable String id;
 
+    @SuppressWarnings("NullAway.Init")
     private String modelId;
+    @SuppressWarnings("NullAway.Init")
     private String metamodel; //(e.g., "CODE_WITH_COMPILATION_UNITS")
 
     @Relationship(type = "CONTAINS_CODE_ROOT", direction = Relationship.Direction.OUTGOING)

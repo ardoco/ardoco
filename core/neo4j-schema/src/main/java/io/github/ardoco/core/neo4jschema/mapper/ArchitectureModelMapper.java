@@ -151,7 +151,7 @@ public class ArchitectureModelMapper {
             return compCache.get(domainComp.getId());
         }
 
-        ArchitectureComponentNode node = new ArchitectureComponentNode(domainComp.getName(), domainComp.getType().orElse(null), domainComp.getId());
+        ArchitectureComponentNode node = new ArchitectureComponentNode(domainComp.getName(), domainComp.getType().orElseThrow(), domainComp.getId());
         compCache.put(domainComp.getId(), node);
 
         // recursively map Subcomponents

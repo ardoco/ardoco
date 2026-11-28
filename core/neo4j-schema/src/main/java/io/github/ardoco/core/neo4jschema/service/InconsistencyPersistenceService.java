@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +22,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.stage.inconsistency.ModelInconsistenc
 import edu.kit.kastel.mcse.ardoco.core.api.stage.inconsistency.TextInconsistency;
 import edu.kit.kastel.mcse.ardoco.id.types.ModelEntityAbsentFromTextInconsistency;
 import edu.kit.kastel.mcse.ardoco.id.types.TextEntityAbsentFromModelInconsistency;
+import io.github.ardoco.core.neo4jschema.CypherRows;
 import io.github.ardoco.core.neo4jschema.adapter.Neo4jTextInconsistency;
 import io.github.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureItemNode;
 import io.github.ardoco.core.neo4jschema.entities.codemodel.CodeItemNode;
@@ -34,10 +36,13 @@ import io.github.ardoco.core.neo4jschema.mapper.CodeModelMapper;
 import io.github.ardoco.core.neo4jschema.repository.inconsistencies.InconsistencyNodeRepository;
 
 @Service
-public class InconsistencyPersistenceService implements InconsistencyNodeVisitor<Inconsistency> {
+public class InconsistencyPersistenceService implements InconsistencyNodeVisitor<Optional<Inconsistency>> {
 
     private static final Logger logger = LoggerFactory.getLogger(InconsistencyPersistenceService.class);
     private static final String REASON = "reason";
+    private static final String MATCHES = "matches";
+    private static final String TEXT_CONTEXT = "unresolved text inconsistency";
+    private static final String MODEL_CONTEXT = "unresolved model inconsistency";
 
     private static final int WRITE_CHUNK_SIZE = 2000;
 
@@ -130,14 +135,14 @@ public class InconsistencyPersistenceService implements InconsistencyNodeVisitor
                     .to("rows")
                     .fetch()
                     .all()) {
-                errors.recordEdge("HAS_INCONSISTENCY (Sentence)", "sentence " + unresolved.get("sentenceNumber"), unresolved.get(REASON), ((Number) unresolved
-                        .get("matches")).longValue(), 1);
+                errors.recordEdge("HAS_INCONSISTENCY (Sentence)", "sentence " + unresolved.get("sentenceNumber"), CypherRows.required(unresolved, REASON,
+                        String.class, TEXT_CONTEXT), CypherRows.required(unresolved, MATCHES, Number.class, TEXT_CONTEXT).longValue(), 1);
             }
         }
         for (List<Map<String, Object>> chunk : chunk(new ArrayList<>(modelRows.values()))) {
             for (Map<String, Object> unresolved : neo4jClient.query(MODEL_INCONSISTENCY_QUERY).bind(chunk).to("rows").fetch().all()) {
-                errors.recordEdge("HAS_INCONSISTENCY (model item)", unresolved.get("uid"), unresolved.get(REASON), ((Number) unresolved.get("matches"))
-                        .longValue(), 1);
+                errors.recordEdge("HAS_INCONSISTENCY (model item)", CypherRows.required(unresolved, "uid", String.class, MODEL_CONTEXT), CypherRows.required(
+                        unresolved, REASON, String.class, MODEL_CONTEXT), CypherRows.required(unresolved, MATCHES, Number.class, MODEL_CONTEXT).longValue(), 1);
             }
         }
         errors.throwIfAny(logger);
@@ -162,8 +167,7 @@ public class InconsistencyPersistenceService implements InconsistencyNodeVisitor
     public Collection<? extends Inconsistency> getInconsistencies() {
         return inconsistencyRepository.findAllWithRelationships()
                 .stream()
-                .map(node -> node.accept(this)) // Use Visitor pattern to map each database node
-                .filter(java.util.Objects::nonNull) // orphaned nodes are skipped (see visit(ModelInconsistencyNode))
+                .flatMap(node -> node.accept(this).stream()) // Use Visitor pattern to map each database node
                 .toList();
     }
 
@@ -228,24 +232,24 @@ public class InconsistencyPersistenceService implements InconsistencyNodeVisitor
     }
 
     @Override
-    public Inconsistency visit(ModelInconsistencyNode node) {
+    public Optional<Inconsistency> visit(ModelInconsistencyNode node) {
         TraceableNode modelNode = node.getTraceableNode();
         if (modelNode == null) {
             // Can only come from data written before model deletes removed attached inconsistencies; skip instead of failing the whole load.
             logger.warn("Skipping orphaned model inconsistency {} (its model element no longer exists)", node.getId());
-            return null;
+            return Optional.empty();
         }
 
         ModelEntity modelEntity = (modelNode.getModelType() == ArchitectureType.ARCHITECTURE) ?
                 archMapper.mapItem((ArchitectureItemNode) modelNode) :
                 codeMapper.toDomain((CodeItemNode) modelNode);
 
-        return new ModelEntityAbsentFromTextInconsistency(modelEntity);
+        return Optional.of(new ModelEntityAbsentFromTextInconsistency(modelEntity));
     }
 
     @Override
-    public Inconsistency visit(TextInconsistencyNode node) {
-        return new Neo4jTextInconsistency(node.getName(), node.getSentenceNumber(), node.getConfidence());
+    public Optional<Inconsistency> visit(TextInconsistencyNode node) {
+        return Optional.of(new Neo4jTextInconsistency(node.getName(), node.getSentenceNumber(), node.getConfidence()));
     }
 
 }

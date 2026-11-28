@@ -3,6 +3,7 @@ package io.github.ardoco.core.neo4jschema.service;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.TreeMap;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.neo4j.core.Neo4jClient;
@@ -36,6 +38,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.text.Sentence;
 import edu.kit.kastel.mcse.ardoco.core.api.text.SentenceEntity;
 import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TraceLink;
 import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TransitiveTraceLink;
+import io.github.ardoco.core.neo4jschema.CypherRows;
 import io.github.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureItemNode;
 import io.github.ardoco.core.neo4jschema.entities.codemodel.CodeItemNode;
 import io.github.ardoco.core.neo4jschema.entities.documentation.SentenceNode;
@@ -119,6 +122,7 @@ public class TraceLinkPersistenceService {
     private static final String NER_OCCURRENCE_LABELS = "NamedArchitectureEntityOccurrence:Traceable";
     private static final String TRACEABLE_LABELS = "Traceable";
     private static final String TARGET_ID = "targetId";
+    private static final String UNRESOLVED_CONTEXT = "unresolved trace link row";
 
     private final TraceLinkRepository traceLinkRepo;
 
@@ -267,13 +271,14 @@ public class TraceLinkPersistenceService {
             queries++;
             for (Map<String, Object> result : unresolved) {
                 errors.recordUnresolvedEndpoint(String.valueOf(result.get("type")), String.valueOf(result.get("sourceId")), String.valueOf(result.get(
-                        TARGET_ID)), ((Number) result.get("sourceMatches")).longValue(), ((Number) result.get("targetMatches")).longValue());
+                        TARGET_ID)), CypherRows.required(result, "sourceMatches", Number.class, UNRESOLVED_CONTEXT).longValue(), CypherRows.required(result,
+                                "targetMatches", Number.class, UNRESOLVED_CONTEXT).longValue());
             }
         }
         return queries;
     }
 
-    private TraceLinkType determineType(TraceLink<?, ?> link) {
+    private @Nullable TraceLinkType determineType(TraceLink<?, ?> link) {
         if (link instanceof ArchitectureCodeTraceLink)
             return TraceLinkType.ARCHITECTURE_CODE;
         if (link instanceof SentenceModelTraceLink smtl) {
@@ -544,7 +549,8 @@ public class TraceLinkPersistenceService {
     @Transactional(readOnly = true)
     public List<RecommendationModelTraceLink> loadAllRecommendationArchitectureTraceLinks(SortedMap<String, RecommendedInstance> recommendedInstancesById,
             SortedMap<String, ArchitectureItem> architectureItemsById) {
-        return loadRecommendationModelLinks(recommendedInstancesById, architectureItemsById, null, TraceLinkType.RECOMMENDATION_ARCHITECTURE);
+        return loadRecommendationModelLinks(recommendedInstancesById, architectureItemsById, Collections.emptySortedMap(),
+                TraceLinkType.RECOMMENDATION_ARCHITECTURE);
     }
 
     /**
@@ -553,7 +559,7 @@ public class TraceLinkPersistenceService {
     @Transactional(readOnly = true)
     public List<RecommendationModelTraceLink> loadAllRecommendationCodeTraceLinks(SortedMap<String, RecommendedInstance> recommendedInstancesById,
             SortedMap<String, CodeItem> codeItemsById) {
-        return loadRecommendationModelLinks(recommendedInstancesById, null, codeItemsById, TraceLinkType.RECOMMENDATION_CODE);
+        return loadRecommendationModelLinks(recommendedInstancesById, Collections.emptySortedMap(), codeItemsById, TraceLinkType.RECOMMENDATION_CODE);
     }
 
     private List<RecommendationModelTraceLink> loadRecommendationModelLinks(SortedMap<String, RecommendedInstance> recommendedInstancesById,
@@ -563,11 +569,8 @@ public class TraceLinkPersistenceService {
             String riId = String.valueOf(row.get("riId"));
             String targetId = String.valueOf(row.get(TARGET_ID));
             RecommendedInstance ri = recommendedInstancesById.get(riId);
-            ModelEntity target = null;
-            if (architectureItemsById != null) {
-                target = architectureItemsById.get(targetId);
-            }
-            if (target == null && codeItemsById != null) {
+            ModelEntity target = architectureItemsById.get(targetId);
+            if (target == null) {
                 target = codeItemsById.get(targetId);
             }
             if (ri == null || target == null) {

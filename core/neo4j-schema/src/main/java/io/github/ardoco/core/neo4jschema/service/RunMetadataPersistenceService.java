@@ -24,9 +24,7 @@ public class RunMetadataPersistenceService {
 
     @Transactional
     public void saveRunMetadataStart(String projectName, String startTimestamp, String configurationJson) {
-        RunMetadataNode node = new RunMetadataNode(projectName);
-        node.setStartTimestamp(startTimestamp);
-        node.setConfigurationJson(configurationJson);
+        RunMetadataNode node = new RunMetadataNode(projectName, startTimestamp, configurationJson);
         repository.save(node);
         logger.debug("Saved run metadata start for {}", projectName);
     }

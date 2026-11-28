@@ -11,15 +11,18 @@ import org.springframework.data.neo4j.core.schema.Node;
 public class ProjectNode {
 
     @Id
+    @SuppressWarnings("NullAway.Init")
     private String projectName;
 
+    @SuppressWarnings("NullAway.Init")
     private String inputText;
 
     public ProjectNode() {
     }
 
-    public ProjectNode(String projectName) {
+    public ProjectNode(String projectName, String inputText) {
         this.projectName = projectName;
+        this.inputText = inputText;
     }
 
     public String getProjectName() {

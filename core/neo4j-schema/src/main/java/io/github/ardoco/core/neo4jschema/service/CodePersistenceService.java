@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.SortedSet;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.neo4j.core.Neo4jClient;
@@ -21,6 +22,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.models.CodeModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodeFile;
 import edu.kit.kastel.mcse.ardoco.core.common.JsonHandling;
+import io.github.ardoco.core.neo4jschema.CypherRows;
 import io.github.ardoco.core.neo4jschema.entities.codemodel.ClassUnitNode;
 import io.github.ardoco.core.neo4jschema.entities.codemodel.CodeAssemblyNode;
 import io.github.ardoco.core.neo4jschema.entities.codemodel.CodeCompilationUnitNode;
@@ -123,10 +125,11 @@ public class CodePersistenceService {
                 """).bind(modelId).to(MODEL_ID).fetch().all();
 
         Map<String, CodeItemNode> nodeMap = new HashMap<>();
+        String itemContext = "code item of model " + modelId;
         for (Map<String, Object> row : itemRows) {
-            String id = (String) row.get("id");
-            @SuppressWarnings("unchecked") List<String> labels = (List<String>) row.get("labels");
-            @SuppressWarnings("unchecked") Map<String, Object> props = (Map<String, Object>) row.get(PROPS);
+            String id = CypherRows.required(row, "id", String.class, itemContext);
+            @SuppressWarnings("unchecked") List<String> labels = CypherRows.required(row, "labels", List.class, itemContext);
+            @SuppressWarnings("unchecked") Map<String, Object> props = CypherRows.required(row, PROPS, Map.class, itemContext);
             nodeMap.put(id, instantiateItemNode(id, labels, props));
         }
 
@@ -166,7 +169,7 @@ public class CodePersistenceService {
                 """).bind(modelId).to(MODEL_ID).fetch().all();
         List<CodeFile> codeFiles = new ArrayList<>();
         for (Map<String, Object> row : rows) {
-            @SuppressWarnings("unchecked") Map<String, Object> props = (Map<String, Object>) row.get(PROPS);
+            @SuppressWarnings("unchecked") Map<String, Object> props = CypherRows.required(row, PROPS, Map.class, "code file of model " + modelId);
             Map<String, Object> json = new LinkedHashMap<>();
             json.put("id", props.get(ARDOCO_ID));
             json.put("name", props.get("name"));
@@ -183,12 +186,14 @@ public class CodePersistenceService {
      * {@code ClassUnit} (which also carries the {@code Datatype} and {@code CodeItem} labels) is instantiated as a {@link ClassUnitNode}.
      */
     private CodeItemNode instantiateItemNode(String id, List<String> labels, Map<String, Object> props) {
-        String name = (String) props.get("name");
+        String context = "properties of code item " + id;
+        String name = CypherRows.required(props, "name", String.class, context);
         CodeItemNode node;
         if (labels.contains("CodePackage")) {
             node = new CodePackageNode(name, id);
         } else if (labels.contains("CodeCompilationUnit")) {
-            node = new CodeCompilationUnitNode(name, id, (String) props.get(EXTENSION), (String) props.get(LANGUAGE), toStringList(props.get(PATH_ELEMENTS)));
+            node = new CodeCompilationUnitNode(name, id, CypherRows.required(props, EXTENSION, String.class, context), CypherRows.required(props, LANGUAGE,
+                    String.class, context), toStringList(props.get(PATH_ELEMENTS)));
         } else if (labels.contains("CodeAssembly")) {
             node = new CodeAssemblyNode(name, id, (String) props.get(LANGUAGE));
         } else if (labels.contains("ClassUnit")) {
@@ -206,21 +211,18 @@ public class CodePersistenceService {
         // Restore the explicitly persisted parent id and verbatim content order (see CodeItemNode#getParentModuleId() / #getContentIds()).
         node.setComment((String) props.get("comment"));
         node.setParentModuleId((String) props.get("parentModuleId"));
-        // Preserve null (property absent) vs empty list: toStringList() would collapse a missing property into [], which then overwrites a null domain content list.
-        node.setContentIds(toStringListOrNull(props.get("contentIds")));
+        node.setContentIds(toStringList(props.get("contentIds")));
         if (node instanceof DatatypeNode datatypeNode) {
             datatypeNode.setCompilationUnitId((String) props.get(COMPILATION_UNIT_ID));
             datatypeNode.setParentDatatypeId((String) props.get("parentDatatypeId"));
-            // A property that was null/empty on save is absent here, so these come back null - which is exactly what the domain needs to distinguish a null id list
-            // from an empty one.
-            datatypeNode.setExtendedDataTypesIds(toStringListOrNull(props.get("extendedDataTypesIds")));
-            datatypeNode.setImplementedDataTypesIds(toStringListOrNull(props.get("implementedDataTypesIds")));
-            datatypeNode.setDatatypeReferencesIds(toStringListOrNull(props.get("datatypeReferencesIds")));
+            datatypeNode.setExtendedDataTypesIds(toStringList(props.get("extendedDataTypesIds")));
+            datatypeNode.setImplementedDataTypesIds(toStringList(props.get("implementedDataTypesIds")));
+            datatypeNode.setDatatypeReferencesIds(toStringList(props.get("datatypeReferencesIds")));
         }
         return node;
     }
 
-    private static List<String> toStringList(Object value) {
+    private static List<String> toStringList(@Nullable Object value) {
         List<String> result = new ArrayList<>();
         if (value == null) {
             return result;
@@ -246,15 +248,6 @@ public class CodePersistenceService {
         }
         result.add(value.toString());
         return result;
-    }
-
-    /**
-     * Like {@link #toStringList(Object)} but preserves {@code null}: a missing/{@code null} property comes back as {@code null} (not an empty list). This lets
-     * the
-     * domain distinguish a {@code null} datatype-reference list from an empty one, which it treats as unequal.
-     */
-    private static List<String> toStringListOrNull(Object value) {
-        return value == null ? null : toStringList(value);
     }
 
     /**
@@ -420,7 +413,7 @@ public class CodePersistenceService {
         putIfNotNull(props, "datatypeReferencesIds", node.getDatatypeReferencesIds());
     }
 
-    private static void putIfNotNull(Map<String, Object> map, String key, Object value) {
+    private static void putIfNotNull(Map<String, Object> map, String key, @Nullable Object value) {
         if (value != null) {
             map.put(key, value);
         }
@@ -488,7 +481,7 @@ public class CodePersistenceService {
         createTraceableToTraceableEdges("REFERENCES_DATATYPE", referencesEdges, errors);
     }
 
-    private static void addEdges(List<Map<String, Object>> edges, String sourceId, List<String> targetIds) {
+    private static void addEdges(List<Map<String, Object>> edges, String sourceId, @Nullable List<String> targetIds) {
         if (targetIds == null) {
             return;
         }

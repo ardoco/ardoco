@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,7 +54,8 @@ public class TextStatePersistenceService {
         List<Integer> wordPositions = NounMappingMapper.positionsOf(mapping.getWords());
         List<Integer> referencePositions = NounMappingMapper.positionsOf(mapping.getReferenceWords());
         List<String> unresolvedPhrases = new ArrayList<>();
-        List<String> phraseIds = nounMappingMapper.resolvePhraseIds(List.of(mapping), unresolvedPhrases).get(ardocoId);
+        List<String> phraseIds = Objects.requireNonNull(nounMappingMapper.resolvePhraseIds(List.of(mapping), unresolvedPhrases).get(ardocoId),
+                () -> "No phrase id list for NounMapping " + ardocoId);
 
         Long missing = nounMappingRepository.saveWithLinks(ardocoId, nounMappingMapper.toProperties(mapping), wordPositions, referencePositions, phraseIds);
         LinkTargetErrors errors = new LinkTargetErrors("NounMapping");

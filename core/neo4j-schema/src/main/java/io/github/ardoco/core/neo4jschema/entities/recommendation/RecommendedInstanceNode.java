@@ -18,11 +18,15 @@ import io.github.ardoco.core.neo4jschema.entities.textextraction.NounMappingNode
 public class RecommendedInstanceNode {
 
     @Id
+    @SuppressWarnings("NullAway.Init")
     private String ardocoId;
 
+    @SuppressWarnings("NullAway.Init")
     private String name;
+    @SuppressWarnings("NullAway.Init")
     private String type;
     private double probability;
+    @SuppressWarnings("NullAway.Init")
     private String metamodel;
 
     @Relationship(type = "HAS_NAME_MAPPING", direction = Relationship.Direction.OUTGOING)

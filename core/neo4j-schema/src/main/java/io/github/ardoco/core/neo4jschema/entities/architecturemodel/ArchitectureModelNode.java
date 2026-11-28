@@ -4,6 +4,7 @@ package io.github.ardoco.core.neo4jschema.entities.architecturemodel;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.neo4j.core.schema.GeneratedValue;
 import org.springframework.data.neo4j.core.schema.Id;
 import org.springframework.data.neo4j.core.schema.Node;
@@ -15,10 +16,12 @@ public class ArchitectureModelNode {
 
     @Id
     @GeneratedValue(generatorClass = UUIDStringGenerator.class)
-    private String id;
+    private @Nullable String id;
 
+    @SuppressWarnings("NullAway.Init")
     private String modelId;
 
+    @SuppressWarnings("NullAway.Init")
     private String metamodel;
 
     @Relationship(type = "HAS_COMPONENT", direction = Relationship.Direction.OUTGOING)

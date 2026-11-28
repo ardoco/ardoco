@@ -4,6 +4,7 @@ package io.github.ardoco.core.neo4jschema.entities.documentation;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.neo4j.core.schema.Node;
 import org.springframework.data.neo4j.core.schema.Relationship;
 
@@ -14,10 +15,11 @@ import io.github.ardoco.core.neo4jschema.entities.tracelink.TraceableNode;
 public class SentenceNode extends TraceableNode {
 
     private int sentenceNumber;
+    @SuppressWarnings("NullAway.Init")
     private String text;
 
     @Relationship(type = "NEXT_SENTENCE", direction = Relationship.Direction.OUTGOING)
-    private SentenceNode nextSentence;
+    private @Nullable SentenceNode nextSentence;
 
     // Words contained in this sentence
     @Relationship(type = "CONTAINS_WORD", direction = Relationship.Direction.OUTGOING)
@@ -40,7 +42,7 @@ public class SentenceNode extends TraceableNode {
         return ArchitectureType.DOCUMENTATION;
     }
 
-    public void setNextSentence(SentenceNode nextSentence) {
+    public void setNextSentence(@Nullable SentenceNode nextSentence) {
         this.nextSentence = nextSentence;
     }
 
@@ -80,7 +82,7 @@ public class SentenceNode extends TraceableNode {
         return text;
     }
 
-    public SentenceNode getNextSentence() {
+    public @Nullable SentenceNode getNextSentence() {
         return nextSentence;
     }
 }
