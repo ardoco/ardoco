@@ -1,23 +1,33 @@
 ---
 type: "Reference"
 title: "LLM Integration"
-description: "Cross-system LLM usage shared by TLR and inconsistency detection: the LargeLanguageModel enum and model selection, CachedChatLanguageModel disk caching and deterministic seeding, the per-stage prompt resource layout, and the langchain4j AiServices validation agents restricted to read-only code tools."
-tags: [llm, langchain4j, caching, determinism, prompts, validation-agents, reproducibility]
+description: "Cross-system LLM usage shared by TLR and inconsistency detection: the LargeLanguageModel enum and model selection delegated to the external llm-access library, the LlmCache-managed chat and embedding caches, the per-stage prompt resources (in-repo NAER prompts and code-defined ExArch templates), and the langchain4j AiServices validation agents restricted to read-only code tools."
+tags: [llm, langchain4j, llm-access, caching, determinism, prompts, validation-agents, reproducibility]
 openwiki:
   roles: [domain, architecture]
   change_kinds: [public-api, configuration]
-  source_paths: [tlr/stages-tlr/model-provider/src/main/java, tlr/stages-tlr/artemis/src/main/java, tlr/stages-tlr/artemis/src/main/resources, core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/readonlytools, inconsistency-detection/stages-id/programming-language-inconsistency-detection/src/main/java, inconsistency-detection/stages-id/architectural-style-pattern-inconsistency-detection/src/main/java]
-  symbols: [LargeLanguageModel, CachedChatLanguageModel, LlmArchitecturePrompt, LlmArchitectureProviderInformant, ArtemisNerInformant, ArtemisNerStrategy, ProgrammingLanguageValidationLlmAgent, ArchitecturalStylePatternValidationLlmAgent, CodeDirectoryReadOnlyTools, CodeModelReadOnlyTools, ArchitecturalStylePatternStatementValidatorRegistry]
-  invariants: ["Models created via LargeLanguageModel.create() are wrapped in CachedChatLanguageModel keyed by the enum constant name; validation agents must use createUncached() because the cache cannot support tool calling", "SEED defaults to 422413373 and an unparsable SEED aborts the run", "Validation agents are restricted to read-only tools; MAX_VALIDATION_RETRIES is 5 only for the code-directory architectural-style-pattern informant and 3 elsewhere"]
+  source_paths: [tlr/stages-tlr/model-provider/src/main/java, tlr/stages-tlr/artemis/src/main/java, tlr/stages-tlr/artemis/src/main/resources, core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/readonlytools, core/naer/src/main/java, inconsistency-detection/stages-id/programming-language-inconsistency-detection/src/main/java, inconsistency-detection/stages-id/architectural-style-pattern-inconsistency-detection/src/main/java]
+  symbols: [LargeLanguageModel, LlmCache, CachingChatModel, LlmArchitecturePrompt, LlmArchitectureProviderInformant, ArtemisNerInformant, ArtemisNerStrategy, ProgrammingLanguageValidationLlmAgent, ArchitecturalStylePatternValidationLlmAgent, CodeDirectoryReadOnlyTools, CodeModelReadOnlyTools, ArchitecturalStylePatternStatementValidatorRegistry]
+  invariants: ["Models created via LargeLanguageModel.create() are wrapped in the llm-access CachingChatModel with a cache identified by the model's ChatCacheParameter; the four validation agents build with createUncached() (TODO #220 reconsiders this now that llm-access caches tool calls)", "SEED defaults to 422413373 and an unparsable SEED aborts the run", "Every TLR/ID runner calls LlmCache.ensureConfigured() in setUp; the cache manager is static state and must be reset() in tests", "Validation agents are restricted to read-only tools; MAX_VALIDATION_RETRIES is 5 only for the code-directory architectural-style-pattern informant and 3 elsewhere"]
   validation_commands: ["mvn -pl tlr clean verify", "mvn -pl inconsistency-detection clean verify"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-23T16:40:38.555Z
+    at: 2026-11-30T17:36:17.444Z
 sources:
   - id: openwiki-source-72aad5dc7092822341541825
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/readonlytools/CodeDirectoryReadOnlyTools.java
   - id: openwiki-source-5594c4f4a4aa3285141f28cc
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/readonlytools/CodeModelReadOnlyTools.java
+  - id: openwiki-source-362076034fa5ba8637875033
+    resource: repo://core/naer/pom.xml
+  - id: openwiki-source-393d8fbb3bd7a251960714d0
+    resource: repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/JsonOutputPrompt.java
+  - id: openwiki-source-ccc36d51e208cafae59c8b29
+    resource: repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/NamedEntityRecognizer.java
+  - id: openwiki-source-f6b6178158f4fc30a2008574
+    resource: repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/StructuredTextOutputPrompt.java
+  - id: openwiki-source-1b371eebc18aac95d889892c
+    resource: repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/TwoPartPrompt.java
   - id: openwiki-source-175735bbae2438702256767b
     resource: repo://inconsistency-detection/pipeline-id/src/main/java/edu/kit/kastel/mcse/ardoco/id/execution/runner/ArchitecturalStylePatternInconsistencyDetection.java
   - id: openwiki-source-f4cfb62c5a18a88ca09b883c
@@ -50,6 +60,8 @@ sources:
     resource: repo://inconsistency-detection/tests-inconsistency/src/test/java/edu/kit/kastel/mcse/ardoco/id/tests/integration/ArchitecturalStylePatternInconsistencyDetectionEvaluationIT.java
   - id: openwiki-source-9c6ae28db6be1ea5b6623315
     resource: repo://inconsistency-detection/tests-inconsistency/src/test/java/edu/kit/kastel/mcse/ardoco/id/tests/integration/ProgrammingLanguageInconsistencyDetectionEvaluationIT.java
+  - id: openwiki-source-2355f81d7cf522f8dbdaabd4
+    resource: repo://pom.xml
   - id: openwiki-source-05268939a714aa11095abad9
     resource: repo://sample.env
   - id: openwiki-source-2bd4599c9ffad1923ee75c57
@@ -66,26 +78,32 @@ sources:
     resource: repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/strategies/ClassArtemisNerStrategy.java
   - id: openwiki-source-08efc3c29769fcff609df5d7
     resource: repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/strategies/ComponentArtemisNerStrategy.java
-  - id: openwiki-source-fb84ef887f21fdedcc742e23
-    resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/CachedChatLanguageModel.java
+  - id: openwiki-source-3020e595ef94d0a0a3df1a37
+    resource: repo://tlr/stages-tlr/model-provider/pom.xml
   - id: openwiki-source-13a39754b1871635f3d3754d
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java
   - id: openwiki-source-13c34534b547d1e6937814db
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmArchitecturePrompt.java
   - id: openwiki-source-a31f1c1bc012461bcca67eaf
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmArchitectureProviderInformant.java
+  - id: openwiki-source-4bb5c117e90fceb82cb69f02
+    resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCache.java
+  - id: openwiki-source-f5b0f433a088b73bb36bbd69
+    resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModelTest.java
+  - id: openwiki-source-1a4a4d28c828284cf4d75ce7
+    resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCacheTest.java
   - id: openwiki-source-beb18ecda062904e345893cd
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/ArtemisIT.java
   - id: openwiki-source-f4aa43830655fb133573851b
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/ExArchIT.java
-generated: { by: "openwiki/0.9.0", at: "2026-11-23T16:40:38.555Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T17:36:17.444Z" }
 ---
 
 # LLM Integration
 
 ARDoCo uses large language models in two families of stages. The TLR stages *recognize and synthesize*: ArTEMiS named-entity recognition extracts architecturally relevant entities from documentation, and the ExArch approach synthesizes an architecture model from documentation and code. The inconsistency-detection (ID) stages *validate*: the programming-language and architectural-style/pattern checkers ask an LLM agent, equipped with read-only repository tools, whether documentation statements hold against the actual code.
 
-All of these share one provider entry point (`LargeLanguageModel`), one disk cache (`CachedChatLanguageModel`), one seed default, one prompt-resource convention for the NER stages, and one agent pattern (langchain4j **AiServices** with read-only tools). This page documents that shared machinery. Approach-level detection logic lives on [TLR Approaches](tlr-approaches.md) and [Inconsistency Detection](inconsistency-detection.md); the environment variables are tabulated on [Operations](operations.md) and [Quickstart](quickstart.md); test gating is covered on [Testing & Evaluation](testing.md).
+All of these share one provider entry point (`LargeLanguageModel`), one cache manager (`LlmCache` on top of the external **llm-access** library), one seed default, one prompt-resource convention for the NER stages (served by the in-repo NAER module), and one agent pattern (langchain4j **AiServices** with read-only tools). This page documents that shared machinery. Approach-level detection logic lives on [TLR Approaches](tlr-approaches.md) and [Inconsistency Detection](inconsistency-detection.md); the environment variables are tabulated on [Operations](operations.md) and [Quickstart](quickstart.md); test gating is covered on [Testing & Evaluation](testing.md).
 
 ## Where LLMs Participate
 
@@ -94,13 +112,13 @@ All of these share one provider entry point (`LargeLanguageModel`), one disk cac
 | NER (ArTEMiS) | `ArtemisNerInformant` (one per `ArtemisNerStrategy`) | `create()` — cached | Recognize named architecture entities (components, classes, datafiles, programming languages, architectural patterns) per strategy prompt |
 | SAM synthesis (ExArch) | `LlmArchitectureProviderInformant` | `create()` — cached | Extract component names from documentation/code packages and build an architecture model |
 | Statement validation (ID) | `Code{Directory,Model}{ProgrammingLanguage,ArchitecturalStylePattern}InconsistencyInformant` | `createUncached()` | Validate documentation statements via an AiServices agent with read-only tools |
-| Embedding (ArTEMiS links) | `ArtemisConnectionInformant` | direct `OpenAiEmbeddingModel` | Embed entity names with `text-embedding-3-large`; bypasses `LargeLanguageModel` |
+| Embedding (ArTEMiS links) | `ArtemisConnectionInformant` | llm-access `EmbeddingCreator` | Embed entity names with `text-embedding-3-large`; bypasses `LargeLanguageModel` |
 
 An ID run uses **two distinct model roles**: the pipeline runners accept a `llmForNer` for the NER stage and a separate `validationAgentLlm` for the validation agent, so a large model can do recognition while a cheaper model does per-statement validation.
 
 ## LargeLanguageModel: The Provider Entry Point
 
-[`LargeLanguageModel`](../tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java) is an enum in `tlr/stages-tlr/model-provider`; every constant pairs a human-readable name with a lazy `ChatModel` supplier. All LLM stages (TLR and ID) construct their models through it, which makes it the single place where provider configuration, timeouts, temperature, and the seed are applied.
+[`LargeLanguageModel`](../tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java) is an enum in `tlr/stages-tlr/model-provider`; every constant pairs a human-readable name with a `ChatModelPlatform`, a model name, and a temperature. All LLM stages (TLR and ID) construct their models through it, which makes it the single place where provider selection and the seed are applied. Model construction, authentication, timeouts, and response caching are delegated to the external `io.github.ardoco:llm-access` library (version 0.3.1, managed in the [root pom](../pom.xml) and depended on by the [model-provider](../tlr/stages-tlr/model-provider/pom.xml) and [artemis](../tlr/stages-tlr/artemis/pom.xml) stages).
 
 ### Model Variants
 
@@ -116,28 +134,44 @@ An ID run uses **two distinct model roles**: the pipeline runners accept a `llmF
 | `OPENAI_GENERIC` | value of `OPENAI_MODEL_NAME` | value of `OPENAI_MODEL_NAME` | 0.0 |
 | `OLLAMA_GENERIC` | value of `OLLAMA_MODEL_NAME` | value of `OLLAMA_MODEL_NAME` | 0.0 |
 
-The built-in OpenAI variants are pinned to **dated snapshots**, so a model name never silently floats to a newer release. The `*_GENERIC` variants read their model name from the environment at enum-class initialization and exist for custom or local deployments; a `GPT_OSS_20B` Ollama variant exists only as commented-out code. All constants are evaluated lazily — the supplier is only invoked when `create()` or `createUncached()` is called.
+The built-in OpenAI variants are pinned to **dated snapshots**, so a model name never silently floats to a newer release. The `*_GENERIC` variants read their model name from the environment at enum-class initialization and exist for custom or local deployments; a generic constant whose variable is unset fails fast at provider creation with an error naming the variable to set. All constants are evaluated lazily — the provider is only built when `create()` or `createUncached()` is called.
 
-### Construction Behavior
+### Delegation to llm-access
 
-- **OpenAI models** require `OPENAI_ORGANIZATION_ID` and `OPENAI_API_KEY`; if either is missing, creation throws `IllegalStateException`. The builder pins the temperature (see table), a 10-minute timeout, and the `SEED` value.
-- **Ollama models** target `OLLAMA_HOST` with a 15-minute timeout, temperature 0.0, and the seed. If `OLLAMA_USER` and `OLLAMA_PASSWORD` are set, requests carry an HTTP basic `Authorization` header; if `OLLAMA_TOKEN` is set instead, the code builds an OpenAI-compatible client against the same host (30-minute timeout, temperature 0.0, seed) — this supports OpenAI-API-compatible gateways in front of Ollama.
+Each model is built by a `ChatModelProvider` created from an `LlmConfiguration`:
+
+```java
+private ChatModelProvider createProvider() {
+    return new ChatModelProvider(LlmConfiguration.builder(platform)
+            .modelName(Objects.requireNonNull(modelName, () -> this.name() + " has no model name; set " + (isOpenAi() ?
+                    "OPENAI_MODEL_NAME" :
+                    "OLLAMA_MODEL_NAME")))
+            .seed(SEED)
+            .temperature(temperature)
+            .environment(Environment::getEnv)
+            .build());
+}
+```
+
+The enum passes a `environment` accessor (`Environment::getEnv`), so the library reads credentials and hosts itself: `OPENAI_API_KEY` (required) with an optional `OPENAI_ORGANIZATION_ID` for OpenAI, and `OLLAMA_HOST` with either `OLLAMA_USER`/`OLLAMA_PASSWORD` basic auth or `OLLAMA_TOKEN` for an OpenAI-compatible endpoint in front of Ollama, per the enum's javadoc and [`/sample.env`](../sample.env). ARDoCo code no longer constructs OpenAI or Ollama clients, sets timeouts, or checks credentials directly — all of that lives in llm-access.
 
 ### Deterministic Seeding
 
-The seed is resolved once at class load from the `SEED` environment variable via the [`Environment`](../core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/util/Environment.java) utility and **defaults to `422413373`**. An unparsable `SEED` value aborts with `IllegalArgumentException` rather than silently degrading to the default. The same seed is applied to both the OpenAI and the Ollama model builders, so changing it reproducibly changes every LLM call in a run.
+The seed is resolved once at class load from the `SEED` environment variable via the [`Environment`](../core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/util/Environment.java) utility and **defaults to `422413373`**. An unparsable `SEED` value aborts with `IllegalArgumentException` rather than silently degrading to the default. `createProvider()` passes the same seed into every `LlmConfiguration` — cached and uncached models alike — so changing it reproducibly changes every LLM call in a run.
 
 ### Cached vs. Uncached Creation
 
 ```java
 public ChatModel create() {
-    return new CachedChatLanguageModel(creator.get(), this.name());
+    ChatModelProvider provider = createProvider();
+    Cache<ChatCacheKey> cache = LlmCache.cacheManager().getCache(provider.cacheParameters());
+    return new CachingChatModel(provider.createChatModel(), cache);
 }
 ```
 
-`create()` wraps the provider model in a `CachedChatLanguageModel` whose **cache key is the enum constant name** (`this.name()`, e.g. `GPT_5_5`), giving one cache file per model variant. `createUncached()` returns the provider model directly. NER and ExArch model synthesis use the cached accessor; validation agents must use the uncached accessor because the cache does not support tool calling (see below).
+`create()` wraps the provider model in llm-access's `CachingChatModel`, backed by a `Cache<ChatCacheKey>` obtained from `LlmCache.cacheManager()` for the provider's `ChatCacheParameter` (see [below](#llmcache-static-cache-manager-for-reproducible-runs) for the resulting cache identity). `createUncached()` returns the provider model directly, so every request reaches the LLM. NER and ExArch model synthesis use the cached accessor; the validation agents still use the uncached accessor — their source comment is now an open TODO ("check whether this agent should stay uncached; llm-access caches tool calls since 0.3.0 (see #220)"), i.e. the historical reason (a cache that cannot support tool calling) no longer applies, and switching the agents to cached models is a pending decision.
 
-Two predicates drive selection logic: `isGeneric()` (constant name ends with `_GENERIC`) and `isOpenAi()` (constant name starts with `GPT_`). The ExArch evaluation harness skips generic variants entirely and omits unconfigured generics from result reporting; the ArTEMiS evaluation harness iterates **all** declared values, so generic variants are only exercised when their environment variables are set. `LlmArchitectureProviderInformant` uses `isOpenAi()` to fail fast at construction if an OpenAI model is selected without credentials.
+Two predicates drive selection logic: `isGeneric()` (constant name ends with `_GENERIC`) and `isOpenAi()` (platform is OpenAI). The ExArch evaluation harness skips generic variants entirely and omits unconfigured generics from result reporting; the ArTEMiS evaluation harness iterates **all** declared values, so generic variants are only exercised when their environment variables are set. `isOpenAi()` today only steers the fail-fast message about which model-name variable to set.
 
 ### Who Selects Which Model
 
@@ -147,54 +181,47 @@ Two predicates drive selection logic: `isGeneric()` (constant name ends with `_G
 | `ExArch` | one `llm` passed to `LlmArchitectureProviderAgent` |
 | `ArtemisInTransArC` | `llmForNer` passed to `ArtemisNer` |
 | `ArtemisInExArch` | `llmForExArch` → `LlmArchitectureProviderAgent`, `llmForNer` → `ArtemisNer` |
+| `ArtemisInconsistencyDetection` | one `llm` passed to `ArtemisNer` |
 | `ProgrammingLanguageInconsistencyDetection`, `ArchitecturalStylePatternInconsistencyDetection` | `llmForNer` → `ArtemisNer`, `validationAgentLlm` → the ID checker |
 
 ```mermaid
 flowchart TD
-    NER["ArtemisNerInformant and LlmArchitectureProviderInformant"] -->|"llm.create()"| CACHE["CachedChatLanguageModel"]
-    AGENT["LLM validation agents"] -->|"llm.createUncached()"| RAW["Provider ChatModel directly"]
-    CACHE -->|"class init"| DIR["Load cache file ENUM_NAME-cache.json from LLM_CACHE_DIR or .cache-llm/"]
-    CACHE -->|"chat messages"| KEY{"Normalized message list already in map?"}
-    KEY -->|"yes"| HIT["Return cached AiMessage without provider call"]
-    KEY -->|"no"| PROV["Delegate to OpenAI or Ollama ChatModel"]
-    PROV --> STORE["Normalize endings, insert into map, rewrite cache file"]
-    STORE --> RESP["Return provider ChatResponse"]
-    HIT --> RESP2["Return cached ChatResponse"]
+    RUN["Runner setUp"] -->|"LlmCache.ensureConfigured()"| MGR["LlmCache CacheManager from LLM_CACHE_DIR or .cache-llm/"]
+    NER["ArtemisNerInformant and LlmArchitectureProviderInformant"] -->|"llm.create()"| CACHE["CachingChatModel wraps the provider ChatModel"]
+    MGR --> CACHE
+    CACHE --> KEY{"Prompt already cached for this ChatCacheParameter?"}
+    KEY -->|"hit"| HIT["Return stored response without provider call"]
+    KEY -->|"miss"| CALL["Delegate to OpenAI or Ollama, store response in cache"]
+    AGENT["LLM validation agents"] -->|"llm.createUncached()"| RAW["Provider ChatModel directly, no cache"]
+    EMB["ArtemisConnectionInformant"] -->|"EmbeddingCreator"| FLUSH["Embedding caches flushed in after()"]
 ```
 
-*Model creation and request flow: NER and architecture synthesis go through the disk cache; validation agents bypass it because their tool-calling loop is incompatible with the cache.*
+*Model creation and request flow: every runner's `setUp` configures `LlmCache`; NER and architecture synthesis chat through the llm-access cache; validation agents bypass it (TODO #220); embeddings use separate caches flushed when the informant finishes.*
 
-## CachedChatLanguageModel: Disk Cache for Reproducible Runs
+## LlmCache: Static Cache Manager for Reproducible Runs
 
-[`CachedChatLanguageModel`](../tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/CachedChatLanguageModel.java) implements langchain4j's `ChatModel` by delegating to a wrapped provider model and persisting every prompt→response pair to disk. Its purpose is reproducible evaluation: rerunning an evaluation against the same prompts produces identical results without provider calls, and a crashed run resumes from the cache.
+[`LlmCache`](../tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCache.java) is a static, synchronized holder for the llm-access `CacheManager` used by **both** the chat models and the NER embeddings. Its purpose is reproducible evaluation: rerunning against the same prompts produces identical results without provider calls, and a crashed run resumes from the cache.
 
-### Cache Directory Resolution
+### Lifecycle
 
-The directory is resolved once, statically at class initialization:
+- `configure()` builds a `CacheManager` for the directory taken from the `LLM_CACHE_DIR` environment variable, falling back to the default `.cache-llm/` when the variable is unset or blank.
+- `configure(String cacheDir)` replaces any previous configuration — this is what tests use to point the cache at a temporary directory.
+- `ensureConfigured()` configures only if no manager exists yet; `cacheManager()` configures-on-first-use and returns the manager (or throws if configuration failed). Failing to initialize the cache directory aborts with `IllegalStateException`.
+- `reset()` forgets the manager so the next use reconfigures; it is package-private and intended for tests, which reset before and after each test because the manager is JVM-global static state.
 
-1. `LLM_CACHE_DIR` environment variable, if set;
-2. otherwise the default `.cache-llm/` (relative to the working directory).
+**Every TLR and ID runner calls `LlmCache.ensureConfigured()` in `setUp`** — `Artemis`, `ExArch`, `ArtemisInTransArC`, `ArtemisInExArch`, `ArtemisInconsistencyDetection`, `ProgrammingLanguageInconsistencyDetection`, and `ArchitecturalStylePatternInconsistencyDetection` — before defining its pipeline. All LLM-related variables are declared in [`/sample.env`](../sample.env).
 
-The directory is created eagerly (`mkdirs`); if creation fails and it is not already a directory, the class throws `IllegalStateException` and the run cannot start. All LLM-related variables are listed in [`/sample.env`](../sample.env).
+### Cache Identity and Persistence
 
-### Cache Keying and Flow
-
-- Each model variant persists one JSON map at `<ENUM_NAME>-cache.json` under the cache directory (e.g. `.cache-llm/GPT_5-cache.json`), because the cache key passed from `LargeLanguageModel.create()` is the enum constant name.
-- The cache key for a request is the **full `ChatMessage` list's `toString()`** with line endings normalized (`\r\n` and `\r` → `\n`); response texts are normalized the same way on both store and load. Multi-turn conversations (as used by the ExArch informant's template chains) therefore key on the entire message history, not just the last user message.
-- On a **hit**, the model returns a cached `AiMessage` without contacting the provider. On a **miss**, it delegates, inserts the normalized response, and rewrites the complete map with Jackson.
-- Both `chat` overloads are `synchronized`, and `chat(ChatRequest)` simply forwards to the message-list overload, so cache reads and writes are serialized within a JVM.
-
-### Failure Semantics
-
-Cache I/O problems never fail a run: an unreadable or missing cache file is logged at debug level and treated as an empty cache, and a failed cache write is logged at error level while the provider response is still returned. A read-only or unwritable cache directory degrades performance and reproducibility but does not break execution.
+Chat caches are identified by the provider's `ChatCacheParameter` (model name, seed, and temperature), giving **one JSON file per model variant** under the cache directory — e.g. `Chat_gpt-4o-2024-08-06_422413373.json`, with the temperature appended only when non-default (`Chat_gpt-5.5-2026-04-23_422413373_1.0.json`). The guard test [`LargeLanguageModelTest`](../tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModelTest.java) pins these file names for every non-generic constant, because changing the platform, model name, seed, or temperature of a constant would silently stop using its existing cache file. Cache contents live in memory and are persisted on `flush()`; tests flush explicitly, and the embedding path flushes in the informant's `after()` hook (see below).
 
 ### Interaction with Evaluation
 
-Because a cache hit short-circuits the provider, repeated-run averaging over a warm cache measures nothing about the LLM — the ArTEMiS evaluation harness explicitly warns that multiple-runs evaluation "is not meaningful if the LLM is cached." Delete the cache file (or change `LLM_CACHE_DIR`) to force fresh provider calls.
+Because a cache hit returns a stored response without contacting the provider, repeated-run averaging over a warm cache measures nothing about the LLM — the ArTEMiS evaluation harness explicitly warns that multiple-runs evaluation "is not meaningful if the LLM is cached." Delete the cache files (or point `LLM_CACHE_DIR` elsewhere) to force fresh provider calls.
 
-### Tool-Calling Limitation
+### Cache Backends
 
-The cache implements the plain `ChatModel` interface only; it does not support langchain4j's tool-calling loop used by AiServices agents. This is why every validation informant constructs its agent with `validationAgentLlm.createUncached()` — the programming-language informants carry a source comment stating exactly this ("Ardoco CachedChatLanguageModel does not support Tool calling").
+llm-access supports layered cache backends configured purely through environment variables (no in-repo consumer): `CACHE_HIERARCHY` (comma-separated cache types, primary first: `LOCAL`, `REDIS`, `REST_REDIS`; default `LOCAL`), `CACHE_REPLACEMENT_STRATEGY` for conflicts between layers (`NONE`, `ERROR`, `OVERWRITE`; default `NONE`), `REDIS_URL`, and the REST/Redis endpoint trio `REST_REDIS_URI`/`REST_REDIS_USERNAME`/`REST_REDIS_PASSWORD`. All are declared (commented out) in [`/sample.env`](../sample.env) with a pointer to the llm-access caching documentation.
 
 ## Prompt Resources
 
@@ -212,9 +239,11 @@ The TLR files live in [`tlr/stages-tlr/artemis/src/main/resources/artemis/prompt
 
 ### How Informant Code Loads Them
 
-Every `ArtemisNerStrategy` implementation declares its two resource file names as constants, loads their text with the shared default method `readPromptResource`, and composes the result into a `TwoPartPrompt(taskPrompt, formattingPrompt)`. `readPromptResource` reads from the classpath root `PROMPT_RESOURCE_ROOT = "/artemis/prompts/"`; a resource that is not on the classpath fails fast via `Objects.requireNonNull` (a `NullPointerException` from the eager stream check), while a read error surfaces as `IllegalStateException`. `Prompt`, `TwoPartPrompt`, `NamedEntityRecognizer`, `NamedEntityType`, and the SAD model come from the external `named-architecture-entity-recognition` artifact (`io.github.ardoco:named-architecture-entity-recognition`, version 2.1.0 in [`tlr/stages-tlr/artemis/pom.xml`](../tlr/stages-tlr/artemis/pom.xml)).
+Every `ArtemisNerStrategy` implementation declares its two resource file names as constants, loads their text with the shared default method `readPromptResource`, and composes the result into a `TwoPartPrompt(taskPrompt, formattingPrompt)`. `readPromptResource` reads from the classpath root `PROMPT_RESOURCE_ROOT = "/artemis/prompts/"`; a resource that is not on the classpath fails fast via `Objects.requireNonNull` (a `NullPointerException` from the eager stream check), while a read error surfaces as `IllegalStateException`. `Prompt`, `TwoPartPrompt`, `JsonOutputPrompt`, `StructuredTextOutputPrompt`, `NamedEntityRecognizer`, `NamedEntityType`, and `SoftwareArchitectureDocumentation` come from the **in-repo NAER module** (`core/naer`, artifact `io.github.ardoco.core:naer`, depended on by the tlr artemis stage).
 
 `ArtemisNerInformant.process()` builds a `NamedEntityRecognizer` with `llm.create()` (cached) and `strategy.createPrompt(dataRepository)`, recognizes entities in the SAD text, and stores the results — names, alternative names, and occurrence lines — into the per-target Artemis connection state. One strategy deviates from plain resource loading: `ComponentArtemisNerStrategy` appends a candidate list of the code model's endpoint names to the task prompt, grounding recognition in the extracted model.
+
+The recognizer adds one resilience behavior that matters for LLM budgeting: if the model's answer cannot be parsed into entities, `NamedEntityRecognizer.recognize()` makes **one extra LLM call** asking the model to reformat its invalid output to the prompt's expected output format, and only throws `UncheckedIOException` if the repaired output also fails to parse.
 
 The two prompt halves have distinct jobs, visible in the resource texts themselves: the **task prompt** defines what counts as an explicit mention (naming rules, alternative names, coreference resolution, and per-entity exclusions), and the **formatting prompt** pins the returned JSON shape — `name`, `type`, `alternativeNames`, `occurrences` — that the recognizer parses.
 
@@ -250,7 +279,8 @@ All four informants build their agent identically:
 
 ```java
 this.validationAgent = AiServices.builder(ProgrammingLanguageValidationLlmAgent.class)
-        .chatModel(validationAgentLlm.createUncached()) //this is important because Ardoco CachedChatLanguageModel does not support Tool calling
+        // TODO: check whether this agent should stay uncached; llm-access caches tool calls since 0.3.0 (see #220)
+        .chatModel(validationAgentLlm.createUncached())
         .tools(new CodeDirectoryReadOnlyTools(codeProjectPath))
         .build();
 ```
@@ -335,13 +365,32 @@ The stages and their informants are wired by factory methods — `ArchitecturalS
 
 - **TLR integration tests** (`tests-tlr`) are environment-gated: they run only when `OPENAI_API_KEY` or `OLLAMA_HOST` is set and `CI` is unset (checked in `@BeforeAll` by `ArtemisIT` and inside the test method by `ExArchIT`). `ArtemisIT` parameterizes over **all** `LargeLanguageModel.values()` × evaluation projects; `ExArchIT` skips the `*_GENERIC` constants in its parameter source and in result reporting.
 - **ID evaluation ITs** (`tests-inconsistency`, all `@Disabled("Only for manual execution")`) pin their models in code: `LLM = GPT_5_5` for NER and `VALIDATION_AGENT_LLM = GPT_5_4_MINI` for the validation agents, in both the programming-language and the architectural-style-pattern evaluation.
-- **Reproducibility recipe**: pinned dated model snapshots + temperature pinning (0.0, or 1.0 for the GPT-5-family reasoning models) + the shared `SEED` (default `422413373`) + the per-model disk cache under `LLM_CACHE_DIR`. Clearing the cache directory forces fresh provider calls.
-- **Switching models**: set `OPENAI_MODEL_NAME` or `OLLAMA_MODEL_NAME` and use the `OPENAI_GENERIC`/`OLLAMA_GENERIC` constants at runner call sites, or pass any other enum constant directly in the runner `setUp` calls.
+- **Offline unit tests**: the model-provider surefire configuration sets `LLM_CACHE_DIR` to `target/llm-cache-test` and `OPENAI_API_KEY` to a dummy value ("a dummy key never reaches a paid API"), so `LargeLanguageModel.create()` works in unit tests without credentials or network access.
+- **Reproducibility recipe**: pinned dated model snapshots + temperature pinning (0.0, or 1.0 for the GPT-5-family reasoning models) + the shared `SEED` (default `422413373`) + the llm-access caches under `LLM_CACHE_DIR` (one JSON file per model variant). Clearing the cache directory forces fresh provider calls.
+- **Switching models**: set `OPENAI_MODEL_NAME` or `OLLAMA_MODEL_NAME` and use the `OPENAI_GENERIC`/`OLLAMA_GENERIC` constants at runner call sites (a generic constant without its variable fails fast at model creation), or pass any other enum constant directly in the runner `setUp` calls.
 - **Adding an entity type or validator**: add a prompt pair under `src/main/resources/artemis/prompts/` and an `ArtemisNerStrategy`; register specialized `ArchitecturalStylePatternStatementValidator` implementations in `ArchitecturalStylePatternStatementValidatorRegistry.withDefaultValidators()` to preempt the LLM for known patterns.
 
 ### Environment Variables
 
-All lookups funnel through the `Environment` utility (a `.env` file takes precedence over system environment variables). The LLM-relevant variables, all declared in [`/sample.env`](../sample.env): `OPENAI_API_KEY`, `OPENAI_ORGANIZATION_ID`, `OPENAI_MODEL_NAME`, `OLLAMA_HOST`, `OLLAMA_USER`, `OLLAMA_PASSWORD`, `OLLAMA_TOKEN`, `OLLAMA_MODEL_NAME`, `SEED`, and `LLM_CACHE_DIR`. Full semantics are tabulated on [Operations](operations.md).
+All lookups funnel through the `Environment` utility (a `.env` file takes precedence over system environment variables); llm-access receives the same accessor. The full matrix, all declared in [`/sample.env`](../sample.env):
+
+| Variable | Consumer | Effect |
+|----------|----------|--------|
+| `OPENAI_API_KEY` | llm-access models, `EmbeddingCreator` | Required for every OpenAI-platform model and the embeddings |
+| `OPENAI_ORGANIZATION_ID` | llm-access | Optional OpenAI organization |
+| `OPENAI_MODEL_NAME` | `LargeLanguageModel.OPENAI_GENERIC` | Model name of the generic OpenAI variant |
+| `OLLAMA_HOST` | llm-access | Base URL of the Ollama server |
+| `OLLAMA_USER` / `OLLAMA_PASSWORD` | llm-access | HTTP basic auth against Ollama |
+| `OLLAMA_TOKEN` | llm-access | Token auth for an OpenAI-compatible Ollama endpoint |
+| `OLLAMA_MODEL_NAME` | `LargeLanguageModel.OLLAMA_GENERIC` | Model name of the generic Ollama variant |
+| `SEED` | `LargeLanguageModel.loadSeed()` | Shared deterministic seed (default `422413373`) |
+| `LLM_CACHE_DIR` | `LlmCache.configure()` | Cache directory for chat and embedding caches (default `.cache-llm/`) |
+| `CACHE_HIERARCHY`, `CACHE_REPLACEMENT_STRATEGY`, `REDIS_URL`, `REST_REDIS_URI/USERNAME/PASSWORD` | llm-access only | Layered cache backends; no in-repo consumer |
+| `MICROSERVICE_URL`, `NLP_PROVIDER_SOURCE` | CoreNLP `ConfigManager` | Stanford CoreNLP microservice endpoint and provider source |
+| `SCNLP_SERVICE_USER`, `SCNLP_SERVICE_PASSWORD` | CoreNLP `HttpCommunicator` | Basic auth for the CoreNLP microservice |
+| `MODEL_NAME_NER` | — | Declared in `sample.env` but read by no code; leftover from the pre-llm-access NER configuration |
+
+Full semantics are tabulated on [Operations](operations.md).
 
 ## Related Pages
 

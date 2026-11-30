@@ -12,7 +12,7 @@ openwiki:
   validation_commands: ["mvn -pl core clean verify"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-23T16:40:38.555Z
+    at: 2026-11-30T17:36:17.444Z
 sources:
   - id: openwiki-source-e8bd8600c70da3abe8947ae8
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/entity/ArchitectureEntity.java
@@ -34,6 +34,8 @@ sources:
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/models/architecture/dto/ArchitectureItemRepository.java
   - id: openwiki-source-c8e1f1bd37755f354ef29c54
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/models/architecture/dto/ComponentDto.java
+  - id: openwiki-source-b6f3592ca59b4cde074f19b9
+    resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/models/ArchitectureComponentModel.java
   - id: openwiki-source-8ad6030394818787974dd801
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/models/ArchitectureModel.java
   - id: openwiki-source-9ebd0b53852d3127abb8c47d
@@ -72,10 +74,16 @@ sources:
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/PreprocessingData.java
   - id: openwiki-source-77862e9b52ce38026e41d74e
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/stage/codetraceability/CodeTraceabilityState.java
+  - id: openwiki-source-6cf9904c086606cdfcb39482
+    resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/stage/connectiongenerator/artemis/ArtemisConnectionState.java
   - id: openwiki-source-86e495cdac7d4c6d4689bac0
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/stage/connectiongenerator/artemis/ArtemisConnectionStates.java
   - id: openwiki-source-058fa35a53fcea51698d015a
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/stage/connectiongenerator/artemis/ArtemisTarget.java
+  - id: openwiki-source-94e54a7eeebdc254f3de2d86
+    resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/stage/connectiongenerator/artemis/NamedArchitectureEntity.java
+  - id: openwiki-source-0aecfb53188e628e371e705e
+    resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/stage/connectiongenerator/artemis/NamedArchitectureEntityToModelTraceLink.java
   - id: openwiki-source-ae6dc89bb400f0645af7663b
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/stage/connectiongenerator/ConnectionStates.java
   - id: openwiki-source-a8e9bdea6df0265b48d802e2
@@ -104,6 +112,8 @@ sources:
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/AbstractConfigurable.java
   - id: openwiki-source-63ac6ed2a796cbeb3fe4b919
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/NoConfiguration.java
+  - id: openwiki-source-dbe93e56eb3dad27ebcdaccf
+    resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/NoDefaultConfiguration.java
   - id: openwiki-source-192cbe072df79ab380633b2f
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/data/DataRepository.java
   - id: openwiki-source-462d95a2e86800da19b899be
@@ -142,12 +152,34 @@ sources:
     resource: repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/architecture/BasicArchitectureTest.java
   - id: openwiki-source-bc6b4bc2b2d16ed6722d539f
     resource: repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/architecture/DeterministicArdocoTest.java
+  - id: openwiki-source-b0bc9f327847492f8463f637
+    resource: repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/eval/ConfigurationTestBase.java
+  - id: openwiki-source-7f1baedf8e15d2a3923d2c3b
+    resource: repo://inconsistency-detection/stages-id/artemis-inconsistency-detection/src/main/java/edu/kit/kastel/mcse/ardoco/id/agents/ArtemisMeatInconsistencyAgent.java
+  - id: openwiki-source-61dc7027b0881c633ec0319c
+    resource: repo://inconsistency-detection/stages-id/artemis-inconsistency-detection/src/main/java/edu/kit/kastel/mcse/ardoco/id/agents/ArtemisTeamInconsistencyAgent.java
+  - id: openwiki-source-b1931eb454663e6ef979f5a5
+    resource: repo://inconsistency-detection/stages-id/artemis-inconsistency-detection/src/main/java/edu/kit/kastel/mcse/ardoco/id/ArtemisInconsistencyChecker.java
+  - id: openwiki-source-71717fa89f65caa5782aea20
+    resource: repo://inconsistency-detection/stages-id/artemis-inconsistency-detection/src/main/java/edu/kit/kastel/mcse/ardoco/id/informants/ArtemisMeatInconsistencyInformant.java
+  - id: openwiki-source-b9b904e0dbab9fd8a2ea7ca1
+    resource: repo://inconsistency-detection/tests-inconsistency/src/test/java/edu/kit/kastel/mcse/ardoco/id/tests/ConfigurationTest.java
   - id: openwiki-source-fd8ac5724feb762c433689e1
     resource: repo://inconsistency-detection/tests-inconsistency/src/test/java/edu/kit/kastel/mcse/ardoco/id/tests/integration/inconsistencyhelper/HoldBackRunResultsProducer.java
   - id: openwiki-source-655de2c71ac36c571ac56508
     resource: repo://tlr/pipeline-tlr/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/execution/Arcotl.java
+  - id: openwiki-source-14f95013de09a019b48b2ee6
+    resource: repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/agents/ArtemisConnectionAgent.java
+  - id: openwiki-source-60114ba58458d2fb1b8bb21c
+    resource: repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/ArtemisNer.java
+  - id: openwiki-source-88e1ac82ddf68e30f755484f
+    resource: repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/states/ArtemisConnectionStatesImpl.java
   - id: openwiki-source-b930c4bcf7bc833e12307f88
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/agents/CodeConfiguration.java
+  - id: openwiki-source-d81e351e78ab993a1447102f
+    resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/agents/LlmArchitectureProviderAgent.java
+  - id: openwiki-source-e4f36f1d298d09f3bfeed422
+    resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/agents/ModelProviderAgent.java
   - id: openwiki-source-d117c96c07cc905c2901ed94
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/connectors/generators/antlr/extraction/AntlrExtractor.java
   - id: openwiki-source-5fc48f6f6c18ca23da2298d3
@@ -178,7 +210,9 @@ sources:
     resource: repo://tlr/stages-tlr/text-preprocessing/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/text/providers/informants/corenlp/textprocessor/TextProcessorService.java
   - id: openwiki-source-58a8bcf349a01a3ff1a2f4f5
     resource: repo://tlr/stages-tlr/text-preprocessing/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/text/providers/TextPreprocessingAgent.java
-generated: { by: "openwiki/0.9.0", at: "2026-11-23T16:40:38.555Z" }
+  - id: openwiki-source-5aa6dcb718f68c72bfc478f3
+    resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/ConfigurationTest.java
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T17:36:17.444Z" }
 ---
 
 # Architecture
@@ -290,7 +324,11 @@ All pipeline components extend `AbstractConfigurable` (`core/framework/common/..
 
 ### File format and defaults
 
-`ConfigurationHelper.loadAdditionalConfigs(File)` (in `core/pipeline-core/.../execution/`) parses UTF-8 text files with one `KEY::attribute=VALUE` per line, e.g. `ConnectionGenerator::initialFilters=true` (blank lines are skipped, malformed lines are logged). `ConfigurationHelper.getDefaultConfigurationOptions()` reflects over all concrete `AbstractConfigurable` subclasses under `edu.kit.kastel.mcse.ardoco` (excluding tests), instantiates each, and records every `@Configurable` field's default value as a string — this is how the full set of tunable options is discovered.
+`ConfigurationHelper.loadAdditionalConfigs(File)` (in `core/pipeline-core/.../execution/`) parses UTF-8 text files with one `KEY=VALUE` per line, where `KEY` is typically `SimpleClassName::attributeName`, e.g. `ConnectionGenerator::initialFilters=true` (blank lines are skipped, malformed lines are logged, and a non-existing file is rejected with an `IllegalArgumentException`). `ConfigurationHelper.getDefaultConfigurationOptions()` reflects over all concrete `AbstractConfigurable` subclasses under `edu.kit.kastel.mcse.ardoco` — excluding test packages, classes without any `@Configurable` field, and classes annotated `@NoDefaultConfiguration` — instantiates each reflectively via `ConfigurationInstantiatorUtils`, and records every `@Configurable` field's default value as a string; a duplicate key throws. This is how the full set of tunable options is discovered.
+
+### Stages without default configuration (@NoDefaultConfiguration)
+
+Some stages and agents cannot be instantiated generically because their agents or informants depend on constructor-passed strategies: `ArtemisNer` builds one `ArtemisNerAgent` per `ArtemisNerStrategy` (each also holding a `LargeLanguageModel`), `ArtemisConnectionAgent` selects its informant by the strategy's entity type, `ModelProviderAgent` builds its informants from `ArchitectureConfiguration`/`CodeConfiguration`, `LlmArchitectureProviderAgent` receives the chat model in its constructor, and the ArTEMiS meat/team inconsistency agents are built per strategy. These classes are annotated `@NoDefaultConfiguration`, so the reflective default extraction skips them entirely; their `@Configurable` fields remain overridable at run time through `applyConfiguration` — only the default-option listing excludes them.
 
 ### Configuration flows down the composite
 
@@ -304,7 +342,7 @@ Configuration is applied top-down through the same composite that executes steps
 
 ### Enforcement
 
-The ArchUnit test `configurableFieldsOnlyInConfigurableClasses` in `core/tests-base/.../tests/architecture/BasicArchitectureTest.java` enforces that `@Configurable` fields are declared only in classes assignable to `AbstractConfigurable` — configuration by reflection cannot silently escape the framework.
+The ArchUnit test `configurableFieldsOnlyInConfigurableClasses` in `core/tests-base/.../tests/architecture/BasicArchitectureTest.java` enforces that `@Configurable` fields are declared only in classes assignable to `AbstractConfigurable` — configuration by reflection cannot silently escape the framework. Two checks in the abstract `ConfigurationTestBase` (`core/tests-base/.../tests/eval/ConfigurationTestBase.java`) back this up end-to-end: `testValidityOfConfigurableFields` asserts that no `@Configurable` field in any concrete (non-test) `AbstractConfigurable` subclass is `final` or `static` (they must be settable reflectively), and `showCurrentConfiguration` prints the complete default option map in the exact `KEY=VALUE` file format. The `ConfigurationTest` classes in `tlr/tests-tlr` and `inconsistency-detection/tests-inconsistency` extend this base so every module's configurable surface is validated in the build.
 
 ## Enforced Architectural Invariants (ArchUnit)
 
@@ -422,6 +460,8 @@ Unified representation of architecture models independent of the original modeli
 
 **Hierarchy**: Component → provides/requires → Interface → contains → ArchitectureMethod. `ArchitectureModelWithComponentsAndInterfaces` holds the component/interface roots; its `getEndpoints()` returns the content, i.e. every root item is a trace-link target.
 
+`ArchitectureModel` itself is a sealed `Model` permitting exactly two forms: `ArchitectureModelWithComponentsAndInterfaces` and `ArchitectureComponentModel`. The latter is a wrapper that filters a wrapped architecture model down to its `ArchitectureComponent`s, exposes those components as both content and trace-link endpoints, reports `Metamodel.ARCHITECTURE_WITH_COMPONENTS`, and collects the components' type identifiers (from `getType()`/`getTypeParts()`) via `getTypeIdentifiers()`.
+
 #### Architecture Model Serialization
 
 Architecture models serialize to a stable JSON form for caching and reuse. `ArchitectureModel.createArchitectureModelDto()` (`.../api/models/ArchitectureModel.java`) walks the component/interface/method tree and produces an `ArchitectureModelDto` — a flat, id-keyed repository of DTOs plus the list of root content ids:
@@ -470,12 +510,22 @@ Each pipeline stage has corresponding state interfaces stored in the DataReposit
 |---------|----------------|---------------|
 | `...api.stage.textextraction` | `TextState`, `NounMapping`, `PhraseMapping`, `MappingKind` | `TextState` |
 | `...api.stage.connectiongenerator` | `ConnectionState`, `ConnectionStates`, `SentenceModelTraceLink`, `RecommendationModelTraceLink` | `ConnectionStates` |
-| `...api.stage.connectiongenerator.artemis` | `ArtemisConnectionState`, `ArtemisConnectionStates`, `ArtemisTarget`, `NamedArchitectureEntity` | `ArtemisConnectionStates` |
+| `...api.stage.connectiongenerator.artemis` | `ArtemisConnectionState`, `ArtemisConnectionStates`, `ArtemisTarget`, `NamedArchitectureEntity`, `NamedArchitectureEntityOccurrence`, `NamedArchitectureEntityToModelTraceLink` | `ArtemisConnectionStates` |
 | `...api.stage.recommendationgenerator` | `RecommendationState`, `RecommendedInstance`, `RecommendationStates` | `RecommendationStates` |
 | `...api.stage.inconsistency` | `BaseInconsistencyState`, `AbstractInconsistencyState`, `InconsistencyState`, `InconsistencyStates`, `ArtemisInconsistencyState`, `ArtemisInconsistencyStates`, `Inconsistency`, `ModelInconsistency`, `TextInconsistency` | `InconsistencyStates` / `ArtemisInconsistencyStates` |
 | `...api.stage.codetraceability` | `CodeTraceabilityState`, `ArchitectureCodeTraceLink` | `CodeTraceabilityState` |
 
-Container states resolve the per-metamodel state (`ConnectionStates`, `RecommendationStates`, `InconsistencyStates`) or the per-`ArtemisTarget` state (`ArtemisConnectionStates`, `ArtemisInconsistencyStates`); `ArdocoResult` reads them back through the same IDs. All inconsistency states share the `BaseInconsistencyState` contract (add/get inconsistencies), implemented once in `AbstractInconsistencyState`; the metamodel-keyed `InconsistencyState` adds recommended-instance management, while the ArTEMiS `ArtemisInconsistencyState` uses only the base contract.
+Container states resolve the per-metamodel state (`ConnectionStates`, `RecommendationStates`, `InconsistencyStates`) or the per-`ArtemisTarget` state (`ArtemisConnectionStates`, `ArtemisInconsistencyStates`); `ArdocoResult` reads them back through the same IDs. All inconsistency states share the `BaseInconsistencyState` contract (add/get inconsistencies), implemented once in `AbstractInconsistencyState`; the metamodel-keyed `InconsistencyState` adds recommended-instance management, while the ArTEMiS `ArtemisInconsistencyState` uses only the base contract. `DataRepositoryHelper` provides the `has*`/`get*` accessors for every container, including the two Artemis ones.
+
+#### ArTEMiS connection-state API
+
+The ArTEMiS pipeline stages (LLM-based named-entity recognition over documentation and code) key their results by `ArtemisTarget` — a `Metamodel + NamedEntityType` pair (e.g., `ARCHITECTURE_WITH_COMPONENTS_AND_INTERFACES` + `COMPONENT`) whose `getId()` is the `<METAMODEL>:<ENTITY_TYPE>` string:
+
+- `ArtemisConnectionStates` (`ID = "ArtemisConnectionStates"`, `@Deterministic` PipelineStepData) resolves one `ArtemisConnectionState` per target and exposes the full `ImmutableMap<ArtemisTarget, ArtemisConnectionState>`; the implementing container lazily creates states on `getState` and is seeded per strategy by `ArtemisNer.initializeState()`.
+- `ArtemisConnectionState` holds the recognized `NamedArchitectureEntity` list (with alternative names and sentence occurrences), the produced `NamedArchitectureEntityToModelTraceLink`s (a `TraceLink<NamedArchitectureEntityOccurrence, ModelEntity>` with `Confidence` aggregation), and the entities that remained unlinked.
+- `NamedArchitectureEntityOccurrence` is a `TextEntity` pairing the matched name with a sentence number, making occurrences valid trace-link endpoints.
+
+The ArTEMiS inconsistency counterpart (`ArtemisInconsistencyStates`, `ID = "ArtemisInconsistencyStates"`) mirrors this structure: its stage (`ArtemisInconsistencyChecker`) seeds one state per strategy target, and the meat/team informants write their findings into the per-target `ArtemisInconsistencyState`. Because `NamedEntityType` lives in the `naer` module, the ArTEMiS states are the API bridge between core and the LLM-based NER stage family (see [LLM Integration](llm-integration.md)).
 
 ## Extending the Pipeline
 

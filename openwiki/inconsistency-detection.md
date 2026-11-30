@@ -206,12 +206,14 @@ sources:
     resource: repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/strategies/ArtemisNerStrategy.java
   - id: openwiki-source-02915942e497a9802282dcbf
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/agents/ArchitectureConfiguration.java
+  - id: openwiki-source-13a39754b1871635f3d3754d
+    resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java
   - id: openwiki-source-635f754fd3f1d8825c4386b9
     resource: repo://tlr/tests-tlr/src/test/resources/datafile-artemis-text-extensions/rod/extension-0.txt
-generated: { by: "openwiki/0.9.0", at: "2026-11-23T16:40:38.555Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T17:36:17.444Z" }
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-23T16:40:38.555Z
+    at: 2026-11-30T17:36:17.444Z
 ---
 
 # Inconsistency Detection
@@ -465,7 +467,7 @@ Validation is delegated to a langchain4j **AiServices** agent interface per stag
 
 The agents are built with:
 
-- `validationAgentLlm.createUncached()` as the chat model — deliberately uncached because the ARDoCo `CachedChatLanguageModel` does not support tool calling;
+- `validationAgentLlm.createUncached()` as the chat model — deliberately bypassing the `llm-access` LLM disk cache (see [LLM Integration](llm-integration.md)); each construction site carries a TODO to re-check this decision, because llm-access caches tool calls since 0.3.0 (issue #220);
 - `CodeDirectoryReadOnlyTools(codeProjectPath)` for the directory variant, or `CodeModelReadOnlyTools(dataRepository)` for the code-model variant, plus a `.beforeToolExecution(...)` hook that lazily initializes the code model from `ModelStates` (`CODE_WITH_COMPILATION_UNITS`) on first tool use.
 
 `CodeDirectoryReadOnlyTools` exposes `listDirectory`, `tree`, `readFile`, `readFileLines`, `findFiles`, `search`, and `getFileInfo` over a project root it resolves to a real path for symlink-aware containment; outputs are bounded (max 50 search results, 20 000 chars per file, 200 directory entries, 500 tree entries, depth 8) and generated/IDE directories (`.git`, `.idea`, `.gradle`, `.mvn`, `target`, `build`, `node_modules`, `out`, `bin`) are skipped. `CodeModelReadOnlyTools` provides the navigation/metadata surface (`listDirectory`, `tree`, `findFiles`, `getFileInfo`) over the `CodeModelWithCompilationUnits`.

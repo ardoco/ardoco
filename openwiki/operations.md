@@ -2,7 +2,7 @@
 type: "Reference"
 title: "Operations"
 description: "Build system, code quality, CI/CD workflows, monorepo sync scripts, environment configuration, external services, and the AGENTS.md/CLAUDE.md OpenWiki maintenance contract for ARDoCo."
-tags: [build-system, maven, ci-cd, code-quality, environment, publishing, external-services, openwiki]
+tags: [build-system, maven, ci-cd, code-quality, environment, publishing, external-services, openwiki, llm-access, naer]
 openwiki:
   roles: [operations, delivery]
   change_kinds: [build, ci, dependencies]
@@ -42,6 +42,20 @@ sources:
     resource: repo://core/framework/text-provider-json/pom.xml
   - id: openwiki-source-4d57ea25bedd6a22985f4d32
     resource: repo://core/license-header
+  - id: openwiki-source-362076034fa5ba8637875033
+    resource: repo://core/naer/pom.xml
+  - id: openwiki-source-0781bc93ad77550d93e36c75
+    resource: repo://core/naer/README.md
+  - id: openwiki-source-ccc36d51e208cafae59c8b29
+    resource: repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/NamedEntityRecognizer.java
+  - id: openwiki-source-be711544ecce5e0ebbbeffbd
+    resource: repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/util/ChatModelFactory.java
+  - id: openwiki-source-84835ec5f1b57afe62a4acf3
+    resource: repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/util/Environment.java
+  - id: openwiki-source-f549b1521f84e33932207b73
+    resource: repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/ComponentRecognitionParameterizedTest.java
+  - id: openwiki-source-b87213e4150499aabb82ac88
+    resource: repo://core/pipeline-core/pom.xml
   - id: openwiki-source-4953616e2e42dce9b871023a
     resource: repo://core/pom.xml
   - id: openwiki-source-9843044e1c49ff37b7e82303
@@ -86,18 +100,26 @@ sources:
     resource: repo://tlr/.github/workflows/format.yml
   - id: openwiki-source-088be4109ab13c708d7c7ef7
     resource: repo://tlr/pipeline-tlr/pom.xml
+  - id: openwiki-source-58fde56953e283ce09c02d19
+    resource: repo://tlr/pipeline-tlr/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/execution/Artemis.java
   - id: openwiki-source-ca56ac93c4121e1f63ec2ebf
     resource: repo://tlr/pom.xml
+  - id: openwiki-source-35381a0ae1674f356d638277
+    resource: repo://tlr/stages-tlr/artemis/pom.xml
   - id: openwiki-source-e6a11af18d07af19ac0ed272
     resource: repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ArtemisConnectionInformant.java
   - id: openwiki-source-a00658cbd869dbe3ba0ef3e8
     resource: repo://tlr/stages-tlr/code-traceability/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/codetraceability/informants/arcotl/NameComparisonUtils.java
   - id: openwiki-source-3020e595ef94d0a0a3df1a37
     resource: repo://tlr/stages-tlr/model-provider/pom.xml
-  - id: openwiki-source-fb84ef887f21fdedcc742e23
-    resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/CachedChatLanguageModel.java
   - id: openwiki-source-13a39754b1871635f3d3754d
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java
+  - id: openwiki-source-4bb5c117e90fceb82cb69f02
+    resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCache.java
+  - id: openwiki-source-f5b0f433a088b73bb36bbd69
+    resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModelTest.java
+  - id: openwiki-source-1a4a4d28c828284cf4d75ce7
+    resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCacheTest.java
   - id: openwiki-source-9c80623f9bfadd1c3b52923a
     resource: repo://tlr/stages-tlr/pom.xml
   - id: openwiki-source-5e389d3989eaef1939dbaded
@@ -116,10 +138,10 @@ sources:
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/ExArchIT.java
   - id: openwiki-source-14f886f1a214908e7068814d
     resource: repo://tlr/update_integration_tests.sh
-generated: { by: "openwiki/0.9.0", at: "2026-11-23T16:40:38.555Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T17:36:17.444Z" }
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-23T16:40:38.555Z
+    at: 2026-11-30T17:36:17.444Z
 ---
 
 # Operations
@@ -136,7 +158,7 @@ This page covers everything needed to build, validate, and release the ARDoCo mo
 Each module tree ships its own `.mvn/` configuration, so a plain `mvn` invocation inside `core/`, `tlr/`, or `inconsistency-detection/` already picks up tuned behavior:
 
 - `.mvn/maven.config` runs Maven with `-T1C` (parallel builds per CPU core) and `-DskipTests=false` plus `-Dnet.bytebuddy.experimental=true`.
-- `.mvn/jvm.config` starts the JVM with `-XX:+EnableDynamicAgentLoading -XX:-TieredCompilation -XX:TieredStopAtLevel=1`, `--add-exports` for the `jdk.compiler` packages, and `--add-opens java.base/java.lang` — required for the forking compiler and Mockito/ByteBuddy agent loading under JDK 21.
+- `.mvn/jvm.config` starts the JVM with `-XX:+EnableDynamicAgentLoading -XX:-TieredCompilation -XX:TieredStopAtLevel=1`, `--add-exports` for the `jdk.compiler` packages, and `--add-opens java.base/java.lang` — required for the forking compiler (ErrorProne/NullAway reach into `com.sun.tools.javac`) and Mockito/ByteBuddy agent loading under JDK 21.
 
 ### Build Commands
 
@@ -150,7 +172,7 @@ The default `complete` profile is active in the root POM and in each module POM,
 
 ### Build Gotcha: Pinned `flatten-maven-plugin`
 
-All POMs use CI-friendly version placeholders: the root POM sets `<revision>2.2.0-SNAPSHOT</revision>` and every module inherits it via `<version>${revision}</version>`. The root POM resolves these placeholders with `org.codehaus.mojo:flatten-maven-plugin`, which is **pinned to `1.9.0`**. Do **not** remove this pin or let it float to an arbitrary version: the pin comment records that 1.8.0's CI-friendly interpolator threw an NPE against this POM (`mojohaus/flatten-maven-plugin#523`), which is fixed in 1.9.0. The plugin runs with `flattenMode=resolveCiFriendliesOnly` and `updatePomFile=true`, expands `dependencyManagement` and `dependencies`, and executes at the `clean` and `process-resources` phases. This also means the deployed POMs carry fully resolved versions rather than `${revision}` placeholders.
+All POMs use CI-friendly version placeholders: the root POM sets `<revision>2.3.0-SNAPSHOT</revision>` and every module inherits it via `<version>${revision}</version>`. The root POM resolves these placeholders with `org.codehaus.mojo:flatten-maven-plugin`, which is **pinned to `1.9.0`**. Do **not** remove this pin or let it float to an arbitrary version: the pin comment records that 1.8.0's CI-friendly interpolator threw an NPE against this POM (`mojohaus/flatten-maven-plugin#523`), which is fixed in 1.9.0. The plugin runs with `flattenMode=resolveCiFriendliesOnly` and `updatePomFile=true`, expands `dependencyManagement` and `dependencies`, and executes at the `clean` and `process-resources` phases. This also means the deployed POMs carry fully resolved versions rather than `${revision}` placeholders.
 
 ## Module Matrix
 
@@ -164,6 +186,7 @@ flowchart TD
     CORE --> FW["framework"]
     FW --> COMMON["common"]
     FW --> TPJ["text-provider-json"]
+    CORE --> NAER["naer"]
     CORE --> PCORE["pipeline-core"]
     CORE --> TBASE["tests-base"]
     TLR --> PTLR["pipeline-tlr"]
@@ -189,11 +212,24 @@ flowchart TD
 
 | Tree | POM | Aggregator modules |
 |------|-----|--------------------|
-| **Core** | [`core/pom.xml`](../core/pom.xml) | `framework` (aggregating `common`, `text-provider-json`), `pipeline-core`, `tests-base` |
+| **Core** | [`core/pom.xml`](../core/pom.xml) | `framework` (aggregating `common`, `text-provider-json`), `naer`, `pipeline-core`, `tests-base` |
 | **TLR** | [`tlr/pom.xml`](../tlr/pom.xml) | `pipeline-tlr`, `stages-tlr` (aggregating `artemis`, `code-traceability`, `connection-generator`, `model-provider`, `recommendation-generator`, `text-extraction`, `text-preprocessing`), `tests-tlr` |
 | **ID** | [`inconsistency-detection/pom.xml`](../inconsistency-detection/pom.xml) | `pipeline-id`, `stages-id` (aggregating `artemis-inconsistency-detection`, `inconsistency-detection`, `programming-language-inconsistency-detection`), plus `stages-id/architectural-style-pattern-inconsistency-detection` aggregated directly by the ID parent, and `tests-inconsistency` |
 
-**Profiles.** The `complete` profile (`activeByDefault=true`) is defined in the root POM and in each module POM and includes the test modules listed above (`tests-tlr`, `tests-inconsistency`; `tests-base` is a published module and appears in both core profiles). The explicit `deployment` profiles restrict each tree to its publishable modules (`core`: `framework`, `pipeline-core`, `tests-base`; `tlr`: `pipeline-tlr`, `stages-tlr`; `inconsistency-detection`: `pipeline-id`, `stages-id`), skip test compilation, and GPG-sign artifacts with the pinned KIT signing key (`2673EE7DF64D33426A93D642E88F0DA2FB06A126`). The root additionally carries a `deployment-parent` profile with the same build tweaks for the root POM itself. The `inconsistency-detection` tree also declares the JaCoCo Maven plugin (unpinned, without bound executions, so it does not instrument anything by default) and the `pipeline-id` module defines an extra default-active `test-dependencies` profile that pulls the `pipeline-core` test-jar; the `pipeline-tlr` module wires the same test-jar directly in its dependencies.
+**Profiles.** The `complete` profile (`activeByDefault=true`) is defined in the root POM and in each module POM and includes the test modules listed above (`tests-tlr`, `tests-inconsistency`; `tests-base` is a published module and appears in both core profiles). The explicit `deployment` profiles restrict each tree to its publishable modules (`core`: `framework`, `naer`, `pipeline-core`, `tests-base`; `tlr`: `pipeline-tlr`, `stages-tlr`; `inconsistency-detection`: `pipeline-id`, `stages-id`), skip test compilation, and GPG-sign artifacts with the pinned KIT signing key (`2673EE7DF64D33426A93D642E88F0DA2FB06A126`). The root additionally carries a `deployment-parent` profile with the same build tweaks for the root POM itself. One exception keeps the shared test utilities available: `core/pipeline-core` re-enables test compilation (`default-testCompile` with `skip=false`) even under the deployment profiles and installs the produced test jar, because `pipeline-tlr` and `pipeline-id` consume the `pipeline-core` test-jar. The `inconsistency-detection` tree also declares the JaCoCo Maven plugin (unpinned, without bound executions, so it does not instrument anything by default) and the `pipeline-id` module defines an extra default-active `test-dependencies` profile that pulls the `pipeline-core` test-jar, with its own `deployment` profile to drop that dependency again.
+
+### The NAER Module (`core/naer`)
+
+`core/naer` is a standalone library for LLM-based **Named Architecture Entity Recognition**, published as `io.github.ardoco.core:naer` and included in **both** core profiles (`complete` and `deployment`), so it ships with every release. It owns the prompt and recognizer machinery that the ArTEMiS stages consume:
+
+- **API**: `NamedEntityRecognizer.Builder` composes a langchain4j `ChatModel` with a `Prompt` (`TwoPartPrompt`, `JsonOutputPrompt`, `StructuredTextOutputPrompt`) and recognizes `NamedEntity`s in a `SoftwareArchitectureDocumentation`. If the model's answer cannot be parsed, the recognizer makes **one extra LLM call** asking the model to reformat its invalid output to the prompt's expected format before failing.
+- **Chat models**: `ChatModelFactory` builds chat models for the `ModelProvider` variants `OPEN_AI` (default `gpt-4.1-nano`), `OLLAMA` (default `phi4:latest`, basic-auth header from `OLLAMA_USER`/`OLLAMA_PASSWORD`), and `LOCAL` (not implemented), with builder-configured temperature, timeout, and model name; `OPENAI_API_KEY` and `OLLAMA_HOST` are read via `Environment.getEnvNonNull`.
+- **Dependencies**: `dev.langchain4j:langchain4j-open-ai` and `langchain4j-ollama` (versions aligned by the root `langchain4j-bom` import), `dotenv-java` 3.2.0, Jackson 2 `jackson-databind` (for its JSON parsing), and commons-text.
+- **Boundary**: naer carries its own `Environment` utility copy (package `edu.kit.kastel.mcse.ardoco.naer.util`) and its own ArchUnit suite (`ArchitectureTest` in `src/test`); the `tests-base` suites analyze only the `core`, `tlr`, and `id` packages, so naer sits outside their enforcement (which is also why its Jackson 2 usage is not a violation).
+- **Consumers**: `core/framework/common` depends on naer (e.g. `ArtemisTarget` imports `NamedEntityType`), and the TLR `artemis` stage depends on it directly.
+- **Evaluation**: `TestProjectEvaluator` scores recognition against gold standards with `io.github.ardoco:metrics` (test scope); the parameterized evaluation tests are gated by the `runEval` environment variable.
+
+Details: [NAER Library](naer-library.md).
 
 ## Key Dependencies
 
@@ -202,8 +238,10 @@ The root POM pins the versions shared by all modules:
 | Dependency | Version | Role |
 |------------|---------|------|
 | Stanford CoreNLP | 4.6.0 | NLP preprocessing (root version property; declared by `text-preprocessing` and `code-traceability` incl. the `models` classifier artifact) |
-| Jackson 3 (`tools.jackson:jackson-bom`) | 3.3.0 | JSON serialization (the codebase standard) |
-| Jackson 2 (`com.fasterxml.jackson:jackson-bom`) | 2.23.0 | Alignment only for transitive users (e.g. langchain4j); Jackson 2 core/databind are forbidden in ARDoCo code by ArchUnit |
+| Jackson 3 (`tools.jackson:jackson-bom`) | 3.3.0 | JSON serialization (the codebase standard in framework/TLR/ID code) |
+| Jackson 2 (`com.fasterxml.jackson:jackson-bom`) | 2.23.0 | Aligns the remaining Jackson 2 users — the naer library's direct `jackson-databind` dependency and langchain4j's transitive use; Jackson 2 core/databind are forbidden in analyzed ARDoCo code by ArchUnit |
+| langchain4j (`dev.langchain4j:langchain4j-bom`) | 1.23.0 | LLM client toolkit; the BOM import in the root `dependencyManagement` aligns the langchain4j modules of llm-access, NAER, and model-provider |
+| `io.github.ardoco:llm-access` | 0.3.1 | LLM platform/model construction, authentication, and caching behind `LargeLanguageModel` and `LlmCache` |
 | Eclipse Collections | 13.0.0 | preferred collection types (enforced by ArchUnit) |
 | JavaParser | 3.28.2 | Java code parsing (declared by `model-provider`) |
 | JUnit (Jupiter) | 6.1.3 | testing |
@@ -213,9 +251,9 @@ The root POM pins the versions shared by all modules:
 | ANTLR runtime | 4.13.2 | code-model parsers (declared by `model-provider`, together with the ANTLR grammar generator for C++/Java/Python) |
 | Eclipse JGit | 7.8.0.202609011348-r | git access in `common` |
 | commons-lang3 | 3.22.0 | shared utilities (with commons-text 1.15.0, commons-io 2.22.0, httpclient5 5.6.5) |
-| `io.github.ardoco:metrics` | 0.3.0 | evaluation metrics (declared by `tests-base`) |
+| `io.github.ardoco:metrics` | 0.3.0 | evaluation metrics (declared by `tests-base`; test-scoped in `naer`) |
 
-Strictly speaking, only the Jackson 2/3 BOMs, ArchUnit, commons-* , httpclient5, assertj, Eclipse Collections, JGit, JUnit, Mockito, SLF4J, and `reflections` (0.10.2) are pinned in the root `dependencyManagement`; CoreNLP, JavaParser, ANTLR, and `io.github.ardoco:metrics` are pinned as root version *properties* (`stanford.corenlp.version`, `javaparser.version`, `antlr.version`, `metrics.version`) that the consuming module POMs apply.
+Strictly speaking, only the Jackson 2/3 BOMs, the langchain4j BOM, `io.github.ardoco:llm-access`, ArchUnit, commons-*, httpclient5, assertj, Eclipse Collections, JGit, JUnit, Mockito, SLF4J, and `reflections` (0.10.2) are pinned in the root `dependencyManagement`; CoreNLP, JavaParser, ANTLR, metrics, langchain4j, llm-access, ErrorProne, and NullAway are pinned as root version *properties* (`stanford.corenlp.version`, `javaparser.version`, `antlr.version`, `metrics.version`, `langchain4j.version`, `llm-access.version`, `errorprone.version`, `nullaway.version`) that the consuming module POMs or the compiler plugin apply.
 
 The `versions-maven-plugin` (2.21.0) is configured to ignore `alpha`/`beta`/`RC` versions when checking for updates.
 
@@ -224,8 +262,8 @@ The `versions-maven-plugin` (2.21.0) is configured to ignore `alpha`/`beta`/`RC`
 Some notable dependencies are **not** versioned in the root POM:
 
 - **OpenNLP `opennlp-tools` 2.5.11** is pinned in `core/framework/common/pom.xml` (with its transitive `slf4j-api` excluded). OpenNLP's `PorterStemmer` is used by ArCoTL's `NameComparisonUtils` for stemming, and that utility also builds a local Stanford CoreNLP `tokenize,pos,lemma` pipeline for lemmatization-based name comparison.
-- **`dev.langchain4j:langchain4j-bom` 1.19.0** is imported by `tlr/stages-tlr/model-provider/pom.xml` for the OpenAI and Ollama chat-model integrations (see [LLM Integration](llm-integration.md)).
-- **`io.github.ardoco:magika` 0.7.0** is pinned in `tlr/stages-tlr/model-provider/pom.xml` (file-type detection for code model loading).
+- **`io.github.cdimascio:dotenv-java` 3.2.0** is pinned in `core/framework/common/pom.xml` (the `.env` gateway) and again in `core/naer/pom.xml` for the library's standalone use.
+- **`io.github.ardoco:magika` 0.7.0**, **`org.eclipse.jdt:org.eclipse.jdt.core` 3.47.0**, and **`org.fuchss:xml-object-mapper` 0.7.10** are pinned in `tlr/stages-tlr/model-provider/pom.xml` (file-type detection for code model loading, Eclipse JDT parsing, XML model mapping).
 - **`com.networknt:json-schema-validator` 3.0.9** is pinned in `core/framework/text-provider-json/pom.xml` (text-provider JSON schema validation).
 
 ## Code Formatting
@@ -249,14 +287,15 @@ The configuration, resolved relative to the multi-module project directory (so e
 - **Markdown and `.gitignore`**: trailing whitespace trimmed, files end with a newline, tab indentation.
 - **`ratchetFrom origin/main`**: only files changed relative to `origin/main` are formatted, so `spotless:apply` never rewrites untouched code.
 
-### JSpecify Nullness Annotations
+### JSpecify Nullness Annotations and Compile-Time Checks
 
-ARDoCo uses [JSpecify](https://jspecify.dev/) for null-safety annotations:
+ARDoCo uses [JSpecify](https://jspecify.dev/) for null-safety annotations, and since the 2.3.0 baseline nullness is also **checked at compile time**:
 
 - **Default**: All references are non-null (`@NullMarked` applied to packages during build).
 - **Nullable references**: Explicitly mark with `org.jspecify.annotations.Nullable`.
 - **No other annotations**: Do not use `javax.annotation.Nullable` or similar variants.
 - **Auto-generated**: `package-info.java` files are generated by `org.fuchss:jspecify-maven-plugin` (0.1.0) during the `process-sources` phase directly into the module source directory and are **git-ignored** — do not commit them manually.
+- **Enforced by NullAway**: the root `maven-compiler-plugin` (3.15.0) compiles forked with ErrorProne (`error_prone_core`) and NullAway as annotation processors. NullAway reports violations as **errors in JSpecify mode restricted to null-marked code** (`-Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true`), excluding generated sources and `src/test`. Because the checks reach into `com.sun.tools.javac`, the compiler args carry the `jdk.compiler` `--add-exports`/`--add-opens` flags, which each tree's `.mvn/jvm.config` mirrors.
 
 The plugin is inherited from the root POM and `org.jspecify:jspecify:1.0.1` is a root-POM dependency, so every module is null-marked by default without any per-module setup.
 
@@ -337,12 +376,12 @@ mvn -Pdeployment -DskipTests -Dgpg.skip package deploy:deploy -DaltDeploymentRep
 
 ## Environment Configuration
 
-All environment variables are documented in [`/sample.env`](../sample.env). Every lookup in the codebase goes through the `Environment` utility (`core/framework/common`), backed by `io.github.cdimascio:dotenv-java`:
+All environment variables are documented in [`/sample.env`](../sample.env). Every lookup in the framework modules goes through the `Environment` utility (`core/framework/common`), backed by `io.github.cdimascio:dotenv-java`; the standalone naer library carries its own equivalent copy (see [The NAER Module](#the-naer-module-corenaer)):
 
 - If a `.env` file exists in the working directory, it is loaded once at class initialization (both `.env` and the default LLM cache directory `.cache-llm/` are git-ignored).
 - `Environment.getEnv(key)` returns the **`.env` value first** and falls back to the system environment, so `.env` entries override system environment variables; missing values return `null`.
 - `Environment.getEnvNonNull(key)` logs an error ("environment variable `<KEY>` is missing, use `.env` or your system to set it up") when the variable is missing but still returns `null` — the strictness is in the log, not an exception.
-- The ArchUnit rule `noGetEnv` in `tests-base` forbids every class except `Environment` from calling `System.getenv`, making this utility the single environment-variable gateway (see [Constraints](constraints.md)).
+- The ArchUnit rule `noGetEnv` in `tests-base` forbids every analyzed class except `Environment` from calling `System.getenv`, making this utility the single environment-variable gateway (see [Constraints](constraints.md)). The LLM stack hands `Environment::getEnv` itself to the external llm-access library (as the `LlmConfiguration`/`CacheManager` environment accessor), so even the external LLM machinery resolves variables with the same `.env`-first precedence.
 
 Key configuration areas:
 
@@ -360,14 +399,14 @@ Key configuration areas:
 | Variable | Purpose |
 |----------|---------|
 | `OPENAI_API_KEY` | OpenAI API key (required for OpenAI models and the ArTEMiS embedding model) |
-| `OPENAI_ORGANIZATION_ID` | OpenAI organization ID (required for OpenAI chat models) |
+| `OPENAI_ORGANIZATION_ID` | OpenAI organization ID (optional; sent by llm-access when set) |
 | `OPENAI_MODEL_NAME` | Model name for the `OPENAI_GENERIC` model variant |
 | `OLLAMA_HOST` | Ollama host URL (also enables Ollama-based integration tests) |
 | `OLLAMA_USER` / `OLLAMA_PASSWORD` | Ollama credentials (sent as HTTP basic auth header) |
 | `OLLAMA_TOKEN` | OpenAI-compatible API token against the Ollama host |
 | `OLLAMA_MODEL_NAME` | Model name for the `OLLAMA_GENERIC` model variant |
 | `MODEL_NAME_NER` | Declared in `sample.env` as a template placeholder; currently no consumer in this codebase (the ArTEMiS connection stage embeds names with the fixed OpenAI model `text-embedding-3-large`) |
-| `LLM_CACHE_DIR` | Cache directory for LLM requests (reproducibility; see below) |
+| `LLM_CACHE_DIR` | Directory for the chat and embedding caches (default `.cache-llm/`; see below) |
 
 ### Reproducibility
 
@@ -376,16 +415,29 @@ Key configuration areas:
 | `SEED` | Random seed for deterministic behavior; defaults to `422413373`, invalid values abort the run |
 | `CI` | Read by integration tests (via `Environment`) to skip LLM evaluations on CI runners |
 
+### LLM Cache Backends (llm-access)
+
+The llm-access `CacheManager` behind `LlmCache` supports layered cache backends configured purely through environment variables (declared, commented out, in [`sample.env`](../sample.env); there is no in-repo consumer — `LlmCache` just hands the library the `Environment::getEnv` accessor):
+
+| Variable | Purpose |
+|----------|---------|
+| `CACHE_HIERARCHY` | Comma-separated cache types, primary first: `LOCAL`, `REDIS`, `REST_REDIS` (default `LOCAL`) |
+| `CACHE_REPLACEMENT_STRATEGY` | Conflict handling between cache layers: `NONE`, `ERROR`, `OVERWRITE` (default `NONE`) |
+| `REDIS_URL` | Redis endpoint for the `REDIS` layer (e.g. `redis://localhost:6379`) |
+| `REST_REDIS_URI` / `REST_REDIS_USERNAME` / `REST_REDIS_PASSWORD` | REST/Redis endpoint and credentials for the `REST_REDIS` layer |
+
 ## LLM Integration and Reproducibility
 
-`LargeLanguageModel` (`tlr/stages-tlr/model-provider`) is the single provider entry point for the LLM-based TLR and inconsistency-detection stages:
+`LargeLanguageModel` (`tlr/stages-tlr/model-provider`) is the single provider entry point for the LLM-based TLR and ID stages, and it is a thin selector: the `@Deterministic` enum only pairs a platform (`ChatModelPlatform.OPENAI`/`OLLAMA`) with a model name and a temperature, while model construction, authentication, timeouts, and response caching live in the external `io.github.ardoco:llm-access` library (0.3.1, managed in the root POM). ARDoCo code no longer constructs OpenAI or Ollama clients or sets timeouts directly.
 
-- Built-in OpenAI models are pinned to **dated snapshots** (e.g. `gpt-4o-2024-08-06`, `gpt-4.1-2025-04-14`, `gpt-5-2025-08-07`, plus the 2026-dated GPT-5.x family such as `gpt-5.5-2026-04-23` and `gpt-5.4-nano-2026-03-17`) with temperature `0.0` (`1.0` only for `GPT_5` and `GPT_5_5`), a 10-minute timeout, and the `SEED` value; `OPENAI_ORGANIZATION_ID` and `OPENAI_API_KEY` must be set or creation fails.
-- `OPENAI_MODEL_NAME` and `OLLAMA_MODEL_NAME` expose generic model variants for custom deployments.
-- Ollama models target `OLLAMA_HOST` (15-minute timeout, temperature `0.0`, `SEED`); with `OLLAMA_USER` + `OLLAMA_PASSWORD` they authenticate via a basic-auth header, with `OLLAMA_TOKEN` they use an OpenAI-compatible client against the host instead (30-minute timeout).
-- **Caching**: every model created via `create()` is wrapped in `CachedChatLanguageModel`, which persists a per-model prompt→response map to `<model-name>-cache.json` under `LLM_CACHE_DIR` (default `.cache-llm/`). Cache keys are line-ending-normalized, repeated prompts are served from disk without provider calls, and cache I/O failures are logged (debug on read, error on write) instead of failing the run — this makes LLM runs reproducible and cheap to re-execute. Tool-calling validation agents bypass the cache via `createUncached()`.
+- Built-in OpenAI models are pinned to **dated snapshots** (e.g. `gpt-4o-2024-08-06`, `gpt-4.1-2025-04-14`, `gpt-5-2025-08-07`, plus the 2026-dated GPT-5.x family such as `gpt-5.5-2026-04-23` and `gpt-5.4-nano-2026-03-17`) with temperature `0.0` (`1.0` only for `GPT_5` and `GPT_5_5`). `OPENAI_MODEL_NAME` and `OLLAMA_MODEL_NAME` expose generic variants for custom deployments; a generic constant whose variable is unset fails fast at creation with an error naming the variable to set.
+- Every model is built by a llm-access `ChatModelProvider` configured from an `LlmConfiguration` that carries the model name, the `SEED`, the temperature, and the `Environment::getEnv` accessor. The library reads the credentials itself: `OPENAI_API_KEY` (required, optional `OPENAI_ORGANIZATION_ID`) for OpenAI, and `OLLAMA_HOST` with `OLLAMA_USER`/`OLLAMA_PASSWORD` basic auth or an OpenAI-compatible endpoint via `OLLAMA_TOKEN` for Ollama.
+- **Seeding**: the seed is resolved once at class load from `SEED` and **defaults to `422413373`**; an unparsable value aborts with `IllegalArgumentException` rather than silently degrading. The same seed goes into every cached and uncached model.
+- **Caching**: `create()` wraps the provider model in llm-access `CachingChatModel`, backed by the `LlmCache`-managed `CacheManager`. Chat cache identity is the provider's `ChatCacheParameter` (model name, seed, temperature), giving **one JSON file per model variant** under `LLM_CACHE_DIR` (default `.cache-llm/`) — e.g. `Chat_gpt-4o-2024-08-06_422413373.json`, with the temperature appended only when non-default. Repeated prompts are served from the cache without provider calls, which makes LLM runs reproducible and cheap to re-execute. `createUncached()` bypasses the cache — the ID validation agents use it.
+- **Guard tests**: `LargeLanguageModelTest` pins the expected cache file name of every non-generic constant (changing a constant's platform, model name, seed, or temperature would silently orphan its existing cache file), and the `model-provider` surefire configuration keeps these tests offline by pointing `LLM_CACHE_DIR` at `target/llm-cache-test` and setting a dummy `OPENAI_API_KEY`. `LlmCache` is static, synchronized state: runners call `ensureConfigured()` in `setUp`, and tests must `reset()` it.
+- **Embeddings**: the ArTEMiS connection stage (`tlr/stages-tlr/artemis`) embeds named-architecture-entity and model-entity names via llm-access `EmbeddingCreator` with OpenAI's fixed `text-embedding-3-large` model (requires `OPENAI_API_KEY`); embedding caches live in the same cache directory and are flushed in the informant's `after()` hook.
 
-The ArTEMiS connection stage (`tlr/stages-tlr/artemis`) embeds named-architecture-entity and model-entity names via OpenAI's fixed `text-embedding-3-large` model and requires `OPENAI_API_KEY`. Model selection details, prompt layout, and the validation-agent pattern are documented in [LLM Integration](llm-integration.md); the environment variables are summarized above.
+Model selection details, prompt layout, and the validation-agent pattern are documented in [LLM Integration](llm-integration.md); the environment variables are summarized above.
 
 ## External Services
 
