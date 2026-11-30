@@ -5,7 +5,7 @@ description: "The sealed CodeModel/CodeItem family in core/framework/common with
 tags: [code-model, data-model, serialization, extraction, jackson, antlr, jdt, model-provider, arcotl]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-23T16:40:38.555Z
+    at: 2026-11-30T17:36:17.444Z
 sources:
   - id: openwiki-source-d31e57dcfe3c53d43f23f2f7
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/models/code/CodeFile.java
@@ -35,6 +35,14 @@ sources:
     resource: repo://inconsistency-detection/stages-id/architectural-style-pattern-inconsistency-detection/src/main/java/edu/kit/kastel/mcse/ardoco/id/informants/CodeDirectoryArchitecturalStylePatternInconsistencyInformant.java
   - id: openwiki-source-945aa30ab4cfbe289305fd43
     resource: repo://inconsistency-detection/stages-id/programming-language-inconsistency-detection/src/main/java/edu/kit/kastel/mcse/ardoco/id/informants/CodeModelProgrammingLanguageInconsistencyInformant.java
+  - id: openwiki-source-655de2c71ac36c571ac56508
+    resource: repo://tlr/pipeline-tlr/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/execution/Arcotl.java
+  - id: openwiki-source-cf32f9dbb12668731a8bed30
+    resource: repo://tlr/pipeline-tlr/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/execution/Ardocode.java
+  - id: openwiki-source-58fde56953e283ce09c02d19
+    resource: repo://tlr/pipeline-tlr/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/execution/Artemis.java
+  - id: openwiki-source-e488e2f7d526b46ab0f97b52
+    resource: repo://tlr/pipeline-tlr/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/execution/ExArch.java
   - id: openwiki-source-85503dccb292aba774dd44e4
     resource: repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ClassArtemisConnectionInformant.java
   - id: openwiki-source-38acd246c7692746e780bdca
@@ -77,6 +85,8 @@ sources:
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/connectors/generators/code/shell/ShellExtractor.java
   - id: openwiki-source-154d28409de5f51c34e8734f
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/connectors/generators/code/shell/ShellVisitor.java
+  - id: openwiki-source-47290f11ec2146dda6bf896f
+    resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/connectors/generators/Extractor.java
   - id: openwiki-source-a31f1c1bc012461bcca67eaf
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmArchitectureProviderInformant.java
   - id: openwiki-source-a2c4c0247746b440a04d57c6
@@ -85,11 +95,15 @@ sources:
     resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/generators/antlr/mappers/JavaModelMapperTest.java
   - id: openwiki-source-56117f87f68cc7a8fbfd997d
     resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/generators/antlr/mappers/Python3ModelMapperTest.java
+  - id: openwiki-source-f5b0f433a088b73bb36bbd69
+    resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModelTest.java
+  - id: openwiki-source-1a4a4d28c828284cf4d75ce7
+    resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCacheTest.java
   - id: openwiki-source-849d91617680f3d7b15c1d01
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/evaluation/ArcotlEvaluation.java
   - id: openwiki-source-e3abc023028be0e9c3e57ae7
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/evaluation/ArdocodeEvaluation.java
-generated: { by: "openwiki/0.9.0", at: "2026-11-23T16:40:38.555Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T17:36:17.444Z" }
 ---
 
 The **code model** is ARDoCo's normalized representation of source code, inspired by the OMG Knowledge Discovery Model (KDM). It lives in `core/framework/common` (`.../api/models/` and `.../api/models/code/`), is produced either by extracting a code directory or by deserializing a shipped `codeModel.acm` fixture, and is consumed by the code-traceability and ArTEMiS stages in `tlr` as well as by the LLM read-only tools used for inconsistency detection. [Architecture](architecture.md) describes the model API in pipeline context; this page owns the data model itself, the `.acm` serialization contract, and the extraction backends in `tlr/stages-tlr/model-provider`. Linking strategy details stay on [TLR Approaches](tlr-approaches.md), LLM tool mechanics on [LLM Integration](llm-integration.md).
@@ -157,7 +171,17 @@ Inherited equality: `Entity` compares id and name; `CodeModule` adds `parentId` 
 
 ### Identifiers
 
-`IdentifierProvider.createId()` formats an `AtomicInteger` counter as `"acm%09djsd"`, starting at `1337` (`acm000001337jsd`). `ModelProviderInformant.process()` calls `IdentifierProvider.reset()` before every extraction, so repeated runs over the same code produce identical ids — which is what makes the shipped benchmark `.acm` fixtures stable and comparable against gold standards. Shipped models reflect the format: the MediaStore model id is `acm000003038jsd`, its items start at `acm000001338jsd`.
+`IdentifierProvider.createId()` formats an `AtomicInteger` counter as `"<prefix>%09djsd"` — prefix, nine counter digits, `jsd` — starting at `1337`. The default prefix is `acm`; `reset(String)` installs an **extractor-wide** prefix that every id created until the next reset uses, so ids of different extractors and model kinds stay disjoint even though the counter restarts on each reset. `Extractor.getIdPrefix()` returns `null` by default; concrete extractors override it:
+
+| Extractor | `getIdPrefix()` |
+|-----------|-----------------|
+| `AllLanguagesExtractor` | `ale` |
+| `JavaExtractor` (JDT) | `je` |
+| `ShellExtractor` | `she` |
+| `AntlrExtractor` | `ae` + lower-cased language (`aejava`, `aepython3`, `aecpp`) |
+| `PcmExtractor` / `UmlExtractor` / `ComponentListingArchitectureExtractor` | `pcme` / `umle` / `cle` |
+
+`ModelProviderInformant.process()` calls `IdentifierProvider.reset(extractor.getIdPrefix())` before every extraction, so repeated runs of the same extractor produce identical ids. The shipped benchmark fixtures carry the plain `acm` prefix (MediaStore model id `acm000003038jsd`, first item `acm000001338jsd`) and are consumed via `ACM_FILE`, which never resets or regenerates ids — fixture ids are used exactly as shipped.
 
 ### CodeFile
 
@@ -182,7 +206,7 @@ public record CodeModelDto(@JsonProperty String id, @JsonProperty CodeItemReposi
 ### Round trip
 
 - **Write**: `CodeExtractor.writeOutCodeModel(model)` serializes the DTO to `codeModel.acm` (`CODE_MODEL_FILE_NAME`) next to the code directory via the shared mapper; a `JacksonException` is logged as a warning, not fatal.
-- **Read**: `CodeExtractor.readInCodeModel(file, metamodel)` deserializes the DTO and switches on the requested `Metamodel` to construct `CodeModelWithCompilationUnits` or `CodeModelWithCompilationUnitsAndPackages`; a missing file or unparsable JSON yields `null` after a warning. Note the sharp edge: `ModelProviderInformant.process()` immediately dereferences the result, so a corrupt `.acm` surfaces as a `NullPointerException`, not a graceful skip.
+- **Read**: `CodeExtractor.readInCodeModel(file, metamodel)` deserializes the DTO and switches on the requested `Metamodel` to construct `CodeModelWithCompilationUnits` or `CodeModelWithCompilationUnitsAndPackages`; a missing file or unparsable JSON yields `null` after a warning. Note the sharp edge: `ModelProviderInformant.process()` guards the result with `Objects.requireNonNull(..., "The code model could not be read from file")`, so a corrupt `.acm` still surfaces as a `NullPointerException`, not a graceful skip.
 
 The on-disk shape (MediaStore fixture, trimmed):
 
@@ -212,16 +236,18 @@ Ten `EvaluationProject` enum entries ship a `codeModel.acm` under `core/tests-ba
 `ModelProviderAgent` (a `PipelineAgent`) is constructed with an optional `ArchitectureConfiguration` and an optional `CodeConfiguration` — at least one is required — and turns each into `ModelProviderInformant`s:
 
 - `ArchitectureConfiguration.extractor()` maps `ModelFormat.PCM`/`UML`/`COMPONENT_LISTING` to the corresponding architecture extractor and rejects `ACM` (that format is code-only). Architecture extraction is out of scope here; see [Architecture](architecture.md).
-- `CodeConfiguration` is a record `(File code, CodeConfigurationType type, Metamodel metamodel)` whose compact constructor validates shape (must exist; `DIRECTORY` needs a directory, `ACM_FILE` needs a file — else `IllegalArgumentException`). Its `extractors()` **only supports `DIRECTORY`**: it creates a fresh `CodeItemRepository` and one `AllLanguagesExtractor(repository, path, metamodel)`. In `ACM_FILE` mode it throws `IllegalStateException`; the agent handles that mode by passing the file plus metamodel directly to a file-reading informant instead.
+- `CodeConfiguration` is a record `(File code, CodeConfigurationType type, @Nullable Metamodel metamodel)` whose compact constructor validates shape (must exist; `DIRECTORY` needs a directory, `ACM_FILE` needs a file — else `IllegalArgumentException`). Its `extractors()` **only supports `DIRECTORY`**: it requires a metamodel, creates a fresh `CodeItemRepository` and one `AllLanguagesExtractor(repository, path, metamodel)`. In `ACM_FILE` mode it throws `IllegalStateException`; the agent handles that mode by passing the file plus metamodel directly to a file-reading informant instead (the metamodel must be set for ACM files).
+
+Each resulting `ModelProviderInformant` wraps a private sealed `ModelSource` — `FromFile(File, Metamodel)` or `FromExtractor(Extractor)` — selected by the constructor used; `process()` switches over it.
 
 `ModelProviderInformant.process()` is the extraction contract:
 
 1. **ACM_FILE path**: `CodeExtractor.readInCodeModel(fromFile, metamodel)` → store the model in `ModelStates` (data id `ModelStatesData`) under its metamodel. No id reset, no extraction, no write-out.
-2. **Extraction path**: `IdentifierProvider.reset()` → `extractor.extractModel()` → store under the **model's** metamodel → for `CodeExtractor` results, `writeOutCodeModel(codeModel)` writes `codeModel.acm` back into the code directory → store again under the **extractor's** metamodel (the double add covers extractors whose pinned metamodel differs from the requested one).
+2. **Extraction path**: `IdentifierProvider.reset(extractor.getIdPrefix())` → `extractor.extractModel()` → store under the **model's** metamodel → for `CodeExtractor` results, `writeOutCodeModel(codeModel)` writes `codeModel.acm` back into the code directory → store again under the **extractor's** metamodel (the double add covers extractors whose pinned metamodel differs from the requested one).
 
 ### AllLanguagesExtractor dispatch
 
-`AllLanguagesExtractor` (`@Deterministic`) is the only main-source code entry point. Its constructor builds a fixed `Map<ProgrammingLanguage, CodeExtractor>`:
+`AllLanguagesExtractor` (`@Deterministic`, id prefix `ale`) is the only main-source code entry point. Its constructor builds a fixed `Map<ProgrammingLanguage, CodeExtractor>`:
 
 | Language | Backend | Constructed with |
 |----------|---------|------------------|
@@ -259,13 +285,13 @@ flowchart TD
 
 ### Java backend — Eclipse JDT
 
-`JavaExtractor` (JDT, `generators/code/java/`) is the wired Java path:
+`JavaExtractor` (JDT, `generators/code/java/`, id prefix `je`) is the wired Java path:
 
-1. `parseDirectory` collects `.java`-labeled files via the magika predictor, configures an `ASTParser` (`AST.getJLSLatest()`, latest `JavaCore` compliance/source/target, `setStatementsRecovery(true)`, empty compiler environment, UTF-8 per-file encodings), and parses with a `FileASTRequestor` into a `TreeMap` keyed by **relative path**. Notably the parser calls `setResolveBindings(true)` and then resets to `setResolveBindings(false)` before parsing — AST syntax is fully available, but whether `ITypeBinding`s resolve depends on this configuration.
-2. `JavaModel` (`@Deterministic`) walks the ASTs: packages derive from `PackageDeclaration`s (`getPackageNames` splits qualified names; `mergePackages` merges same-named packages and fixes parent links), types become `ClassUnit`/`InterfaceUnit` with 1-indexed `startLine`/`endLine` from `CompilationUnit.getLineNumber`, methods become `ControlElement`s whose `calleeNames` are collected by an `ASTVisitor` over `MethodInvocation` names and `ClassInstanceCreation` type names, and `importedModuleNames` come from `ImportDeclaration` fully-qualified names.
-3. Extended/implemented/referenced datatypes are matched by **type binding erasure** against the collected `JavaType`/`JavaClassifier`/`JavaInterface` records (`orElseThrow` on missing matches) — these passes only populate when bindings actually resolve.
+1. `parseDirectory` collects `.java`-labeled files via the magika predictor, configures an `ASTParser` (`AST.getJLSLatest()`, latest `JavaCore` compliance/source/target, `setStatementsRecovery(true)`, empty compiler environment, UTF-8 per-file encodings), and parses with a `FileASTRequestor` into a `TreeMap` keyed by **relative path**. The parser runs with `setResolveBindings(true)`: bindings are resolved, but references that cannot resolve — e.g. supertypes outside the parsed sources — are tolerated rather than fatal.
+2. `JavaModel` (`@Deterministic`) walks the ASTs: packages derive from `PackageDeclaration`s (`getPackageNames` splits qualified names; `mergePackages` merges same-named packages and fixes parent links), types become `ClassUnit`/`InterfaceUnit` with 1-indexed `startLine`/`endLine` from `CompilationUnit.getLineNumber` (enum declarations become `ClassUnit`s), methods become `ControlElement`s whose `calleeNames` are collected by an `ASTVisitor` over `MethodInvocation` names and `ClassInstanceCreation` type names, and `importedModuleNames` come from `ImportDeclaration` fully-qualified names.
+3. Extended/implemented/referenced datatypes are matched by **type binding erasure** against the collected `JavaType`/`JavaClassifier`/`JavaInterface` records; matches whose bindings do not resolve are silently skipped (`findFirst().ifPresent(...)`), so relationships are recorded only when locally resolvable — `JavaExtractorTest.externalSupertypesAreSkipped` pins this behavior.
 
-`JavaModel.getCodeModel(Metamodel)` switches: `CODE_WITH_COMPILATION_UNITS` returns the internally built model, `CODE_WITH_COMPILATION_UNITS_AND_PACKAGES` wraps the same repository/content in the packages variant.
+`JavaModel.getCodeModel(Metamodel)` switches: `CODE_WITH_COMPILATION_UNITS` returns the internally built model, `CODE_WITH_COMPILATION_UNITS_AND_PACKAGES` wraps the same repository/content in the packages variant, anything else throws `IllegalArgumentException`.
 
 ### ANTLR backend pattern (Python3, C++, and an unwired Java)
 
@@ -281,13 +307,13 @@ All ANTLR languages follow the same two-phase pattern, deliberately split for fl
 
 **Python3 specifics** (`Python3ElementExtractor`): imports (`import x`, `from x import y`) are accumulated per file path in `pendingImportsByPath` and attached when the module element is registered; assignments get variable elements with inferred types (`int`/`float`/`str`/`bool`, anything else `any`), skipping mismatches (e.g., tuple unpacking of different lengths) with a warning; packages are created recursively from the module path so modules always have parent packages.
 
-**Grammars.** The grammars live in `src/main/antlr/grammar/{java,python3,cpp}/*.g4` (`JavaLexer/JavaParser`, `Python3Lexer/Python3Parser`, `CPP14Lexer/CPP14Parser`) and are compiled by the `antlr4-maven-plugin` (visitor generation, per-language packages under `edu.kit.kastel.mcse.ardoco.tlr.models.antlr4.*`) into `src/main/antlr-generated`, which `build-helper-maven-plugin` adds as a source folder.
+**Grammars.** The grammars live in `src/main/antlr/grammar/{java,python3,cpp}/*.g4` (`JavaLexer/JavaParser`, `Python3Lexer/Python3Parser`, `CPP14Lexer/CPP14Parser`) and are compiled by the `antlr4-maven-plugin` (visitor generation, per-language packages under `edu.kit.kastel.mcse.ardoco.tlr.models.antlr4.*`) into `src/main/antlr-generated`, which `build-helper-maven-plugin` adds as a source folder. The same pom's surefire configuration runs the module's LLM tests offline: `LLM_CACHE_DIR` points into `target/` and `OPENAI_API_KEY` is a dummy, so no test request reaches a paid API.
 
 **Wiring status.** A complete ANTLR Java stack exists (`generators/antlr/extraction/java/JavaExtractor`, `JavaElementExtractor`, `JavaModelMapper`, …) and is pinned by the mapper/element tests — but `AllLanguagesExtractor` maps `JAVA` to the **JDT** extractor, so the ANTLR Java stack is exercised by tests only. Switching Java to ANTLR (or unpinning the ANTLR metamodel) is the obvious extension point. Unrelated but worth knowing: the module declares a `com.github.javaparser:javaparser-core` dependency that no main-source class uses; the JDT dependency (`org.eclipse.jdt.core`) is what the Java backend actually runs on.
 
 ### Shell backend
 
-`ShellExtractor` walks the directory with a `FileVisitor` (`ShellVisitor`), reads each file, and classifies it as shell via the magika predictor (`predictBytes(...).label()` equal to `"shell"`). Shell files become `CodeCompilationUnit`s (`ProgrammingLanguage.SHELL`, empty imports, path elements relativized to the root) with **no packages and no control elements**; the result is a plain `CodeModelWithCompilationUnits`.
+`ShellExtractor` (id prefix `she`) walks the directory with a `FileVisitor` (`ShellVisitor`), reads each file, and classifies it as shell via the magika predictor (`predictBytes(...).label()` equal to `"shell"`). Shell files become `CodeCompilationUnit`s (`ProgrammingLanguage.SHELL`, empty imports, path elements relativized to the root) with **no packages and no control elements**; the result is a plain `CodeModelWithCompilationUnits`.
 
 ## Consumers
 
@@ -295,6 +321,8 @@ All ANTLR languages follow the same two-phase pattern, deliberately split for fl
 - **ArTEMiS NER/connection** (`tlr/stages-tlr/artemis`): strategies pin `CODE_WITH_COMPILATION_UNITS`; `ClassArtemisConnectionInformant` matches `codeModel.getClasses()` against named entities case-insensitively (including alternative names), `DatafileArtemisConnectionInformant` matches `getCodeFiles()` by `name + "." + extension`.
 - **ExArch** (`LlmArchitectureProviderInformant` in model-provider): consumes the packages model — `getAllPackages()` feeds the `PACKAGES` and `PACKAGES_AND_THEIR_CLASSES` code prompts.
 - **LLM read-only tools** (`core/framework/common/.../common/readonlytools/`): `CodeModelReadOnlyTools` serves `listDirectory`/`tree`/`findFiles`/`getFileInfo` over the `CODE_WITH_COMPILATION_UNITS` model (limits: 50 search results, 200 directory entries, 500 tree entries at depth 8; path normalization rejects absolute and `../` paths with `IllegalArgumentException("Path escapes project root: …")`; the model is loaded lazily via the `initializeCodeModel()` hook that validation agents register with `beforeToolExecution`, and `findFiles` re-fetches the model from the repository). `CodeDirectoryReadOnlyTools` is the filesystem counterpart with `readFile`/`readFileLines`/`search` and its own ignore list. The ID validation agents use them on `createUncached()` chat models (the cached one does not support tool calling) with `MAX_VALIDATION_RETRIES = 3` — 5 for the code-directory architectural-style informant. Tool surfaces and retry semantics: [LLM Integration](llm-integration.md); the consuming checkers: [Inconsistency Detection](inconsistency-detection.md).
+
+The runners pin which of the two code metamodels is requested: `Arcotl`, `Artemis`, `ArtemisInTransArC`, `Transarc`, `ExArch`, and `ArtemisInExArch` pass `CODE_WITH_COMPILATION_UNITS` via `CodeConfiguration.withMetamodel`, while `Ardocode` passes `CODE_WITH_COMPILATION_UNITS_AND_PACKAGES`.
 
 ## Validation and Tests
 
@@ -310,15 +338,16 @@ Focused entry points for this page's subject matter:
 | `JavaModelMapperTest` (`tlr/stages-tlr/model-provider/.../generators/antlr/mappers/`) | ANTLR Java end-to-end: 8 endpoints, 3 packages, `AClass` imports `edu.zwei.OtherInterface` |
 | `Python3ModelMapperTest` (same package) | Python3 mapping: 3 packages, imports (`abc.ABC`, `dataclasses.dataclass`), every CU has a parent package |
 | `JavaControlExtractorTest` (`.../generators/antlr/extraction/java/`) | ANTLR Java `ControlElement` extraction incl. `calleeNames` (`caller` → `helper`, `TestClass`, `method`) |
-| `JavaExtractorTest` (`.../generators/java/`, JDT) | JDT model: same endpoint/import/callee assertions against the wired backend |
+| `JavaExtractorTest` (`.../generators/java/`, JDT) | JDT model: same endpoint/import/callee assertions against the wired backend, plus `externalSupertypesAreSkipped` (supertypes outside the parsed sources are dropped) |
 | `JavaExtractorTest` (`.../generators/antlr/extraction/java/`, ANTLR) | per-type registry counts (4 vars, 4 funcs, 8 classes, 4 interfaces, 8 CUs, 3 packages) |
 | `Python3ExtractorTest` / `CppExtractorTest` (plus `CppModelMapperTest`) | per-language registry counts (Python3: 14 vars, 20 funcs, 11 classes, 9 modules; C++: 9 vars, 10 funcs, 2 namespaces, 5 classes) |
+| `LlmCacheTest` / `LargeLanguageModelTest` (`.../models/informants/`) | LLM cache configuration (directory fallback, self-configuration, offline creation) and stable cache-file identity of every non-generic model constant, run offline via the surefire env |
 | `DeterministicArdocoTest`, `BasicArchitectureTest` (core/tests-base) | `@NoHashCodeEquals`/`@Deterministic` contract and the two Jackson rules |
 
 Round-trip behavior is exercised implicitly by every ACM-based evaluation (`ArdocodeEvaluation`, `CodeRunnerBaseTest`); the ArchUnit suites are shared across trees as described in [Testing and Evaluation](testing.md), and the invariant catalogue they encode is on [Constraints](constraints.md).
 
 ## Extension Points
 
-- **New language**: add a `ProgrammingLanguage` entry (the enum already lists many languages without extractors), implement an extractor, and wire it into the `AllLanguagesExtractor` map — keep in mind the ANTLR metamodel pinning TODO if you follow the ANTLR pattern.
+- **New language**: add a `ProgrammingLanguage` entry (the enum already lists many languages without extractors), implement an extractor, wire it into the `AllLanguagesExtractor` map, and give it an `getIdPrefix()` — keep in mind the ANTLR metamodel pinning TODO if you follow the ANTLR pattern.
 - **New code item kind**: extend the sealed `CodeItem`/branch permits lists *and* the corresponding `@JsonSubTypes` registrations, or older `.acm` files will fail to deserialize.
 - **Different metamodel for ANTLR languages**: lift the `CODE_WITH_COMPILATION_UNITS` pin in `AntlrExtractor`/`ModelMapper` and start passing the requested metamodel through `Python3Extractor`/`CppExtractor` constructors.
