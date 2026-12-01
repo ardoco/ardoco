@@ -65,6 +65,9 @@
 
   <properties>
     <revision>2.3.0-SNAPSHOT</revision>
+    <skipTests>false</skipTests>
+    <!-- Skip the integration tests with skipTests, too; -DskipITs still overrides this -->
+    <skipITs>${skipTests}</skipITs>
     <ardoco.version>${revision}</ardoco.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
