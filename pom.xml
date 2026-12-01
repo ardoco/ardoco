@@ -96,6 +96,7 @@
     <llm-access.version>0.3.1</llm-access.version>
     <errorprone.version>2.53.0</errorprone.version>
     <nullaway.version>0.14.4</nullaway.version>
+    <auto-service.version>1.1.1</auto-service.version>
   </properties>
 
   <dependencyManagement>
@@ -106,6 +107,11 @@
         <version>${jackson2.version}</version>
         <type>pom</type>
         <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.google.auto.service</groupId>
+        <artifactId>auto-service-annotations</artifactId>
+        <version>${auto-service.version}</version>
       </dependency>
       <dependency>
         <groupId>com.tngtech.archunit</groupId>
