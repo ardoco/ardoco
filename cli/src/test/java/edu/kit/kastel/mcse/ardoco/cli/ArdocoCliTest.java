@@ -39,6 +39,25 @@ class ArdocoCliTest {
         assertThat(err.toString()).contains("--no-such-option");
     }
 
+    @Test
+    void verboseSetsDebugLogLevel() {
+        String previous = System.getProperty(ArdocoCli.LOG_LEVEL_PROPERTY);
+        try {
+            System.clearProperty(ArdocoCli.LOG_LEVEL_PROPERTY);
+            ArdocoCli.configureLogging(new String[] { "transarc", "--", "--verbose" });
+            assertThat(System.getProperty(ArdocoCli.LOG_LEVEL_PROPERTY)).isNull();
+
+            ArdocoCli.configureLogging(new String[] { "transarc", "--verbose" });
+            assertThat(System.getProperty(ArdocoCli.LOG_LEVEL_PROPERTY)).isEqualTo("debug");
+        } finally {
+            if (previous == null) {
+                System.clearProperty(ArdocoCli.LOG_LEVEL_PROPERTY);
+            } else {
+                System.setProperty(ArdocoCli.LOG_LEVEL_PROPERTY, previous);
+            }
+        }
+    }
+
     private int run(String... args) {
         out = new StringWriter();
         err = new StringWriter();

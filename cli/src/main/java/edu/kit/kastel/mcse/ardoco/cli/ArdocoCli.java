@@ -19,6 +19,8 @@ import picocli.CommandLine.UnmatchedArgumentException;
  * <p>
  * Exit codes: {@value #EXIT_SUCCESS} on success, help, or version; {@value #EXIT_FAILURE} if the execution fails; {@value #EXIT_USAGE} on usage or input
  * errors.
+ * <p>
+ * This class must not hold a static logger: {@link #main(String[])} configures the logging before the first logger is created.
  */
 public final class ArdocoCli {
     /** The name of the top-level command. */
@@ -29,6 +31,9 @@ public final class ArdocoCli {
     public static final int EXIT_FAILURE = CommandLine.ExitCode.SOFTWARE;
     /** Exit code on usage or input errors. */
     public static final int EXIT_USAGE = CommandLine.ExitCode.USAGE;
+
+    /** The system property of slf4j-simple for the log level; must be set before the first logger is created. */
+    static final String LOG_LEVEL_PROPERTY = "org.slf4j.simpleLogger.defaultLogLevel";
 
     private static final String VERSION_RESOURCE = "version.properties";
     private static final String UNKNOWN_VERSION = "unknown";
@@ -55,7 +60,38 @@ public final class ArdocoCli {
      * @param args the command-line arguments
      */
     public static void main(String[] args) {
+        configureLogging(args);
         System.exit(new ArdocoCli().run(args));
+    }
+
+    /**
+     * Sets the log level to debug if the arguments contain {@value CommonOptions#VERBOSE_OPTION} (before {@code --}). Has to be called before the first
+     * logger is created, as slf4j-simple reads the level only then.
+     *
+     * @param args the command-line arguments
+     */
+    static void configureLogging(String[] args) {
+        if (isVerbose(args)) {
+            System.setProperty(LOG_LEVEL_PROPERTY, "debug");
+        }
+    }
+
+    /**
+     * Returns whether the arguments contain {@value CommonOptions#VERBOSE_OPTION} (before {@code --}).
+     *
+     * @param args the command-line arguments
+     * @return true if debug output is requested
+     */
+    private static boolean isVerbose(String[] args) {
+        for (String arg : args) {
+            if ("--".equals(arg)) {
+                return false;
+            }
+            if (CommonOptions.VERBOSE_OPTION.equals(arg)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -86,6 +122,7 @@ public final class ArdocoCli {
         commandLine.setErr(this.err);
         commandLine.setExecutionStrategy(this::execute);
         commandLine.setParameterExceptionHandler(this::handleParameterException);
+        commandLine.setExecutionExceptionHandler(this::handleExecutionException);
         return commandLine;
     }
 
@@ -110,6 +147,17 @@ public final class ArdocoCli {
             writer.println("Try '" + command.getCommandSpec().qualifiedName() + " --help' for more information.");
         }
         return command.getCommandSpec().exitCodeOnInvalidInput();
+    }
+
+    private int handleExecutionException(Exception exception, CommandLine command, ParseResult parseResult) {
+        if (exception instanceof InvalidInputException) {
+            return this.handleParameterException(new ParameterException(command, exception.getMessage(), exception), parseResult.originalArgs()
+                    .toArray(String[]::new));
+        }
+        PrintWriter writer = command.getErr();
+        writer.println(command.getColorScheme().errorText("Error: " + exception));
+        exception.printStackTrace(writer);
+        return command.getCommandSpec().exitCodeOnExecutionException();
     }
 
     private static String version() {

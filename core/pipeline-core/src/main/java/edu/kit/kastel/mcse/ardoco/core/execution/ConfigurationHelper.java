@@ -14,14 +14,18 @@ import java.util.Scanner;
 import java.util.stream.Collectors;
 
 import org.eclipse.collections.api.factory.SortedMaps;
+import org.eclipse.collections.api.factory.SortedSets;
 import org.eclipse.collections.api.map.sorted.ImmutableSortedMap;
 import org.eclipse.collections.api.map.sorted.MutableSortedMap;
+import org.eclipse.collections.api.set.sorted.ImmutableSortedSet;
+import org.eclipse.collections.api.set.sorted.MutableSortedSet;
 import org.reflections.Reflections;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import edu.kit.kastel.mcse.ardoco.core.configuration.AbstractConfigurable;
+import edu.kit.kastel.mcse.ardoco.core.configuration.ChildClassConfigurable;
 import edu.kit.kastel.mcse.ardoco.core.configuration.Configurable;
 import edu.kit.kastel.mcse.ardoco.core.configuration.ConfigurationInstantiatorUtils;
 import edu.kit.kastel.mcse.ardoco.core.configuration.NoDefaultConfiguration;
@@ -29,6 +33,7 @@ import edu.kit.kastel.mcse.ardoco.core.configuration.NoDefaultConfiguration;
 @Deterministic
 public class ConfigurationHelper {
     private static final Logger logger = LoggerFactory.getLogger(ConfigurationHelper.class);
+    private static final String ARDOCO_PACKAGE = "edu.kit.kastel.mcse.ardoco";
 
     private ConfigurationHelper() throws IllegalAccessException {
         throw new IllegalAccessException();
@@ -77,10 +82,10 @@ public class ConfigurationHelper {
      */
     public static ImmutableSortedMap<String, String> getDefaultConfigurationOptions() {
         MutableSortedMap<String, String> configs = SortedMaps.mutable.empty();
-        var reflectAccess = new Reflections("edu.kit.kastel.mcse.ardoco");
+        var reflectAccess = new Reflections(ARDOCO_PACKAGE);
         var classesThatMayBeConfigured = reflectAccess.getSubTypesOf(AbstractConfigurable.class)
                 .stream()
-                .filter(c -> c.getPackageName().startsWith("edu.kit.kastel.mcse.ardoco"))
+                .filter(c -> c.getPackageName().startsWith(ARDOCO_PACKAGE))
                 .filter(c -> !Modifier.isAbstract(c.getModifiers()))
                 .filter(c -> !c.getPackageName().contains("tests"))
                 .filter(c -> !c.isAnnotationPresent(NoDefaultConfiguration.class))
@@ -94,6 +99,34 @@ public class ConfigurationHelper {
             }
         }
         return configs.toImmutable();
+    }
+
+    /**
+     * Returns the keys of all configurable fields of all configurable classes in the ARDoCo framework. In contrast to
+     * {@link #getDefaultConfigurationOptions()}, this includes the plain fields of abstract classes and of classes without default configuration. Fields
+     * marked as {@link ChildClassConfigurable} are keyed by the class of the configured object, so only concrete classes have keys for them.
+     *
+     * @return the keys of all configurable fields, sorted
+     */
+    public static ImmutableSortedSet<String> getConfigurationKeys() {
+        MutableSortedSet<String> keys = SortedSets.mutable.empty();
+        var reflectAccess = new Reflections(ARDOCO_PACKAGE);
+        var configurableClasses = reflectAccess.getSubTypesOf(AbstractConfigurable.class)
+                .stream()
+                .filter(c -> c.getPackageName().startsWith(ARDOCO_PACKAGE))
+                .toList();
+        for (var clazz : configurableClasses) {
+            List<Field> fields = new ArrayList<>();
+            findImportantFields(clazz, fields);
+            boolean isAbstract = Modifier.isAbstract(clazz.getModifiers());
+            for (Field field : fields) {
+                if (isAbstract && field.isAnnotationPresent(ChildClassConfigurable.class)) {
+                    continue;
+                }
+                keys.add(AbstractConfigurable.getKeyOfField(clazz, field.getDeclaringClass(), field));
+            }
+        }
+        return keys.toImmutable();
     }
 
     private static boolean hasConfigurableFields(Class<?> clazz) {
