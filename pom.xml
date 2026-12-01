@@ -65,6 +65,9 @@
 
   <properties>
     <revision>2.3.0-SNAPSHOT</revision>
+    <skipTests>false</skipTests>
+    <!-- Skip the integration tests with skipTests, too; -DskipITs still overrides this -->
+    <skipITs>${skipTests}</skipITs>
     <ardoco.version>${revision}</ardoco.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -93,6 +96,8 @@
     <llm-access.version>0.3.1</llm-access.version>
     <errorprone.version>2.53.0</errorprone.version>
     <nullaway.version>0.14.4</nullaway.version>
+    <auto-service.version>1.1.1</auto-service.version>
+    <picocli.version>4.7.7</picocli.version>
   </properties>
 
   <dependencyManagement>
@@ -103,6 +108,11 @@
         <version>${jackson2.version}</version>
         <type>pom</type>
         <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.google.auto.service</groupId>
+        <artifactId>auto-service-annotations</artifactId>
+        <version>${auto-service.version}</version>
       </dependency>
       <dependency>
         <groupId>com.tngtech.archunit</groupId>
@@ -122,6 +132,11 @@
         <version>${langchain4j.version}</version>
         <type>pom</type>
         <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>info.picocli</groupId>
+        <artifactId>picocli</artifactId>
+        <version>${picocli.version}</version>
       </dependency>
       <dependency>
         <groupId>io.github.ardoco</groupId>
@@ -381,7 +396,7 @@
               <arg>--should-stop=ifError=FLOW</arg>
               <!-- Needed for JSpecify mode on JDK 21 -->
               <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
-              <arg>-Xplugin:ErrorProne -XepDisableAllChecks -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true -XepExcludedPaths:.*/(target/generated-sources|src/test)/.*</arg>
+              <arg>-Xplugin:ErrorProne -XepDisableAllChecks -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true -XepOpt:NullAway:ExcludedFieldAnnotations=edu.kit.kastel.mcse.ardoco.core.execution.approach.Input,edu.kit.kastel.mcse.ardoco.core.execution.approach.Parameter -XepExcludedPaths:.*/(target/generated-sources|src/test)/.*</arg>
               <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
               <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</arg>
               <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED</arg>
@@ -448,6 +463,11 @@
               </goals>
             </execution>
           </executions>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-shade-plugin</artifactId>
+          <version>3.6.2</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
@@ -679,6 +699,7 @@
         <activeByDefault>true</activeByDefault>
       </activation>
       <modules>
+        <module>cli</module>
         <module>core</module>
         <module>inconsistency-detection</module>
         <module>tlr</module>

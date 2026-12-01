@@ -101,7 +101,7 @@ public final class Environment {
         if (Files.exists(Path.of(".env"))) {
             return Dotenv.configure().load();
         } else {
-            logger.info("No .env file found, using system environment variables");
+            logger.debug("No .env file found, using system environment variables");
             return null;
         }
     }
