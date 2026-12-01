@@ -29,7 +29,7 @@ import picocli.CommandLine.Model.CommandSpec;
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ApproachNameClashTest {
-    private final Set<String> reservedCommands = Set.of(ArdocoCli.CONFIG_COMMAND);
+    private final Set<String> reservedCommands = Set.of(ArdocoCli.CONFIG_COMMAND, ArdocoCli.EXTRACT_COMMAND);
     private final Set<String> reservedOptions = reservedOptions();
 
     @Test
@@ -40,6 +40,11 @@ class ApproachNameClashTest {
     @Test
     void detectsClashingApproachName() {
         assertThat(clashes(ApproachRegistry.of(List.of(ClashingNameDescriptor.class)))).hasSize(1).first().asString().contains("config");
+    }
+
+    @Test
+    void detectsClashingExtractApproachName() {
+        assertThat(clashes(ApproachRegistry.of(List.of(ClashingExtractNameDescriptor.class)))).hasSize(1).first().asString().contains("extract");
     }
 
     @Test
@@ -78,6 +83,14 @@ class ApproachNameClashTest {
 
     @Approach(name = "config", description = "Clashes with the config command")
     static final class ClashingNameDescriptor implements ApproachDescriptor {
+        @Override
+        public ArdocoRunner create(String projectName, ImmutableSortedMap<String, String> configs, Path outputDirectory) {
+            throw new UnsupportedOperationException();
+        }
+    }
+
+    @Approach(name = "extract", description = "Clashes with the extract command")
+    static final class ClashingExtractNameDescriptor implements ApproachDescriptor {
         @Override
         public ArdocoRunner create(String projectName, ImmutableSortedMap<String, String> configs, Path outputDirectory) {
             throw new UnsupportedOperationException();

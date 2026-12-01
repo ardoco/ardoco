@@ -30,10 +30,22 @@
       <version>${revision}</version>
     </dependency>
     <dependency>
+      <groupId>io.github.ardoco.core</groupId>
+      <artifactId>pipeline-core</artifactId>
+      <version>${revision}</version>
+      <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
       <groupId>io.github.ardoco.id</groupId>
       <artifactId>pipeline-id</artifactId>
       <version>${revision}</version>
       <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.github.ardoco.tlr</groupId>
+      <artifactId>model-provider</artifactId>
+      <version>${revision}</version>
     </dependency>
     <dependency>
       <groupId>io.github.ardoco.tlr</groupId>

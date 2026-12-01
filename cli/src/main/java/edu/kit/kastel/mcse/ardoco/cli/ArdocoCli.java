@@ -36,6 +36,8 @@ public final class ArdocoCli {
     public static final String NAME = "ardoco";
     /** The name of the built-in command that shows the configuration; approaches must not use it as name. */
     static final String CONFIG_COMMAND = "config";
+    /** The name of the built-in command group that extracts code and architecture models; approaches must not use it as name. */
+    static final String EXTRACT_COMMAND = "extract";
     /** Exit code on success, help, or version. */
     public static final int EXIT_SUCCESS = CommandLine.ExitCode.OK;
     /** Exit code if the execution fails. */
@@ -182,6 +184,7 @@ public final class ArdocoCli {
         config.usageMessage().description("Shows the configuration of ARDoCo").synopsisSubcommandLabel("COMMAND").commandListHeading("%nCommands:%n");
         config.addSubcommand(ConfigDefaultsCommand.NAME, new ConfigDefaultsCommand(this.out, this.defaultConfiguration).spec());
         spec.addSubcommand(CONFIG_COMMAND, config);
+        spec.addSubcommand(EXTRACT_COMMAND, ExtractCommand.spec(this.out, this.err));
 
         CommandLine commandLine = new CommandLine(spec);
         // Set after adding all subcommands: the settings apply only to the subcommands registered at this point
