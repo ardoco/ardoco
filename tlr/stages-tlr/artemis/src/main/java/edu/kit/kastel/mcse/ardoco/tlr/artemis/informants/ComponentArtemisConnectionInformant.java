@@ -16,6 +16,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.artemis.Nam
 import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TraceLink;
 import edu.kit.kastel.mcse.ardoco.core.common.similarity.SimilarityUtils;
 import edu.kit.kastel.mcse.ardoco.core.common.util.DataRepositoryHelper;
+import edu.kit.kastel.mcse.ardoco.core.configuration.NoDefaultConfiguration;
 import edu.kit.kastel.mcse.ardoco.core.data.DataRepository;
 import edu.kit.kastel.mcse.ardoco.tlr.artemis.strategies.ArtemisNerStrategy;
 
@@ -27,6 +28,7 @@ import edu.kit.kastel.mcse.ardoco.tlr.artemis.strategies.ArtemisNerStrategy;
  * state, while entities without a match are retained as unlinked named architecture entities.
  * </p>
  */
+@NoDefaultConfiguration
 public class ComponentArtemisConnectionInformant extends ArtemisConnectionInformant {
 
     public ComponentArtemisConnectionInformant(DataRepository dataRepository, ArtemisNerStrategy strategy) {
