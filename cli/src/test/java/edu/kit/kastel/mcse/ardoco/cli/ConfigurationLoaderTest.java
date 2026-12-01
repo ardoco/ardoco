@@ -18,6 +18,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
+import edu.kit.kastel.mcse.ardoco.core.execution.ConfigurationHelper;
+
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ConfigurationLoaderTest {
     private final ConfigurationLoader loader = new ConfigurationLoader(() -> Sets.immutable.of("Known::first", "Known::second"));
@@ -104,6 +106,17 @@ class ConfigurationLoaderTest {
         var configuration = SortedMaps.immutable.of("Known::first", "1", "Unknown::b", "2", "Unknown::a", "3");
 
         assertThat(loader.unknownKeys(configuration)).containsExactly("Unknown::a", "Unknown::b");
+    }
+
+    @Test
+    void knowsKeysOfFieldsWithoutDefaultConfiguration() {
+        // ArtemisConnectionInformant is abstract and its subclasses have no default configuration
+        var configurationLoader = new ConfigurationLoader(ConfigurationHelper::getConfigurationKeys);
+        var configuration = SortedMaps.immutable.of("ArtemisConnectionInformant::embeddingPlatform", "BIFROST",
+                "ArtemisConnectionInformant::embeddingModelName", "openai/text-embedding-3-large", "ArtemisConnectionInformant::embeddingModel", "x");
+
+        assertThat(ConfigurationHelper.getDefaultConfigurationOptions().containsKey("ArtemisConnectionInformant::embeddingPlatform")).isFalse();
+        assertThat(configurationLoader.unknownKeys(configuration)).containsExactly("ArtemisConnectionInformant::embeddingModel");
     }
 
     @Test

@@ -8,6 +8,7 @@ import java.io.StringWriter;
 import java.nio.file.Path;
 import java.util.List;
 
+import org.eclipse.collections.api.factory.Sets;
 import org.eclipse.collections.api.map.sorted.ImmutableSortedMap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
 import edu.kit.kastel.mcse.ardoco.core.execution.ConfigurationHelper;
+import edu.kit.kastel.mcse.ardoco.core.execution.approach.ApproachRegistry;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ConfigDefaultsCommandTest {
@@ -75,6 +77,6 @@ class ConfigDefaultsCommandTest {
     private int run(String... args) {
         out = new StringWriter();
         err = new StringWriter();
-        return new ArdocoCli(new PrintWriter(out), new PrintWriter(err), () -> defaults).run(args);
+        return new ArdocoCli(new PrintWriter(out), new PrintWriter(err), () -> ApproachRegistry.of(List.of()), () -> defaults, Sets.immutable::empty).run(args);
     }
 }

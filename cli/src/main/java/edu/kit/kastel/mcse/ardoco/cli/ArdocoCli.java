@@ -10,8 +10,12 @@ import java.util.concurrent.Callable;
 import java.util.function.Supplier;
 
 import org.eclipse.collections.api.map.sorted.ImmutableSortedMap;
+import org.eclipse.collections.api.set.SetIterable;
 
 import edu.kit.kastel.mcse.ardoco.core.execution.ConfigurationHelper;
+import edu.kit.kastel.mcse.ardoco.core.execution.approach.ApproachDefinition;
+import edu.kit.kastel.mcse.ardoco.core.execution.approach.ApproachRegistry;
+import edu.kit.kastel.mcse.ardoco.core.execution.approach.InvalidApproachException;
 import picocli.CommandLine;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Model.OptionSpec;
@@ -47,21 +51,27 @@ public final class ArdocoCli {
 
     private final PrintWriter out;
     private final PrintWriter err;
+    private final Supplier<ApproachRegistry> registry;
     private final Supplier<ImmutableSortedMap<String, String>> defaultConfiguration;
+    private final Supplier<? extends SetIterable<String>> configurationKeys;
 
     /**
-     * Creates a command-line interface that writes to {@link System#out} and {@link System#err}.
+     * Creates a command-line interface with the approaches found by {@link ApproachRegistry#load()} that writes to {@link System#out} and
+     * {@link System#err}.
      */
     @SuppressWarnings("java:S106") // The CLI writes its actual output to the standard streams
     public ArdocoCli() {
-        this(new PrintWriter(System.out, true, StandardCharsets.UTF_8), new PrintWriter(System.err, true, StandardCharsets.UTF_8),
-                ConfigurationHelper::getDefaultConfigurationOptions);
+        this(new PrintWriter(System.out, true, StandardCharsets.UTF_8), new PrintWriter(System.err, true, StandardCharsets.UTF_8), ApproachRegistry::load,
+                ConfigurationHelper::getDefaultConfigurationOptions, ConfigurationHelper::getConfigurationKeys);
     }
 
-    ArdocoCli(PrintWriter out, PrintWriter err, Supplier<ImmutableSortedMap<String, String>> defaultConfiguration) {
+    ArdocoCli(PrintWriter out, PrintWriter err, Supplier<ApproachRegistry> registry, Supplier<ImmutableSortedMap<String, String>> defaultConfiguration,
+            Supplier<? extends SetIterable<String>> configurationKeys) {
         this.out = out;
         this.err = err;
+        this.registry = registry;
         this.defaultConfiguration = defaultConfiguration;
+        this.configurationKeys = configurationKeys;
     }
 
     /**
@@ -112,19 +122,60 @@ public final class ArdocoCli {
      */
     public int run(String... args) {
         try {
-            return this.createCommandLine().execute(args);
+            CommandLine commandLine;
+            try {
+                commandLine = this.createCommandLine(this.registry.get());
+            } catch (InvalidApproachException | CommandLine.InitializationException e) {
+                this.err.println("Error: cannot create the commands of the approaches: " + e.getMessage());
+                return EXIT_FAILURE;
+            } catch (LinkageError e) {
+                return this.handleInitializationError(e, args);
+            }
+            return commandLine.execute(args);
         } finally {
             this.out.flush();
             this.err.flush();
         }
     }
 
-    private CommandLine createCommandLine() {
+    /**
+     * Reports a class of the approaches that cannot be initialized, e.g., because of an invalid environment variable or a malformed {@code .env} file, as
+     * input error. Other linkage errors are rethrown.
+     *
+     * @param error the error
+     * @param args  the command-line arguments
+     * @return the exit code
+     */
+    private int handleInitializationError(LinkageError error, String[] args) {
+        Throwable initializerError = error;
+        while (initializerError != null && !(initializerError instanceof ExceptionInInitializerError)) {
+            initializerError = initializerError.getCause();
+        }
+        if (initializerError == null) {
+            throw error;
+        }
+        Throwable cause = initializerError.getCause() == null ? initializerError : initializerError.getCause();
+        String message = cause.getMessage() == null ? cause.getClass().getName() : cause.getMessage();
+        this.err.println("Error: cannot initialize the approaches: " + message);
+        if (isVerbose(args)) {
+            error.printStackTrace(this.err);
+        } else {
+            this.err.println("Run with " + CommonOptions.VERBOSE_OPTION + " to see the stack trace.");
+        }
+        return EXIT_USAGE;
+    }
+
+    private CommandLine createCommandLine(ApproachRegistry approaches) {
         CommandSpec spec = CommandSpec.create().name(NAME).mixinStandardHelpOptions(true).versionProvider(() -> new String[] { "ARDoCo CLI " + version() });
         spec.usageMessage()
                 .description("Runs ARDoCo approaches on your documentation, architecture models, and code.")
                 .synopsisSubcommandLabel("COMMAND")
                 .commandListHeading("%nCommands:%n");
+
+        ConfigurationLoader configurationLoader = new ConfigurationLoader(this.configurationKeys);
+        for (ApproachDefinition approach : approaches.approaches()) {
+            spec.addSubcommand(approach.name(), new ApproachCommand(approach, this.out, this.err, configurationLoader).spec());
+        }
 
         CommandSpec config = CommandSpec.create().name(CONFIG_COMMAND);
         addHelpOption(config);

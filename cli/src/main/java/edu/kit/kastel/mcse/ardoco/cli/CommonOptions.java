@@ -11,6 +11,7 @@ import org.jspecify.annotations.Nullable;
 
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Model.OptionSpec;
+import picocli.CommandLine.ParseResult;
 
 /**
  * The options shared by all approach commands: project name, output directory, configuration, and verbosity. Create one instance per command; the values
@@ -148,6 +149,20 @@ final class CommonOptions {
     boolean verbose() {
         Boolean value = this.value(this.verbose);
         return Boolean.TRUE.equals(value);
+    }
+
+    /**
+     * Returns the parse result of the command these options were added to.
+     *
+     * @return the parse result
+     * @throws IllegalStateException if the command has not been parsed
+     */
+    ParseResult parseResult() {
+        ParseResult parseResult = this.name.command().commandLine().getParseResult();
+        if (parseResult == null) {
+            throw new IllegalStateException("The command has not been parsed");
+        }
+        return parseResult;
     }
 
     private <T> @Nullable T value(OptionSpec option) {
