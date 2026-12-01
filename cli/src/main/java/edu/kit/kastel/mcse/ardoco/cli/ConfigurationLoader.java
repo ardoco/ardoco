@@ -118,6 +118,16 @@ final class ConfigurationLoader {
         return configuration.keysView().reject(knownKeys::contains).toSortedList().toImmutable();
     }
 
+    /**
+     * Formats a configuration, one entry {@code key=value} per line, so that {@link #parse(List, String)} reads it back unchanged.
+     *
+     * @param configuration the configuration
+     * @return the lines, sorted by key
+     */
+    static ImmutableList<String> format(ImmutableSortedMap<String, String> configuration) {
+        return configuration.keyValuesView().collect(pair -> pair.getOne() + AbstractConfigurable.KEY_VALUE_CONNECTOR + pair.getTwo()).toList().toImmutable();
+    }
+
     private static Entry parseEntry(String text, String location) {
         String[] parts = text.split(Pattern.quote(AbstractConfigurable.KEY_VALUE_CONNECTOR), 2);
         if (parts.length != 2 || !KEY_PATTERN.matcher(parts[0]).matches()) {

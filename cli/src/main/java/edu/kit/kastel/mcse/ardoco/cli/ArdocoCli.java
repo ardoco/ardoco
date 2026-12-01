@@ -7,9 +7,14 @@ import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import java.util.concurrent.Callable;
+import java.util.function.Supplier;
 
+import org.eclipse.collections.api.map.sorted.ImmutableSortedMap;
+
+import edu.kit.kastel.mcse.ardoco.core.execution.ConfigurationHelper;
 import picocli.CommandLine;
 import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.Model.OptionSpec;
 import picocli.CommandLine.ParameterException;
 import picocli.CommandLine.ParseResult;
 import picocli.CommandLine.UnmatchedArgumentException;
@@ -25,6 +30,8 @@ import picocli.CommandLine.UnmatchedArgumentException;
 public final class ArdocoCli {
     /** The name of the top-level command. */
     public static final String NAME = "ardoco";
+    /** The name of the built-in command that shows the configuration; approaches must not use it as name. */
+    static final String CONFIG_COMMAND = "config";
     /** Exit code on success, help, or version. */
     public static final int EXIT_SUCCESS = CommandLine.ExitCode.OK;
     /** Exit code if the execution fails. */
@@ -40,18 +47,21 @@ public final class ArdocoCli {
 
     private final PrintWriter out;
     private final PrintWriter err;
+    private final Supplier<ImmutableSortedMap<String, String>> defaultConfiguration;
 
     /**
      * Creates a command-line interface that writes to {@link System#out} and {@link System#err}.
      */
     @SuppressWarnings("java:S106") // The CLI writes its actual output to the standard streams
     public ArdocoCli() {
-        this(new PrintWriter(System.out, true, StandardCharsets.UTF_8), new PrintWriter(System.err, true, StandardCharsets.UTF_8));
+        this(new PrintWriter(System.out, true, StandardCharsets.UTF_8), new PrintWriter(System.err, true, StandardCharsets.UTF_8),
+                ConfigurationHelper::getDefaultConfigurationOptions);
     }
 
-    ArdocoCli(PrintWriter out, PrintWriter err) {
+    ArdocoCli(PrintWriter out, PrintWriter err, Supplier<ImmutableSortedMap<String, String>> defaultConfiguration) {
         this.out = out;
         this.err = err;
+        this.defaultConfiguration = defaultConfiguration;
     }
 
     /**
@@ -116,6 +126,12 @@ public final class ArdocoCli {
                 .synopsisSubcommandLabel("COMMAND")
                 .commandListHeading("%nCommands:%n");
 
+        CommandSpec config = CommandSpec.create().name(CONFIG_COMMAND);
+        addHelpOption(config);
+        config.usageMessage().description("Shows the configuration of ARDoCo").synopsisSubcommandLabel("COMMAND").commandListHeading("%nCommands:%n");
+        config.addSubcommand(ConfigDefaultsCommand.NAME, new ConfigDefaultsCommand(this.out, this.defaultConfiguration).spec());
+        spec.addSubcommand(CONFIG_COMMAND, config);
+
         CommandLine commandLine = new CommandLine(spec);
         // Set after adding all subcommands: the settings apply only to the subcommands registered at this point
         commandLine.setOut(this.out);
@@ -124,6 +140,15 @@ public final class ArdocoCli {
         commandLine.setParameterExceptionHandler(this::handleParameterException);
         commandLine.setExecutionExceptionHandler(this::handleExecutionException);
         return commandLine;
+    }
+
+    /**
+     * Adds the option {@code -h, --help} to a subcommand. Subcommands do not get {@code --version}.
+     *
+     * @param spec the subcommand
+     */
+    static void addHelpOption(CommandSpec spec) {
+        spec.addOption(OptionSpec.builder("-h", "--help").usageHelp(true).description("Show this help message and exit.").build());
     }
 
     private int execute(ParseResult parseResult) {

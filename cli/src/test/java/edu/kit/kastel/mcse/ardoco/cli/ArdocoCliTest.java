@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
+import org.eclipse.collections.api.factory.SortedMaps;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
@@ -61,6 +62,6 @@ class ArdocoCliTest {
     private int run(String... args) {
         out = new StringWriter();
         err = new StringWriter();
-        return new ArdocoCli(new PrintWriter(out), new PrintWriter(err)).run(args);
+        return new ArdocoCli(new PrintWriter(out), new PrintWriter(err), () -> SortedMaps.immutable.empty()).run(args);
     }
 }
