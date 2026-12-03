@@ -4,6 +4,7 @@ package edu.kit.kastel.mcse.ardoco.id.tests.integration;
 import static edu.kit.kastel.mcse.ardoco.id.tests.integration.inconsistencyhelper.InconsistencyDetectionEvaluationUtil.*;
 
 import org.eclipse.collections.api.factory.Lists;
+import org.eclipse.collections.api.list.MutableList;
 import org.eclipse.collections.api.map.ImmutableMap;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
@@ -17,6 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import edu.kit.kastel.mcse.ardoco.core.api.output.ArdocoResult;
+import edu.kit.kastel.mcse.ardoco.core.tests.eval.ExpectedResults;
 import edu.kit.kastel.mcse.ardoco.id.tests.integration.inconsistencyhelper.artemis.ArtemisInconsistencyEvaluationConfiguration;
 import edu.kit.kastel.mcse.ardoco.id.tests.integration.inconsistencyhelper.artemis.ArtemisInconsistencyEvaluationWriter;
 import edu.kit.kastel.mcse.ardoco.id.tests.integration.inconsistencyhelper.artemis.evalruns.ArtemisEvaluationRun;
@@ -47,6 +49,7 @@ class InconsistencyDetectionEvaluationArtemisIT {
     private static final Logger logger = LoggerFactory.getLogger(InconsistencyDetectionEvaluationArtemisIT.class);
 
     private static final LargeLanguageModel LLM = LargeLanguageModel.GPT_5_5;
+    private static final int NUMBER_OF_RUNS = 5;
 
     @DisplayName("Evaluate ArTEMiS Component MEAT inconsistency detection")
     @ParameterizedTest(name = "Evaluating ArTEMiS Component MEAT for {0}")
@@ -57,6 +60,40 @@ class InconsistencyDetectionEvaluationArtemisIT {
         var producer = new SingleArtemisInconsistencyRunProducer<ComponentArtemisInconsistencyTask>(LLM, configuration);
 
         runMeatEvaluation(project, configuration, producer, new ComponentArtemisInconsistencyEvaluator());
+    }
+
+    @DisplayName("Evaluate ArTEMiS Component MEAT inconsistency detection Multi")
+    @ParameterizedTest(name = "Evaluating ArTEMiS Component MEAT Multi for {0}")
+    @EnumSource(ComponentArtemisInconsistencyTask.class)
+    @Order(7)
+    void componentMeatMultiInconsistencyIT(ComponentArtemisInconsistencyTask project) {
+        logger.warn("Multiple-runs evaluation is not meaningful if the LLM is cached.");
+
+        var configuration = ArtemisInconsistencyEvaluationConfiguration.component();
+        var producer = new SingleArtemisInconsistencyRunProducer<ComponentArtemisInconsistencyTask>(LLM, configuration);
+        var evaluator = new ComponentArtemisInconsistencyEvaluator();
+        String name = project.getEvaluationProject().name() + " " + configuration.name() + " MEAT";
+
+        MutableList<SingleClassificationResult<String>> results = Lists.mutable.empty();
+        for (int i = 0; i < NUMBER_OF_RUNS; i++) {
+            logger.info("Eval run {}/{} [{},{}]", i + 1, NUMBER_OF_RUNS, project, LLM);
+            ArdocoResult baseRun = producer.produceBaseRun(project);
+            Assertions.assertNotNull(baseRun, "Base run must not be null");
+
+            SingleClassificationResult<String> result = evaluator.evaluateMeat(project, baseRun);
+            Assertions.assertNotNull(result);
+            logExtendedResultsWithExpected(logger, name + " (run " + (i + 1) + ")", result, project.getExpectedResults());
+            results.add(result);
+        }
+
+        var macroAverageResult = ClassificationMetricsCalculator.getInstance()
+                .calculateAverages(results, java.util.Collections.nCopies(results.size(), 1))
+                .asList()
+                .stream()
+                .filter(it -> it.getType() == AggregationType.MACRO_AVERAGE)
+                .findFirst()
+                .orElseThrow();
+        logResults(logger, name + " Multi (" + NUMBER_OF_RUNS + " runs)", macroAverageResult);
     }
 
     @DisplayName("Evaluate ArTEMiS Component TEAM inconsistency detection")
@@ -70,6 +107,44 @@ class InconsistencyDetectionEvaluationArtemisIT {
         runTeamEvaluation(project, configuration, producer, new ComponentArtemisInconsistencyEvaluator(), "_TEAM");
     }
 
+    @DisplayName("Evaluate ArTEMiS Component TEAM inconsistency detection WITHOUT HOLDBACK MULT")
+    @ParameterizedTest(name = "Evaluating ArTEMiS Component TEAM for {0} WITHOUT HOLDBACK MULT")
+    @EnumSource(ComponentArtemisInconsistencyTask.class)
+    @Order(2)
+    void componentTeamWoHoldbackMultiInconsistencyIT(ComponentArtemisInconsistencyTask project) {
+        logger.warn("Multiple-runs evaluation is not meaningful if the LLM is cached.");
+        var configuration = ArtemisInconsistencyEvaluationConfiguration.component();
+        var producer = new SingleArtemisInconsistencyRunProducer<ComponentArtemisInconsistencyTask>(LLM, configuration);
+        var evaluator = new ComponentArtemisInconsistencyEvaluator();
+        String name = project.getEvaluationProject().name() + " " + configuration.name() + "_TEAM without holdback";
+
+        logger.info("Start ArTEMiS TEAM evaluation without holdback for project {} using {}", project.getEvaluationProject().name(), configuration.name());
+
+        MutableList<SingleClassificationResult<String>> results = Lists.mutable.empty();
+        for (int i = 0; i < NUMBER_OF_RUNS; i++) {
+            logger.info("Eval run {}/{} [{},{}]", i + 1, NUMBER_OF_RUNS, project, LLM);
+            ArdocoResult baseRun = producer.produceBaseRun(project);
+            Assertions.assertNotNull(baseRun, "Base run must not be null");
+
+            // Nothing is held back, so the gold standard is empty: every detection is a false positive.
+            SingleClassificationResult<String> result = evaluator.evaluateTeamWithoutHoldback(project, baseRun);
+            logger.info("False positives: {}", result.getFalsePositives());
+            Assertions.assertNotNull(result);
+
+            logExtendedResultsWithExpected(logger, name + " (run " + (i + 1) + ")", result, new ExpectedResults(0.1, 0.1, 0.1, 0.1, 0.1, 0.1));
+            results.add(result);
+        }
+
+        var macroAverageResult = ClassificationMetricsCalculator.getInstance()
+                .calculateAverages(results, java.util.Collections.nCopies(results.size(), 1))
+                .asList()
+                .stream()
+                .filter(it -> it.getType() == AggregationType.MACRO_AVERAGE)
+                .findFirst()
+                .orElseThrow();
+        logResults(logger, name + " Multi (" + NUMBER_OF_RUNS + " runs)", macroAverageResult);
+    }
+
     @DisplayName("Evaluate ArTEMiS Class TEAM inconsistency detection")
     @ParameterizedTest(name = "Evaluating ArTEMiS Class TEAM for {0}")
     @EnumSource(ClassArtemisInconsistencyTask.class)
@@ -81,13 +156,41 @@ class InconsistencyDetectionEvaluationArtemisIT {
         runTeamEvaluation(project, configuration, producer, new ClassArtemisInconsistencyEvaluator(), "_TEAM");
     }
 
+    @DisplayName("Evaluate ArTEMiS Class TEAM inconsistency detection Multi")
+    @ParameterizedTest(name = "Evaluating ArTEMiS Class TEAM Multi for {0}")
+    @EnumSource(value = ClassArtemisInconsistencyTask.class, names = { "TEAMMATES" })
+    @Order(8)
+    void classTeamMultiInconsistencyIT(ClassArtemisInconsistencyTask project) {
+        var configuration = ArtemisInconsistencyEvaluationConfiguration.clazz();
+        var producer = new SingleArtemisInconsistencyRunProducer<ClassArtemisInconsistencyTask>(LLM, configuration);
+
+        for (int i = 0; i < NUMBER_OF_RUNS; i++) {
+            logger.info("Eval run {}/{} [{},{}]", i + 1, NUMBER_OF_RUNS, project, LLM);
+            runTeamEvaluation(project, configuration, producer, new ClassArtemisInconsistencyEvaluator(), "_MULTI_TEAM");
+        }
+    }
+
+    @DisplayName("Evaluate ArTEMiS Datafile TEAM inconsistency detection Multi")
+    @ParameterizedTest(name = "Evaluating ArTEMiS Datafile TEAM Multi for {0}")
+    @EnumSource(DatafileArtemisInconsistencyTask.class)
+    @Order(9)
+    void datafileTeamMultiInconsistencyIT(DatafileArtemisInconsistencyTask project) {
+        var configuration = ArtemisInconsistencyEvaluationConfiguration.datafile();
+        var producer = new SingleArtemisInconsistencyRunProducer<DatafileArtemisInconsistencyTask>(LLM, configuration);
+
+        for (int i = 0; i < NUMBER_OF_RUNS; i++) {
+            logger.info("Eval run {}/{} [{},{}]", i + 1, NUMBER_OF_RUNS, project, LLM);
+            runTeamEvaluation(project, configuration, producer, new DatafileArtemisInconsistencyEvaluator(), "_MULTI_TEAM");
+        }
+    }
+
     @DisplayName("Evaluate ArTEMiS Class TEAM inconsistency detection using holdbacks")
     @ParameterizedTest(name = "Evaluating ArTEMiS Class TEAM holdback for {0}")
     @EnumSource(ClassArtemisInconsistencyTask.class)
     @Order(4)
     void classTeamHoldbackInconsistencyIT(ClassArtemisInconsistencyTask project) {
-        int numberOfRuns = 3;
-        int numberOfHeldBackClassesPerRun = 2;
+        int numberOfRuns = 20;
+        int numberOfHeldBackClassesPerRun = 3;
         long seed = 42L;
 
         var configuration = ArtemisInconsistencyEvaluationConfiguration.clazz();
