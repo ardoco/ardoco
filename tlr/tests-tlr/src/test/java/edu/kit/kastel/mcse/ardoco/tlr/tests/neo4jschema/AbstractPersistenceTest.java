@@ -9,6 +9,8 @@ import org.eclipse.collections.api.map.sorted.ImmutableSortedMap;
 import org.eclipse.collections.api.map.sorted.MutableSortedMap;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.neo4j.core.Neo4jClient;
@@ -59,11 +61,10 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
     /** Neo4j Browser (HTTP) — open this in a browser to inspect the graph during a pause. */
     protected static final String NEO4J_BROWSER = "http://localhost:7474";
 
-    /**
-     * Display / docs Bolt URI. The Spring connection below uses {@code 127.0.0.1}
-     * explicitly for reliability on Windows.
-     */
-    protected static final String NEO4J_BOLT = "bolt://localhost:7687";
+    /** Neo4j image of the Testcontainers database. */
+    private static final String NEO4J_IMAGE = "neo4j:5.26.28";
+
+    private static final Logger logger = LoggerFactory.getLogger(AbstractPersistenceTest.class);
 
     protected static final String NEO4J_USER = "neo4j";
     protected static final String NEO4J_PASSWORD = "password123";
@@ -113,14 +114,9 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
     }
 
     private static Neo4jContainer<?> startContainer() {
-        Neo4jContainer<?> container = new Neo4jContainer<>("neo4j:5").withReuse(true);
+        Neo4jContainer<?> container = new Neo4jContainer<>(NEO4J_IMAGE).withReuse(true);
         container.start();
         return container;
-    }
-
-    /** {@return the Neo4j Browser URL of the database the tests use} */
-    protected static String neo4jBrowserUrl() {
-        return USE_LOCAL_NEO4J ? NEO4J_BROWSER : NEO4J_CONTAINER.getHttpUrl();
     }
 
     /** {@return the password of the database the tests use} */
@@ -149,15 +145,6 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
         }
         graphOwnedByTest = true;
         PersistenceBridge.setHandler(neo4jPersistenceHandler);
-        System.out.println("----------------------------------------------------------");
-        System.out.println("test database: " + (USE_LOCAL_NEO4J ? "local Neo4j Desktop" : "Testcontainers (isolated)"));
-        System.out.println("neo4j browser: " + neo4jBrowserUrl());
-        System.out.println("username:      " + NEO4J_USER);
-        System.out.println("password:      " + neo4jPassword());
-        System.out.println("Connect URL:   " + neo4jBoltUrl());
-        System.out.println("Pause (s):     -D" + PAUSE_SECONDS_PROPERTY + "=<seconds> (0 = off)");
-        System.out.println("Teardown:      graph cleared in @AfterEach after the test");
-        System.out.println("----------------------------------------------------------");
     }
 
     /**
@@ -172,12 +159,9 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
     void clearNeo4jAfterTest() {
         try {
             if (!graphOwnedByTest) {
-                System.out.println(">>> @AfterEach: test did not start; database left untouched.");
                 return;
             }
-            System.out.println(">>> @AfterEach: clearing all Neo4j test data (MATCH (n) DETACH DELETE n)...");
             clearNeo4jGraph();
-            System.out.println(">>> Neo4j graph cleared.");
         } finally {
             PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "memory"));
         }
@@ -222,7 +206,6 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
         try {
             seconds = Long.parseLong(System.getProperty(PAUSE_SECONDS_PROPERTY, "0"));
         } catch (NumberFormatException ex) {
-            System.out.println(">>> Invalid " + PAUSE_SECONDS_PROPERTY + "; expected an integer. Skipping pause.");
             return;
         }
 
@@ -230,19 +213,13 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
             return;
         }
 
-        System.out.println(">>> Pipeline data is in Neo4j until this test ends.");
-        System.out.println(">>> Open Browser NOW: " + neo4jBrowserUrl());
-        System.out.println(">>> Pausing " + seconds + "s ( -D" + PAUSE_SECONDS_PROPERTY + " ).");
-        System.out.println(">>> After the pause, @AfterEach will DELETE all graph data.");
+        logger.info("Pausing {} s for Neo4j inspection, uri {}, username {}; the graph is cleared after the test", seconds, neo4jBoltUrl(), NEO4J_USER);
 
         try {
             Thread.sleep(seconds * 1000L);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            System.out.println(">>> Pause interrupted; continuing test (graph will still be cleared).");
         }
-
-        System.out.println(">>> Pause finished; continuing assertions, then teardown clear.");
     }
 
     protected ImmutableSortedMap<String, String> getConfigsWithMemoryStorage() {

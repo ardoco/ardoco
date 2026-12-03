@@ -52,13 +52,6 @@ public class Neo4jPersistenceHandlerFacadeTest extends AbstractNeo4jTest {
     @BeforeEach
     void clearDatabase() {
         neo4jClient.query("MATCH (n) DETACH DELETE n").run();
-
-        // --- VISUALIZATION BLOCK ---
-        System.out.println("----------------------------------------------------------");
-        System.out.println("neo4j browser: " + neo4jContainer.getHttpUrl()); // e.g., http://localhost:32789
-        System.out.println("password:      " + neo4jContainer.getAdminPassword());
-        System.out.println("Connect URL:   " + neo4jContainer.getBoltUrl());
-        System.out.println("----------------------------------------------------------");
     }
 
     @Test

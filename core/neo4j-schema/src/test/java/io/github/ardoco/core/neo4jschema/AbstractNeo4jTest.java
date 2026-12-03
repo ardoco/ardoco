@@ -6,7 +6,10 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.Neo4jContainer;
 
 public abstract class AbstractNeo4jTest {
-    static final Neo4jContainer<?> neo4jContainer = new Neo4jContainer<>("neo4j:5").withReuse(true);
+    /** Neo4j image of every Testcontainers database in this module. */
+    static final String NEO4J_IMAGE = "neo4j:5.26.28";
+
+    static final Neo4jContainer<?> neo4jContainer = new Neo4jContainer<>(NEO4J_IMAGE).withReuse(true);
 
     static {
         neo4jContainer.start();

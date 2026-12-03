@@ -32,16 +32,13 @@ class PersistenceBridgeServiceLoaderTest {
 
     @BeforeAll
     static void startContainer() {
-        container = new Neo4jContainer<>("neo4j:5").withReuse(true);
+        container = new Neo4jContainer<>(AbstractNeo4jTest.NEO4J_IMAGE).withReuse(true);
         container.start();
     }
 
     @AfterAll
-    static void stopContainer() {
+    static void resetProvider() {
         Neo4jPersistenceHandlerProvider.resetForTesting();
-        if (container != null) {
-            container.stop();
-        }
     }
 
     @AfterEach
@@ -92,7 +89,7 @@ class PersistenceBridgeServiceLoaderTest {
     @Test
     @DisplayName("A run configured for a second database after a first one writes to the second database")
     void changedConnectionSettingsRebootstrapTheHandler() {
-        try (Neo4jContainer<?> second = new Neo4jContainer<>("neo4j:5")) {
+        try (Neo4jContainer<?> second = new Neo4jContainer<>(AbstractNeo4jTest.NEO4J_IMAGE)) {
             second.start();
             PersistenceBridge.clearHandler();
             PersistenceBridge.getInstance().applyConfiguration(configFor(container.getBoltUrl(), "neo4j", container.getAdminPassword()));

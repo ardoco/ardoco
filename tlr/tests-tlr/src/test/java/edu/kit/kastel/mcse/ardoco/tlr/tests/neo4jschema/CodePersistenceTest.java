@@ -24,13 +24,6 @@ public class CodePersistenceTest extends AbstractPersistenceTest {
     @Test
     @DisplayName("Should persist and restore a Code Model")
     void testSaveAndLoadCodeModel() {
-        // --- VISUALIZATION BLOCK (Neo4j Desktop) ---
-        System.out.println("----------------------------------------------------------");
-        System.out.println("neo4j browser: " + NEO4J_BROWSER);
-        System.out.println("password:      " + NEO4J_PASSWORD);
-        System.out.println("Connect URL:   " + NEO4J_BOLT);
-        System.out.println("----------------------------------------------------------");
-
         File codeFile = codeConfiguration.code();
 
         CodeModel extractedModel = CodeExtractor.readInCodeModel(codeFile, Metamodel.CODE_WITH_COMPILATION_UNITS);

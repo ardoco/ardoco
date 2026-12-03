@@ -1,9 +1,9 @@
 /* Licensed under MIT 2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema;
 
-import static com.github.javaparser.utils.Utils.assertNotNull;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
@@ -48,7 +48,7 @@ class DocumentationPersistenceTest extends AbstractPersistenceTest {
 
     @Test
     @DisplayName("Should persist a Text object and retrieve it as a Graph Node")
-    void testSaveAndRetrieveDocumentation() throws InterruptedException {
+    void testSaveAndRetrieveDocumentation() {
 
         String documentId = "test_doc_001";
         String content = "The quick brown fox jumps over the lazy dog. This is the second sentence.";
@@ -57,16 +57,6 @@ class DocumentationPersistenceTest extends AbstractPersistenceTest {
         Text domainText = new TextImpl(coreDocument);
 
         persistenceService.savePreprocessedText(domainText, documentId);
-
-        // --- VISUALIZATION BLOCK (Neo4j Desktop) ---
-        System.out.println("----------------------------------------------------------");
-        System.out.println("neo4j browser: " + NEO4J_BROWSER);
-        System.out.println("password:      " + NEO4J_PASSWORD);
-        System.out.println("Connect URL:   " + NEO4J_BOLT);
-        System.out.println("----------------------------------------------------------");
-
-        // Uncomment this line when you want to look at the graph.
-        //Thread.sleep(1000 * 60 * 5); // Pauses for 5 minutes
 
         TextNode retrievedNode = textNodeRepository.findByArdocoId(documentId).orElseGet(() -> fail("No TextNode found for document ID: " + documentId));
 

@@ -104,18 +104,6 @@ public final class PersistenceTestSupport {
             return duplicates;
         }
 
-        public long countDuplicateTraceableArdocoIds() {
-            Map<String, Integer> counts = new HashMap<>();
-            for (JsonNode node : nodes) {
-                JsonNode ardocoId = node.get("properties").get("ardocoId");
-                if (ardocoId == null) {
-                    continue;
-                }
-                counts.merge(ardocoId.asText(), 1, Integer::sum);
-            }
-            return counts.values().stream().filter(count -> count > 1).count();
-        }
-
         public Set<String> traceLinkKeys() {
             Map<String, JsonNode> byId = nodesById();
             Set<String> keys = new HashSet<>();
