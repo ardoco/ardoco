@@ -133,6 +133,9 @@ public class ConfigurationHelper {
     }
 
     private static String getValue(Object rawValue) {
+        if (rawValue instanceof String s) {
+            return s;
+        }
         if (rawValue instanceof Integer i) {
             return Integer.toString(i);
         }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:99d3885aba8c8492765eb84716e96981a36b3723b953288b132916b5dbfb9fa0",
+  "pageVersion": "sha256:3eddc6309b032ac9d94d9ddbe9a26597ed46f10fba1bc56e2a78041fefa3b161",
   "claims": [
     {
       "id": "claim_0024c4904c674073b1fee2c543bc78be",
@@ -18,15 +18,19 @@
     },
     {
       "id": "claim_6ba4853a84014a8184f8708579b953e5",
-      "statement": "The repository is a monorepo whose root POM io.github.ardoco:parent (version 2.2.0-SNAPSHOT via ${revision}, MIT license) aggregates three module trees, each with its own aggregator POM: core (io.github.ardoco.core:parent-core — framework with common and text-provider-json, pipeline-core, tests-base), tlr (io.github.ardoco.tlr:parent-tlr — pipeline-tlr, stages-tlr with artemis, code-traceability, connection-generator, model-provider, recommendation-generator, text-extraction, text-preprocessing, plus tests-tlr), and inconsistency-detection (io.github.ardoco.id:parent-id — pipeline-id, stages-id with artemis-inconsistency-detection, inconsistency-detection, and programming-language-inconsistency-detection, plus the architectural-style-pattern-inconsistency-detection module declared directly under the parent-id aggregator, and tests-inconsistency).",
+      "statement": "The repository is a monorepo whose root POM io.github.ardoco:parent (version 2.3.0-SNAPSHOT via ${revision}, MIT license) aggregates three module trees, each with its own aggregator POM: core (io.github.ardoco.core:parent-core — framework with common and text-provider-json, plus the standalone naer NER library which core/framework/common depends on, pipeline-core, tests-base), tlr (io.github.ardoco.tlr:parent-tlr — pipeline-tlr, stages-tlr with artemis, code-traceability, connection-generator, model-provider, recommendation-generator, text-extraction, text-preprocessing, plus tests-tlr), and inconsistency-detection (io.github.ardoco.id:parent-id — pipeline-id, stages-id with artemis-inconsistency-detection, inconsistency-detection, and programming-language-inconsistency-detection, plus the architectural-style-pattern-inconsistency-detection module declared directly under the parent-id aggregator, and tests-inconsistency).",
       "evidence": [
+        {
+          "resource": "repo://core/framework/common/pom.xml#L23-L27",
+          "version": "repo-lines-v1:sha256:d224472cca5df7c9ee5c4969846a1e9f366702defa370a5c9a8afdfbc82f4492:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjY2NGMwZmMxYWRlYzMzMWI1MTJhMzlmZDI4NjI5OWUzNDgyNzZkZDBhY2UyOTA1ZWYwODQyM2YwNGIyNWU2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzlmNzI2YzgzNGNjMTQ4YzZiMzdjYmQzY2UyOTc2NDQyMDFmMTAzYzZjYzMzNjljODIwNjY3ZDFkMzlhYzk5MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODkxNDQ1YjlkNTM0NDNiOWQzNDgxMTRhNWY0MDc0MTNiNjAyMjlmNWI3NjY3NjcwOGVhZTU2Zjc5MzJkNGM1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGFjZjBmM2E3MmE3NzU0OTljOGYyODU3YjI0MmRkNDhhYzkwYTFkOWIyNmViODAyNzg5MDNhZjM4OGM0ZDk0ZCJ9"
+        },
         {
           "resource": "repo://core/framework/pom.xml#L16-L18",
           "version": "repo-lines-v1:sha256:e3d19bbaaea6236cef4ec9dd77a71400a854d33283a43a3516c235608fe3c785:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2QyMmJiYzEyZTY2NzBjMzk1YzNiMDk0NzYwYTU1YWU3YjRhYzE1NjkyMzg1N2Y1OTZkMWRlOTc4ODUxZWZlZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDAxZmRmYTY4Y2RhYzc0YjA1ZjQ4OTVmZTIyMDY2MjNhMDVmNWIzYjk0YTI2MzM1Zjc4NTc1NzNhYTFhMTBiNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzVhOTgyZTczMjlmMzQ0NTE3NjJhNTU5OTEwZmUwMDUwZWYwMTJkZjc2ZjRlMWZiMzk5ZmYxMmI0YTkyMjZhYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGJlZTZhOTAxYjVkZTg2YWEyNjE1M2I3YWUzNDcwODIwYmJmM2QzOTk5MTg4NTI0ZjIxZTk2YTIxOTdmYzhmMSJ9"
         },
         {
-          "resource": "repo://core/pom.xml#L203-L205",
-          "version": "repo-lines-v1:sha256:87caa0194f690405aa6d65542e70b80893b319ae05c53c455aa19124e18267b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODgzODQxODE0MDJmMWJmOTY1ODc0NzYyNjE1NjE3NDFkMGIzZDUwN2Y0NmZmZmM3NmU3ODVjZTNiYjk1Zjc4OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjVhMDgxMTlmMDRiOTdmNWNiMmI0YzA4ZTJlMTJmZDViNGFiYmYxN2E4NzM0M2YzYzY4Y2RhYmFlODA3Mjc5OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDI1YTQyOWMzMDIyZTBkNzIwYTEzZTQ2NTQ3YmQ3YTVjZWJmYTc1NWQ1NjZjNjc5NTlhYzcxYmJjMzA5OTRlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGI5MmYyNmY3OWQ4N2U2ZmU0NDJmNmFjZWYzMTQ0NDg0MmEyMzIyMjM4MDAzZGRlMDA5ZTk3YTE2MTMzMjBkOSJ9"
+          "resource": "repo://core/pom.xml#L195-L205",
+          "version": "repo-lines-v1:sha256:0d9944a5a54f94977aa6cf4dc7154717da783a89c286cb403408fcad112e9e4a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMDFhMjQxM2U4MDVlMTA2NDM3YmZmYzcyMTRkMmFkYmNkYjI1MTVmMjdjZGM4N2IwZmE4MzE2ZWViMWQ1YmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0ZDJmZWRiZDBjNzdjNmE1OTFlYWE1NjE2Zjg1MzBhYWEzYzE5YjQzYWIyMTI2Y2Q2ODI1N2QyNDc4OWRmMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiYzQ0ZTIzYjNhYzk1MmIyNDZmZmY0ODI5OTE4NTliYmM5NDk5MTYyMDg5Njg5MTg2Mzk4YWEyNDM3NTUyM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5N2E0M2U0Y2UyMTVhNGYwMWMxOGYxZTkwMTExNDRmYmNhYTVkN2ZjYWE5ZTA5ZDhkMmUxNDQ0YTcyYWM3MDMifQ"
         },
         {
           "resource": "repo://inconsistency-detection/pom.xml#L160-L161",
@@ -41,12 +45,12 @@
           "version": "repo-lines-v1:sha256:6b68207b2ada9d84b60a6f6f9d8719b2f3fedfd875ba0aad8ae3b2e1883faf62:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRjNmEyZmE0NTAwMTQxNjUxZjMwOTZiMjMwZGNhMGE5NTQwNmFmMDM4M2M1NzkzNGMwNWMxMDNmMTY3ODBjMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGUxZmZmZTRkMjVhYWNjMTA0ODg0NjMwMDA5NjA0MTU3MDljNzI1MjZjNDI0MDQ3YTA5YzA5OWIwYTQxMzQxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjM2NGJmNjlhMmM2NzlmZGI5NTNmN2MyMzNkZDUwYmYxOWRkM2RjZmUwYWY2MDQyMGM0ZjM0MTVlN2M0ODRmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjZlMzJhMzBmM2YyMGJiYzgyZjVjNTNkNDgwODgzZGE4OTQ5ZDBhYmFhOWVkZDA1YWQzMmNkN2FjNGUyNzllNyJ9"
         },
         {
-          "resource": "repo://pom.xml#L589-L591",
-          "version": "repo-lines-v1:sha256:23081b2c490a3f253b7525ddfd2ac2c3f7c52e5f7d5437766f158790751565b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVmYzdmN2VmYmRhZDFhYTI5ZmQ0YTMyYzA4ZWE2MmNiNmJjZGUwMGFhNTI1YmY1MGM4NGUxM2U3ZTUzYmY0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdjYWY3NTg0ZTEwZmZiZjY5YTllNDc3ZTJkMTMwMDhkN2Q3ZTUxNzQ2Y2UwNzAxMTZhODJmOTQwNWRjYzI2MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTQ4OTEwNjA5ZGVhNzc1NjlkMzYwYjU1OWZhMzZmMDQ4Mzk2NzgwNTI4YjBiYWZmNzJlNTUxOWFiNjkxZjg0ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2NmZmQ5MTkyNDA5ODA3M2U4MjhkMTgwODM4ZDU5ZmU5NDExZmZlODkxZTY3MTJmYjkwNjFjNjRjOTRiNmJlMiJ9"
+          "resource": "repo://pom.xml#L634-L637",
+          "version": "repo-lines-v1:sha256:e487180068a8e64c1966787230ba00b59264acc15786f072a224294f7ea82ce6:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDk2NmU1ZTQxNWFjZWVkYjc5Y2NhOThlYjA0ZjQzZTNmOWNjY2Y2YjMzNzU1ODVlZGNkMWVmZTU0OTQ1MWFhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdjYWY3NTg0ZTEwZmZiZjY5YTllNDc3ZTJkMTMwMDhkN2Q3ZTUxNzQ2Y2UwNzAxMTZhODJmOTQwNWRjYzI2MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTY5MzM0MzU5NDg3MTMyNjhjMDU0YjZkMmYxNDVlM2JiNTFiNTk1NWEyMjcxMjBiZWViNTZiZTA1MmQ3ZWEzNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2NmZmQ5MTkyNDA5ODA3M2U4MjhkMTgwODM4ZDU5ZmU5NDExZmZlODkxZTY3MTJmYjkwNjFjNjRjOTRiNmJlMiJ9"
         },
         {
-          "resource": "repo://tlr/pom.xml#L184-L186",
-          "version": "repo-lines-v1:sha256:dd4828030806cc2951b5d0403eb8eae101510f6af77e22ad9d3e7dc29072cdd8:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2EzYWE3YTJjZTczYzRkOTViM2U4OTMxMTY0ZDlhYWExNjVhZDY2NGM2MGMzMTg5NGZhYTI4ZjY3MzMzZjcyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWYxYmYyZTI3MTc1ZjAwM2M1YjIzMzgyYmE2MDcxZjA4MDA2MTMwYzQ0YzNjY2JiNGY4ZjE2NDJlNTIxNjE0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDI1YTQyOWMzMDIyZTBkNzIwYTEzZTQ2NTQ3YmQ3YTVjZWJmYTc1NWQ1NjZjNjc5NTlhYzcxYmJjMzA5OTRlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGI5MmYyNmY3OWQ4N2U2ZmU0NDJmNmFjZWYzMTQ0NDg0MmEyMzIyMjM4MDAzZGRlMDA5ZTk3YTE2MTMzMjBkOSJ9"
+          "resource": "repo://tlr/pom.xml#L182-L186",
+          "version": "repo-lines-v1:sha256:0f667e80c6521d82d875d52fa932c4e49c95e3ac844b5dda93085c446465ee25:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzVhYWEyZGRhOTI3YzY3OGFkYjk4Y2VmMGIxZDI3OTY4ZTU3MGM3N2I4OTBlYzYyYjE5MzI4OGZkZTFhNzhhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWYxYmYyZTI3MTc1ZjAwM2M1YjIzMzgyYmE2MDcxZjA4MDA2MTMwYzQ0YzNjY2JiNGY4ZjE2NDJlNTIxNjE0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTFjODg1OTJkYWNkYzFjZDNjYTk1MmJjZTQwOTk2NDBlMTExNTQzZGJlYzJkY2Q1MjQ1NmNhNGM2MTVmYzQzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGI5MmYyNmY3OWQ4N2U2ZmU0NDJmNmFjZWYzMTQ0NDg0MmEyMzIyMjM4MDAzZGRlMDA5ZTk3YTE2MTMzMjBkOSJ9"
         },
         {
           "resource": "repo://tlr/stages-tlr/pom.xml#L14-L22",
@@ -56,19 +60,23 @@
     },
     {
       "id": "claim_e20fd95afa1748e3ab8e82b8da7cec9b",
-      "statement": "Two Maven profiles control the build and are defined in the root POM and each module POM: the default `complete` profile (activeByDefault=true) builds everything including the test modules (root: core, inconsistency-detection, tlr), while the `deployment` profile restricts each tree to publishable modules, skips test compilation, and GPG-signs artifacts with the pinned KIT key; the root POM also carries a `deployment-parent` profile for the root POM itself.",
+      "statement": "Two Maven profiles control the build and are defined in the root POM and each module POM: the default `complete` profile (activeByDefault=true) builds everything including the test modules (root: core, inconsistency-detection, tlr), while the `deployment` profile restricts each tree to publishable modules, skips test compilation (in the root and core profiles), and GPG-signs artifacts with the pinned KIT key; the root POM also carries a `deployment-parent` profile for the root POM itself.",
       "evidence": [
         {
-          "resource": "repo://core/pom.xml#L149-L196",
-          "version": "repo-lines-v1:sha256:d69637fab3f00a21f6d32b7d550263e1bc267f2aedd058266a1821029083771a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNTc0N2FhNzM0MjM2Y2YyNTk4YTY2ZmZkNzhiYjRmMzQ1MDE2MTg5MGU5OGJlZDhiZWY4ODljMWFkZjk0NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhZTBkMzVlYWI3OGM0ZWZhNDBkZmI1MWEyYzlhMDVjMjMyYTFjMWNiYzYzMmZiY2ZkODYzMjM4Y2Q3MmIwNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4YzFlODllNzU3ZTM3YzliZjYwZWY3ODlhOGU3NWU2ODUwOTVkNjE0NDUxMzI3N2FjYjNhZmNiODE0OTlmMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkNDVlZmIyYTY1NDFhYzM1YzFmYWM2NTJmZjYzMDA1Mjg1MjIwYWQwNGJjNTY4MThjMzQxZWFmODYzN2Y2YjMifQ"
+          "resource": "repo://core/pom.xml#L149-L205",
+          "version": "repo-lines-v1:sha256:d0496bbb2e5cc75de0f3b0cad2606b93ea9be4d3ff28a7f63a00aa706cf702d3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNTc0N2FhNzM0MjM2Y2YyNTk4YTY2ZmZkNzhiYjRmMzQ1MDE2MTg5MGU5OGJlZDhiZWY4ODljMWFkZjk0NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0ZDJmZWRiZDBjNzdjNmE1OTFlYWE1NjE2Zjg1MzBhYWEzYzE5YjQzYWIyMTI2Y2Q2ODI1N2QyNDc4OWRmMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4YzFlODllNzU3ZTM3YzliZjYwZWY3ODlhOGU3NWU2ODUwOTVkNjE0NDUxMzI3N2FjYjNhZmNiODE0OTlmMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5N2E0M2U0Y2UyMTVhNGYwMWMxOGYxZTkwMTExNDRmYmNhYTVkN2ZjYWE5ZTA5ZDhkMmUxNDQ0YTcyYWM3MDMifQ"
         },
         {
           "resource": "repo://inconsistency-detection/pom.xml#L153-L183",
           "version": "repo-lines-v1:sha256:8916dd07ed2fb00c6b5df555107a6107b7e724bae1a2626d954f49033b2c6659:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNTc0N2FhNzM0MjM2Y2YyNTk4YTY2ZmZkNzhiYjRmMzQ1MDE2MTg5MGU5OGJlZDhiZWY4ODljMWFkZjk0NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhZTBkMzVlYWI3OGM0ZWZhNDBkZmI1MWEyYzlhMDVjMjMyYTFjMWNiYzYzMmZiY2ZkODYzMjM4Y2Q3MmIwNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4YzFlODllNzU3ZTM3YzliZjYwZWY3ODlhOGU3NWU2ODUwOTVkNjE0NDUxMzI3N2FjYjNhZmNiODE0OTlmMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkNDVlZmIyYTY1NDFhYzM1YzFmYWM2NTJmZjYzMDA1Mjg1MjIwYWQwNGJjNTY4MThjMzQxZWFmODYzN2Y2YjMifQ"
         },
         {
-          "resource": "repo://pom.xml#L540-L641",
-          "version": "repo-lines-v1:sha256:a7f3d4b103ec2c31bb79b90d026af912eb13bcc98d5c0e8c1a7e21bdc2dab964:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMjU3NDdhYTczNDIzNmNmMjU5OGE2NmZmZDc4YmI0ZjM0NTAxNjE4OTBlOThiZWQ4YmVmODg5YzFhZGY5NDViIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlOWY0NGY3ZmUwZGNiNGM1MjlhMDcyYTY2ZmU1ZmY5OGIyZTBiZTVlMDk5NmRjYTgwMzBmZTFiZjBjMjY0ZWI0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkOGMxZTg5ZTc1N2UzN2M5YmY2MGVmNzg5YThlNzVlNjg1MDk1ZDYxNDQ1MTMyNzdhY2IzYWZjYjgxNDk5ZjBhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNmUzMmEzMGYzZjIwYmJjODJmNWM1M2Q0ODA4ODNkYTg5NDlkMGFiYWE5ZWRkMDVhZDMyY2Q3YWM0ZTI3OWU3In0"
+          "resource": "repo://pom.xml#L588-L645",
+          "version": "repo-lines-v1:sha256:bc254a13b7170fac0513cc0d7c67b100c161b8badda20c1f1cb5b822d29a8316:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3Zjk0MTM1ZDBmOTNhODkwNDM3Y2QzYjNkZDJhZWY5MGQ3Yzg2ZWNmZDI3NjEzYzcyNGIzZmFhNWY3MWQyMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmZGNhZjMyYTJmZjJlOTJiMmVhOGQ3MGRhYjZlYzJiMTdjMDZlN2E0OTQ3ODA4ZGI0YWNjNjkyZTU2YTAwNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzNGE5ZmM2NjA5NWRhYTYxYjIwMTc5YjJmZDJlYjZiMjEwYTkyYzcxYzFiMDMzZjNiMWUwMDU0YTU1YzBmYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMDQ4ZjliOGMyMjc0ZTRlMjQzNzE0YTQ4NTc1ZWUxOGQ0ZjdhZGU1NzE3ODZkMmNiYzQwMmFjMDRkMzJhMmQifQ"
+        },
+        {
+          "resource": "repo://tlr/pom.xml#L149-L173",
+          "version": "repo-lines-v1:sha256:f2dc9d4e7a142b0fa3be72ddab1a6ec98a0fa50299b056ae3ddc96be06d198e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3ZTRjZjZlZmNlODJiNGNlOTQzMTc3ODUwZGUwMGY1MzYzMmY2OThkZTA1YzEwMzg1ZDljMmFiYTg2OWE2OWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzNzMwYjlkN2M5ZTQ1NmQyODUxMDY2MjE4ZTZhZjEyZWUzMWIzNzljNGQzMjYyYzMzMmM1MDBlNjlmNzgxOWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzNGE5ZmM2NjA5NWRhYTYxYjIwMTc5YjJmZDJlYjZiMjEwYTkyYzcxYzFiMDMzZjNiMWUwMDU0YTU1YzBmYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhNDRlNzNiZWE2ZDNkZDJlOWE2ZWFmM2IyYzMxYjUyODU1ZTFmZmY1YmIzM2JiZTAzMDY2MmM3YWExMzc2MWQifQ"
         }
       ]
     },
@@ -99,7 +107,7 @@
           "version": "repo-lines-v1:sha256:166a0aa99880b09d017ea6e3e68bfbfed8287f6bf759fa0f8a07ff57a88d3ee2:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQ4MjQyMzVkNGY0NGQwMjM4YmFjM2FjZTZiYzNiMjViYzNhMThmYWEyZTBjNjQ0YTVhYjhlOWVkMTgyMDhhZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmQ0OGU4NWQzZDViODRmMzU5ZTY4MzhkMTQ1NmNiOWNlZmYxZDAyNzM0ZjM4ZDMxYWYzNTI0NWQ2Yjg1Yjg5NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWE2ZGNiMTQ2ZTkzNjNiYmQ4MTIzNTViMGIzYTNhODYzMWIyMDU3NTZkZmEyYjY0NTI4NjFkYzIyMGQ3ZGYwYyJ9"
         },
         {
-          "resource": "repo://pom.xml#L364-L377",
+          "resource": "repo://pom.xml#L410-L423",
           "version": "repo-lines-v1:sha256:dd0035632b761e775f91d72173d31aaddd1d108846dfdcafb6a73e7646ee94b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZDcwNTBhMWE1ZTk5OTdkMWRiOTAzMzBiNWQ1NTgzMDE4OWFjYzQwNzNmNDhmYmIyOTU5YTllMzg1YjE0MGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlMTJmYjc2YjQyZjUyNjdhNTQ3ZmIwYTBhYTIyOTA4NTc3OTViNzMwMTk4MDMyZmNmNGViMGNlOTBjOTgxNzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczY2ZmYTVmODA1NjU2OGYxMDA0YThhZDE4YjJhYjNmODg3ZDlhODE2ZGExOGE3MWE4ZWZkMjNlMzI1NjU5YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwNTkzMmI5NmVjYTFlNTljYTA1NTg3YTQzZTgzNzlhNDUyMTkxYzk5ZjMxNzA1MDI4ZjIxZTRmNDQ0ZDQ1MzkifQ"
         }
       ]
@@ -109,30 +117,30 @@
       "statement": "All POMs resolve the CI-friendly ${revision} placeholder via flatten-maven-plugin, which is pinned to 1.9.0 because the unversioned resolution picks up 1.8.0 whose CI-friendly interpolator throws an NPE (mojohaus/flatten-maven-plugin#523); it runs with flattenMode=resolveCiFriendliesOnly and updatePomFile=true at the clean and process-resources phases, so deployed POMs carry fully resolved versions.",
       "evidence": [
         {
-          "resource": "repo://pom.xml#L424-L452",
+          "resource": "repo://pom.xml#L470-L498",
           "version": "repo-lines-v1:sha256:73561289a87a84af2e3945702128fbcbc86ed33e1f2f771a9a08cef2e17a60be:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZDcwNTBhMWE1ZTk5OTdkMWRiOTAzMzBiNWQ1NTgzMDE4OWFjYzQwNzNmNDhmYmIyOTU5YTllMzg1YjE0MGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhYzJmNjc1OTIxNDM2OWQ3NmIzZGQwMjc1MDFmZWU1ZTk2MjRmOWRlNzA4ZDJmNmFiOTU0ZTZlMzA2MjY3NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0MzBlODI1NDQ2MzRkMmVjYmViOTk4NzIxMWY1YTdiYmNiMjRjZGQ2YTVhZmJmMWJmOGRkNzc5MzkzNzE3NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyYzhkNGUxYWI4OTgyMmM0ZmY1MDEwNTI3M2Q4Mzg5MTljYWQwYWY3ODY4NTRkZjIwNmVkNTNmOTY4ZDkyNGUifQ"
         }
       ]
     },
     {
       "id": "claim_de7b283e89ea42bda4952225ec17bf1f",
-      "statement": "Per-module validation from the repository root uses the -pl selector: `mvn -pl core clean verify`, `mvn -pl tlr clean verify`, and `mvn -pl inconsistency-detection clean verify` each build their tree's aggregator modules (including the test module) as listed in the complete profile of that tree's POM.",
+      "statement": "Per-module validation from the repository root uses the -pl selector: `mvn -pl core clean verify`, `mvn -pl tlr clean verify`, and `mvn -pl inconsistency-detection clean verify` each build their tree's aggregator modules (including the test module) as listed in the complete profile of that tree's POM (core: framework, naer, pipeline-core, tests-base).",
       "evidence": [
         {
-          "resource": "repo://core/pom.xml#L197-L208",
-          "version": "repo-lines-v1:sha256:47fc5472424837b1df4d9f45e322705cf24bcf027151956c6529553b3ae2fbb6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhNWZjYjhiNmJlMzhmZGM2ZDdmMWJlYzdiMmY3ZWFhOTg0NWUxYjk5MmI4M2E1NzI1M2RlNDAwOGVjYmRlYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZjQ0ZjdmZTBkY2I0YzUyOWEwNzJhNjZmZTVmZjk4YjJlMGJlNWUwOTk2ZGNhODAzMGZlMWJmMGMyNjRlYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4MTMzNDI1MzMwYjE0OTg2MmYxODg3NjJmODY4NWEwN2MwYmJjM2RiNzU1N2JjODQxYWUxOTNkMDc1OGQwM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2ZTMyYTMwZjNmMjBiYmM4MmY1YzUzZDQ4MDg4M2RhODk0OWQwYWJhYTllZGQwNWFkMzJjZDdhYzRlMjc5ZTcifQ"
+          "resource": "repo://core/pom.xml#L195-L205",
+          "version": "repo-lines-v1:sha256:0d9944a5a54f94977aa6cf4dc7154717da783a89c286cb403408fcad112e9e4a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMDFhMjQxM2U4MDVlMTA2NDM3YmZmYzcyMTRkMmFkYmNkYjI1MTVmMjdjZGM4N2IwZmE4MzE2ZWViMWQ1YmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0ZDJmZWRiZDBjNzdjNmE1OTFlYWE1NjE2Zjg1MzBhYWEzYzE5YjQzYWIyMTI2Y2Q2ODI1N2QyNDc4OWRmMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiYzQ0ZTIzYjNhYzk1MmIyNDZmZmY0ODI5OTE4NTliYmM5NDk5MTYyMDg5Njg5MTg2Mzk4YWEyNDM3NTUyM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5N2E0M2U0Y2UyMTVhNGYwMWMxOGYxZTkwMTExNDRmYmNhYTVkN2ZjYWE5ZTA5ZDhkMmUxNDQ0YTcyYWM3MDMifQ"
         },
         {
-          "resource": "repo://inconsistency-detection/pom.xml#L184-L194",
-          "version": "repo-lines-v1:sha256:e55fd4cb07ace6290ee63da50a4081b42c4af2f790a1cb02c85fe5a5a5591a2d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhNWZjYjhiNmJlMzhmZGM2ZDdmMWJlYzdiMmY3ZWFhOTg0NWUxYjk5MmI4M2E1NzI1M2RlNDAwOGVjYmRlYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhZTBkMzVlYWI3OGM0ZWZhNDBkZmI1MWEyYzlhMDVjMjMyYTFjMWNiYzYzMmZiY2ZkODYzMjM4Y2Q3MmIwNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4MTMzNDI1MzMwYjE0OTg2MmYxODg3NjJmODY4NWEwN2MwYmJjM2RiNzU1N2JjODQxYWUxOTNkMDc1OGQwM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1YTcyNDFmNjQ3MjM5MzY1NzZjYWYxNGMyMzBlZjY1YmU5ODZmODQ3MzA1NzY5ZmNmNzcwMDIzM2FhYmQwMzcifQ"
+          "resource": "repo://inconsistency-detection/pom.xml#L181-L191",
+          "version": "repo-lines-v1:sha256:999928dd5f040cd4404f1f3f2902756d6f4d362274756f002be4e389a9855126:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMDFhMjQxM2U4MDVlMTA2NDM3YmZmYzcyMTRkMmFkYmNkYjI1MTVmMjdjZGM4N2IwZmE4MzE2ZWViMWQ1YmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MTgyOTgzOTZlOTIzZjRhMzI1MzMxOTJkZTdiMTI2NmQ3OTgzMGU0MzIzYjYxYWIwOWQzNWNhYmUzYTdlM2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiYzQ0ZTIzYjNhYzk1MmIyNDZmZmY0ODI5OTE4NTliYmM5NDk5MTYyMDg5Njg5MTg2Mzk4YWEyNDM3NTUyM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0NmMxOWM1MGQzODNhOTA5ODdhMzYwMDJhZjBlMDBhZjBlNDA0Mzc5Y2UzODQzYjk0ZTJjMWNmMDUyMjllYjQifQ"
         },
         {
-          "resource": "repo://pom.xml#L630-L640",
-          "version": "repo-lines-v1:sha256:2e782d690f5279dd45e2c3b3f8b0cab1535acc37b8cd912f1678ee792dbbac6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhNWZjYjhiNmJlMzhmZGM2ZDdmMWJlYzdiMmY3ZWFhOTg0NWUxYjk5MmI4M2E1NzI1M2RlNDAwOGVjYmRlYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhZTBkMzVlYWI3OGM0ZWZhNDBkZmI1MWEyYzlhMDVjMjMyYTFjMWNiYzYzMmZiY2ZkODYzMjM4Y2Q3MmIwNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4MTMzNDI1MzMwYjE0OTg2MmYxODg3NjJmODY4NWEwN2MwYmJjM2RiNzU1N2JjODQxYWUxOTNkMDc1OGQwM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1YTcyNDFmNjQ3MjM5MzY1NzZjYWYxNGMyMzBlZjY1YmU5ODZmODQ3MzA1NzY5ZmNmNzcwMDIzM2FhYmQwMzcifQ"
+          "resource": "repo://pom.xml#L675-L685",
+          "version": "repo-lines-v1:sha256:74eb859861753bd5058e44c3e0c286f33d405169144c889e83a8e492e4116094:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhZTBkMzVlYWI3OGM0ZWZhNDBkZmI1MWEyYzlhMDVjMjMyYTFjMWNiYzYzMmZiY2ZkODYzMjM4Y2Q3MmIwNWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxNGMwNTVlOGMwYzU3MzZkNGM1NjYxNDY1NjYyN2JkZTljZTRjNzdlZmFiZjFkZDQxZmI3ZjEwYzM5MzBiODQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhNDRlNzNiZWE2ZDNkZDJlOWE2ZWFmM2IyYzMxYjUyODU1ZTFmZmY1YmIzM2JiZTAzMDY2MmM3YWExMzc2MWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljYWI2ZjIxNTE2NTU1NDc5MGE4OTExNTc0NWUzNGZjZWE4ZmI1ZDYzNGMwZDE4NDgwODk2MjZhYjMyNGRkNGQifQ"
         },
         {
-          "resource": "repo://tlr/pom.xml#L178-L188",
-          "version": "repo-lines-v1:sha256:1c343cf61a0f8739080c149ac62737d9cf024ee17b599df42b8d3905b0f2ce4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhNWZjYjhiNmJlMzhmZGM2ZDdmMWJlYzdiMmY3ZWFhOTg0NWUxYjk5MmI4M2E1NzI1M2RlNDAwOGVjYmRlYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhZTBkMzVlYWI3OGM0ZWZhNDBkZmI1MWEyYzlhMDVjMjMyYTFjMWNiYzYzMmZiY2ZkODYzMjM4Y2Q3MmIwNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4MTMzNDI1MzMwYjE0OTg2MmYxODg3NjJmODY4NWEwN2MwYmJjM2RiNzU1N2JjODQxYWUxOTNkMDc1OGQwM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1YTcyNDFmNjQ3MjM5MzY1NzZjYWYxNGMyMzBlZjY1YmU5ODZmODQ3MzA1NzY5ZmNmNzcwMDIzM2FhYmQwMzcifQ"
+          "resource": "repo://tlr/pom.xml#L174-L185",
+          "version": "repo-lines-v1:sha256:1c434093717876e3e43a39a28bd9bf202e9f1ae399750abe23c23c56a9f23b3f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViODBjODk5OTFiMDkzY2FiZTJjOWU4NTEzNWE1NGM5YjdkM2UxZjA3NjhjMjdkNjcxZjAzZmM4MjBjODNiMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyZDgyNTc1MTBhNTlkZjI0YTYxNTE3MTJjY2I3NmYzYzQwMDUyYzBlZDg4YjVkOTAxMjhiOGJmZDRlZjI4MzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2MjU1N2NmYTJlMDMyNDdmMmNjNTBhMTVmYjI1ODM5MmY5ZWQ3OWI0MDk4YTkzNmZiZjBlYmM3Y2E4ZDU0Y2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkNTkyNDg5MDlhM2U3Njg1MmMwM2EyYzFmYTJlMmVlNWFjZTRhNWVmMDJjMDIxM2YwOTlhNmViY2I1YmI4MDEifQ"
         }
       ]
     },
@@ -152,19 +160,31 @@
     },
     {
       "id": "claim_f471a981049d4e5a960ed945848225cf",
-      "statement": "All environment lookups funnel through the Environment utility in core/framework/common, backed by dotenv-java: if a .env file exists in the working directory it is loaded once and its values take precedence over system environment variables (missing values fall back to system env or null, and getEnvNonNull only logs an error), and the ArchUnit rule noGetEnv forbids every other class from calling System.getenv.",
+      "statement": "All environment lookups in the framework and stages funnel through the Environment utility in core/framework/common, backed by dotenv-java: if a .env file exists in the working directory it is loaded once and its values take precedence over system environment variables (missing values fall back to system env or null, and getEnvNonNull only logs an error), and the ArchUnit rule noGetEnv forbids every other analyzed class from calling System.getenv. The LLM stack passes Environment::getEnv as the accessor to the external llm-access library, and the standalone naer module ships its own verbatim copy of the same Environment utility (ed.kit.kastel.mcse.ardoco.naer.util.Environment) so it works without core/common on the classpath.",
       "evidence": [
         {
-          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/util/Environment.java#L54-L59",
-          "version": "repo-lines-v1:sha256:98a308ee1ad75bb9af52f8bcb54054c9fa48c032b2214c14dee633d18893102c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTNhMjczMmE0YTc2YTAyZWNkNjFhOGVmY2ExMzY4OGJjNzgyMjMzZDBhNWE4ZDAyZTBlZWIwZTVlZGY4OGU2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjg4MTBhNjA0Mzg4ZTNiYzUyYmZkMjI1ZTY5NjdlZDdkMTNiYmEzYzVlZWM5MmQxZjViODY4ZDE0NTk3MTkyOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzcxMjUwMDJmMzYyMTY2N2RjZTQ0MjFkNzA5MDNhM2VhY2FmZjkwZWY5OTJjOTA4ZjE2MmJlMDJlNjk3NDcyZiJ9"
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/util/Environment.java#L100-L107",
+          "version": "repo-lines-v1:sha256:02c0ca5702477358dc72693fc5613feac0341c3fd094ef1e00795ab0173502fb:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjYyN2UyNDE5NzhiZWIwZmVmZjYzZTAzYjZhNTkzN2VjZDk2NWFiNTE1NGYzZmUxMzY4NWVkNTMzMzViZDQyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
         },
         {
-          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/util/Environment.java#L95-L106",
-          "version": "repo-lines-v1:sha256:2f00625860006ccfc41661acff463c6c806d9d731b19d56e72270c21932ff6e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhNmQzN2EzMDkwMDA5MWM5ODViNzAwNGQxNDI1OWRlMjc1NGQyMWJjMjRjODI5OWYyYmNhZTc3N2QwM2Y0NjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzNDhiY2ZkYWU0YTJkZTczZWJhOTNiZjdkNDJkMzI4NDczYzk5NGY1ODcwMThmMGMyNTYxMWQ1MTFmYzJhN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/util/Environment.java#L55-L59",
+          "version": "repo-lines-v1:sha256:46a334a37b8c1b7ba598f8b5b66528d4a1113e5c63d3a0d333e5035d698a9646:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmYyZTMxYTU0NjBiNzg4YmNhZTE0OWU4M2JjYmVhZmU5ZDI5Y2I5MWQyNWQ2MTIxNDU1ODJmOWI2YWYxNjNhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODI3ODE1NWUwMDk2YTNjZDMxZDI0NzYxYTI4ZmM4ZmYzNDQ1NGUyMTFhMjljNmZiM2U2OWM5NGQ0ZDE0OGE5NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjg4MTBhNjA0Mzg4ZTNiYzUyYmZkMjI1ZTY5NjdlZDdkMTNiYmEzYzVlZWM5MmQxZjViODY4ZDE0NTk3MTkyOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWUyYjllMjFmZGM4NmZjMmMyZWU0NDcyMTg1ZDY3NjQ2N2JkZDFjYmYyZTI0YjRkYzY0NGFiMWFiYjMzMjU0NyJ9"
+        },
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/util/Environment.java#L75-L79",
+          "version": "repo-lines-v1:sha256:a698f6170ed1493479afbd9c1e74fcabc81b062e71759d3c12d57f5ca05069b7:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjY4ZjA3Y2U1YWNjOWI3N2ZhNWVjMTAxNjcwYmNlZjczNzgyY2FlZDYzZTM3OGFjMDZlMDg5MGY1YTNjZTU3MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTRiNzQ5MzEzNWE3N2I1Y2NmMjlmMjRhNjVjZmQwODQzNWM5YmNjYWJjOTg2MTBhOTc0MTY2MjNiMGY0NjYzYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjZhMDRiYWFmZDdjOTg3NDA5NjU5ZWUyMzJkOWU1MTQ3YWU5MzVkYzBkZjIxMWY3Mjk2ZjAwYzE5NjYzZDNjMyJ9"
+        },
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/util/Environment.java#L55-L79",
+          "version": "repo-lines-v1:sha256:8104f3e2e472dcf0fb04e0b820036749f4fa62e90be9e725570f8746948ea4b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmMmUzMWE1NDYwYjc4OGJjYWUxNDllODNiY2JlYWZlOWQyOWNiOTFkMjVkNjEyMTQ1NTgyZjliNmFmMTYzYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4ODEwYTYwNDM4OGUzYmM1MmJmZDIyNWU2OTY3ZWQ3ZDEzYmJhM2M1ZWVjOTJkMWY1Yjg2OGQxNDU5NzE5MjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2YTA0YmFhZmQ3Yzk4NzQwOTY1OWVlMjMyZDllNTE0N2FlOTM1ZGMwZGYyMTFmNzI5NmYwMGMxOTY2M2QzYzMifQ"
         },
         {
           "resource": "repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/architecture/BasicArchitectureTest.java#L82-L88",
           "version": "repo-lines-v1:sha256:8a14e1d4af9a2540721c8067d5e0e5a7a7e7d566321efd6ad292f95a8bdef4f6:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmI1NzI1Y2FmYmJjMjBmZTIyYjcxOWZiYWQwMTZiZTRkZGUxZGRkNjQxMzQ2M2NhYTVmYTQxNDQ4ZTk0ZmQ3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjVlZDNiMTYxM2IxZGNkNWE4OWQ3OWFkZWYwOTI0MTQwMzU4M2VjOGYxODNmZDM2N2VmYjNjNzY1MmYyNDE2MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODQ0Y2E5YWQ5NmNhNzJlMjk4ZmE1NGVjNzQ3YTVjOWI0MDNmZDQ1NDMxZmVhOGY1YmI5ZWE3MDI0NjQ0N2E2MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmQyNjczNzRlYjA2MDNlYjY2OTgwY2UxMDc1NmRlNmRhN2I2NjQwMzljYjVhN2RmNzI0ZTQ3MjI1MTA1ZGI2MiJ9"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java#L93-L102",
+          "version": "repo-lines-v1:sha256:70200aef4b287d699d51e38b2b7e5b51e14b4613e3b79de2c2aa38de6ec95a68:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1YjBlNWZhNjg3MDk3OTMyNWM2ZWVjYThjMTQyMTdhZjJhYWYzMjYzMjU1ZjQ2NDY4OGRlYWMyYTQ5MmVlM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0MDIyYjkzZTY1Mzc1OTA3YzhhZjQ4OTJkOTgwMDIxMjFlNDcwOGYyNTczNWU4ODZiZGIzMDUwYWZiZjYxNWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNDcyN2U3ZmE1NWZmMTQ4YzZhZmY5MDRkYmY0ZmFiYThkYjZkNThlM2I4NTE3ZjcxM2VhNDE0N2Q0MmEzOTYifQ"
         }
       ]
     },
@@ -188,33 +208,53 @@
     },
     {
       "id": "claim_caa61c2be0f3411fb539082c890d1916",
-      "statement": "LLM configuration: the LargeLanguageModel enum pins GPT-5.5, GPT-5.4 (GPT_5_4, GPT_5_4_MINI, GPT_5_4_NANO), GPT-5, GPT-4o, and GPT-4.1 to dated OpenAI snapshots, plus OPENAI_GENERIC and OLLAMA_GENERIC variants that read OPENAI_MODEL_NAME and OLLAMA_MODEL_NAME. OpenAI chat models require OPENAI_ORGANIZATION_ID and OPENAI_API_KEY to be set (creation throws IllegalStateException otherwise); Ollama models target OLLAMA_HOST with either OLLAMA_USER/OLLAMA_PASSWORD basic auth or an OLLAMA_TOKEN on an OpenAI-compatible client; SEED defaults to 422413373 and an unparsable SEED aborts model creation; LLM_CACHE_DIR selects the prompt/response cache directory (default .cache-llm/).",
+      "statement": "LLM configuration: the LargeLanguageModel enum pins GPT-5.5 (gpt-5.5-2026-04-23), the GPT-5.4 family (GPT_5_4, GPT_5_4_MINI, GPT_5_4_NANO), GPT-5, GPT-4o, and GPT-4.1 to dated OpenAI snapshots, plus OPENAI_GENERIC and OLLAMA_GENERIC variants reading OPENAI_MODEL_NAME and OLLAMA_MODEL_NAME. The enum is only a selector pairing platform, model name, and temperature — model construction, authentication, and response caching live in the external io.github.ardoco:llm-access library (0.3.1, managed in the root POM): create() builds a llm-access ChatModelProvider from an LlmConfiguration carrying the model name (a generic constant with an unset variable fails fast with an error naming the variable), the shared SEED, and the Environment::getEnv accessor, and wraps the model in a CachingChatModel backed by the LlmCache-managed CacheManager. The library reads credentials itself: OPENAI_API_KEY (required, with optional OPENAI_ORGANIZATION_ID) for OpenAI, and OLLAMA_HOST with either OLLAMA_USER/OLLAMA_PASSWORD basic auth or an OLLAMA_TOKEN on an OpenAI-compatible endpoint for Ollama. SEED defaults to 422413373 and an unparsable SEED aborts; LLM_CACHE_DIR selects the chat and embedding cache directory (default .cache-llm/), configured on first use by LlmCache.",
       "evidence": [
         {
-          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/CachedChatLanguageModel.java#L80-L95",
-          "version": "repo-lines-v1:sha256:a0e5ce64311d81b77a6e952d486cd308795cecdce3ffbe14e86b20633af14af9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZTE2MzdkNDQzOTc0YTNhOGU3YTY2ZjU3Y2VhMDMxNzgxMjE1ZWY2NzE1MDY4ZTQ3OTNkNTdiYmJmYzZkYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwNGRiMjc5ZmVmOGFlZGUxMzVlOTY2NjY2YmZkMWY5OTgzZjZjNzk3ZDlkMjI4YmNiZTlkZTgxZmE5ODQ4ZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTRkMDJhODEyMTk0NGQxNzZkMjY1ZTliYjljYzU5ZjZhYjg5MGJjYWRmOGFlZmRlYmRiYmI0ZjJlYTg0NDQifQ"
+          "resource": "repo://pom.xml#L93-L93",
+          "version": "repo-lines-v1:sha256:b332b852c6669f5c0a3e4b8044230d776f542606c05da28aba8cc3240c75be44:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjMzMmI4NTJjNjY2OWY1YzBhM2U0YjgwNDQyMzBkNzc2ZjU0MjYwNmMwNWRhMjhhYmE4Y2MzMjQwYzc1YmU0NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjMzMmI4NTJjNjY2OWY1YzBhM2U0YjgwNDQyMzBkNzc2ZjU0MjYwNmMwNWRhMjhhYmE4Y2MzMjQwYzc1YmU0NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDBjNTU0MGZmNzhjNjUxMjMwMjI4NGUyYmVjNTIwMTM4OWZmOGQxMmU1Njg1NDgwNmFmYWM2ZDZiN2M1YjdhOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTMzMjQ4MWM4OTNlNWQyNzc3MzBkMDhlNzdiNDg3ZTI0YjAxNDQyYmY4NWExN2U3MWNjYWY5ZmJhZDJjZTcyMCJ9"
         },
         {
-          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java#L15-L30",
-          "version": "repo-lines-v1:sha256:35cadb41594bc7ad760845af290424aa6df81a1c1e3fe6a073d17e3e10831098:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NWQzZGZhYjc2N2ZiMGNkM2VmYzcxZGExMWY3OWQ4ZjRiOTdiYWUxMDhhN2RmZTViNGU2ZDc4OWE2MzM0OGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MTk4NmUzYjVlZTNhODU5MDY1Y2Q4NTJjYjI2Yzc0MGZhZTljYWZjOTM4NDA1ZjAxYTMyYzFhYTYwNzE1NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwNmIxZTA1YWIyYjdiNGRmNzVhMDU5ZmE0ODE2NDkwZWQ3NGEwN2Q1OWIwY2NlZDA4YTQ5ODVkZWExMWQ4OGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyZmZmNjAyZWIzYzNkNzA4ZTI3YzhkZDQ4MjMzMzBkN2RmNTZmOGM2NTFjMzJlMGJiZmM4ZTAyMGM1ZTZlMzgifQ"
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java#L104-L114",
+          "version": "repo-lines-v1:sha256:51661e4ee663e8ac4ef3a696400090162d4852991d17ecd3ad279c3c668d73f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjMTA2YmRmMDZlZTc2NGIxYzQ3ZGZjZjdhMTJjMTdmNTRmMTMyMDc2MTM5ZWQyYWUzMTQxOWQ4YmNmMWIyNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlZjViOTMxNWRmNjgwOGUwNzI0MjgyZDA3ZTQ0YjEyMWNhMGMyZDY0NDliMDZlMjQ1ZjNhNTkyMjk5OTM0ZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTRkMDJhODEyMTk0NGQxNzZkMjY1ZTliYjljYzU5ZjZhYjg5MGJjYWRmOGFlZmRlYmRiYmI0ZjJlYTg0NDQifQ"
         },
         {
-          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java#L95-L126",
-          "version": "repo-lines-v1:sha256:d94b24f7e81e5e69d5c309671610c677fc4f9810957131de6447654e42a80d6e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmODQyMmE5ZmQ0NWNiMmNiYWMyNDE3MzAzZGM2MjBlNTNlZjJhYmVmN2UyY2E3Mjc3NTkzZWVjMzhkNzA2MTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4NDlhMDg5ZjkzMGQ0NDAyY2Y4NjNjOTcyNDIzNGIxZjQ4NDcwZTBmYWJmNTU2ZTkwNWNkYTJiMjlkZTQ3OTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3ZTgyMjE5NDUyOGRkMjM2OWRlZDVlNDgxMTBmMTZkOGFhMThkMTNjNDhiZWNkZWUzYmYzZDUyOWZmNTE5NTEifQ"
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java#L19-L30",
+          "version": "repo-lines-v1:sha256:87c9efea833b080e02515fc9de24c32296a1d142fc263ed799f7bbf42ec64000:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzYTJmM2JjZjJjNzFlYmI5OWZjZmUwNmYxZTM1NzczY2Y4MzVhYmEwNmZiYjUwMzJkYmMxMWZmOTNjNDcwNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxOTYxNjhhZjU5MmJhOTZlNmNjNDkyZmI3YTE1NTNkNWQ0ZTMwYjY5Y2VhYmY4Yzc2M2NmZDA5MDNlZTc3ZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4NWNjMGUyZDRkNGJmNjA3YWVlYmE1NDg3ZmI4ZmM5NTFjYWRhZWI4OGQ0ZWYzYzAxODYzOTdhYzBjZjAzZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwNzU5NjNkYzdkMmMzZGU1MTFmOTFjMWUxMGJkZjdkYjAyNzMxMzUxMmFjMzE1NjZlMDEzNGNmMzgxZTc1YmQifQ"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java#L61-L65",
+          "version": "repo-lines-v1:sha256:85e1ceffe4574c9b4dca837e0585c9b48ab7dbcb9510a271d991136b9d876ec4:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjBkNWI5ZDg4MmMzNTEzZTdkZjcyYTllMzY2NmM5MDI4NjE3NWY0MTVhZjM2MzcyYjFlM2I2YmFhZWUzODIzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmFkZjgzYjZiYTQ1YzFiNzFlMGQxYTMwMzg2MWNmMTk2MTUxZGNiOTgxNjM3MzlmNTVkN2FiMTgxZmQ0MTcwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjY3MDUwN2YwZDJmMGU2MDZiNzM1YjdlMmM2ODE0ZTcxYzg1ODg5OTdlNzBhOWI1ZGRkYTk2YWUyNjk4OGU2MCJ9"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java#L93-L102",
+          "version": "repo-lines-v1:sha256:70200aef4b287d699d51e38b2b7e5b51e14b4613e3b79de2c2aa38de6ec95a68:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1YjBlNWZhNjg3MDk3OTMyNWM2ZWVjYThjMTQyMTdhZjJhYWYzMjYzMjU1ZjQ2NDY4OGRlYWMyYTQ5MmVlM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0MDIyYjkzZTY1Mzc1OTA3YzhhZjQ4OTJkOTgwMDIxMjFlNDcwOGYyNTczNWU4ODZiZGIzMDUwYWZiZjYxNWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNDcyN2U3ZmE1NWZmMTQ4YzZhZmY5MDRkYmY0ZmFiYThkYjZkNThlM2I4NTE3ZjcxM2VhNDE0N2Q0MmEzOTYifQ"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCache.java#L30-L48",
+          "version": "repo-lines-v1:sha256:fcc3b78a69b05f19dcfd2802f6c99616d7723a5cc2c26847804d6bde1b0a612c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkZjJjY2ZlNDk2Y2RhNmY2MzNlY2IzODE2MGMxNjJjYWM0NTY2MTM4ZjMwZTE3MTE1MzU0YTNjZTk0NzdhNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMmI5ZTIxZmRjODZmYzJjMmVlNDQ3MjE4NWQ2NzY0NjdiZGQxY2JmMmUyNGI0ZGM2NDRhYjFhYmIzMzI1NDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkNzlmZDE4MmQ0YTNmYzZmOGNmMjZjMjQzYjk2ZDEwOWQ4MTk1ZjJmZDQ4MjhiOWM3ZmQ5MDZlNDEyYjQ1YjIifQ"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCache.java#L77-L82",
+          "version": "repo-lines-v1:sha256:6c50ed170148a977a093f994d59804962ed7da56a052f1e4e159b69cc113fb53:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWM5NGNiZjUxMWJiNmM5NGEwODE5NzUwYmMyZDY5OWJlOWNkYmE2YTU1OGQyNmJkOGM3YWVmYTkwYWY2ZDI4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWQyYmZhYTQ0MmQ1YTVmODJhYWQ1ODNiNDJlNTRjOGVmNWY0MzI1NmJlMzI3NmQzYTY3YzE5ODMxN2MxZWYxYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWUyYjllMjFmZGM4NmZjMmMyZWU0NDcyMTg1ZDY3NjQ2N2JkZDFjYmYyZTI0YjRkYzY0NGFiMWFiYjMzMjU0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWMzOTExOTRiMzMxOGRmNTEwZDczYzlkMWE1ZWM2NmFmZDEwZDg4YzlmYWZhMTlkZDg1OWY2NTZhOTUxYmRjYyJ9"
         }
       ]
     },
     {
       "id": "claim_c9d6ae431f8c44d8b5d3920a61f6509a",
-      "statement": "MODEL_NAME_NER is declared in sample.env as a template placeholder but currently has no consumer in the codebase — the ArTEMiS connection stage (ArtemisConnectionInformant in tlr/stages-tlr/artemis) embeds entity names with the fixed OpenAI embedding model text-embedding-3-large and requires OPENAI_API_KEY, throwing IllegalStateException otherwise.",
+      "statement": "MODEL_NAME_NER is declared in sample.env as a template placeholder but currently has no consumer in the codebase — the ArTEMiS connection stage (ArtemisConnectionInformant in tlr/stages-tlr/artemis) embeds entity names via the llm-access EmbeddingCreator with the fixed OpenAI embedding model text-embedding-3-large (requires OPENAI_API_KEY) and flushes the embeddings into the shared LlmCache in its after() hook.",
       "evidence": [
         {
-          "resource": "repo://sample.env#L19-L19",
-          "version": "repo-lines-v1:sha256:7850d0948212dd97be6004a556b92eadf61c959d8d9b42da9d7184d4b8d65801:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg1MGQwOTQ4MjEyZGQ5N2JlNjAwNGE1NTZiOTJlYWRmNjFjOTU5ZDhkOWI0MmRhOWQ3MTg0ZDRiOGQ2NTgwMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg1MGQwOTQ4MjEyZGQ5N2JlNjAwNGE1NTZiOTJlYWRmNjFjOTU5ZDhkOWI0MmRhOWQ3MTg0ZDRiOGQ2NTgwMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDlmZjRlZTEyOWMwNWRlZGVlNzFjZmQ3ZjQzMzhjNGE5MzEyMjYzNDAzNGI3MTUyNDg1M2JhMmExOWViYzBhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "resource": "repo://sample.env#L20-L20",
+          "version": "repo-lines-v1:sha256:7850d0948212dd97be6004a556b92eadf61c959d8d9b42da9d7184d4b8d65801:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg1MGQwOTQ4MjEyZGQ5N2JlNjAwNGE1NTZiOTJlYWRmNjFjOTU5ZDhkOWI0MmRhOWQ3MTg0ZDRiOGQ2NTgwMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg1MGQwOTQ4MjEyZGQ5N2JlNjAwNGE1NTZiOTJlYWRmNjFjOTU5ZDhkOWI0MmRhOWQ3MTg0ZDRiOGQ2NTgwMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDlmZjRlZTEyOWMwNWRlZGVlNzFjZmQ3ZjQzMzhjNGE5MzEyMjYzNDAzNGI3MTUyNDg1M2JhMmExOWViYzBhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTVhYmRlYjY5NjY0MWE2MTI3ZDE3ZDU3MDc2Mjg1Y2FlMWM0Nzc1Y2Y2ODNjOGUyOTZjZTVjNjQ3YTFhMGVkZiJ9"
         },
         {
-          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ArtemisConnectionInformant.java#L129-L136",
-          "version": "repo-lines-v1:sha256:03cb8d579546fecc547e4060dd5c60878a6427ca9cd22f13c75656b312e35b27:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzBkNzRjMGQ5M2JjNWJkMjhkMGI0MGZkNTdiYzcyY2MxNmY1NTRjOWViZDcxMDBmYTVhNWU4NDE3MGM3Y2ExYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDUxOGExMmYzZDk5MzE5MTcyMmVkZDk1OTFiYTBiNjhjMmI2NTI4MDNjODIwZTY0YjMzZDdiYzdjYjk5YWZmOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDNkM2YxYmNhZmU4MDVjNmZkNDYwNTY5ODBhODc3NGE0NTNhNzZjNDFmM2EyZThiY2QzMzg5NTViZWM1NjM3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzc5NGQwMmE4MTIxOTQ0ZDE3NmQyNjVlOWJiOWNjNTlmNmFiODkwYmNhZGY4YWVmZGViZGJiYjRmMmVhODQ0NCJ9"
+          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ArtemisConnectionInformant.java#L129-L135",
+          "version": "repo-lines-v1:sha256:4003ee26e49f64056907e2a32d74068878f712177efa28a8cea9f03a2b2295c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2QxZTFlMjYwYmRhNzcyZmFhOTgxNTVkMzgwOGYwOTVjOGJkMmE3ZTlhNTM2Y2I3N2I5YTQ3YzcxNDQ2MTY3OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzE2ZGUwZGFjY2NkYTEyM2JlMzgzNDNlNDQ3Zjc3ZjliNWViMzcxMDM3YjVjM2JkZTMxMzUzZWM3NDIyMDlmNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTU5ZDhiMGEyNDRhOThkNGZkZDYzNmNhNzc2OGM4OWZlNzFmNmJiY2NlYWY5ODU5ZjRkZTViMmI0NzEwYTZmMCJ9"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ArtemisConnectionInformant.java#L148-L154",
+          "version": "repo-lines-v1:sha256:b12cf6e0c98ece5f83d0fa2afe44fef0130596a3587846cc3334a934b0b1b979:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTNlYTY5MDJiNDMyZWNlMWE3ZjU0NGRlM2YwNzYzMzAyOGYwZWMwOTIxOGUzOGY4ZTRjOTJiYWM5ZjI3MjBmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGRlODgwMTc0NTIxYjc4M2RlMGM0OGNkZWY4ZmIzMzQ4YWU0MWExOTJlOTAxYTkyMTUzNmFkYjZiMDJiNjZjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWNmYjRmNWY5NTdjMTM3NDZlOWM4NzI3MTEzYzZjMmFmYTFlMzYyOTE0OTQwMzhjMTYwZGY0MjRjZmJkMjQwZCJ9"
         }
       ]
     },
@@ -223,7 +263,7 @@
       "statement": "End-user entry points are ArdocoRunner subclasses that assemble a pipeline over input files: the eight TLR runners Swattr, Ardocode, Arcotl, Transarc, ExArch, Artemis, ArtemisInExArch, and ArtemisInTransArC live in tlr/pipeline-tlr/.../execution; the end-to-end ID runner InconsistencyDetection appends the InconsistencyChecker stage to the SWATTR-style pipeline; and Ardoco.runAndSave writes traceLinks_<project>.txt, a trace-link CSV, and inconsistencyDetection_<project>.txt to the output directory.",
       "evidence": [
         {
-          "resource": "repo://core/pipeline-core/src/main/java/edu/kit/kastel/mcse/ardoco/core/execution/Ardoco.java#L89-L99",
+          "resource": "repo://core/pipeline-core/src/main/java/edu/kit/kastel/mcse/ardoco/core/execution/Ardoco.java#L90-L100",
           "version": "repo-lines-v1:sha256:2b8e07c172267077a89959e670974118c99558ebb656da8e8f481ca44b65489e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmI3YTVjZTA5ZDVkYWZhZDhkZmQ4MGNhMWQ4OTNjNjhhMmM3YjgxNjFkZWEyYTYxMmRhNjQzOTIwYmRlMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyMWJlNmQwYThmMWExZDA2NjZhNmI5YWJkMGFiNzE0ZTUyYmI4OTk0YWM0OWUwNzcyZTFlNWU4NWIzMDEyODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlODE4YzE5ZDkwMGU0NDgxYTAwMzhlZjE2MjNkNTRkODdkZjViYzlhNzdhOTM1MWI2MzIxMTU3YjFhMTU1Y2EifQ"
         },
         {
@@ -253,7 +293,7 @@
           "version": "repo-lines-v1:sha256:08092314d22b8646cfe4369e7760ea9d565ae70b5f1c29feff4e4521bd4bc687:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjNjVhMjQ5N2FhOWE2OTgyZmEwYzZjYjg2ZTBkN2FmYWMwM2YyOTM0Y2RhYjgwYmUyZjUwMTI5OGQ4ZDc3MjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViNGE2YWRjY2M4MWFkZGEzODRhMDRhYzMzNzhlM2JlNzA2OGIxNGU4ZDViNzIzNjY5ZWU0MGRjNjMyZTVlNGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkN2Q3ZmZmMTI5ODgxYTlhMjA1MWIyYzBkNzY1NmU0Mjc5NzcxYTMzNjQ4MmQ4NDY1ZDE5YjdkNmMyOTExNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjMWFjZDhiNDA1NzhhMTUwMjYyNGEzOTcxMThiNmIyZjMwYzZjZDc1M2U1Yjg3MDBkMjVhNzM4MmM1ZTU2NDEifQ"
         },
         {
-          "resource": "repo://pom.xml#L265-L284",
+          "resource": "repo://pom.xml#L282-L301",
           "version": "repo-lines-v1:sha256:73cb0b79441e5bf24e3e137f8d40c92a6046f17e33a1654299f1040f994f1d5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzYjc2YmE5MTBlYTE2ZTgwNjIzYWY3ZTQ4ODY0NzdkNDhhNjhmYjcxMmI1YjFhZDU3ZjY1YzY4ZjI0NDA5ZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjNDYzMmI0YzMwNzUwMjg2MGZkZjdiOTI3MzEwOWIyYzJjODg3NjZhZTg2MTNmMDdhN2VhZTY3MWZkM2RmMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzM2Q0Y2RlZjUwNDExZGRjZDI4NmZkMzNhMmQyZWY3YzgwMzQ2MDcyNjhjY2Y5MWM3NGQ2ZTFkYjBkM2NiZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmNDUzZTEwOGIyNGFmMmI5MzAyOTFjZDg1ZTlhNTZiMmIyZTM2OTNjOTM3NjZhODk1Y2VmMmQ4N2ZkMzc4ZGQifQ"
         }
       ]
@@ -273,7 +313,7 @@
       "statement": "Spotless (configured once in the root pluginManagement and inherited by every module) applies the per-tree formatter.xml Eclipse profile, spotless.importorder, and the MIT license-header, sorts POMs, formats markdown/.gitignore, and ratchets from origin/main so only files changed relative to origin/main are reformatted.",
       "evidence": [
         {
-          "resource": "repo://pom.xml#L294-L346",
+          "resource": "repo://pom.xml#L311-L363",
           "version": "repo-lines-v1:sha256:7f0f43da9ac0e497700ae3396a673602c2472589e1154a5abe226df8cc12cda5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmOWQ2YTc1ZDc4MjExNzc1ZTg3ZTE2NTk5Zjc1ZjIwN2NjMjhjZDM4OThjNDM1OGYzNmFhMzBlNTFjYzhmMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlMTJmYjc2YjQyZjUyNjdhNTQ3ZmIwYTBhYTIyOTA4NTc3OTViNzMwMTk4MDMyZmNmNGViMGNlOTBjOTgxNzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3NGIxNGQyNDUzOWVlZTZkNDc0Njk4MWZmY2VjYTcxOTE3OWIwYmZiNGViNjY3ZmQxNmQ3MDQxYTZlNDg3YzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzZTdjMjcwZWMzOGE4Y2M4OWI5MDliMTA3MDdhNWFiZWRhNjA3NThjZjVhODBhZjYwNzI3MDk5MDhmZTc1OTEifQ"
         }
       ]
@@ -327,7 +367,7 @@
           "version": "repo-lines-v1:sha256:6fe5a2189560955777654f9358f062e974a36a0e25b0de8a07523fa10d93381c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjNjVhMjQ5N2FhOWE2OTgyZmEwYzZjYjg2ZTBkN2FmYWMwM2YyOTM0Y2RhYjgwYmUyZjUwMTI5OGQ4ZDc3MjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4ZGRiMWM2Y2IzOGVlYzkwM2FkZjJmZDIwMWQ5NGQ3OTNjODY0YmFjNmYzZTQwZGJiNGEyNDQyMTFmMDBlOWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkN2Q3ZmZmMTI5ODgxYTlhMjA1MWIyYzBkNzY1NmU0Mjc5NzcxYTMzNjQ4MmQ4NDY1ZDE5YjdkNmMyOTExNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://pom.xml#L252-L285",
+          "resource": "repo://pom.xml#L269-L302",
           "version": "repo-lines-v1:sha256:7e9c0348b47a16384b59f7febc56a10fe070e690178f0c2290b651fa93929b3f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZjcyNmM4MzRjYzE0OGM2YjM3Y2JkM2NlMjk3NjQ0MjAxZjEwM2M2Y2MzMzY5YzgyMDY2N2QxZDM5YWM5OTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0MWY0OWY2Y2Q4ZDg5ODBlNzY2MzgxNWYyOWIzODY0ZDJmYjJhZDg3YzQwZjljMjM0OWNjMTdlOTI5MTA2ZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNGQwMGIyNTAwZDI2MWU3YjQ3ZTExY2I5NmI1ZGNiMzM2MTQ5ZTgzNWZhZmZmZmU3M2U4N2FhZjVkMmZlNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyNTJlMzQ0NTQ5MmE1YWI1NTNiMzZlM2IxNjg5NWIyNWJiYjllOTc0YWIxYTA0MmY0ZDY4MjIyMWQyMGQ3NGQifQ"
         },
         {
@@ -349,10 +389,66 @@
           "version": "repo-lines-v1:sha256:44b93d1dfd3c9890be5b8e5985f97433835824b2e6dcf2c8ace114a46c6b786b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZmYjA4ZmRhMWFjYjk1N2I2MTE2YmQzNzgxMWExZmU0MWEwMTYxMWMwNjMxZWRiZjc4NmQ2ODg5YTI3YTU1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_18967e09a1ab449d83f11195535ef89f",
+      "statement": "Every LLM-based runner (the TLR runners Artemis, ArtemisInExArch, ArtemisInTransArC, ExArch, and the three LLM-based ID runners ArtemisInconsistencyDetection, ProgrammingLanguageInconsistencyDetection, ArchitecturalStylePatternInconsistencyDetection) calls LlmCache.ensureConfigured() in its setUp, so the LLM cache directory is configured from LLM_CACHE_DIR (default .cache-llm/) before the first chat model or embedding is created; LlmCache is static synchronized state that also serves the ArTEMiS embedding flush.",
+      "evidence": [
+        {
+          "resource": "repo://inconsistency-detection/pipeline-id/src/main/java/edu/kit/kastel/mcse/ardoco/id/execution/runner/ArchitecturalStylePatternInconsistencyDetection.java#L38-L38",
+          "version": "repo-lines-v1:sha256:294d5f197c99164ba3fe3ebe06b8970e3247c0ad472e5b6671434785871704b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk0ZDVmMTk3Yzk5MTY0YmEzZmUzZWJlMDZiODk3MGUzMjQ3YzBhZDQ3MmU1YjY2NzE0MzQ3ODU4NzE3MDRiMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk0ZDVmMTk3Yzk5MTY0YmEzZmUzZWJlMDZiODk3MGUzMjQ3YzBhZDQ3MmU1YjY2NzE0MzQ3ODU4NzE3MDRiMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWMwMmFmNjU1N2U5NDAyNGUyOTE3MDNkOTM3Mzc0OTFmMmZlMTVjMDc0M2NjYWY1YzhjOTQ5ZTI4YmQ5YTg0OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmMwNTVhOWZlNWZlYTgxYTUyZmFmN2RlM2RiNjMxYWM1MTM2OTg0NDcxMjZiZDQ0NWNlNzJhZGY4Mjg1NThkZSJ9"
+        },
+        {
+          "resource": "repo://inconsistency-detection/pipeline-id/src/main/java/edu/kit/kastel/mcse/ardoco/id/execution/runner/ArtemisInconsistencyDetection.java#L52-L52",
+          "version": "repo-lines-v1:sha256:294d5f197c99164ba3fe3ebe06b8970e3247c0ad472e5b6671434785871704b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk0ZDVmMTk3Yzk5MTY0YmEzZmUzZWJlMDZiODk3MGUzMjQ3YzBhZDQ3MmU1YjY2NzE0MzQ3ODU4NzE3MDRiMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk0ZDVmMTk3Yzk5MTY0YmEzZmUzZWJlMDZiODk3MGUzMjQ3YzBhZDQ3MmU1YjY2NzE0MzQ3ODU4NzE3MDRiMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjAxZGE0YWIxNWUyMzNiMTYyMGZiODBiYjlmMWYwYTNjYTQ0MzdiNjQ5MWUyMTVlNGJmNjRiYjQyYjdhNmI2MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmMwNTVhOWZlNWZlYTgxYTUyZmFmN2RlM2RiNjMxYWM1MTM2OTg0NDcxMjZiZDQ0NWNlNzJhZGY4Mjg1NThkZSJ9"
+        },
+        {
+          "resource": "repo://inconsistency-detection/pipeline-id/src/main/java/edu/kit/kastel/mcse/ardoco/id/execution/runner/ProgrammingLanguageInconsistencyDetection.java#L38-L38",
+          "version": "repo-lines-v1:sha256:294d5f197c99164ba3fe3ebe06b8970e3247c0ad472e5b6671434785871704b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk0ZDVmMTk3Yzk5MTY0YmEzZmUzZWJlMDZiODk3MGUzMjQ3YzBhZDQ3MmU1YjY2NzE0MzQ3ODU4NzE3MDRiMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk0ZDVmMTk3Yzk5MTY0YmEzZmUzZWJlMDZiODk3MGUzMjQ3YzBhZDQ3MmU1YjY2NzE0MzQ3ODU4NzE3MDRiMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWMwMmFmNjU1N2U5NDAyNGUyOTE3MDNkOTM3Mzc0OTFmMmZlMTVjMDc0M2NjYWY1YzhjOTQ5ZTI4YmQ5YTg0OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmMwNTVhOWZlNWZlYTgxYTUyZmFmN2RlM2RiNjMxYWM1MTM2OTg0NDcxMjZiZDQ0NWNlNzJhZGY4Mjg1NThkZSJ9"
+        },
+        {
+          "resource": "repo://tlr/pipeline-tlr/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/execution/Artemis.java#L65-L65",
+          "version": "repo-lines-v1:sha256:294d5f197c99164ba3fe3ebe06b8970e3247c0ad472e5b6671434785871704b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk0ZDVmMTk3Yzk5MTY0YmEzZmUzZWJlMDZiODk3MGUzMjQ3YzBhZDQ3MmU1YjY2NzE0MzQ3ODU4NzE3MDRiMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk0ZDVmMTk3Yzk5MTY0YmEzZmUzZWJlMDZiODk3MGUzMjQ3YzBhZDQ3MmU1YjY2NzE0MzQ3ODU4NzE3MDRiMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWIyZTRjN2RiNTQ5NjM2ODhkZGZjZGQ4ZmI2NTY3NDQ0NGJiNTRiN2UzNDViYjcyMjU3MGRmZWZkYzVkMDYwMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWZhOTQwODRjMzRjZDMzYjc3OTc4ODBjYjQ2Y2JkYTFmOWE0NzZkNzM3NzFmYTI0M2I3MjcxYWNmZjg4NGEyZiJ9"
+        },
+        {
+          "resource": "repo://tlr/pipeline-tlr/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/execution/ArtemisInExArch.java#L47-L47",
+          "version": "repo-lines-v1:sha256:294d5f197c99164ba3fe3ebe06b8970e3247c0ad472e5b6671434785871704b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk0ZDVmMTk3Yzk5MTY0YmEzZmUzZWJlMDZiODk3MGUzMjQ3YzBhZDQ3MmU1YjY2NzE0MzQ3ODU4NzE3MDRiMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk0ZDVmMTk3Yzk5MTY0YmEzZmUzZWJlMDZiODk3MGUzMjQ3YzBhZDQ3MmU1YjY2NzE0MzQ3ODU4NzE3MDRiMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzUwOTRiMWMxOWEyMDY2ZDVhZDYzYjM3ZWU2NzFkZTk1YzVkMDFhY2U2YTg1YWFmZDgwOGFjNTE3ZmEzOGMzYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzE2YTgxOWY0NDYyNzVlNDRlYzZhODgzMTA3NjA3ZTQ5YzUxZDI2NTZjNGZlZjJjMTM4Y2I2OTljZjI4MDAzZCJ9"
+        },
+        {
+          "resource": "repo://tlr/pipeline-tlr/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/execution/ArtemisInTransArC.java#L42-L42",
+          "version": "repo-lines-v1:sha256:294d5f197c99164ba3fe3ebe06b8970e3247c0ad472e5b6671434785871704b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk0ZDVmMTk3Yzk5MTY0YmEzZmUzZWJlMDZiODk3MGUzMjQ3YzBhZDQ3MmU1YjY2NzE0MzQ3ODU4NzE3MDRiMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk0ZDVmMTk3Yzk5MTY0YmEzZmUzZWJlMDZiODk3MGUzMjQ3YzBhZDQ3MmU1YjY2NzE0MzQ3ODU4NzE3MDRiMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzJlNzBkMzFiODQ2YmNiZDE4MTIyZWJlMTNiOTZmNTVhZjI5ODNhYzNiNjEzNTFiZWRmZjUxNWRmOGViMTdmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTdjMWEzY2E1YjllZDcyMzk0MGI0OWE1M2ZiZWVhNjQyODJhZTcyYWNhMTA1YTY2ODg1NTQ0MzNjZDllOWUyMiJ9"
+        },
+        {
+          "resource": "repo://tlr/pipeline-tlr/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/execution/ExArch.java#L46-L46",
+          "version": "repo-lines-v1:sha256:294d5f197c99164ba3fe3ebe06b8970e3247c0ad472e5b6671434785871704b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk0ZDVmMTk3Yzk5MTY0YmEzZmUzZWJlMDZiODk3MGUzMjQ3YzBhZDQ3MmU1YjY2NzE0MzQ3ODU4NzE3MDRiMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk0ZDVmMTk3Yzk5MTY0YmEzZmUzZWJlMDZiODk3MGUzMjQ3YzBhZDQ3MmU1YjY2NzE0MzQ3ODU4NzE3MDRiMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzUwOTRiMWMxOWEyMDY2ZDVhZDYzYjM3ZWU2NzFkZTk1YzVkMDFhY2U2YTg1YWFmZDgwOGFjNTE3ZmEzOGMzYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDAwODI1YTY2YmY4N2NkZmYwOGRiOGUwOWJlNmYxMjU4NGNjYjg2MjU0Nzc3YmQzZDdiYzY3ZDU3ZjdlOTcwMyJ9"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCache.java#L50-L55",
+          "version": "repo-lines-v1:sha256:baa871c1a314582936bd4c8be2358738f21983cef6be7ee67b1f132c9efabe7e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzljYmJjNjU0NjlkYjFjYTI4NDJlZmQ5N2RmN2VlMmNlNmNjMTU3MTQ4MmQwMWExOGI3OTBhMTBjN2M1MTBmMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODQ4MzNlOTRlMmMxYWIzMmYzNWU0ZjRhNjY0ZTlkNzE5YzA4YzExNjk3NmFlZjE0ZWRjMmE3ODJjN2JkZTAyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTk5YmRlZmVlYWNhNjM0MGUwMjkwZGM4NmU4ODljODlkNWUxODlhYTViYTQ0YjU4NWIzYjcwNzM0ZjRhNjJkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTk5YmRlZmVlYWNhNjM0MGUwMjkwZGM4NmU4ODljODlkNWUxODlhYTViYTQ0YjU4NWIzYjcwNzM0ZjRhNjJkOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_26bc69bd6ad143daac52e97bd2974605",
+      "statement": "core/naer (io.github.ardoco.core:naer) is a standalone LLM-based NER library that is deliberately independent of the TLR llm-access stack: it builds its chat models itself through its own ChatModelFactory (OPEN_AI with OPENAI_API_KEY, OLLAMA with OLLAMA_HOST plus OLLAMA_USER/OLLAMA_PASSWORD basic auth, LOCAL unimplemented) and its own dotenv-based Environment copy, while the ArTEMiS stage family (tlr/stages-tlr/artemis) depends on it at compile scope and feeds it the cached llm-access ChatModel from LargeLanguageModel.create().",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/pom.xml#L9-L45",
+          "version": "repo-lines-v1:sha256:dca57161c9cd2aa564de1d1fb864717ebde308e1a07aeb9a93fc95084b09c285:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlOTA3NTc1YjhlMTEyYzBjNWM0ZjRhOTdhY2MyNGNmNGNkMzBjNGY4NDIzYjQwNWNmYTUxMzVhZjUzNjZhMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0MjhiM2NkMzRkYTU5Nzc5MmRlZjZmODUyZWMxNzFjODZiMjRhMTc3M2UxMjFiOGU5ZDJjZGI4YzBhZmVkYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5YzBkZjJlMzlhMmQ0MzFhODI5NDVkMTViMWM3YjYxOTRmYTUwNmVkNDY1MDEyOGI1NTAzYzRhMmU4MzYzNDYifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/util/ChatModelFactory.java#L128-L145",
+          "version": "repo-lines-v1:sha256:a7c04ec90c4f644e79cbb1c61f2e83688f7c72fd46363d0772deeb21dfcff9c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMmU2Yzg0NDdhMjk1YjYzZjBkNDYyMWYwYmE4YTU4YWY0NDVlZjY0ZDNjMjg1NjM2NjQ4ZDZiMGNiZDlmODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMWUxZTI2MGJkYTc3MmZhYTk4MTU1ZDM4MDhmMDk1YzhiZDJhN2U5YTUzNmNiNzdiOWE0N2M3MTQ0NjE2NzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyMGM4YzVhY2E2OGE5ZjBlNzhmMGViNzQxNjMzOTdjYjAxNzk2YTIwNDZiNDc2ZTA5M2MwMDFiM2ZlM2E1OWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1Y2ZmMGYzMTIxNTJkN2M3MGJmYTgxZjc2OTRiOGNjNzQwMGI1YjQyMzcxNDY0NWM5MzQxNTBiOTFkMDYyN2QifQ"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/artemis/pom.xml#L32-L36",
+          "version": "repo-lines-v1:sha256:780a1d61f1e1b905624c30d183e74d3aebde803e3daced05d94912c4a7142216:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTdlYWRjOTc3YzQ4NjU1OGVmMTQ2ZmY0OTA1YmJkNTdjM2MzZjRjMGRhMDEwNjk0MTAxMmJkZDRlNTYxODc3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzlmNzI2YzgzNGNjMTQ4YzZiMzdjYmQzY2UyOTc2NDQyMDFmMTAzYzZjYzMzNjljODIwNjY3ZDFkMzlhYzk5MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2Q5YzUyZDk3OTJhNDVmYjZmNmRjMDIwZjNiZWU0ZGRlNTVmZGYyYThmMTA4Mjk5ZWY4ZTEwYWY2MzM3OGEzMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjg2NTU3MTcyYjFiZWI0NTA2NzA5NjUxOTJjNGFhMTIzM2QxZmIzOTZhZmRiZTE0OTBmMTYzMzUyNjY2ODEzMCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-23T16:40:38.555Z"
+    "at": "2026-11-30T17:36:17.444Z"
   }
 }

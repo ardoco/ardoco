@@ -93,6 +93,9 @@ public abstract class ConfigurationTestBase {
     }
 
     private String getValue(Object rawValue) {
+        if (rawValue instanceof String s) {
+            return s;
+        }
         if (rawValue instanceof Integer i) {
             return Integer.toString(i);
         }

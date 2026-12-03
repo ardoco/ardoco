@@ -5,7 +5,7 @@ description: "Entry point to the ARDoCo OpenWiki: what ARDoCo is, the monorepo m
 tags: [quickstart, monorepo, maven, build, environment, overview]
 openwiki:
   roles: [repository, architecture]
-  source_paths: [README.md, docs/Home.md, docs/Quickstart.md, pom.xml, sample.env]
+  source_paths: [README.md, core/naer/README.md, docs/Home.md, docs/Quickstart.md, pom.xml, sample.env]
   invariants: ["Monorepo of core, tlr, and inconsistency-detection modules under parent io.github.ardoco:parent"]
   validation_commands: ["mvn clean install", "mvn -pl core clean verify", "mvn -pl tlr clean verify", "mvn -pl inconsistency-detection clean verify"]
 sources:
@@ -21,10 +21,18 @@ sources:
     resource: repo://core/.mvn/jvm.config
   - id: openwiki-source-85d7e1bba1ef1c69d3421831
     resource: repo://core/.mvn/maven.config
+  - id: openwiki-source-f88710d0f735a53f2e741857
+    resource: repo://core/framework/common/pom.xml
   - id: openwiki-source-46076f2b227dff6775e63f89
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/util/Environment.java
   - id: openwiki-source-b04125c9ac927fa0d9397cf1
     resource: repo://core/framework/pom.xml
+  - id: openwiki-source-362076034fa5ba8637875033
+    resource: repo://core/naer/pom.xml
+  - id: openwiki-source-be711544ecce5e0ebbbeffbd
+    resource: repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/util/ChatModelFactory.java
+  - id: openwiki-source-84835ec5f1b57afe62a4acf3
+    resource: repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/util/Environment.java
   - id: openwiki-source-8461f9d3c6ce6ece9e1ae7ae
     resource: repo://core/pipeline-core/src/main/java/edu/kit/kastel/mcse/ardoco/core/execution/Ardoco.java
   - id: openwiki-source-4953616e2e42dce9b871023a
@@ -39,8 +47,14 @@ sources:
     resource: repo://docs/Home.md
   - id: openwiki-source-a07d83c86ab5dff75745e6ce
     resource: repo://docs/Quickstart.md
+  - id: openwiki-source-175735bbae2438702256767b
+    resource: repo://inconsistency-detection/pipeline-id/src/main/java/edu/kit/kastel/mcse/ardoco/id/execution/runner/ArchitecturalStylePatternInconsistencyDetection.java
+  - id: openwiki-source-febe4429135101c0f952e2c2
+    resource: repo://inconsistency-detection/pipeline-id/src/main/java/edu/kit/kastel/mcse/ardoco/id/execution/runner/ArtemisInconsistencyDetection.java
   - id: openwiki-source-032eecef581f79839de83eb9
     resource: repo://inconsistency-detection/pipeline-id/src/main/java/edu/kit/kastel/mcse/ardoco/id/execution/runner/InconsistencyDetection.java
+  - id: openwiki-source-f4cfb62c5a18a88ca09b883c
+    resource: repo://inconsistency-detection/pipeline-id/src/main/java/edu/kit/kastel/mcse/ardoco/id/execution/runner/ProgrammingLanguageInconsistencyDetection.java
   - id: openwiki-source-b40e29eb69418d1b82bc9a2b
     resource: repo://inconsistency-detection/pom.xml
   - id: openwiki-source-17e801a0d4e1b83de6d7102e
@@ -53,16 +67,26 @@ sources:
     resource: repo://renovate.json
   - id: openwiki-source-05268939a714aa11095abad9
     resource: repo://sample.env
+  - id: openwiki-source-58fde56953e283ce09c02d19
+    resource: repo://tlr/pipeline-tlr/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/execution/Artemis.java
+  - id: openwiki-source-2bd4599c9ffad1923ee75c57
+    resource: repo://tlr/pipeline-tlr/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/execution/ArtemisInExArch.java
+  - id: openwiki-source-b9e24c1bab5939092a096b29
+    resource: repo://tlr/pipeline-tlr/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/execution/ArtemisInTransArC.java
+  - id: openwiki-source-e488e2f7d526b46ab0f97b52
+    resource: repo://tlr/pipeline-tlr/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/execution/ExArch.java
   - id: openwiki-source-c3324edd02fb573e63e5301b
     resource: repo://tlr/pipeline-tlr/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/execution/Swattr.java
   - id: openwiki-source-ca56ac93c4121e1f63ec2ebf
     resource: repo://tlr/pom.xml
+  - id: openwiki-source-35381a0ae1674f356d638277
+    resource: repo://tlr/stages-tlr/artemis/pom.xml
   - id: openwiki-source-e6a11af18d07af19ac0ed272
     resource: repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ArtemisConnectionInformant.java
-  - id: openwiki-source-fb84ef887f21fdedcc742e23
-    resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/CachedChatLanguageModel.java
   - id: openwiki-source-13a39754b1871635f3d3754d
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java
+  - id: openwiki-source-4bb5c117e90fceb82cb69f02
+    resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCache.java
   - id: openwiki-source-9c80623f9bfadd1c3b52923a
     resource: repo://tlr/stages-tlr/pom.xml
   - id: openwiki-source-5e389d3989eaef1939dbaded
@@ -71,10 +95,10 @@ sources:
     resource: repo://tlr/stages-tlr/text-preprocessing/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/text/providers/informants/corenlp/textprocessor/HttpCommunicator.java
   - id: openwiki-source-6fc674d44f4df015eca8837e
     resource: repo://tlr/stages-tlr/text-preprocessing/src/main/resources/config.properties
-generated: { by: "openwiki/0.9.0", at: "2026-11-23T16:40:38.555Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T17:36:17.444Z" }
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-23T16:40:38.555Z
+    at: 2026-11-30T17:36:17.444Z
 ---
 
 # ARDoCo — OpenWiki Quickstart
@@ -91,18 +115,18 @@ The project is actively developed by the [MCSE group](https://mcse.kastel.kit.ed
 
 ## Repository Layout
 
-This repository is the **monorepo** containing the framework and all approaches: the pipeline and data-handling definitions as well as the individual pipeline steps, inputs, and outputs. The root POM `io.github.ardoco:parent` (version `2.2.0-SNAPSHOT` via the CI-friendly `${revision}` placeholder, MIT license) is the parent for three top-level module trees:
+This repository is the **monorepo** containing the framework and all approaches: the pipeline and data-handling definitions as well as the individual pipeline steps, inputs, and outputs. The root POM `io.github.ardoco:parent` (version `2.3.0-SNAPSHOT` via the CI-friendly `${revision}` placeholder, MIT license) is the parent for three top-level module trees:
 
 | Module | Path | Aggregator POM | Purpose | Submodules |
 |--------|------|----------------|---------|------------|
-| **Core** | `/core` | `io.github.ardoco.core:parent-core` | Framework: pipeline engine, data model, API interfaces, common utilities, execution runners | `framework` (with `common`, `text-provider-json`), `pipeline-core`, `tests-base` |
+| **Core** | `/core` | `io.github.ardoco.core:parent-core` | Framework: pipeline engine, data model, API interfaces, common utilities — plus the standalone NAER named-entity-recognition library | `framework` (with `common`, `text-provider-json`), `naer`, `pipeline-core`, `tests-base` |
 | **TLR** | `/tlr` | `io.github.ardoco.tlr:parent-tlr` | Traceability Link Recovery: SWATTR, ArDoCode, ArCoTL, TransArC, ExArch, ArTEMiS and their pipeline stages | `pipeline-tlr`, `stages-tlr` (with `artemis`, `code-traceability`, `connection-generator`, `model-provider`, `recommendation-generator`, `text-extraction`, `text-preprocessing`), `tests-tlr` |
 | **Inconsistency Detection** | `/inconsistency-detection` | `io.github.ardoco.id:parent-id` | Classic TEAM/MEAT inconsistency detection between SAD and SAM, plus LLM-validated checkers against code | `pipeline-id`, `stages-id` (with `artemis-inconsistency-detection`, `inconsistency-detection`, `programming-language-inconsistency-detection`), `architectural-style-pattern-inconsistency-detection` (declared directly under the parent-id aggregator), `tests-inconsistency` |
 
 Two Maven profiles control what gets built, and they are defined in the root POM and in each module POM:
 
-- **`complete`** (`activeByDefault=true`) — the default. The root profile lists `core`, `inconsistency-detection`, `tlr`; each tree's profile also includes its test module (`tests-base`, `tests-tlr`, `tests-inconsistency`), so a plain `mvn` invocation builds everything including tests.
-- **`deployment`** — restricts each tree to its publishable modules (core: `framework`, `pipeline-core`, `tests-base`; tlr: `pipeline-tlr`, `stages-tlr`; id: `pipeline-id`, `stages-id`), skips test compilation, and GPG-signs artifacts for Maven Central. The root POM additionally carries a `deployment-parent` profile with the same build tweaks for the root POM itself.
+- **`complete`** (`activeByDefault=true`) — the default. The root profile lists `core`, `inconsistency-detection`, `tlr`; each tree's profile lists its own modules (core: `framework`, `naer`, `pipeline-core`, `tests-base`; tlr: `pipeline-tlr`, `stages-tlr`, `tests-tlr`; id: `pipeline-id`, `stages-id`, `tests-inconsistency`), so a plain `mvn` invocation builds everything including tests.
+- **`deployment`** — restricts each tree to its publishable modules (core: `framework`, `naer`, `pipeline-core`, `tests-base`; tlr: `pipeline-tlr`, `stages-tlr`; id: `pipeline-id`, `stages-id`), skips test compilation in the root and core profiles, and GPG-signs artifacts for Maven Central with the pinned KIT key. The root POM additionally carries a `deployment-parent` profile with the same build tweaks for the root POM itself.
 
 ## System Requirements
 
@@ -111,7 +135,7 @@ Two Maven profiles control what gets built, and they are defined in the root POM
 - **RAM**: at least 4 GB advised.
 - **IDE**: IntelliJ IDEA, Eclipse, or VS Code with Java extensions (optional).
 
-Each module tree ships its own `.mvn/` configuration (`maven.config` enables parallel builds with `-T1C`; `jvm.config` tunes the JVM for the forking compiler and Mockito/ByteBuddy under JDK 21). These apply when invoking Maven inside `core/`, `tlr/`, or `inconsistency-detection/`; from the repository root the default `complete` profile aggregates all three trees.
+Each module tree ships its own `.mvn/` configuration (`maven.config` enables parallel builds with `-T1C`; `jvm.config` tunes the JVM for the forking compiler under JDK 21). These apply when invoking Maven inside `core/`, `tlr/`, or `inconsistency-detection/`; from the repository root the default `complete` profile aggregates all three trees.
 
 ## Build
 
@@ -126,7 +150,7 @@ mvn clean verify      # Full build with tests, no install
 Per-module validation (from the repository root):
 
 ```bash
-mvn -pl core clean verify                  # Framework, pipeline-core, tests-base
+mvn -pl core clean verify                  # Framework, naer, pipeline-core, tests-base
 mvn -pl tlr clean verify                   # pipeline-tlr, stages-tlr, tests-tlr
 mvn -pl inconsistency-detection clean verify   # pipeline-id, stages-id, tests-inconsistency
 ```
@@ -162,29 +186,30 @@ End-user entry points are `ArdocoRunner` subclasses that assemble a pipeline and
 
 - The eight TLR runners live in `tlr/pipeline-tlr/.../execution/`: `Swattr`, `Ardocode`, `Arcotl`, `Transarc`, `ExArch`, `Artemis`, `ArtemisInExArch`, and `ArtemisInTransArC`. Each `setUp(...)` validates inputs, wires its stage composition, and pins the metamodels — see [TLR Approaches](tlr-approaches.md).
 - The four ID runners live in `inconsistency-detection/pipeline-id/.../execution/`: `InconsistencyDetection` (the classic TEAM/MEAT runner, which appends the `InconsistencyChecker` stage to the SWATTR-style pipeline), `ArtemisInconsistencyDetection`, `ProgrammingLanguageInconsistencyDetection`, and `ArchitecturalStylePatternInconsistencyDetection` (the newer LLM-validated checkers, which accept separate `llmForNer` and `validationAgentLlm` models) — see [Inconsistency Detection](inconsistency-detection.md).
-- Every runner wraps an `Ardoco` pipeline (`core/pipeline-core`) and inherits `ArdocoRunner` (`core/pipeline-core/.../execution/runner/`); `runAndSave(outputDir)` writes `traceLinks_<project>.txt`, a trace-link CSV, and `inconsistencyDetection_<project>.txt`.
+- Every runner wraps an `Ardoco` pipeline (`core/pipeline-core`) and inherits `ArdocoRunner` (`core/pipeline-core/.../execution/runner/`); `runAndSave(outputDir)` writes `traceLinks_<project>.txt`, a trace-link CSV, and `inconsistencyDetection_<project>.txt`. The LLM-based runners call `LlmCache.ensureConfigured()` in `setUp` so the cache directory is initialized before the first model is created.
 
 ## Environment Configuration
 
-All environment lookups funnel through the `Environment` utility (`core/framework/common`), backed by `dotenv-java`. If a `.env` file exists in the working directory, it is loaded once and its values **take precedence over system environment variables**; missing values resolve to system env or `null`. An ArchUnit rule (`noGetEnv`) forbids every other class from calling `System.getenv`, so this utility is the single environment gateway. Copy [`/sample.env`](../sample.env) as a starting point.
+All environment lookups in the framework and stages funnel through the `Environment` utility (`core/framework/common`), backed by `dotenv-java`. If a `.env` file exists in the working directory, it is loaded once and its values **take precedence over system environment variables**; missing values resolve to system env or `null` (`getEnvNonNull` only logs an error). The ArchUnit rule `noGetEnv` forbids every other analyzed class from calling `System.getenv`, so this utility is the single environment gateway — and the LLM stack hands the same accessor (`Environment::getEnv`) to the external `llm-access` library, which reads its credentials itself. The standalone NAER library ships its own copy of the same `Environment` utility so it works without the core framework on the classpath. Copy [`/sample.env`](../sample.env) as a starting point.
 
 | Variable | Consumed by | Purpose |
 |----------|-------------|---------|
 | `NLP_PROVIDER_SOURCE` | text-preprocessing `ConfigManager` | `microservice` selects the remote Stanford CoreNLP service; anything else uses local CoreNLP |
 | `MICROSERVICE_URL` | text-preprocessing `ConfigManager` | URL of the StanfordCoreNLP provider service (default `http://localhost:8080`) |
 | `SCNLP_SERVICE_USER` / `SCNLP_SERVICE_PASSWORD` | `HttpCommunicator` | HTTP basic-auth credentials for the microservice |
-| `OPENAI_API_KEY` | `LargeLanguageModel`, `LlmArchitectureProviderInformant`, `ArtemisConnectionInformant` | OpenAI chat models; also required for ArTEMiS embedding similarity (`text-embedding-3-large`) |
-| `OPENAI_ORGANIZATION_ID` | `LargeLanguageModel`, `LlmArchitectureProviderInformant` | Required for OpenAI chat-model creation |
-| `OPENAI_MODEL_NAME` | `LargeLanguageModel.OPENAI_GENERIC` | Custom OpenAI chat model name |
-| `OLLAMA_HOST` | `LargeLanguageModel` (and test gating) | Ollama host URL for local LLMs |
-| `OLLAMA_USER` / `OLLAMA_PASSWORD` | `LargeLanguageModel` | Ollama basic-auth header |
-| `OLLAMA_TOKEN` | `LargeLanguageModel` | OpenAI-compatible token against the Ollama host |
+| `OPENAI_API_KEY` | llm-access chat models, llm-access `EmbeddingCreator` (ArTEMiS embeddings), NAER `ChatModelFactory` | Required for every OpenAI-platform model and for the ArTEMiS embedding model |
+| `OPENAI_ORGANIZATION_ID` | llm-access | Optional OpenAI organization, sent by llm-access when set |
+| `OPENAI_MODEL_NAME` | `LargeLanguageModel.OPENAI_GENERIC` | Custom OpenAI chat model name for the generic variant |
+| `OLLAMA_HOST` | llm-access, NAER `ChatModelFactory`, test gating | Ollama host URL for local LLMs (also enables Ollama-based integration tests) |
+| `OLLAMA_USER` / `OLLAMA_PASSWORD` | llm-access, NAER `ChatModelFactory` | Ollama basic-auth credentials |
+| `OLLAMA_TOKEN` | llm-access | OpenAI-compatible token against the Ollama host (NAER does not read it) |
 | `OLLAMA_MODEL_NAME` | `LargeLanguageModel.OLLAMA_GENERIC` | Custom Ollama model name |
-| `LLM_CACHE_DIR` | `CachedChatLanguageModel` | Prompt/response cache directory for LLM runs (default `.cache-llm/`) |
-| `SEED` | `LargeLanguageModel` | Random seed for reproducibility (default `422413373`; an unparsable value aborts model creation) |
+| `LLM_CACHE_DIR` | `LlmCache` → llm-access `CacheManager` | Chat and embedding cache directory (default `.cache-llm/`) |
+| `SEED` | `LargeLanguageModel` | Shared random seed for reproducibility (default `422413373`; an unparsable value fails at class load) |
+| `CACHE_HIERARCHY`, `CACHE_REPLACEMENT_STRATEGY`, `REDIS_URL`, `REST_REDIS_URI`/`USERNAME`/`PASSWORD` | llm-access only | Layered cache backends; declared (commented out) in `sample.env`, no in-repo consumer |
 | `MODEL_NAME_NER` | — | Declared in `sample.env` as a template placeholder; currently no consumer in the codebase |
 
-The `LargeLanguageModel` enum currently pins GPT-5.5 (`gpt-5.5-2026-04-23`), the GPT-5.4 family (`GPT_5_4`, `GPT_5_4_MINI`, `GPT_5_4_NANO`), GPT-5, GPT-4o, and GPT-4.1, plus the `OPENAI_GENERIC` and `OLLAMA_GENERIC` variants for custom model names. Model selection, disk caching, prompt resources, and the validation-agent tooling are documented in [LLM Integration](llm-integration.md).
+The `LargeLanguageModel` enum (`tlr/stages-tlr/model-provider`) pins GPT-5.5 (`gpt-5.5-2026-04-23`), the GPT-5.4 family (`GPT_5_4`, `GPT_5_4_MINI`, `GPT_5_4_NANO`), GPT-5, GPT-4o, and GPT-4.1 to dated OpenAI snapshots, plus the `OPENAI_GENERIC`/`OLLAMA_GENERIC` variants backed by `OPENAI_MODEL_NAME`/`OLLAMA_MODEL_NAME`. The enum is only a selector that pairs platform, model name, and temperature: model construction, authentication, timeouts, and response caching live in the external `llm-access` library (`io.github.ardoco:llm-access`, `0.3.1` in the root POM). `create()` builds a llm-access `ChatModelProvider` from an `LlmConfiguration` carrying the model name, the shared `SEED`, and the `Environment::getEnv` accessor, and wraps the model in a `CachingChatModel` backed by the `LlmCache`-managed `CacheManager`; a generic constant whose variable is unset fails fast at creation. `LlmCache` configures the cache directory from `LLM_CACHE_DIR` (default `.cache-llm/`) on first use — chat caches and the ArTEMiS embedding caches (fixed OpenAI model `text-embedding-3-large`) share it. Model selection, prompt resources, and the validation-agent tooling are documented in [LLM Integration](llm-integration.md).
 
 Test-selection variables (`CI`, `testCodeFull`, `testBaseline`, `mutipleRuns`) and their effects are covered in [Testing & Evaluation](testing.md).
 
@@ -193,13 +218,15 @@ Test-selection variables (`CI`, `testCodeFull`, `testBaseline`, `mutipleRuns`) a
 | Page | Covers |
 |------|--------|
 | [Architecture](architecture.md) | Pipeline composite pattern (stage → agent → informant), `DataRepository` blackboard, intermediate artifacts (Text, SAM, Code Model), configuration system, execution runners |
+| [ArTEMiS](artemis.md) | The NER-based stage family (`ArtemisPreprocessing`, `ArtemisNer`, `ArtemisConnectionGenerator`), the `ArtemisNerStrategy` contract and shipped strategies, the per-target `ArtemisConnectionStates` model, and the TLR/ID runners that reuse the stages |
 | [Code Model](code-model.md) | The sealed `CodeModel`/`CodeItem` class family in `core/framework/common`, the `.acm` persistence format with the shared Jackson mapper, and the model-provider extraction backends (Eclipse JDT Java, ANTLR Python3/C++, Shell, `AllLanguagesExtractor`) that feed TLR and LLM stages |
 | [Constraints](constraints.md) | Every machine-enforced invariant a change can violate: ArchUnit rule suites (layering, naming, `noGetEnv`, `@Deterministic`, Jackson rules), JSpecify `NullMarked` generation, Spotless ratchet formatting, the `Configurable` configuration contract, and Renovate tooling, with the commands that enforce each |
-| [TLR Approaches](tlr-approaches.md) | All eight TLR approaches and runners, the seven stage modules, model/code extraction backends, ArCoTL heuristic computation tree, ArTEMiS NER strategies |
-| [LLM Integration](llm-integration.md) | The shared LLM machinery: the `LargeLanguageModel` enum and model selection, `CachedChatLanguageModel` disk caching and deterministic seeding, per-stage prompt resources, and the langchain4j AiServices validation agents with read-only code tools |
 | [Inconsistency Detection](inconsistency-detection.md) | TEAM and MEAT inconsistency types, the `InconsistencyChecker` stage and its three agents, the LLM-validated programming-language and architectural-style/pattern checkers, pre-filter funnel, configuration options, hold-back evaluation harness |
+| [LLM Integration](llm-integration.md) | The shared LLM machinery: the `LargeLanguageModel` enum and model selection, the llm-access chat/embedding stack with `LlmCache` disk caching, per-stage prompt resources, and the langchain4j AiServices validation agents with read-only code tools |
+| [NAER Library](naer-library.md) | The standalone `core/naer` LLM-based NER library: the builder-based `NamedEntityRecognizer`, the prompt hierarchy (`JsonOutputPrompt`, `StructuredTextOutputPrompt`, `TwoPartPrompt`), the `ChatModelFactory`/`ModelProvider` abstraction, the `NamedEntity` model and parser, and its evaluation harness |
 | [Operations](operations.md) | Build system and module matrix, pinned-plugin gotchas, code formatting and JSpecify nullness, CI/CD workflows, publishing, environment configuration, external services |
 | [Testing & Evaluation](testing.md) | Shared ArchUnit rule suites, benchmark projects and gold standards, env-gated TLR integration tests, ID hold-back harness, run recipes, the `ExpectedResults` invariant |
+| [TLR Approaches](tlr-approaches.md) | All eight TLR approaches and runners, the seven stage modules, model/code extraction backends, ArCoTL heuristic computation tree, ArTEMiS NER strategies |
 
 ## Task Routing
 
@@ -209,8 +236,10 @@ When changing a specific area, start at the listed page and validate with the fo
 |----------------------|-----------|---------------------|---------------------|---------------|--------------------|
 | Add or modify a pipeline stage/agent/informant | [Architecture](architecture.md) | `core/framework/common/.../pipeline/` (incl. `pipeline/agent/`), `tlr/stages-tlr/` | `AbstractPipelineStep`, `Pipeline`, `AbstractExecutionStage`, `PipelineAgent`, `Informant`, `DataRepository` | `core/tests-base` ArchUnit suites (re-enabled per test tree) | `mvn -pl core clean verify` |
 | Add or change a TLR approach / runner | [TLR Approaches](tlr-approaches.md) | `tlr/pipeline-tlr/.../execution/`, `tlr/stages-tlr/` | `Swattr`, `Ardocode`, `Arcotl`, `Transarc`, `Artemis`, `ArdocoRunner`, `ModelProviderAgent` | `tlr/tests-tlr` integration tests (`*IT.java`) | `mvn -pl tlr clean verify` |
+| Work on the ArTEMiS stage family (NER strategies, prompts, entity matching) | [ArTEMiS](artemis.md) | `tlr/stages-tlr/artemis/`, prompt resources under `src/main/resources/artemis/prompts/` | `ArtemisNerStrategy`, `ArtemisNer`, `ArtemisNerInformant`, `ArtemisConnectionInformant`, `ArtemisConnectionStates` | `ArtemisIT` (env-gated) | `mvn -pl tlr/stages-tlr/artemis clean verify` |
+| Extend or use the NAER NER library | [NAER Library](naer-library.md) | `core/naer/` | `NamedEntityRecognizer`, `Prompt`, `TwoPartPrompt`, `JsonOutputPrompt`, `ChatModelFactory`, `NamedEntityType` | naer module tests (`ArchitectureTest`, `PromptTest`, `NamedEntityParserTest`) | `mvn -pl core/naer clean verify` |
 | Modify ArCoTL heuristics or transitive linking | [TLR Approaches](tlr-approaches.md) | `tlr/stages-tlr/code-traceability/.../informants/arcotl/`, `.../informants/TraceLinkCombiner.java` | `TraceLinkGenerator`, `TraceLinkCombiner`, `ArCoTLInformant` | `tlr/tests-tlr` integration tests (`ArcotlIT`, `TransarcIT`) | `mvn -pl tlr/stages-tlr/code-traceability clean verify` |
-| Change LLM usage (models, caching, prompts, validation agents) | [LLM Integration](llm-integration.md) | `tlr/stages-tlr/model-provider/`, `tlr/stages-tlr/artemis/`, `inconsistency-detection/stages-id/{programming-language,architectural-style-pattern}-inconsistency-detection/` | `LargeLanguageModel`, `CachedChatLanguageModel`, `ArtemisNerInformant`, `ArtemisConnectionInformant`, `LlmArchitectureProviderInformant`, `CodeModelReadOnlyTools` | `ArtemisIT`, `ArtemisInTransarcIT` (env-gated) | `mvn -pl tlr clean verify` |
+| Change LLM usage (models, caching, prompts, validation agents) | [LLM Integration](llm-integration.md) | `tlr/stages-tlr/model-provider/`, `tlr/stages-tlr/artemis/`, `inconsistency-detection/stages-id/{programming-language,architectural-style-pattern}-inconsistency-detection/` | `LargeLanguageModel`, `LlmCache`, `ArtemisNerInformant`, `ArtemisConnectionInformant`, `LlmArchitectureProviderInformant`, `CodeModelReadOnlyTools` | `ArtemisIT`, `ArtemisInTransarcIT` (env-gated) | `mvn -pl tlr clean verify` |
 | Add or modify inconsistency detection | [Inconsistency Detection](inconsistency-detection.md) | `inconsistency-detection/stages-id/{inconsistency-detection,artemis-inconsistency-detection,programming-language-inconsistency-detection,architectural-style-pattern-inconsistency-detection}/`, `inconsistency-detection/pipeline-id/` | `InconsistencyChecker`, `ArtemisInconsistencyChecker`, `ProgrammingLanguageInconsistencyChecker`, `ArchitecturalStylePatternInconsistencyChecker`, `InconsistencyDetection` | `tests-inconsistency` (`InconsistencyDetectionEvaluationIT`) | `mvn -pl inconsistency-detection clean verify` |
 | Build, dependencies, CI, formatting, env config | [Operations](operations.md) | `pom.xml`, `.github/workflows/`, `{module}/formatter.xml` | parent POM, Spotless, JSpecify, flatten-maven-plugin | `format.yml`, `verify.yml` workflows | `mvn spotless:check && mvn clean verify` |
 | Machine-enforced invariants (ArchUnit rules, formatting gate, nullness, determinism, Renovate) | [Constraints](constraints.md) | `core/tests-base/.../tests/architecture/`, root `pom.xml` (Spotless, jspecify-maven-plugin, flatten pin), `renovate.json` | `BasicArchitectureTest`, `ArchitectureTest`, `DeterministicArdocoTest`, `AbstractConfigurable`, `Environment` | `tests-tlr`/`tests-inconsistency` Surefire suites | `mvn clean verify` |
@@ -226,6 +255,7 @@ The project maintains a [GitHub Wiki](https://github.com/ardoco/ardoco/wiki) who
 ## External Repositories
 
 - [LiSSA](https://github.com/ardoco/lissa) — LLM-based generic TLR framework
+- [llm-access](https://github.com/ArDoCo/llm-access) — chat and embedding model access with prompt/response caching (`io.github.ardoco:llm-access`; provides the `CacheManager` behind `LlmCache` and its layered cache backends)
 - [StanfordCoreNLP-Provider-Service](https://github.com/ardoco/StanfordCoreNLP-Provider-Service) — text preprocessing microservice
 - [Benchmark](https://github.com/ardoco/benchmark) — evaluation benchmarks and datasets (vendored as a snapshot under [`core/tests-base/src/main/resources/benchmark/`](../core/tests-base/src/main/resources/benchmark/); `EvaluationProject` loads the SAD text, PCM/UML architecture model, and `.acm` code model from these classpath resources and shallow-clones the pinned code repositories for code evaluations — the five classic TLR benchmarks (mediastore, teastore, teammates, bigbluebutton, jabref) plus newer documentation-to-code benchmarks such as zengarden, scons, beets, rod, and coronawarnapp)
 - [Evaluator](https://github.com/ardoco/evaluator) — evaluation code for comparing results (`io.github.ardoco:metrics`)

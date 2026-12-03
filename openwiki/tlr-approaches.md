@@ -18,6 +18,12 @@ sources:
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/stage/connectiongenerator/artemis/ArtemisTarget.java
   - id: openwiki-source-fa701c2faf9efb979482cdd6
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/stage/connectiongenerator/artemis/NamedArchitectureEntityOccurrence.java
+  - id: openwiki-source-ccc36d51e208cafae59c8b29
+    resource: repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/NamedEntityRecognizer.java
+  - id: openwiki-source-4953616e2e42dce9b871023a
+    resource: repo://core/pom.xml
+  - id: openwiki-source-2355f81d7cf522f8dbdaabd4
+    resource: repo://pom.xml
   - id: openwiki-source-088be4109ab13c708d7c7ef7
     resource: repo://tlr/pipeline-tlr/pom.xml
   - id: openwiki-source-655de2c71ac36c571ac56508
@@ -112,18 +118,20 @@ sources:
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/connectors/generators/code/CodeExtractor.java
   - id: openwiki-source-88f873797ba8c33bb92e41c9
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/connectors/generators/code/java/JavaModel.java
-  - id: openwiki-source-fb84ef887f21fdedcc742e23
-    resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/CachedChatLanguageModel.java
   - id: openwiki-source-13a39754b1871635f3d3754d
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java
   - id: openwiki-source-13c34534b547d1e6937814db
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmArchitecturePrompt.java
   - id: openwiki-source-a31f1c1bc012461bcca67eaf
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmArchitectureProviderInformant.java
+  - id: openwiki-source-4bb5c117e90fceb82cb69f02
+    resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCache.java
   - id: openwiki-source-a2c4c0247746b440a04d57c6
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/ModelProviderInformant.java
   - id: openwiki-source-44b6446e66408b76d9768ff3
     resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/generators/java/JavaExtractorTest.java
+  - id: openwiki-source-f5b0f433a088b73bb36bbd69
+    resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModelTest.java
   - id: openwiki-source-9c80623f9bfadd1c3b52923a
     resource: repo://tlr/stages-tlr/pom.xml
   - id: openwiki-source-75bd96ff1752621f1c91ab35
@@ -166,10 +174,10 @@ sources:
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/SwattrIT.java
   - id: openwiki-source-9ea0f7ce301200f534aacd64
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/TransarcIT.java
-generated: { by: "openwiki/0.9.0", at: "2026-11-23T16:40:38.555Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T17:36:17.444Z" }
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-23T16:40:38.555Z
+    at: 2026-11-30T17:36:17.444Z
 ---
 
 # TLR Approaches
@@ -205,6 +213,7 @@ Every approach is implemented as a runner class extending `ArdocoRunner`. Its pu
 
 - **Metamodel guard**: `setUp` throws `IllegalArgumentException("Metamodel shall not be set in configurations. The runner defines the metamodels.")` when the passed `ArchitectureConfiguration`/`CodeConfiguration` already carries a metamodel (`Arcotl`'s copy of the message reads "The runner define the metamodels."). Each runner then pins the metamodel itself via `withMetamodel(...)` before constructing the `ModelProviderAgent`. The four possible values come from the `Metamodel` enum (`core/framework/common/.../api/models/Metamodel.java`): `CODE_WITH_COMPILATION_UNITS`, `ARCHITECTURE_WITH_COMPONENTS_AND_INTERFACES`, `CODE_WITH_COMPILATION_UNITS_AND_PACKAGES`, `ARCHITECTURE_WITH_COMPONENTS`.
 - **Text ingestion**: the text-based runners except ArTEMiS read the input file up front with `CommonUtilities.readInputText`, reject blank text with `IllegalArgumentException("Cannot deal with empty input text. Maybe there was an error reading the file.")`, and store it via `DataRepositoryHelper.putInputText`. The `Artemis` runner reads and stores the text the same way but performs **no blank-text validation**. Only `Arcotl` skips text ingestion entirely (it has no text input).
+- **LLM cache bootstrap**: the four LLM-consuming runners — `Artemis`, `ExArch`, `ArtemisInExArch`, and `ArtemisInTransArC` — call `LlmCache.ensureConfigured()` in `setUp` before defining the pipeline, so the cache manager for `LLM_CACHE_DIR` (default `.cache-llm/`) exists before any stage creates a chat model (see [LLM Integration](#llm-integration)).
 
 Metamodels pinned per runner (derived from the current `definePipeline()` bodies):
 
@@ -350,8 +359,7 @@ Stage `TextExtraction` wires two agents: `InitialTextAgent` (informants `NounInf
 
 **ANTLR mapping packages — partially wired**: full ANTLR4 extraction/mapping stacks exist for `java`, `python3`, and `cpp` under `.../generators/antlr/` (grammars generated by the `antlr4-maven-plugin` into `.../models/antlr4/{java,python3,cpp}`). The Python 3 and C++ stacks are wired through `AllLanguagesExtractor`; the Java ANTLR stack (`antlr/extraction/java/JavaExtractor`) is complete but **not** wired — JAVA uses the JDT extractor. `AntlrExtractor` (base of `antlr.extraction.{java,python3,cpp}.Extractor`s) hard-pins `Metamodel.CODE_WITH_COMPILATION_UNITS` (with a TODO for other metamodels), and its `ModelMapper.mapToCodeModel()` likewise always builds a `CodeModelWithCompilationUnits`; the per-language extractors are therefore constructed without the runner's metamodel. Their `Element` model carries `startLine`/`endLine`, `comment`, `calleeNames`, and `imports`; the per-language mappers pass them into the `ClassUnit`/`InterfaceUnit`/`CodeCompilationUnit` constructors (`CompilationUnitMapper`), `CodeAssembly` (`FileMapper`, C++), and `ControlElement` (`FunctionMapper`, all three languages). Activating a new language means adding it to the `AllLanguagesExtractor` map.
 
-<!-- openwiki: broken internal link [architecture.md#module-imports-and-function-callees] heading anchor "module-imports-and-function-callees" does not exist in "architecture.md". Fix the href or restore the target, then delete this comment. -->
-**Imports, callees, and line ranges in the code model**: `CodeCompilationUnit.importedModuleNames`, `CodeAssembly.importedModuleNames`, `ControlElement.calleeNames`, and the 1-indexed `startLine`/`endLine` fields on datatypes and control elements are the cross-element relationship fields (see [Architecture — Module imports and function callees](architecture.md#module-imports-and-function-callees)). In the active JDT path, `JavaModel.extractImportedModuleNames` fills imports from `ImportDeclaration` fully-qualified names, an `ASTVisitor` collects `MethodInvocation` and `ClassInstanceCreation` names into `calleeNames`, and `compilationUnit.getLineNumber(...)` supplies the line ranges for `ClassUnit`/`InterfaceUnit`/`ControlElement`. Packages are derived from `PackageDeclaration`s and merged by name. The behavior is pinned by `JavaExtractorTest` (fixture `AClassWithCalls.java`: `caller` must list `helper`, `TestClass`, `method` as callees; `AClass` must import `edu.zwei.OtherInterface`) and `Python3ControlExtractorTest` (fixture `APyModuleWithCalls.py`).
+**Imports, callees, and line ranges in the code model**: `CodeCompilationUnit.importedModuleNames`, `CodeAssembly.importedModuleNames`, `ControlElement.calleeNames`, and the 1-indexed `startLine`/`endLine` fields on datatypes and control elements are the cross-element relationship fields (see [Code Model — Relationship fields and equality](code-model.md#relationship-fields-and-equality); their extraction is detailed below and on [Code Model](code-model.md#java-backend--eclipse-jdt)). In the active JDT path, `JavaModel.extractImportedModuleNames` fills imports from `ImportDeclaration` fully-qualified names, an `ASTVisitor` collects `MethodInvocation` and `ClassInstanceCreation` names into `calleeNames`, and `compilationUnit.getLineNumber(...)` supplies the line ranges for `ClassUnit`/`InterfaceUnit`/`ControlElement`. Packages are derived from `PackageDeclaration`s and merged by name. The behavior is pinned by `JavaExtractorTest` (fixture `AClassWithCalls.java`: `caller` must list `helper`, `TestClass`, `method` as callees; `AClass` must import `edu.zwei.OtherInterface`) and `Python3ControlExtractorTest` (fixture `APyModuleWithCalls.py`).
 
 **Model persistence**: after extraction, `ModelProviderInformant` stores the model in `ModelStates` and — for code models — writes it out next to the code as `codeModel.acm` via `CodeExtractor.writeOutCodeModel` (Jackson DTO). `CodeExtractor.readInCodeModel` reconstructs the matching `CodeModel` subclass by metamodel; this is the read path used by `ACM_FILE` code configurations, giving an end-to-end cache: extract once, reuse the `.acm` file in later runs.
 
@@ -367,7 +375,7 @@ Stage `ConnectionGenerator` wires, in order, `InitialConnectionAgent` (`NameType
 
 ### 6. ArTEMiS Stages (`artemis/`)
 
-The `artemis` module implements the ArTEMiS approach (*Architecture Traceability with Entity Matching via Semantic inference*) as three `AbstractExecutionStage`s and depends on the external `io.github.ardoco:named-architecture-entity-recognition:2.1.0` (NAER) artifact for the recognizer, entity types, and SAD model.
+The `artemis` module implements the ArTEMiS approach (*Architecture Traceability with Entity Matching via Semantic inference*) as three `AbstractExecutionStage`s and depends on the in-repo `core/naer` module (artifact `io.github.ardoco.core:naer`) for the recognizer, entity types, and SAD model, plus the external `io.github.ardoco:llm-access` library for the cached chat model.
 
 **Strategy contract.** An `ArtemisNerStrategy` pairs a NAER `NamedEntityType` with a `Metamodel` and provides the NER prompt: `createPrompt(DataRepository)` builds a NAER `TwoPartPrompt` from two classpath resources under `PROMPT_RESOURCE_ROOT = "/artemis/prompts/"` (read via the default `readPromptResource`, which wraps an `Objects.requireNonNull` classpath lookup, so a missing resource surfaces as a `NullPointerException` while I/O failures raise `IllegalStateException`). Each strategy derives an `ArtemisTarget` — a record of `(Metamodel, NamedEntityType)` in `core/framework/common` whose `getId()` is `"METAMODEL:ENTITYTYPE"` — and `getId()` returns `<ENTITY>Artemis` (e.g. `COMPONENTArtemis`), which prefixes the agent/informant names. Three strategies ship:
 
@@ -387,7 +395,7 @@ The task prompts define what counts as an explicit mention (naming rules, altern
 
 **States.** `ArtemisConnectionStatesImpl` keeps a `LinkedHashMap<ArtemisTarget, ArtemisConnectionState>`; `getState(target)` creates missing entries on demand. Each `ArtemisConnectionStateImpl` accumulates three lists: `namedEntities` (NER output), `traceLinks` (`TraceLink<NamedArchitectureEntityOccurrence, ModelEntity>`), and `unlinkedNamedEntities` (entities that matched no model endpoint).
 
-**Matching.** `ArtemisConnectionInformant` is the shared base for the three connection informants. `ComponentArtemisConnectionInformant` matches each NAE against the architecture model's endpoints in three escalating phases: (1) strong `SimilarityUtils` word similarity on the name and each alternative name (checked in both directions); (2) weak similarity on name parts (whitespace/camel-case splits via `getNameParts()`/`getAllNameParts()`); (3) embedding similarity — OpenAI `text-embedding-3-large` with cosine similarity ≥ `0.6` (`EMBEDDING_SIMILARITY_THRESHOLD`), computed over cached per-informant embeddings of the endpoint name and of the NAE name plus alternative names; it requires `OPENAI_API_KEY` and throws `IllegalStateException` otherwise. The base class also offers an `areWeaklySimilarIncludingAlternativeNameParts` variant that the component informant does not currently call. The Class and Datafile informants match by plain case-insensitive equality instead: class names (`CodeModelWithCompilationUnits.getClasses()`) and datafile names (`name + "." + extension` over `getCodeFiles()`). Every occurrence of a matched entity becomes a `NamedArchitectureEntityToModelTraceLink` carrying `DEFAULT_PROBABILITY = 0.92`; unmatched entities are recorded via `addUnlinkedNamedEntities`.
+**Matching.** `ArtemisConnectionInformant` is the shared base for the three connection informants. `ComponentArtemisConnectionInformant` matches each NAE against the architecture model's endpoints in three escalating phases, each seeing only the entities the previous phases could not link: (1) strong `SimilarityUtils` word similarity on the name and each alternative name (checked in both directions); (2) weak similarity on name parts (whitespace/camel-case splits via `getNameParts()`/`getAllNameParts()`); (3) embedding similarity — embeddings of the endpoint name and of the NAE name plus alternative names are computed lazily and cached per informant via the `io.github.ardoco:llm-access` `EmbeddingCreator` (fixed model `text-embedding-3-large`, platform OPENAI), and two are considered similar when langchain4j's `CosineSimilarity.between(...)` is ≥ `0.6` (`EMBEDDING_SIMILARITY_THRESHOLD`); the informant flushes new embedding-cache entries to disk in its `after()` hook. The base class also offers an `areWeaklySimilarIncludingAlternativeNameParts` variant that the component informant does not currently call. The Class and Datafile informants match by plain case-insensitive equality instead: class names (`CodeModelWithCompilationUnits.getClasses()`) and datafile names (`name + "." + extension` over `getCodeFiles()`). Every occurrence of a matched entity becomes a `NamedArchitectureEntityToModelTraceLink` carrying `DEFAULT_PROBABILITY = 0.92`; unmatched entities are recorded via `addUnlinkedNamedEntities`.
 
 **ArTEMiS NER → connection-generation → trace-link path:**
 
@@ -488,17 +496,17 @@ The LLM-based approaches (ExArch, ArTEMiS, and the hybrids) share the machinery 
 
 ### `LargeLanguageModel` enum
 
-`LargeLanguageModel` (model-provider informants) enumerates the selectable models: `GPT_4_O` (`gpt-4o-2024-08-06`), `GPT_4_1` (`gpt-4.1-2025-04-14`), `GPT_5` (`gpt-5-2025-08-07`, temperature 1.0), `GPT_5_5` (`gpt-5.5-2026-04-23`, temperature 1.0), `GPT_5_4` (`gpt-5.4-2026-03-05`), `GPT_5_4_MINI` (`gpt-5.4-mini-2026-03-17`), `GPT_5_4_NANO` (`gpt-5.4-nano-2026-03-17`), plus `OPENAI_GENERIC` (model name from `OPENAI_MODEL_NAME`) and `OLLAMA_GENERIC` (model name from `OLLAMA_MODEL_NAME`), recognized via `isGeneric()`. OpenAI models require `OPENAI_ORGANIZATION_ID` and `OPENAI_API_KEY` (10-minute timeout, fixed seed from `SEED`, default `422413373`); Ollama models use `OLLAMA_HOST` with either `OLLAMA_USER`/`OLLAMA_PASSWORD` basic auth or an `OLLAMA_TOKEN` on an OpenAI-compatible endpoint. `create()` wraps the underlying `ChatModel` in a `CachedChatLanguageModel` keyed by the enum constant name; `createUncached()` bypasses the cache. Cache, seed, and prompt mechanics are covered on [LLM Integration](llm-integration.md).
+`LargeLanguageModel` (model-provider informants) enumerates the selectable models: `GPT_4_O` (`gpt-4o-2024-08-06`), `GPT_4_1` (`gpt-4.1-2025-04-14`), `GPT_5` (`gpt-5-2025-08-07`, temperature 1.0), `GPT_5_5` (`gpt-5.5-2026-04-23`, temperature 1.0), `GPT_5_4` (`gpt-5.4-2026-03-05`), `GPT_5_4_MINI` (`gpt-5.4-mini-2026-03-17`), `GPT_5_4_NANO` (`gpt-5.4-nano-2026-03-17`), plus `OPENAI_GENERIC` (model name from `OPENAI_MODEL_NAME`) and `OLLAMA_GENERIC` (model name from `OLLAMA_MODEL_NAME`), recognized via `isGeneric()`. Model construction, authentication, and caching are delegated to the external `io.github.ardoco:llm-access` library: the enum only selects platform, model name, and temperature, and passes the fixed seed from `SEED` (default `422413373`) into the library configuration — `create()` wraps the provider's `ChatModel` in a `CachingChatModel` whose cache is keyed by the model's `ChatCacheParameter` (model name, seed, temperature); `createUncached()` bypasses the cache. Cache, seed, and prompt mechanics are covered on [LLM Integration](llm-integration.md).
 
-### `CachedChatLanguageModel` JSON cache
+### `LlmCache` and the chat/embedding caches
 
-`CachedChatLanguageModel` persists every chat exchange as JSON in `LLM_CACHE_DIR` (environment variable; default `.cache-llm/`), one file per enum constant (`<CACHE_KEY>-cache.json`). The cache key is the `toString()` of the message list with line endings normalized, so identical prompts are answered from the file without network calls; on a miss the response is written back immediately. The ObjectMapper uses relaxed stream constraints (`maxNameLength=100000`). Both LLM-consuming TLR stages go through the cached accessor: ExArch's `LlmArchitectureProviderInformant` and ArTEMiS's `ArtemisNerInformant` call `llm.create()`, making repeated runs against unchanged prompts reproducible and free of provider calls — the ArTEMiS evaluation harness explicitly warns that multi-run averaging is not meaningful over a warm cache.
+`LlmCache` is the static holder for the llm-access `CacheManager` shared by the chat models and the ArTEMiS embeddings. It configures the cache directory from the `LLM_CACHE_DIR` environment variable (default `.cache-llm/`), exposes `ensureConfigured()` (called by every LLM runner's `setUp`) and `cacheManager()` (configures on first use), and offers a package-private `reset()` for tests — the manager is JVM-global static state. Chat caches persist one JSON file per model variant (e.g. `Chat_gpt-4o-2024-08-06_422413373.json`; the guard test `LargeLanguageModelTest` pins the file names), so a cache hit answers a repeated prompt without a provider call. Both TLR LLM consumers — ExArch's `LlmArchitectureProviderInformant` and ArTEMiS's `ArtemisNerInformant` — go through the cached `llm.create()` path, making repeated runs against unchanged prompts reproducible without network calls; the ArTEMiS evaluation harness explicitly warns that multi-run averaging is not meaningful over a warm cache.
 
 ### ExArch: `LlmArchitecturePrompt` and `LlmArchitectureProviderInformant`
 
 `LlmArchitecturePrompt` provides three multi-turn prompt templates: `EXTRACT_FROM_ARCHITECTURE` (elaborate the SAD, then list component names in `- Name1` format), `EXTRACT_FROM_CODE` (parameterized by a `Features` placeholder — `PACKAGES` or `PACKAGES_AND_THEIR_CLASSES`), and `AGGREGATION` (deduplicate a merged list). `LlmArchitectureProviderInformant`:
 
-- validates at construction that `OPENAI_API_KEY`/`OPENAI_ORGANIZATION_ID` are set for OpenAI models, that at least one prompt is given, and that a code prompt always carries a code feature;
+- validates at construction that at least one prompt is given and that a code prompt always carries a code feature (if both documentation and code prompts are set but no aggregation prompt is given, it logs that similarity metrics will do the aggregation);
 - extracts component names from the documentation (the stored input text) and/or from the code model, then aggregates them either via the LLM aggregation prompt or, without one, by merging the two lists with a Levenshtein similarity check (0.5 threshold);
 - normalizes names (strip `Component`/`Components`, camel-case, distinct, sorted) and builds a component-only architecture model: one `ArchitectureComponent` per name inside an `ArchitectureModelWithComponentsAndInterfaces`, wrapped in an `ArchitectureComponentModel` and added to `ModelStates`;
 - when the code prompt is used, resolves packages from the `CODE_WITH_COMPILATION_UNITS_AND_PACKAGES` model in `ModelStates`. The shipped ExArch/ArTEMiS-in-ExArch runners only provide `CODE_WITH_COMPILATION_UNITS`, so with those runners the code-based extraction logs `"Code model not found"` and contributes nothing — the evaluation tests (`ExArchIT`, `ArtemisInExArchIT`) accordingly pass `codePrompt = null`.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2cde6879fd90cc80bd4f038c9237d7c0ef3cbcb1311b8ab75cd3fc85ba7ce62f",
+  "pageVersion": "sha256:4453dcd48f078b854733f19d5e0d0f40f0450414942530de22e87bb927053731",
   "claims": [
     {
       "id": "claim_c368d58ed7ae432f81183442a7cad495",
@@ -51,8 +51,8 @@
       "statement": "ConfigurationTestBase uses Reflections to enumerate every concrete, non-abstract AbstractConfigurable subclass under edu.kit.kastel.mcse.ardoco outside tests packages, validates that all @Configurable fields are neither final nor static, and prints the complete default configuration as key=value lines; it delegates assertions to abstract assertFalse/fail hooks that module subclasses such as tlr.tests.ConfigurationTest and id.tests.ConfigurationTest bind to JUnit.",
       "evidence": [
         {
-          "resource": "repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/eval/ConfigurationTestBase.java#L47-L83",
-          "version": "repo-lines-v1:sha256:77532ad475f18007577ca0de6ff635a4318b949e4e919561414d809b7bbd0c54:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhYTBhMzBjNDZjNWUxOTcwNjg1ZTQzMzA3ZWE3NWQwOTZjNGQ5ZjFhOTRmMmEyOGQ2NWQ4NzE1Yjg5MDYxMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMTE1NmYxM2FjMzkxY2ZjMzBjZDlhNmU2YTc0OGIwNDMyOTNhODc0NzBkMDIwZTllOTA0NjY5ZDQzMmRlMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0ZTdiNTI3ZjUyOGEwYzc2Zjk3MTc1NGQwNzMxMWY1NmUzNmEzYTdhNmRhM2M5NDg2NGM2ZDliN2NjMjcwNGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzNzBkYWJmNGE0ODc4MGFlZTQ1ZjRmNzQ5YjJlZTIxYTk2YWEyNzgzZjJkZTc2ZjJkODQyMDRhOTAwNjZiMTEifQ"
+          "resource": "repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/eval/ConfigurationTestBase.java#L33-L75",
+          "version": "repo-lines-v1:sha256:670a9f3f1499d5b5dfc50771b56f193de0747447b77c1d5e60951a507ba61e49:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZWYwN2Q0ZTQxYzNhZGQyN2QyMTBhNTM2OTZjZTQ4YTJmMDJmZjU4ZGU3MWVhYTQzNjg5NmI0OWYwY2I2OWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4YmE5OGM3NDk5Y2RlNjgzZjcyOTBmMDY0MTJlY2UyNTRlNGMyYjEwMzJhNjk4NmNlZTg1ZWJkZjVhMmIzZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3M2UwMDU3M2ZjMGUzMDI5N2ZhYzg0NjNjMDhmYjg4MGVkZmRjNDE0MmVlM2I4MTk0MzNkM2Y3MjFjOTYxNDIifQ"
         },
         {
           "resource": "repo://inconsistency-detection/tests-inconsistency/src/test/java/edu/kit/kastel/mcse/ardoco/id/tests/ConfigurationTest.java#L15-L43",
@@ -181,11 +181,11 @@
           "version": "repo-lines-v1:sha256:7194b672f83c948ab8086b4c1de8c6019c3968e99531c6519467a243d0faf85f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiZjlkNmFmMmVmOTY1Y2ZiNGI0ZmMwZmU2Mzg3NmMwOTVjYzgzYzljYmZmZTlhMTk5ODgzNDM2OTViMzQ4N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwYTIyMDg0NTQ1Nzc3YjE0MWI0NzIzMmY5NWY1ODYwMjMyZjcwYTM2YzUyMjUwM2ViOWFmZTVlZDg0Zjc5M2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyNjUyMzAyMWU5NzlkYzM3MDIxNjljZmI4ZjUwODM5YjFmN2Q4YmRmMmMwMTEyNzAzOTE4NTgxMTIyMDJlYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2ZTMyYTMwZjNmMjBiYmM4MmY1YzUzZDQ4MDg4M2RhODk0OWQwYWJhYTllZGQwNWFkMzJjZDdhYzRlMjc5ZTcifQ"
         },
         {
-          "resource": "repo://pom.xml#L364-L377",
+          "resource": "repo://pom.xml#L410-L423",
           "version": "repo-lines-v1:sha256:dd0035632b761e775f91d72173d31aaddd1d108846dfdcafb6a73e7646ee94b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZDcwNTBhMWE1ZTk5OTdkMWRiOTAzMzBiNWQ1NTgzMDE4OWFjYzQwNzNmNDhmYmIyOTU5YTllMzg1YjE0MGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlMTJmYjc2YjQyZjUyNjdhNTQ3ZmIwYTBhYTIyOTA4NTc3OTViNzMwMTk4MDMyZmNmNGViMGNlOTBjOTgxNzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczY2ZmYTVmODA1NjU2OGYxMDA0YThhZDE4YjJhYjNmODg3ZDlhODE2ZGExOGE3MWE4ZWZkMjNlMzI1NjU5YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwNTkzMmI5NmVjYTFlNTljYTA1NTg3YTQzZTgzNzlhNDUyMTkxYzk5ZjMxNzA1MDI4ZjIxZTRmNDQ0ZDQ1MzkifQ"
         },
         {
-          "resource": "repo://pom.xml#L421-L424",
+          "resource": "repo://pom.xml#L467-L470",
           "version": "repo-lines-v1:sha256:f85f260921e1497b8b2732c5bd4f3dabe0105db06d341ecf37e26cf272cdf2bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjc1OGM2MWYxOWQ0MzBlZjc0MDk0OWY5NmM5ZmEwNWJkNzE4YzllNTUwOTAxOWEyZTc2MWU2ZTdmODQ1ZGQzNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRkNzA1MGExYTVlOTk5N2QxZGI5MDMzMGI1ZDU1ODMwMTg5YWNjNDA3M2Y0OGZiYjI5NTlhOWUzODViMTQwZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjgxOWQ2ZGQ0YmJlZmMzMTcwYzU3Y2FjNDFlYTVmMzczNzY0YTQyNTI1YzVhZjViYTY3YmVlYzhiZjdlNzEzOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ5MDlkNmQwOWEwMzBhYThiZTY2ZWJkODEyODNhY2U3NWM0NjZjZTdkNjc5YmFmMGFiNzJiMDMwNjJlMmM4ZSJ9"
         },
         {
@@ -375,7 +375,7 @@
       "statement": "The pipeline modules carry Surefire runner smoke tests built on RunnerBaseTest, which pipeline-core ships in a test-jar (maven-jar-plugin test-jar goal, installed with classifier tests via maven-install-plugin): the base class copies the TeaStore fixtures (text, PCM repository, UML model, additionalConfig.txt) into a fresh temp directory per test class, cleans target/testout-<TestClass> in @AfterEach, and exposes testRunnerAssertions; pipeline-tlr consumes the test-jar test-scoped and pipeline-id obtains it through its default test-dependencies profile.",
       "evidence": [
         {
-          "resource": "repo://core/pipeline-core/pom.xml#L62-L95",
+          "resource": "repo://core/pipeline-core/pom.xml#L63-L96",
           "version": "repo-lines-v1:sha256:cc39aa2b3830e0844446d2558361536bb2df38dcd25e953a2a5496fd706199ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3MzVlOGNjMzQ5ZjMyNGM0MDMxODJiOTIxMTM0OTk4MzM1NmM1ZDA2OGQ1OWViOTFjNmNhMzM0MjZhMjBiNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiNWJlODQxOTNmZjQ4MjM5ZDA4ZjhiN2RjODYyMDQwODk4OTk5ZjZmNjI5YmQwZDQ5NTBhZDQ0NDA4Mzc0MTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlM2I3MzkwZWJmODI2OTY2ZWU0MTAzZjljZTdkM2NmMGRmZmRiMDQ1MWVlM2E1ZWM0YWMxOThlOGUzYjQ3M2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4OGViZTAwNzZlZmU4ZGQyNzRmNDdhMjE1ZmRmZTgzM2MwN2I3NDFkYzBkOTg3MjUzMDYzNTFhYzU0NWQxZDAifQ"
         },
         {
@@ -594,19 +594,19 @@
     },
     {
       "id": "claim_c7477c116f2747bc9993d3176c8659ed",
-      "statement": "The LLM-dependent manual-execution evaluations rely on the shared LLM machinery: LargeLanguageModel.create() wraps the provider in CachedChatLanguageModel, which persists prompt-response pairs per model variant to a JSON file under LLM_CACHE_DIR (default .cache-llm/), so repeated manual runs replay cached responses; the ArtemisIT multi-run tests warn that repeated-run averaging is not meaningful if the LLM is cached.",
+      "statement": "The LLM-dependent manual-execution evaluations rely on the shared LLM machinery: LargeLanguageModel.create() wraps the llm-access provider model in llm-access's CachingChatModel, backed by the Cache<ChatCacheKey> obtained from the static LlmCache holder for the provider's ChatCacheParameter, so repeated manual runs replay cached responses from the per-model-variant cache file under the LLM_CACHE_DIR directory (default .cache-llm/); the ArtemisIT multi-run tests warn that repeated-run averaging is not meaningful if the LLM is cached.",
       "evidence": [
         {
-          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/CachedChatLanguageModel.java#L32-L72",
-          "version": "repo-lines-v1:sha256:755fc0caf191da46026d0014ad3caa043d7cebf3c777928cb61e744fc7e3b461:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhZWY1ZTAyZTJiNDY2OThmOTExNTNiNWZiYmJjNjljODQ0MTViY2I3N2I1MWNjMmI1NzI5YThiODZlODRlMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkYzJiMzExYWJlODc1NzJlOGE3Y2MwZDk5NmE2NTg0NDA3NmU1MjMyZDIxYjdhODU0NzVmOWI0MDU1Yjc0OTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjMTlmZTMyN2U3ZmRhOTcwZDM1YzcyN2Y1ODc4NmFiOTkwMDYyODE3YWMxMzczNWI2Nzg4YzFhMzdlYmJiMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkOTc1MGE5N2Q2OTJlNTVkNjYyNGQ1YTc3MGM1NjcyMTRhY2VkOTJmMDE2YWU2MTY2MWUzYjAzNGJiMTUzZjMifQ"
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java#L61-L66",
+          "version": "repo-lines-v1:sha256:b9a1cad000264cde810d6e0c003ddfed250c00dde83475d80f90c07bfa5eb2e1:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjBkNWI5ZDg4MmMzNTEzZTdkZjcyYTllMzY2NmM5MDI4NjE3NWY0MTVhZjM2MzcyYjFlM2I2YmFhZWUzODIzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmFkZjgzYjZiYTQ1YzFiNzFlMGQxYTMwMzg2MWNmMTk2MTUxZGNiOTgxNjM3MzlmNTVkN2FiMTgxZmQ0MTcwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTBjODk2NDRkZjRhYWQ0OGJjMGYyNzE3ODk3YWI5ODJhMDUzZWJmZjQ5ZTgyZTg0NmYzYmJmNjZiYTcyNTBlNSJ9"
         },
         {
-          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java#L44-L47",
-          "version": "repo-lines-v1:sha256:245a768d474065df845bef9cfd2232b61f6ad55bf9cff3fab1065f82f94456e1:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGFhNmRlNWI5NTJiYjdjNmZlM2EwMjAxZDQxOWRiMGY3MDAxNDQxZWIwZjdlMGE5ZjI0NTUzMjgzMDExOTZkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmJiM2I2NGM0MzlmMGU4YmIyMDc0MGE0YThkYTkzMjA0ZTdmMzkyY2Y1MjE0ODkxMTMxYmQ3ZWY4ZGM1ZDMzZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzgzMDZjMzM0ZTU0YTIxMmExMjBhNGQ4OWRjNTZmNTNhNjA4NDkzOGYwMmMyOThkZDZhY2RjZWFkODgwMjgyZiJ9"
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCache.java#L19-L59",
+          "version": "repo-lines-v1:sha256:00527bcf10f607b3d9475b4772a55e5cb8a7500feb421da962624cabacc2d698:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjQxNmY4MjhkNWRjZWVkZGUzN2UwZWE0MDYyNDhiZGYzZmVmZmUwM2RlN2I4M2E1OWJhMDdkZmJmZjA0YTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzNjU2YjUwZTliYjYyMzZhNjRlNjdkYjg0ZDFkNmVjYmJhNzUxNmE1MzIwMDE0MTIxNGQ3NGE5ZjYwMGFiZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2NTA5YjgzOTFlMjQxMWQwMGFlZjZkMDQ5NDdlNWUzZmVhZjUzZjE3ODg0NzZlNGM1ZTlmMGJiMDEyMTM5MmUifQ"
         },
         {
-          "resource": "repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/ArtemisIT.java#L109-L110",
-          "version": "repo-lines-v1:sha256:4881a5a1d94b4f979ab7bf7b69def8ac98c0dc0a6794fe665641ab0f71a8aab4:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzA5ZTRjZGEwMjBjMGFjOTA3OGExMzYyODgyMTVmYzllZmIyNjg2NzIyYjE0OGQwNmQ4NGVjYzU3ZjQ5MTU1ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzYyOWVmY2ZjMDg3ZjA1N2NjMDM2MjAxMDFlNDlmZWYxYjUwZTgyODA2YjdmM2ZmYzEzNzM2NWE4Y2I1YmUwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmNkMDZhNzgyNjkxODRlMWYyOTM5ZDFlMDQ4NDZkMWI3YjEzNTQ2ZmRkMjVkMjcwNjY3ODlkNjBlMjhlMTYzNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmRiZGQ5MGQ3NWRmYmE0NGEwMTU3ZjFlYWJlYWZkNzZhOTgzYjEyNGFhZTU5OTI1Y2YwYjRiNTI2Zjc4NzA3NiJ9"
+          "resource": "repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/ArtemisIT.java#L109-L116",
+          "version": "repo-lines-v1:sha256:aa65aa00080fcd2ed3d21a86880535e65c8542b9c945d92e142144dac1694117:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzA5ZTRjZGEwMjBjMGFjOTA3OGExMzYyODgyMTVmYzllZmIyNjg2NzIyYjE0OGQwNmQ4NGVjYzU3ZjQ5MTU1ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2ViNjQzN2RiYzAyMmZkYTlmMjE3MmQyZGJlZDhkMDYyZTYyODNlZjIwMTkwMWI3YzZhYTEzZDlmMTQxZjVmMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmNkMDZhNzgyNjkxODRlMWYyOTM5ZDFlMDQ4NDZkMWI3YjEzNTQ2ZmRkMjVkMjcwNjY3ODlkNjBlMjhlMTYzNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTMyZjUyM2RmYTc4M2YyNjk5NTBiYzhhMmI1MDZhMjgyNzE5ZDYwYTc5NGQ0NWZhNmQ3MjgyY2I0NzcwMmMzOSJ9"
         }
       ]
     },
@@ -619,14 +619,108 @@
           "version": "repo-lines-v1:sha256:965af09ffa7f69a13e211589062837eb507f40b23f9bc7ff1541f79df54fc3f7:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjY2NGMwZmMxYWRlYzMzMWI1MTJhMzlmZDI4NjI5OWUzNDgyNzZkZDBhY2UyOTA1ZWYwODQyM2YwNGIyNWU2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzlmNzI2YzgzNGNjMTQ4YzZiMzdjYmQzY2UyOTc2NDQyMDFmMTAzYzZjYzMzNjljODIwNjY3ZDFkMzlhYzk5MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjY3ZTZmZjMxYWEzMDIzYTZlZDk5NGE2ZmRlYzY4MmQ2ZmE5ZGQ4YjBkZTU3MmVhODVhZDQ0MDA4OWI0MTFkMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmNmMjI1ZDA5YzgxMGUwN2U5NjBhNjNmYWE4NTEwN2U3NDlmOWY1MDJmMzA5NjMzYzZlMmQ1NDMxYjVmYzQxOCJ9"
         },
         {
-          "resource": "repo://pom.xml#L102-L107",
+          "resource": "repo://pom.xml#L107-L112",
           "version": "repo-lines-v1:sha256:323c77518959ca78178a7999dc3bdbe8e81b3becea14d660d83c5e79b8144590:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTViN2FhMjUyMDQ5MTA4ZWVjMDA5NWNjMmY2M2UzMjExOWJlNGYyMDZiOWUxY2RhYjFkNjc5NDFkNzlkNGE4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWU4NzdlZWQwYzI5YTliZTYzNmMwMGE5OGJjYWQ4ZmU2OTJhNDI2ZGVkNzA0MmI1ODdjOGIyYzFkNzJhM2UzMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMThjZTQ1YjJkZWQxNzVlNTJhY2QxMzY5MjExOWU4ZmM5OWRhZjdmOWUwOTUwNzlhNDg0ZjNlNmUyZGY5MTM0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTYzZTg4YzA3MDA4ZDRhNGUzZDZlYTdjODgzY2IxMjliODQyZWVlOGVjYzI2MTU1ZDIyYjM0NDdkMTdmMGQ4NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b45c9779077449e3bf90fb4a16d181fa",
+      "statement": "The NAER module's evaluation harness lives in core/naer/src/test: ComponentRecognitionParameterizedTest is a Surefire @ParameterizedTest over the TestConfig entries in its package-local test-config.json, each entry pinning modelProvider (default OLLAMA), model name, temperature, timeout, the TestProject (BIGBLUEBUTTON, JABREF, MEDIASTORE, TEAMMATES, TEASTORE, or ALL), the prompt (deserialized by the local PromptDeserializer), and useGoldstandardComponentNames; it is enabled only when the runEval environment variable is set, builds the ChatModel through the NAER ChatModelFactory, and hands it to TestProjectEvaluator, which resolves the project directory under evaluation_resources and evaluates either the single project or every directory (failing with an assertion if any project errors).",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/ComponentRecognitionParameterizedTest.java#L39-L90",
+          "version": "repo-lines-v1:sha256:30855b76ce7b50915f98e9db031022e3c6a3a33e12e0cb3c5b952dd1dde5bbb3:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5ZTUxNjE5M2MzOWJkNDM5OTEwMDE0YTVkYjViOGE3MjVhYjQ1NTg4ZWViNTRmZDVhZDI1YjUwYzllNDg3MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4ZWRiMzQyMzgzOTA4ZjEyZDljNjE5YjVmYjEyZjI2Mjk2MzZjZTU4NTIyZTI3ZWVhZTE3ZTFkMzk0YTE1OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTRkMDJhODEyMTk0NGQxNzZkMjY1ZTliYjljYzU5ZjZhYjg5MGJjYWRmOGFlZmRlYmRiYmI0ZjJlYTg0NDQifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/GoldstandardParser.java#L21-L53",
+          "version": "repo-lines-v1:sha256:16f20beaf0b8228c091d0f01f53fbb12edd3850b95461987ef47bf24663e8737:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlYzk0ZjRiNDI2NDhmNWI1ZTM5ZmRhNGEzZWIxZmM2NmFlY2ExMjNkYjczMzExYjE3YzhjZmNiMGE4ZjJiMTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwNzcxZmI5MTJkODQ5ZmE1YTJkMDc0NmJjMDAxMDAxZDZhOTZkZDMxNzg4ODBjYWRlY2ViMGIzNGU4MDgxYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmMzg1NTBiYmQ1NWYxZTIyNmU2YTkyNjI2NGUxNzJlM2M0ZDc5NDMyMjJkNTI5N2JhYjY5OTcyZjdmMTM1YWEifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/TestProjectEvaluator.java#L54-L88",
+          "version": "repo-lines-v1:sha256:f0a139fa51567a77af68dfe8ec49c92318120ebdf0b69a0bd4de6df664dc09fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZTllMjQ3MmU5YzBlZTUwZDM4MGUwZjA2NmQzYzg3ODlhYTBmZGJlMWNiNTUzYmUzNWZjZDkxMGNmYTdlNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhZDY0NjY3NWE3ZGVlNDAyMDcwNmE0MGQ0MzhjYWI5OGU5YjI1YTEwZDRlMTcwZDY3OWIyMGY3NGY2OTA0MmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhMzcwNzM3ZGQ5YTc3NGEwODg1YzU3M2Y2ZGViZDk1NDgzNWRlYTUyMTg2NWNhYzJkY2Y3YzY2NzgwODhkMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxODQ1MTE1N2VkNmFiYTcyZjE4M2E3YjczOGU0NTY2NDUxZWQ1ZjFjYmY4N2NiYjljOTI5NjMyODI3Nzg1ODUifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/test/resources/edu/kit/kastel/mcse/ardoco/naer/recognizer/test-config.json",
+          "version": "repo-file-v1:sha256:7d793000ed8ba4d9ffbe8d1c6e1bcfb82b70c02323bc810256f1b3f16bcf5121"
+        }
+      ]
+    },
+    {
+      "id": "claim_d7aba25d4725496597f1b1be697401f5",
+      "statement": "NAER TestProjectEvaluator scoring: it runs NamedEntityRecognizer on the project's SAD (optionally grounded with the goldstandard component-name candidate list), compares against GoldstandardParser.parse's reading of goldstandards/goldstandard_NER.csv (name and sentence-number columns parsed into NamedEntity occurrences; parsed gold entities carry no alternative names and only DIRECT occurrences), matches names case-insensitively after stripping the word 'component' and unifying recognized/ground-truth names on the matching token, and scores SimpleComponentOccurrence sets via ClassificationMetricsCalculator.calculateMetrics with a null confusion-matrix sum; P/R/F1 and TP/FP/FN sets are printed via prettyPrint and System.out and never asserted.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/TestProjectEvaluator.java#L139-L199",
+          "version": "repo-lines-v1:sha256:8bd6a27f981d8c824d60e3d1538b23306710b117d6285d91c3394b02e8dd86aa:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2ZDQ4ZjgzN2ZlZDdiY2FmNTA5OTBiM2Q4NmJmYTNjYzUzZjMyYTVmMjFmZTQ3OGFmN2ExODYxN2FkMDY0ODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1ZTBiYTMyMWIxMjZkYjM3NjAzNTgzMjQxMjVlYjAzYmUxNzU2NjhlZjUyNWVhNzA2MzZmYzJmYTg5MjBiZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxMGJiMTM0NjcxNTljNzdjZTZlYjdiNTYyYTNhM2RhMDhjN2QyNWFlMTAwMzIyNjQ4OTRhOWI1OWU3NTMyNTYifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/TestProjectEvaluator.java#L208-L238",
+          "version": "repo-lines-v1:sha256:4197874b03cb48977d80fe6636f96715e79e6f3c95cd9ee03ec5eaac5c4bdaac:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMWUxZTI2MGJkYTc3MmZhYTk4MTU1ZDM4MDhmMDk1YzhiZDJhN2U5YTUzNmNiNzdiOWE0N2M3MTQ0NjE2NzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5NjBlZTRmN2E0MGU1YmIzZTE1MWQ1OTkzOGVlYzkyM2IzYjBmNDYwYWI2NmQ0NjkxODhlZjcwMGQ4Mjk4NTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTRkMDJhODEyMTk0NGQxNzZkMjY1ZTliYjljYzU5ZjZhYjg5MGJjYWRmOGFlZmRlYmRiYmI0ZjJlYTg0NDQifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/test/resources/evaluation_resources/mediastore/goldstandards/goldstandard_NER.csv",
+          "version": "repo-file-v1:sha256:7bcc392076a4940d841a1ce41063b0ce4c8fadb0ae0b49c6127004271c51d405"
+        }
+      ]
+    },
+    {
+      "id": "claim_ab35ea9d29c147e8a329bb175629801d",
+      "statement": "core/naer is the one test-bearing module that does not extend the shared tests-base suites: its test tree defines its own ArchitectureTest analyzing edu.kit.kastel.mcse.ardoco.naer (including the no-forEach rule) and PromptTest, and its evaluation resources bundle the five classic projects (bigbluebutton, jabref, mediastore, teammates, teastore) with goldstandard_NER.csv, SAD text variants, and PCM/UML model copies; a more-test-configs.json variant exists beside test-config.json but is not loaded by any Java code (manual editing aid).",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/ArchitectureTest.java#L25-L27",
+          "version": "repo-lines-v1:sha256:93f1d4c0873943185cba29bd70c28f833b6b744ae09e71c6f1cfb3959722c926:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTk3MjVmMDUxZmUzZjJhODY2MDJlOWNiOTIyOGJiNGFlZTZhZjk0OTc1NmJiYTQ2YWU0ODkzNDg0ZDc1NzAyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmM3NWRlZTVhMTU4NGM4MTMzNzE0NDMzNjNmMDcyZWU0OGIyNWJjMDc5M2FkOTYwNjM5NjE4MjRmMjM3OWJkZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzg3NzlkYzQzMzIxNTNmZmFhOGMwYWJkMjAwZDYxNzQ0Nzk4NTUyNWQxMTMyNjdmZTA1YmY2YWZkMDcyNWJiMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGFlOTExMGMyNjZlOWZjMDhjNWU1NDYxZWQxNzY0MDYxMjcxMzY5ZTc3ZTE1ZjQwZDJkODgzOWExMjI3ZDFiOCJ9"
+        },
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/ComponentRecognitionParameterizedTest.java#L4-L19",
+          "version": "repo-lines-v1:sha256:e14e3f87e193c36d0f7a6d36a1f36d4994ff3d4d5a0bb7bff8cb1e6a4868ab3f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2Yjk1N2E4MDA3ZTEzOWM3MjVlN2FiZTY5MWJlYWNmNWY5NmQ5NDEzMWRkY2NkNjMzNmE2YzQ0Y2RmZjVmMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkZWYzZjZiYWQ2ZGU2NDQ3MWZhZGIzYWE3N2MwZDFiZjBhMzNkNmNjMWFlNjBmNTJmYmM3NDhhMjNlZTRiNDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzNmFkN2RlNmNjNWIzMzZmMDdlYjk5YmUzMDFmMzEzZTIxNWU5YWM5MTkzYjcyMjg2M2RmMmFjYjE2YmI1OWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjZDYxYjgwMjRlN2VhYTk3YmRkZDlkMmE4ZjlmYzE4ZTIzYTcyOWE1NTJmN2I4YmZjOTNmY2M0YjQ4NGU0N2QifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/test/resources/edu/kit/kastel/mcse/ardoco/naer/recognizer/more-test-configs.json",
+          "version": "repo-file-v1:sha256:bc8700bdab67e5d75cc656854e9bed03fc729a92003049d6f685834a411f17a9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ed769fc12f8747e4b214c263c82f9661",
+      "statement": "The model-provider module runs its LLM cache tests fully offline: its surefire configuration injects LLM_CACHE_DIR=target/llm-cache-test and a dummy OPENAI_API_KEY so no real provider call is made, and LlmCacheTest/LargeLanguageModelTest use the package-private LlmCache.configure/reset hooks (reset before and after each test because the manager is static JVM state) to point the cache at a temporary directory and pin the cache-file identity of every non-generic model constant.",
+      "evidence": [
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/pom.xml#L115-L123",
+          "version": "repo-lines-v1:sha256:47389bc3b1f76e1d8531394877858178dcd2439913f7920661f44068032131e1:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODczNWU4Y2MzNDlmMzI0YzQwMzE4MmI5MjExMzQ5OTgzMzU2YzVkMDY4ZDU5ZWI5MWM2Y2EzMzQyNmEyMGI0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTdmMWUxNDE1ZDAwYmRkZTNmZjNhN2M5NGNjY2M2ZWZmMTNiZmNjZGJjMzAzODMyOTUwODk1OWI2ZWMxZDRiMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGUzYjczOTBlYmY4MjY5NjZlZTQxMDNmOWNlN2QzY2YwZGZmZGIwNDUxZWUzYTVlYzRhYzE5OGU4ZTNiNDczZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDgwOTZmNzVmOTdhYmQ0MjQzYTc3MGY2MjRmNDJmMDI2NjUxMDEyNGVmMTNkNzlkNDVjZTIwNzZkMmY4YTYzMiJ9"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModelTest.java#L41-L57",
+          "version": "repo-lines-v1:sha256:b59923036a9adb91a291b8f696810dca67ea44bbd89b6f601eaba9b6f8c03d2d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhOGNjODQ2ZDdmYzBlNDdlZjUzMjczOTU4OTMwNWU4ZWIyZjY3MDVkNmNhZDVkZmYwOGNjY2FmODJhOTdlNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3YTIzMjg2YzNjYzY1ZTUzNmZlZjgzN2VhYmNjMDFmMzI5OTZkNDhjYmI0YmEyOTkxMDgxNTBjOWNhNDMwMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmMGFlZmYzNjNmZTRlODgzMGY1ZTdhNmRiOWJjMWIxNTJmNzgxZjI3NmU2ZTAzYzAxMzE1NWZhNDQ2ZDcyYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNTcwOThhYjcwMTA0Y2QwYjg1Yzk2MjQxZGRlMzkzMThhYzJjYzRmMTg1OWY5NmI3MWRhZjU5NjViNjZmMmUifQ"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCacheTest.java#L46-L65",
+          "version": "repo-lines-v1:sha256:0a9919dfc603a9de9b6cec11eb5aca2d6067bf4b7ea5d32264542f75fe4e3808:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhOGNjODQ2ZDdmYzBlNDdlZjUzMjczOTU4OTMwNWU4ZWIyZjY3MDVkNmNhZDVkZmYwOGNjY2FmODJhOTdlNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExMWZhY2M3ZjEyMDJlNTFmYWJhYjVlNDU3ZmUzYzNlZTRhZmY1OTFjYTQ0MTdkYjJhZTc2YWU4NjdlM2I3MGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0YTZhMzVhMjk4M2MxZTMyMTQyMmJiOGE5NzRlMjk2M2M2ODc5NDU2NzI4MTIyNzBlMTE1NjdmMDBlYTAwNWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhNTE4MDE5MzEzNzZiZjI5OTEzOTdmMjhkNzJkMGQ5MzM2N2RjNGRjMTc3NzRjODRjOGE3MTEyM2Q3MjI0MTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_16b099a333d34d6fa1687eaac41a5178",
+      "statement": "The ArTEMiS-based ID harness (InconsistencyDetectionEvaluationArtemisIT) parameterizes over ComponentArtemisInconsistencyTask (the five classic PCM projects with UME and sentence-to-architecture gold standards and project-specific ExpectedResults), ClassArtemisInconsistencyTask (TEAMMATES, SCONS, BEETS, ZENGARDEN with cached-ACM code configuration and uniform 0.420 minimums), and DatafileArtemisInconsistencyTask (CORONAWARNAPP, BIGBLUEBUTTON, ROD, TEAMMATES, uniform 0.420 minimums); ArtemisInconsistencyEvaluationConfiguration factories component()/clazz()/datafile() pin the entity type's ArtemisNerStrategy, and the harness runs six ordered tests (Component MEAT/TEAM, Class TEAM, Class TEAM hold-backs, Datafile TEAM, Datafile TEAM extended) that log results but never assert minimums.",
+      "evidence": [
+        {
+          "resource": "repo://inconsistency-detection/tests-inconsistency/src/test/java/edu/kit/kastel/mcse/ardoco/id/tests/integration/inconsistencyhelper/artemis/ArtemisInconsistencyEvaluationConfiguration.java#L10-L25",
+          "version": "repo-lines-v1:sha256:6d7687a359dc4299b1fa9e6323f776fadecf022ace7659781b1638c2f1e463fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5MjIzMWM1MjU2MjQ5NWI0ZDY0MDhhNTE3YzA3Zjk1MDk0ODg5NjAxZjk4ZWEzNTBjOGE1OWJiOThjOTYzYmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwMGY1MmU5NWM0YjUzZDY0OGM2NDRmYTYyMGQ0MTEzMTYzMzRhZTI1MGExNDJlZmE0N2UwNTM3ZmZlMGNmODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTRkMDJhODEyMTk0NGQxNzZkMjY1ZTliYjljYzU5ZjZhYjg5MGJjYWRmOGFlZmRlYmRiYmI0ZjJlYTg0NDQifQ"
+        },
+        {
+          "resource": "repo://inconsistency-detection/tests-inconsistency/src/test/java/edu/kit/kastel/mcse/ardoco/id/tests/tasks/ComponentArtemisInconsistencyTask.java#L16-L52",
+          "version": "repo-lines-v1:sha256:24a032c35fa2c3116548965ca80aeeef52eceed9c46ae3bc0b7d96c346c1a243:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjNDMwYTVlOTczNjJjNjVkYWRmZjcwNmRlODJjMTcyMGM1ZTNiYzcwZDNjN2ZiNmIzY2RjOTc1MTBlZTA2ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMGJhYzI2YzI4MDNhZTg2ZDIwMDU3MzE2ZDc1MTFhNWFlNmQ1Y2MwMTJiYzc1Mzk5ZDE1NWMxY2Y5ODk1ZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmYzc5NmQ0NDUyZDgxNDhhODMxZjcwOWU5MTY1NDgxMmU3ZWYzNDljOGJhYzcyYzBlMmQ3MzU0OGVmODNhYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdjMjUxMzQ2Yzk1YjFmNzhhNDg0MzU1MTZmMmM3MzNlMjIyNDlkNTM5NDAxMDgyMWY0MWQ1NzQ2Mjg0YTUwZDAifQ"
+        },
+        {
+          "resource": "repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/ArtemisIT.java#L53-L58",
+          "version": "repo-lines-v1:sha256:b7e0392d47a293480bb0f70d80061a737aa5e7b62c96421207f0c8fe0be513aa:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDBlODBkYzU2MGQ4NTVkOWU1MzRkNmJjNjcyMjRjN2E4MWI3Yjg4MThlMmYyMWI1ZWU4ZGMwNjBjZTJkMmFkYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGNkNDYwNWIzNmJkZjNlM2Q2ZDgwN2Y4ZGI0MDBiNzczZTVlOTMxMjQxOWVlZjYzZWVhNzdhZGEwOGFkYjI1YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2M3NjFmMDc3MDY4ZmMwNmZmYzVmYmMxNzAzNGE2NDI1MjEyNzIzYjU3M2YzOTE5NjQyOTQzYTkxMzRkMjllNyJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-23T16:40:38.555Z"
+    "at": "2026-11-30T17:36:17.444Z"
   }
 }

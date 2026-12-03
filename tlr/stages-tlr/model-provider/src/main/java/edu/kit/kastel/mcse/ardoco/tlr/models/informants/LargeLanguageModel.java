@@ -22,7 +22,9 @@ import edu.kit.kastel.mcse.ardoco.llm.chat.LlmConfiguration;
  * The chat models available to ARDoCo. Model creation, authentication, and response caching are provided by
  * the {@code llm-access} library; this enum only selects the platform, model name, and temperature. Ollama
  * token authentication (via {@code OLLAMA_TOKEN}) and an optional {@code OPENAI_ORGANIZATION_ID} are handled
- * by the library. Credentials and hosts are read via {@link Environment}.
+ * by the library. Bifrost, an OpenAI-compatible gateway, is configured via {@code BIFROST_URL} and {@code BIFROST_API_KEY};
+ * its model names carry a provider prefix (for example {@code openai/gpt-4o-mini}). Credentials and hosts are read via
+ * {@link Environment}.
  */
 @Deterministic
 public enum LargeLanguageModel {
@@ -36,7 +38,9 @@ public enum LargeLanguageModel {
     GPT_5("GPT-5", ChatModelPlatform.OPENAI, "gpt-5-2025-08-07", 1.0), //
     OPENAI_GENERIC(Environment.getEnv("OPENAI_MODEL_NAME"), ChatModelPlatform.OPENAI, Environment.getEnv("OPENAI_MODEL_NAME"), 0.0), //
     // OLLAMA
-    OLLAMA_GENERIC(Environment.getEnv("OLLAMA_MODEL_NAME"), ChatModelPlatform.OLLAMA, Environment.getEnv("OLLAMA_MODEL_NAME"), 0.0);
+    OLLAMA_GENERIC(Environment.getEnv("OLLAMA_MODEL_NAME"), ChatModelPlatform.OLLAMA, Environment.getEnv("OLLAMA_MODEL_NAME"), 0.0), //
+    // BIFROST
+    BIFROST_GENERIC(Environment.getEnv("BIFROST_MODEL_NAME"), ChatModelPlatform.BIFROST, Environment.getEnv("BIFROST_MODEL_NAME"), 0.0);
 
     private static final Logger logger = LoggerFactory.getLogger(LargeLanguageModel.class);
 
@@ -92,13 +96,20 @@ public enum LargeLanguageModel {
 
     private ChatModelProvider createProvider() {
         return new ChatModelProvider(LlmConfiguration.builder(platform)
-                .modelName(Objects.requireNonNull(modelName, () -> this.name() + " has no model name; set " + (isOpenAi() ?
-                        "OPENAI_MODEL_NAME" :
-                        "OLLAMA_MODEL_NAME")))
+                .modelName(Objects.requireNonNull(modelName, () -> this.name() + " has no model name; set " + modelNameVariable()))
                 .seed(SEED)
                 .temperature(temperature)
                 .environment(Environment::getEnv)
                 .build());
+    }
+
+    private String modelNameVariable() {
+        return switch (platform) {
+            case OPENAI -> "OPENAI_MODEL_NAME";
+            case OLLAMA -> "OLLAMA_MODEL_NAME";
+            case BIFROST -> "BIFROST_MODEL_NAME";
+            default -> throw new IllegalStateException("Unsupported platform " + platform);
+        };
     }
 
     private static int loadSeed() {
