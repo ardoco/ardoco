@@ -420,11 +420,9 @@ public class ArchitecturalStylePatternInconsistencyDetectionEvaluation {
         if (ACRONYM_FILLER_WORDS.contains(word) && matchesAcronym(acronym, acronymIndex, words, wordIndex + 1)) {
             return true;
         }
-        int maxPrefixLength = Math.min(word.length(), acronym.length() - acronymIndex);
-        for (int prefixLength = 1; prefixLength <= maxPrefixLength; prefixLength++) {
-            if (acronym.regionMatches(acronymIndex, word, 0, prefixLength) && matchesAcronym(acronym, acronymIndex + prefixLength, words, wordIndex + 1)) {
-                return true;
-            }
+        if (!word.isEmpty() && acronymIndex < acronym.length() && acronym.charAt(acronymIndex) == word.charAt(0) && matchesAcronym(acronym, acronymIndex + 1,
+                words, wordIndex + 1)) {
+            return true;
         }
         return false;
     }
