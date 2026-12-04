@@ -11,11 +11,14 @@ import edu.kit.kastel.mcse.ardoco.core.api.text.Text;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Word;
 
 /**
- * This class serves as an adapter to convert Neo4j data into the Text interface expected by the rest of the ARDoCo application.
+ * This class serves as an adapter to convert Neo4j data into the Text interface expected by the rest of the ARDoCo application. Instances are
+ * built from the graph for inspection and are never serialized.
  */
 public class Neo4jText implements Text {
 
+    @SuppressWarnings("java:S1948")
     private final ImmutableList<Sentence> sentences;
+    @SuppressWarnings("java:S1948")
     private final ImmutableList<Word> words;
 
     public Neo4jText(List<Neo4jSentence> sentences) {

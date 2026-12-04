@@ -200,7 +200,10 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
      * (data is still cleared immediately after the test).
      *
      * <p>Alternative: run the test from the IDE and set a breakpoint after {@code runner.run()}.
+     *
+     * <p>The sleep is the intended opt-in pause: by default the property is {@code 0} and the test does not sleep.
      */
+    @SuppressWarnings("java:S2925")
     protected static void pauseForNeo4jInspection() {
         long seconds;
         try {

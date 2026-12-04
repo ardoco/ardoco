@@ -15,7 +15,8 @@ import edu.kit.kastel.mcse.ardoco.core.api.text.Sentence;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Word;
 
 /**
- * Adapter class that implements the Word interface and is backed by Neo4j data.
+ * Adapter class that implements the Word interface and is backed by Neo4j data. Instances are built from the graph for inspection and are
+ * never serialized.
  */
 public class Neo4jWord implements Word {
 
@@ -24,7 +25,9 @@ public class Neo4jWord implements Word {
     private final String lemma;
     private final POSTag posTag;
     private final Neo4jSentence parentSentence;
+    @SuppressWarnings("java:S1948")
     private final MutableListMultimap<DependencyTag, Word> outgoingDependencies = Multimaps.mutable.list.empty();
+    @SuppressWarnings("java:S1948")
     private final MutableListMultimap<DependencyTag, Word> incomingDependencies = Multimaps.mutable.list.empty();
     private @Nullable Neo4jWord nextWord;
     private @Nullable Neo4jWord preWord;

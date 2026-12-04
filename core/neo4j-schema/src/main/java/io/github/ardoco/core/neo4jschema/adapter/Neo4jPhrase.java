@@ -16,13 +16,16 @@ import edu.kit.kastel.mcse.ardoco.core.api.text.Word;
 
 /**
  * Adapter class for Phrase entities stored in Neo4j. This class implements the Phrase interface and provides methods to access the properties of a phrase.
+ * Instances are built from the graph for inspection and are never serialized.
  */
 public class Neo4jPhrase implements Phrase {
 
     private final String text;
     private final PhraseType phraseType;
     private final Neo4jSentence parentSentence;
+    @SuppressWarnings("java:S1948")
     private final ImmutableList<Word> containedWords;
+    @SuppressWarnings("java:S1948")
     private final ImmutableList<Phrase> subPhrases;
 
     public Neo4jPhrase(String text, String phraseTypeStr, Neo4jSentence parentSentence, List<Neo4jWord> containedWords, List<Phrase> subPhrases) {
