@@ -91,7 +91,7 @@ class InconsistencyDetectionEvaluationIT {
         var microAverageResult = metrics.calculateAverages(results, null)
                 .asList()
                 .stream()
-                .filter(it -> it.getType() == AggregationType.MICRO_AVERAGE)
+                .filter(it -> it.getType() == AggregationType.WEIGHTED_AVERAGE)
                 .findFirst()
                 .get();
 
@@ -133,7 +133,43 @@ class InconsistencyDetectionEvaluationIT {
 
         if (InconsistencyDetectionEvaluationIT.logger.isInfoEnabled()) {
             String name = project.name() + " missing model inconsistency";
-            logResults(InconsistencyDetectionEvaluationIT.logger, name, weightedResults);
+            logExtendedResultsWithExpected(InconsistencyDetectionEvaluationIT.logger, this.getClass(), name, weightedResults, new ExpectedResults(0.1, 0.1, 0.1,
+                    0.1, 0.1, 0.1));
+        }
+    }
+
+    /**
+     * Evaluates the TEAM inconsistency detection on all {@link InconsistencyDetectionTask projects} using the complete model, i.e., without holding back any
+     * model element. It is assumed that the complete model contains all elements mentioned in the text, so there are no positives to be found and every
+     * reported TEAM inconsistency counts as a false positive.
+     *
+     * @param project Project that gets inserted automatically with the enum {@link InconsistencyDetectionTask}.
+     */
+    @DisplayName("Evaluating TEAM-Inconsistency Detection without Hold Back")
+    @ParameterizedTest(name = "Evaluating TEAM-Inconsistency without hold back for {0}")
+    @EnumSource(InconsistencyDetectionTask.class)
+    @Order(2)
+    void textEntityAbsentFromModelInconsistencyWithoutHoldBackIT(InconsistencyDetectionTask project) {
+        this.runTextEntityAbsentFromModelInconsistencyWithoutHoldBackEval(project);
+    }
+
+    protected void runTextEntityAbsentFromModelInconsistencyWithoutHoldBackEval(InconsistencyDetectionTask project) {
+        InconsistencyDetectionEvaluationIT.logger.info("Start evaluation of TEAM-inconsistency without hold back for {}", project.name());
+
+        var arDoCoResult = InconsistencyDetectionEvaluationIT.arDoCoResults.get(project);
+        if (arDoCoResult == null) {
+            arDoCoResult = this.getHoldBackRunResultsProducer().produceBaseRunResult(project, false);
+            InconsistencyDetectionEvaluationIT.saveOutput(project, arDoCoResult);
+            InconsistencyDetectionEvaluationIT.arDoCoResults.put(project, arDoCoResult);
+        }
+        Assertions.assertNotNull(arDoCoResult, "No results found.");
+
+        var inconsistencies = InconsistencyDetectionEvaluationIT.getInitialInconsistencies(arDoCoResult);
+        var actualSentences = Lists.immutable.ofAll(inconsistencies.stream().map(i -> i.sentence() + " -> " + i.name().toLowerCase()).toList());
+        ImmutableList<String> expectedLines = Lists.immutable.empty();
+        var result = InconsistencyDetectionEvaluationIT.calculateEvaluationResults(arDoCoResult, expectedLines, actualSentences);
+        if (InconsistencyDetectionEvaluationIT.logger.isInfoEnabled()) {
+            logExtendedResultsWithExpected(logger, "TEAM-WO-HOLDBACK-" + project, result, new ExpectedResults(0.1, 0.1, 0.1, 0.1, 0.1, 0.1));
         }
     }
 
@@ -164,7 +200,7 @@ class InconsistencyDetectionEvaluationIT {
                 expectedInconsistentModelElements));
 
         String name = project.name() + " missing text inconsistency";
-        logExplicitResults(InconsistencyDetectionEvaluationIT.logger, name, results);
+        logExtendedResultsWithExpected(InconsistencyDetectionEvaluationIT.logger, name, results, new ExpectedResults(0.1, 0.1, 0.1, 0.1, 0.1, 0.1));
         this.writeOutResults(project, results);
     }
 
