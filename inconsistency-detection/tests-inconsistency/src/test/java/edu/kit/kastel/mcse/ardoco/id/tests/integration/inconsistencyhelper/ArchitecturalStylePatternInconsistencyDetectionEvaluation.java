@@ -45,23 +45,34 @@ public class ArchitecturalStylePatternInconsistencyDetectionEvaluation {
     private static final String EMBEDDING_MODEL_NAME = "text-embedding-3-large";
     private static final double EMBEDDING_SIMILARITY_THRESHOLD = 0.4;
     // currently, we use these as normalizations for results for our evaluation. In the future we should implement a better generalizable way of dealing with the problem of correct findings that are not recognized as such.
-    private static final Map<String, String> KNOWN_ABBREVIATIONS = Map.ofEntries(Map.entry("rest", "representational state transfer"),
-            Map.entry("restful", "representational state transfer"), Map.entry("dto", "data transfer object"), Map.entry("dtos", "data transfer object"),
-            Map.entry("dao", "data access object"), Map.entry("mvc", "model view controller"), Map.entry("model-view-controller", "model view controller"),
-            Map.entry("mvvm", "model view viewmodel"), Map.entry("model-view-viewmodel", "model view viewmodel"), Map.entry("mvp", "model view presenter"),
-            Map.entry("model-view-presenter", "model view presenter"), Map.entry("soa", "service oriented architecture"),
-            Map.entry("service-oriented architecture", "service oriented architecture"), Map.entry("eda", "event driven architecture"),
-            Map.entry("event-driven architecture", "event driven architecture"), Map.entry("cqrs", "command query responsibility segregation"),
-            Map.entry("di", "dependency injection"), Map.entry("ioc", "inversion of control"), Map.entry("orm", "object relational mapping"),
-            Map.entry("object-relational mapping", "object relational mapping"), Map.entry("data transfer objects", "data transfer object"),
-            Map.entry("model view controller architecture", "model view controller"), Map.entry("object relational mapper", "object relational mapping"),
-            Map.entry("facade class", "facade"), Map.entry("lazy load", "lazy loading"), Map.entry("dirty flags", "dirty flag"),
-            Map.entry("dirty flag pattern", "dirty flag"), Map.entry("restful architecture", "rest"), Map.entry("representational state transfer", "rest"),
-            Map.entry("microkernel architectural style", "microkernel"), Map.entry("microkernel architecture", "microkernel"),
-            Map.entry("hexagonal architecture", "hexagonal"), Map.entry("event driven architecture", "event driven"),
-            Map.entry("event driven architectural style", "event driven"), Map.entry("rest ful", "rest"), Map.entry("lazily loaded", "lazy loading"),
-            Map.entry("pageobjects", "page object"), Map.entry("page objects", "page object"), Map.entry("hexagonal architecture style", "hexagonal"),
-            Map.entry("pipes and filters", "pipe and filter"), Map.entry("the pipeline", "pipeline"), Map.entry("transactional outbox", "outbox"));
+    private static final Map<String, String> KNOWN_ABBREVIATIONS = Map.ofEntries(Map.entry("rest", "representational state transfer"), Map.entry("restful",
+            "representational state transfer"), Map.entry("dto", "data transfer object"), Map.entry("dtos", "data transfer object"), Map.entry("dao",
+                    "data access object"), Map.entry("mvc", "model view controller"), Map.entry("model-view-controller", "model view controller"), Map.entry(
+                            "mvvm", "model view viewmodel"), Map.entry("model-view-viewmodel", "model view viewmodel"), Map.entry("mvp",
+                                    "model view presenter"), Map.entry("model-view-presenter", "model view presenter"), Map.entry("soa",
+                                            "service oriented architecture"), Map.entry("service-oriented architecture", "service oriented architecture"), Map
+                                                    .entry("eda", "event driven architecture"), Map.entry("event-driven architecture",
+                                                            "event driven architecture"), Map.entry("cqrs", "command query responsibility segregation"), Map
+                                                                    .entry("di", "dependency injection"), Map.entry("ioc", "inversion of control"), Map.entry(
+                                                                            "orm", "object relational mapping"), Map.entry("object-relational mapping",
+                                                                                    "object relational mapping"), Map.entry("data transfer objects",
+                                                                                            "data transfer object"), Map.entry(
+                                                                                                    "model view controller architecture",
+                                                                                                    "model view controller"), Map.entry(
+                                                                                                            "object relational mapper",
+                                                                                                            "object relational mapping"), Map.entry(
+                                                                                                                    "facade class", "facade"), Map.entry(
+                                                                                                                            "lazy load", "lazy loading"), Map
+                                                                                                                                    .entry("dirty flags",
+                                                                                                                                            "dirty flag"), Map
+                                                                                                                                                    .entry("dirty flag pattern",
+                                                                                                                                                            "dirty flag"),
+            Map.entry("restful architecture", "rest"), Map.entry("representational state transfer", "rest"), Map.entry("microkernel architectural style",
+                    "microkernel"), Map.entry("microkernel architecture", "microkernel"), Map.entry("hexagonal architecture", "hexagonal"), Map.entry(
+                            "event driven architecture", "event driven"), Map.entry("event driven architectural style", "event driven"), Map.entry("rest ful",
+                                    "rest"), Map.entry("lazily loaded", "lazy loading"), Map.entry("pageobjects", "page object"), Map.entry("page objects",
+                                            "page object"), Map.entry("hexagonal architecture style", "hexagonal"), Map.entry("pipes and filters",
+                                                    "pipe and filter"), Map.entry("the pipeline", "pipeline"), Map.entry("transactional outbox", "outbox"));
     private static final Set<String> ACRONYM_FILLER_WORDS = Set.of("of", "and", "the", "for", "to", "in", "on");
     private final Map<String, Embedding> embeddingCache = new LinkedHashMap<>();
     private EmbeddingModel embeddingModel;
@@ -201,7 +212,8 @@ public class ArchitecturalStylePatternInconsistencyDetectionEvaluation {
         actual.addAll(state.getInconsistencies()
                 .stream()
                 .map(ArchitecturalStylePatternInconsistency::statement)
-                .map(statement -> statement.sentenceNumber() + "," + matchGoldStandardName(statement.getArchitecturalStylePatternDisplayName(), goldStandardNames) + ",false")
+                .map(statement -> statement.sentenceNumber() + "," + matchGoldStandardName(statement.getArchitecturalStylePatternDisplayName(),
+                        goldStandardNames) + ",false")
                 .toList());
 
         return actual;
@@ -242,13 +254,15 @@ public class ArchitecturalStylePatternInconsistencyDetectionEvaluation {
 
         actual.addAll(state.getValidatedStatements()
                 .stream()
-                .map(statement -> statement.sentenceNumber() + "," + matchGoldStandardName(statement.getArchitecturalStylePatternDisplayName(), goldStandardNames))
+                .map(statement -> statement.sentenceNumber() + "," + matchGoldStandardName(statement.getArchitecturalStylePatternDisplayName(),
+                        goldStandardNames))
                 .toList());
 
         actual.addAll(state.getInconsistencies()
                 .stream()
                 .map(ArchitecturalStylePatternInconsistency::statement)
-                .map(statement -> statement.sentenceNumber() + "," + matchGoldStandardName(statement.getArchitecturalStylePatternDisplayName(), goldStandardNames))
+                .map(statement -> statement.sentenceNumber() + "," + matchGoldStandardName(statement.getArchitecturalStylePatternDisplayName(),
+                        goldStandardNames))
                 .toList());
 
         return actual;
@@ -380,8 +394,8 @@ public class ArchitecturalStylePatternInconsistencyDetectionEvaluation {
         if (words.size() < 2) {
             return false;
         }
-        return matchesAcronym(acronym, 0, words, 0) || (acronym.endsWith("s") && acronym.length() > 2 && matchesAcronym(
-                acronym.substring(0, acronym.length() - 1), 0, words, 0));
+        return matchesAcronym(acronym, 0, words, 0) || (acronym.endsWith("s") && acronym.length() > 2 && matchesAcronym(acronym.substring(0, acronym
+                .length() - 1), 0, words, 0));
     }
 
     private static boolean matchesAcronym(String acronym, int acronymIndex, List<String> words, int wordIndex) {

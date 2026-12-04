@@ -133,7 +133,8 @@ class InconsistencyDetectionEvaluationIT {
 
         if (InconsistencyDetectionEvaluationIT.logger.isInfoEnabled()) {
             String name = project.name() + " missing model inconsistency";
-            logExtendedResultsWithExpected(InconsistencyDetectionEvaluationIT.logger, this.getClass(),name, weightedResults, new ExpectedResults(0.1, 0.1, 0.1, 0.1, 0.1, 0.1));
+            logExtendedResultsWithExpected(InconsistencyDetectionEvaluationIT.logger, this.getClass(), name, weightedResults, new ExpectedResults(0.1, 0.1, 0.1,
+                    0.1, 0.1, 0.1));
         }
     }
 
