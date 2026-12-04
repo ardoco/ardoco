@@ -128,17 +128,18 @@ public final class Ardoco extends Pipeline {
             persistenceHandler.deleteAllData();
         }
 
+        boolean completed = false;
         try {
             if (neo4jMode) {
                 writeRunMetadataStart();
                 writeProjectMetadata();
             }
             super.run();
-        } catch (RuntimeException | Error ex) {
-            if (neo4jMode) {
-                wipeAfterFailure(ex);
+            completed = true;
+        } finally {
+            if (neo4jMode && !completed) {
+                wipeAfterFailure();
             }
-            throw ex;
         }
 
         if (neo4jMode) {
@@ -281,13 +282,13 @@ public final class Ardoco extends Pipeline {
     }
 
     /**
-     * Best-effort wipe after a failed run: the original failure ({@code cause}) is what gets rethrown and must
-     * abort the run either way, so a failure to wipe here is logged, not rethrown (it would otherwise mask the
-     * original cause). A database left behind after an aborted run is cleaned up by the next run's own start-of-run
-     * wipe.
+     * Best-effort wipe after a failed run, called while the run's failure propagates to the caller: that failure
+     * must abort the run either way, so a failure to wipe here is logged, not thrown (it would otherwise mask the
+     * original failure). The failure itself is not logged here; the caller receives it. A database left behind after
+     * an aborted run is cleaned up by the next run's own start-of-run wipe.
      */
-    private void wipeAfterFailure(Throwable cause) {
-        classLogger.error("Run failed; wiping the Neo4j database so no partial results are kept", cause);
+    private void wipeAfterFailure() {
+        classLogger.error("Run failed; wiping the Neo4j database so no partial results are kept");
         try {
             PersistenceBridge.requireHandler().deleteAllData();
         } catch (RuntimeException wipeException) {

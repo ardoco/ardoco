@@ -403,11 +403,9 @@ public class PersistenceBridge extends AbstractConfigurable {
         T result;
         try {
             result = body.get();
-        } catch (RuntimeException | Error ex) {
+        } finally {
             DEFERRED_WRITES.remove();
-            throw ex;
         }
-        DEFERRED_WRITES.remove();
         scope.flush();
         return result;
     }
