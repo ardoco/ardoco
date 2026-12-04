@@ -436,23 +436,55 @@ public class Neo4jPersistenceHandlerFacadeTest extends AbstractNeo4jTest {
     @Test
     @DisplayName("Edge Case: Replacing a model with a completely different ID under same Metamodel type")
     void testMetamodelBucketReplacement() {
-        var modelOne = CodeModelFactory.createCodeModel(); // ID: "Model_A"
+        var modelOne = CodeModelFactory.createCodeModel();
         persistenceHandler.saveModel(Metamodel.CODE_WITH_COMPILATION_UNITS_AND_PACKAGES, modelOne);
 
-        var modelTwo = CodeModelFactory.createCodeModel(); // ID: "Model_B" (different UUID)
+        var modelTwo = CodeModelFactory.createSimpleCodeModel("replacement_code_model");
+        Assertions.assertNotEquals(modelOne.getId(), modelTwo.getId(), "Precondition: the two models have different ids");
         persistenceHandler.saveModel(Metamodel.CODE_WITH_COMPILATION_UNITS_AND_PACKAGES, modelTwo);
 
         var loaded = (CodeModel) persistenceHandler.loadModel(Metamodel.CODE_WITH_COMPILATION_UNITS_AND_PACKAGES);
         Assertions.assertEquals(modelTwo.getId(), loaded.getId(), "The second model should have replaced the first");
 
-        // Verify no nodes from Model One remain
-        Long modelOneNodes = neo4jClient.query("MATCH (n:CodeItem {modelId: $id}) RETURN count(n)")
-                .bind(modelOne.getId())
-                .to("id")
+        List<String> modelOneItemIds = List.copyOf(modelOne.createCodeModelDto().codeItemRepository().getRepository().keySet());
+        Long modelOneNodes = neo4jClient.query("MATCH (n:CodeItem) WHERE n.ardocoId IN $ids RETURN count(n)")
+                .bind(modelOneItemIds)
+                .to("ids")
                 .fetchAs(Long.class)
                 .one()
-                .get();
+                .orElseThrow();
         Assertions.assertEquals(0L, modelOneNodes, "Nodes from the first model still exist in the database");
+    }
+
+    @Test
+    @DisplayName("Edge Case: Replacing an architecture model with a completely different ID under same Metamodel type")
+    void testArchitectureMetamodelBucketReplacement() {
+        var modelOne = ArchitectureModelFactory.createArchitectureModel();
+        persistenceHandler.saveModel(Metamodel.ARCHITECTURE_WITH_COMPONENTS_AND_INTERFACES, modelOne);
+
+        var replacementComponent = new ArchitectureComponent("ReplacementService", "id_comp_replacement", new TreeSet<>(), new TreeSet<>(), new TreeSet<>(),
+                "Service");
+        var modelTwo = new ArchitectureModelWithComponentsAndInterfaces("replacement_architecture_model", List.of(replacementComponent));
+        Assertions.assertNotEquals(modelOne.getId(), modelTwo.getId(), "Precondition: the two models have different ids");
+        persistenceHandler.saveModel(Metamodel.ARCHITECTURE_WITH_COMPONENTS_AND_INTERFACES, modelTwo);
+
+        Long modelNodes = neo4jClient.query("MATCH (m:ArchitectureModel) RETURN count(m)").fetchAs(Long.class).one().orElseThrow();
+        Assertions.assertEquals(1L, modelNodes, "The second model should have replaced the first");
+
+        List<String> modelOneItemIds = modelOne.getContent().stream().map(item -> item.getId()).toList();
+        Long modelOneNodes = neo4jClient.query("MATCH (n:ArchitectureItem) WHERE n.ardocoId IN $ids RETURN count(n)")
+                .bind(modelOneItemIds)
+                .to("ids")
+                .fetchAs(Long.class)
+                .one()
+                .orElseThrow();
+        Assertions.assertEquals(0L, modelOneNodes, "Items from the first model still exist in the database");
+
+        Long itemNodes = neo4jClient.query("MATCH (n:ArchitectureItem) RETURN count(n)").fetchAs(Long.class).one().orElseThrow();
+        Assertions.assertEquals(1L, itemNodes, "Only the item of the second model may remain, no interface or method of the first");
+
+        var loaded = (ArchitectureModelWithComponentsAndInterfaces) persistenceHandler.loadModel(Metamodel.ARCHITECTURE_WITH_COMPONENTS_AND_INTERFACES);
+        Assertions.assertEquals(modelTwo.getId(), loaded.getId(), "The second model should be the one loaded");
     }
 
 }

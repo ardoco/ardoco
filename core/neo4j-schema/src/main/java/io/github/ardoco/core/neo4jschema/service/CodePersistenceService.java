@@ -251,7 +251,9 @@ public class CodePersistenceService {
     }
 
     /**
-     * Saves the given code model. This method first deletes any existing model with the same ID to ensure that stale data is not retained.
+     * Saves the given code model. This method first deletes every stored code model of the same metamodel and any stored model with the same ID,
+     * each with its items, code files and their inconsistencies, so that stale data is not retained. A second model of the same metamodel thus
+     * replaces the first one, as it does in memory mode, where the model states keep one model per metamodel.
      * <p>
      * Deliberately does not use {@code repository.save(CodeModelNode)}: a plain Spring Data cascade walks the whole cyclic
      * {@code CodeItemNode} object graph with its own per-node id resolution (the code model is the single largest contributor to base-persistence
@@ -263,6 +265,7 @@ public class CodePersistenceService {
      */
     @Transactional
     public void saveCodeModel(CodeModel model) {
+        repository.deleteByMetamodel(model.getMetamodel().name());
         repository.deleteByModelId(model.getId());
         CodeModelNode modelNode = mapper.toNode(model);
         persistCodeModelBatched(modelNode, model.getCodeFiles());

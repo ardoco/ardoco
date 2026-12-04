@@ -62,16 +62,29 @@ public class ArchitecturePersistenceService {
     }
 
     /**
-     * Saves the given architecture model. This method first deletes any existing model with the same ID to ensure that stale data is not retained. Then, it
-     * converts the domain model into a node entity using the ArchitectureModelMapper and persists it via targeted, batched Cypher.
+     * Saves the given architecture model. This method first deletes every stored architecture model of the same metamodel and any stored model with
+     * the same ID, each with its components, interfaces, methods and their inconsistencies, so that stale data is not retained. A second model of the
+     * same metamodel thus replaces the first one, as it does in memory mode, where the model states keep one model per metamodel. Then, it converts
+     * the domain model into a node entity using the ArchitectureModelMapper and persists it via targeted, batched Cypher.
      *
      * @param model The domain ArchitectureModel object to be saved into the database.
      */
     @Transactional
     public void saveArchitectureModel(ArchitectureModel model) {
-        repository.deleteByModelId(model.getId());
         ArchitectureModelNode modelNode = mapper.toNode(model);
+        for (String storedModelId : findModelIds(modelNode.getMetamodel())) {
+            repository.deleteByModelId(storedModelId);
+        }
+        repository.deleteByModelId(model.getId());
         persistArchitectureModelBatched(modelNode);
+    }
+
+    private List<String> findModelIds(String metamodel) {
+        return new ArrayList<>(neo4jClient.query("MATCH (m:ArchitectureModel {metamodel: $metamodel}) RETURN m.modelId AS modelId ORDER BY modelId")
+                .bind(metamodel)
+                .to("metamodel")
+                .fetchAs(String.class)
+                .all());
     }
 
     private static final int BATCH_CHUNK_SIZE = 2000;
