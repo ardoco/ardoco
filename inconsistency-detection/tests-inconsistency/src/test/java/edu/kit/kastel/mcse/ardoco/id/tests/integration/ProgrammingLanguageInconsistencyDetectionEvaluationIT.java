@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.condition.DisabledIfEnvironmentVariable;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -58,6 +59,7 @@ class ProgrammingLanguageInconsistencyDetectionEvaluationIT {
         logExtendedResultsWithExpected(logger, task.getEvaluationProject().name() + " programming language ID", result, task.getExpectedResults());
     }
 
+    @EnabledIfEnvironmentVariable(named = "mutipleRuns", matches = ".*")
     @DisplayName("Evaluate programming language inconsistency detection Multi")
     @ParameterizedTest(name = "Evaluating programming language inconsistency detection Multi for {0} with {1}")
     @MethodSource("projectsXCodeConfigurationTypes")
@@ -122,6 +124,7 @@ class ProgrammingLanguageInconsistencyDetectionEvaluationIT {
         logExtendedResultsWithExpected(logger, task.getEvaluationProject().name() + " programming language NER", result, task.getExpectedResults());
     }
 
+    @EnabledIfEnvironmentVariable(named = "mutipleRuns", matches = ".*")
     @DisplayName("Evaluate programming language NER Multi")
     @ParameterizedTest(name = "Evaluating programming language NER Multi for {0}")
     @EnumSource(ProgrammingLanguageInconsistencyDetectionTask.class)
