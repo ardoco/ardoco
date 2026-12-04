@@ -166,7 +166,7 @@ class InconsistencyDetectionEvaluationArtemisIT {
 
         for (int i = 0; i < NUMBER_OF_RUNS; i++) {
             logger.info("Eval run {}/{} [{},{}]", i + 1, NUMBER_OF_RUNS, project, LLM);
-            runTeamEvaluation(project, configuration, producer, new ClassArtemisInconsistencyEvaluator(), "_MULTI_TEAM");
+            runTeamEvaluation(project, configuration, producer, new ClassArtemisInconsistencyEvaluator(), "_MULTI_TEAM_" + (i + 1));
         }
     }
 
@@ -180,7 +180,7 @@ class InconsistencyDetectionEvaluationArtemisIT {
 
         for (int i = 0; i < NUMBER_OF_RUNS; i++) {
             logger.info("Eval run {}/{} [{},{}]", i + 1, NUMBER_OF_RUNS, project, LLM);
-            runTeamEvaluation(project, configuration, producer, new DatafileArtemisInconsistencyEvaluator(), "_MULTI_TEAM");
+            runTeamEvaluation(project, configuration, producer, new DatafileArtemisInconsistencyEvaluator(), "_MULTI_TEAM_" + (i + 1));
         }
     }
 
@@ -257,7 +257,7 @@ class InconsistencyDetectionEvaluationArtemisIT {
         if (results.size() == 1) {
             logExtendedResultsWithExpected(logger, project.getEvaluationProject().name() + " " + configuration.name() + logSuffix, results.getFirst(), project
                     .getExpectedResults());
-            ArtemisInconsistencyEvaluationWriter.writeTeamResult(project, configuration, results.getFirst());
+            ArtemisInconsistencyEvaluationWriter.writeTeamResult(project, configuration, results.getFirst(), logSuffix);
         } else {
             var weightedAverageResult = metrics.calculateAverages(results, null)
                     .asList()
