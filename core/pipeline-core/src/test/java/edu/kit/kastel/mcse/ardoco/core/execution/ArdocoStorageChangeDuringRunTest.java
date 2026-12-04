@@ -108,6 +108,9 @@ class ArdocoStorageChangeDuringRunTest {
             if (method.getReturnType() == boolean.class) {
                 return false;
             }
+            if (method.getReturnType() == PersistenceHandler.DatabaseContents.class) {
+                return new PersistenceHandler.DatabaseContents(0, false);
+            }
             return null;
         });
     }

@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 import org.eclipse.collections.api.factory.SortedMaps;
 import org.eclipse.collections.api.map.sorted.ImmutableSortedMap;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.LoggerFactory;
 
+import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
@@ -29,6 +31,7 @@ import edu.kit.kastel.mcse.ardoco.core.common.JsonHandling;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceBridge;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceHandler;
 import edu.kit.kastel.mcse.ardoco.core.data.DataRepository;
+import edu.kit.kastel.mcse.ardoco.core.execution.Ardoco;
 import edu.kit.kastel.mcse.ardoco.tlr.execution.Swattr;
 import edu.kit.kastel.mcse.ardoco.tlr.models.agents.ArchitectureConfiguration;
 import tools.jackson.core.JacksonException;
@@ -46,7 +49,7 @@ class Neo4jRunLifecycleTest extends AbstractPersistenceTest {
     @DisplayName("Neo4j mode cleans leftover data from a prior crashed run before the run starts")
     void cleanDatabaseAtStartRemovesLeftoverData() {
         clearNeo4jGraph();
-        neo4jClient.query("CREATE (:LeftoverFromCrashedRun {marker: 'stale-from-a-crashed-run'})").run();
+        neo4jClient.query("CREATE (:LeftoverFromCrashedRun {marker: 'stale-from-a-crashed-run'}), (:RunMetadata {projectName: 'crashed-run'})").run();
 
         var runner = new Swattr(projectName);
         runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), getConfigsWithNeo4jStorage(), outputDir);
@@ -216,6 +219,118 @@ class Neo4jRunLifecycleTest extends AbstractPersistenceTest {
         Assertions.assertEquals(projectName, properties.get("projectName").asText());
         Instant.parse(properties.get("startTimestamp").asText());
         Instant.parse(properties.get("finishTimestamp").asText());
+    }
+
+    @Test
+    @DisplayName("A Neo4j-mode run on an empty database runs without a warning about existing data")
+    void emptyDatabaseRuns() {
+        clearNeo4jGraph();
+        deleteExportedGraph();
+        var runner = new Swattr(projectName);
+        runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), neo4jConfigsWithUri(false), outputDir);
+        testRunnerAssertions(runner);
+
+        List<String> warnings = new ArrayList<>();
+        ArdocoResult result = runCapturingArdocoWarnings(runner::run, warnings);
+
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(List.of(), warnings);
+        Assertions.assertEquals(0, countAllNodesDirect());
+        Assertions.assertTrue(knowledgeGraphFile().exists());
+    }
+
+    @Test
+    @DisplayName("Data left behind by a killed ArDoCo run (with a RunMetadata node) is wiped at the start of the next run, with one warning")
+    void leftoverWithRunMetadataIsWipedWithWarning() {
+        clearNeo4jGraph();
+        deleteExportedGraph();
+        neo4jClient.query("CREATE (:RunMetadata {projectName: 'killed-run'}), (:LeftoverFromKilledRun {marker: 'stale-from-a-killed-run'})").run();
+        var runner = new Swattr(projectName);
+        runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), neo4jConfigsWithUri(false), outputDir);
+        testRunnerAssertions(runner);
+
+        List<String> warnings = new ArrayList<>();
+        ArdocoResult result = runCapturingArdocoWarnings(runner::run, warnings);
+
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(1, warnings.size(), warnings::toString);
+        Assertions.assertTrue(warnings.getFirst().contains(neo4jBoltUrl()), warnings.getFirst());
+        Assertions.assertTrue(warnings.getFirst().contains("node count 2"), warnings.getFirst());
+        String json = readFile(knowledgeGraphFile());
+        Assertions.assertFalse(json.contains("stale-from-a-killed-run"), "the leftover must be wiped before the run");
+        Assertions.assertFalse(json.contains("killed-run\""), "the leftover RunMetadata node must be wiped before the run");
+        Assertions.assertEquals(0, countAllNodesDirect());
+    }
+
+    @Test
+    @DisplayName("Data without a RunMetadata node makes a Neo4j-mode run fail before any write and stays in the database")
+    void foreignDataWithoutRunMetadataFailsTheRunBeforeAnyWrite() {
+        clearNeo4jGraph();
+        deleteExportedGraph();
+        neo4jClient.query("CREATE (:ForeignData {marker: 'not-written-by-ardoco'})").run();
+        var runner = new Swattr(projectName);
+        runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), neo4jConfigsWithUri(false), outputDir);
+        testRunnerAssertions(runner);
+
+        IllegalStateException thrown = Assertions.assertThrows(IllegalStateException.class, runner::run);
+
+        String message = thrown.getMessage();
+        Assertions.assertTrue(message.contains(neo4jBoltUrl()), message);
+        Assertions.assertTrue(message.contains("node count 1"), message);
+        Assertions.assertTrue(message.contains("PersistenceBridge::neo4jAllowWipe=true"), message);
+        Assertions.assertTrue(message.contains("NEO4J_ALLOW_WIPE=true"), message);
+        Assertions.assertTrue(message.contains("dedicated Neo4j server or container"), message);
+        Assertions.assertEquals(1, countNodesWithLabel("ForeignData"), "the foreign data must still be there");
+        Assertions.assertEquals(1, countAllNodesDirect(), "the run must not write anything");
+        Assertions.assertFalse(knowledgeGraphFile().exists(), "the run must not export a knowledge graph");
+    }
+
+    @Test
+    @DisplayName("Data without a RunMetadata node is wiped with one warning when the opt-in is set")
+    void foreignDataWithOptInIsWipedWithWarning() {
+        clearNeo4jGraph();
+        deleteExportedGraph();
+        neo4jClient.query("CREATE (:ForeignData {marker: 'not-written-by-ardoco'})").run();
+        var runner = new Swattr(projectName);
+        runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), neo4jConfigsWithUri(true), outputDir);
+        testRunnerAssertions(runner);
+
+        List<String> warnings = new ArrayList<>();
+        ArdocoResult result = runCapturingArdocoWarnings(runner::run, warnings);
+
+        Assertions.assertNotNull(result);
+        Assertions.assertEquals(1, warnings.size(), warnings::toString);
+        Assertions.assertTrue(warnings.getFirst().contains(neo4jBoltUrl()), warnings.getFirst());
+        Assertions.assertTrue(warnings.getFirst().contains("node count 1"), warnings.getFirst());
+        Assertions.assertFalse(readFile(knowledgeGraphFile()).contains("not-written-by-ardoco"), "the foreign data must be wiped before the run");
+        Assertions.assertEquals(0, countAllNodesDirect());
+    }
+
+    private ImmutableSortedMap<String, String> neo4jConfigsWithUri(boolean allowWipe) {
+        var configs = SortedMaps.mutable.<String, String>empty();
+        configs.putAll(getConfigsWithNeo4jStorage().toSortedMap());
+        configs.put("PersistenceBridge::neo4jUri", neo4jBoltUrl());
+        if (allowWipe) {
+            configs.put("PersistenceBridge::neo4jAllowWipe", "true");
+        }
+        return configs.toImmutable();
+    }
+
+    private static <T> T runCapturingArdocoWarnings(Supplier<T> run, List<String> warnings) {
+        Logger ardocoLogger = (Logger) LoggerFactory.getLogger(Ardoco.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        ardocoLogger.addAppender(appender);
+        try {
+            return run.get();
+        } finally {
+            ardocoLogger.detachAppender(appender);
+            for (ILoggingEvent event : appender.list) {
+                if (event.getLevel() == Level.WARN) {
+                    warnings.add(event.getFormattedMessage());
+                }
+            }
+        }
     }
 
     private static List<JsonNode> nodesWithLabel(String exportedJson, String label) {

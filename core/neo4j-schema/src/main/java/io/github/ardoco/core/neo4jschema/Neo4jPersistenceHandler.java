@@ -215,6 +215,26 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
     }
 
     @Override
+    public DatabaseContents inspectDatabase() {
+        return neo4jClient.query("""
+                MATCH (n)
+                WITH count(n) AS nodes
+                OPTIONAL MATCH (r:RunMetadata)
+                RETURN nodes, count(r) > 0 AS hasRunMetadata
+                """)
+                .fetch()
+                .one()
+                .map(row -> new DatabaseContents(CypherRows.required(row, "nodes", Number.class, "node count").longValue(), CypherRows.required(row,
+                        "hasRunMetadata", Boolean.class, "RunMetadata check")))
+                .orElseThrow(() -> new IllegalStateException("The database check returned no row"));
+    }
+
+    /**
+     * Deletes every node and relationship in the connected database with one {@code DETACH DELETE}, including data that no ArDoCo run wrote. A Neo4j
+     * run calls it at its start, after {@link #inspectDatabase()} has shown that the database is empty, holds data of an earlier ArDoCo run, or that
+     * the wipe is explicitly allowed; and after its export and after a failure. Point a neo4j run at a dedicated database.
+     */
+    @Override
     public void deleteAllData() {
         neo4jClient.query("MATCH (n) DETACH DELETE n ").run();
     }

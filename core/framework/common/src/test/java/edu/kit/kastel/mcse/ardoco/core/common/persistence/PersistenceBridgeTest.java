@@ -95,6 +95,42 @@ class PersistenceBridgeTest {
     }
 
     @Test
+    @DisplayName("storage=neo4j without a password in the configuration, the environment or .env fails at set-up with a message naming both settings")
+    void neo4jStorageWithoutPasswordFailsAtSetUp() {
+        PersistenceBridge.clearHandler();
+        String uri = "bolt://example.invalid:7687";
+        String username = "example-user";
+        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j", "PersistenceBridge::neo4jUri", uri, "PersistenceBridge::neo4jUsername",
+                username);
+        PersistenceBridge bridge = PersistenceBridge.getInstance();
+        try (MockedStatic<Environment> environment = Mockito.mockStatic(Environment.class)) {
+            IllegalStateException exception = Assertions.assertThrows(IllegalStateException.class, () -> bridge.applyConfiguration(config));
+
+            Assertions.assertTrue(exception.getMessage().contains("NEO4J_PASSWORD"), exception.getMessage());
+            Assertions.assertTrue(exception.getMessage().contains("PersistenceBridge::neo4jPassword"), exception.getMessage());
+            Assertions.assertFalse(exception.getMessage().contains(uri), exception.getMessage());
+            Assertions.assertFalse(exception.getMessage().contains(username), exception.getMessage());
+            Assertions.assertFalse(PersistenceBridge.isNeo4jStorage());
+            environment.verify(() -> Environment.getEnv("NEO4J_PASSWORD"));
+        }
+    }
+
+    @Test
+    @DisplayName("The wipe opt-in is read from NEO4J_ALLOW_WIPE when the configuration does not set it, and is off by default")
+    void allowWipeIsReadFromTheEnvironment() {
+        PersistenceBridge.setHandler(new ThrowingPersistenceHandler());
+        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j");
+        try (MockedStatic<Environment> environment = Mockito.mockStatic(Environment.class)) {
+            PersistenceBridge.getInstance().applyConfiguration(config);
+            Assertions.assertFalse(Assertions.assertInstanceOf(PersistenceBridge.Settings.Neo4j.class, PersistenceBridge.currentSettings()).allowWipe());
+
+            environment.when(() -> Environment.getEnv("NEO4J_ALLOW_WIPE")).thenReturn("true");
+            PersistenceBridge.getInstance().applyConfiguration(config);
+            Assertions.assertTrue(Assertions.assertInstanceOf(PersistenceBridge.Settings.Neo4j.class, PersistenceBridge.currentSettings()).allowWipe());
+        }
+    }
+
+    @Test
     @DisplayName("storage=memory never calls the handler")
     void storageMemoryWritesNothing() {
         PersistenceBridge.setHandler(new ThrowingPersistenceHandler());
@@ -134,7 +170,7 @@ class PersistenceBridgeTest {
     void storageNeo4jWithoutProviderAborts() {
         PersistenceBridge.clearHandler();
 
-        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j");
+        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j", "PersistenceBridge::neo4jPassword", "test-password");
         PersistenceBridge bridge = PersistenceBridge.getInstance();
         IllegalStateException exception = Assertions.assertThrows(IllegalStateException.class, () -> bridge.applyConfiguration(config));
         Assertions.assertTrue(exception.getMessage().contains("PersistenceHandlerProvider"));
@@ -217,6 +253,11 @@ class PersistenceBridgeTest {
 
         @Override
         public void deleteAllInconsistencies() {
+            throw fail();
+        }
+
+        @Override
+        public DatabaseContents inspectDatabase() {
             throw fail();
         }
 

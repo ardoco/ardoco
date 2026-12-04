@@ -64,6 +64,9 @@ class ArtemisSetUpOrderTest {
             if ("deleteAllData".equals(method.getName())) {
                 throw new SentinelException();
             }
+            if (method.getReturnType() == PersistenceHandler.DatabaseContents.class) {
+                return new PersistenceHandler.DatabaseContents(0, false);
+            }
             return method.getReturnType() == boolean.class ? Boolean.FALSE : null;
         });
     }

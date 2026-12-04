@@ -100,10 +100,17 @@ public final class Ardoco extends Pipeline {
      * {@link #resolveConfiguredExportDirectory}, which always resolves to a usable directory (falling back to a
      * default one) so a run never silently loses its one deliverable.
      * <p>
+     * Every wipe deletes all data in the database, so a neo4j run needs a database of its own. Before the start-of-run wipe the run checks what
+     * the database holds: an empty database is cleaned as before; data with a {@code RunMetadata} node, which every neo4j run writes first, was
+     * left behind by an earlier ArDoCo run and is deleted with a warning; other data is deleted with a warning only if
+     * {@code PersistenceBridge::neo4jAllowWipe} or the environment variable {@code NEO4J_ALLOW_WIPE} is {@code true}, otherwise the run fails
+     * before any write and leaves the database untouched.
+     * <p>
      * The persistence settings are global per JVM. If another runner was set up after this one with a different storage mode, connection or, in
      * neo4j mode, configuration, the run fails before any write instead of running with the other runner's settings.
      *
-     * @throws IllegalStateException if the persistence settings changed since this instance's runner was set up
+     * @throws IllegalStateException if the persistence settings changed since this instance's runner was set up, or, in neo4j mode, if the
+     *                               database holds data that no ArDoCo run wrote and the wipe is not allowed
      */
     @Override
     public void run() {
@@ -114,9 +121,11 @@ public final class Ardoco extends Pipeline {
                             .storage() + " (or the Neo4j connection or configuration differs). Another runner was set up " + "in between; set up and run one runner at a time.");
         }
         boolean neo4jMode = PersistenceBridge.isNeo4jStorage();
-        if (neo4jMode) {
+        if (currentSettings instanceof PersistenceBridge.Settings.Neo4j neo4jSettings) {
+            PersistenceHandler persistenceHandler = PersistenceBridge.requireHandler();
+            checkDatabaseBeforeWipe(persistenceHandler.inspectDatabase(), neo4jSettings);
             classLogger.info("Neo4j mode: cleaning the database before the run (a crashed earlier run may have left data behind)");
-            PersistenceBridge.requireHandler().deleteAllData();
+            persistenceHandler.deleteAllData();
         }
 
         try {
@@ -134,6 +143,31 @@ public final class Ardoco extends Pipeline {
 
         if (neo4jMode) {
             exportAndWipeKnowledgeGraph();
+        }
+    }
+
+    /**
+     * Decides whether the start-of-run wipe may delete what the database holds: an empty database or data of an earlier ArDoCo run (a
+     * {@code RunMetadata} node) may be deleted, other data only with the opt-in. Logs one warning before a non-empty database is deleted.
+     *
+     * @throws IllegalStateException if the database holds data without a {@code RunMetadata} node and the wipe is not allowed
+     */
+    private static void checkDatabaseBeforeWipe(PersistenceHandler.DatabaseContents contents, PersistenceBridge.Settings.Neo4j settings) {
+        if (contents.nodeCount() == 0) {
+            return;
+        }
+        if (contents.hasRunMetadata()) {
+            classLogger.warn(
+                    "Neo4j mode: the database at {} is not empty (node count {}) and has a RunMetadata node, so an earlier ArDoCo run left the data behind; deleting all data before the run",
+                    settings.uri(), contents.nodeCount());
+        } else if (settings.allowWipe()) {
+            classLogger.warn(
+                    "Neo4j mode: the database at {} is not empty (node count {}) and has no RunMetadata node, so no ArDoCo run wrote the data; deleting all data before the run because PersistenceBridge::neo4jAllowWipe or NEO4J_ALLOW_WIPE is true",
+                    settings.uri(), contents.nodeCount());
+        } else {
+            throw new IllegalStateException("Neo4j mode: the run stopped before any write. The database at " + settings
+                    .uri() + " is not empty (node count " + contents
+                            .nodeCount() + ") and has no RunMetadata node, so no ArDoCo run wrote the data. A neo4j run deletes all data in its database at the start and end of every run. Use a dedicated Neo4j server or container for ArDoCo, or allow the deletion with the configuration key PersistenceBridge::neo4jAllowWipe=true or the environment variable NEO4J_ALLOW_WIPE=true.");
         }
     }
 

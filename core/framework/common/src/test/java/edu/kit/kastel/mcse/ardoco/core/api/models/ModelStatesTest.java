@@ -165,6 +165,11 @@ class ModelStatesTest {
         }
 
         @Override
+        public DatabaseContents inspectDatabase() {
+            return new DatabaseContents(0, false);
+        }
+
+        @Override
         public void deleteAllData() {
             // no-op
         }

@@ -20,9 +20,28 @@ import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TraceLink;
  * <p>
  * Write-only by design: nothing reads Neo4j during a run (memory is authoritative). Reads needed outside write
  * paths (e.g. the neo4j-schema module's own facade tests, or matching existing nodes by id before creating an
- * edge inside a write path) stay on the concrete {@code Neo4jPersistenceHandler}/service classes, not here.
+ * edge inside a write path) stay on the concrete {@code Neo4jPersistenceHandler}/service classes, not here. The one
+ * read here is {@link #inspectDatabase()}, the check before the start-of-run wipe.
  */
 public interface PersistenceHandler {
+
+    /**
+     * What the database holds before a run starts.
+     *
+     * @param nodeCount      the number of nodes in the database
+     * @param hasRunMetadata whether a {@code RunMetadata} node exists, i.e. whether an ArDoCo run wrote into this database and did not wipe it
+     *                       (for example because the run was killed)
+     */
+    record DatabaseContents(long nodeCount, boolean hasRunMetadata) {
+    }
+
+    /**
+     * Counts the nodes in the database and checks for a {@code RunMetadata} node, in one query. A Neo4j run calls this before its start-of-run
+     * wipe, so that it deletes only data left behind by an earlier ArDoCo run, or other data when the wipe is explicitly allowed.
+     *
+     * @return the node count and whether a {@code RunMetadata} node exists
+     */
+    DatabaseContents inspectDatabase();
 
     /**
      * Saves the given model for the given metamodel.
@@ -84,7 +103,8 @@ public interface PersistenceHandler {
     void deleteAllInconsistencies();
 
     /**
-     * Wipes the entire persistence storage (useful for fresh starts/tests).
+     * Wipes the entire persistence storage: every node and relationship in the database, not only data ArDoCo wrote. A Neo4j run calls it at its
+     * start (after {@link #inspectDatabase()}), after its export and after a failure.
      */
     void deleteAllData();
 

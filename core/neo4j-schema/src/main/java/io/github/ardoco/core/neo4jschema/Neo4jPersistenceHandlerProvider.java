@@ -43,12 +43,19 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
     private static @Nullable ActiveContext active;
 
     /**
-     * The running Spring context together with the connection properties it was started for.
+     * The running Spring context together with the connection properties it was started for. {@link #toString()} masks the password.
      *
      * @param context    the running context
      * @param properties the connection properties of the context
      */
     private record ActiveContext(ConfigurableApplicationContext context, ImmutableSortedMap<String, String> properties) {
+        @Override
+        public String toString() {
+            ImmutableSortedMap<String, String> masked = properties.containsKey(PROPERTY_PASSWORD) ?
+                    properties.newWithKeyValue(PROPERTY_PASSWORD, "***") :
+                    properties;
+            return "ActiveContext[context=" + context + ", properties=" + masked + "]";
+        }
     }
 
     static {
