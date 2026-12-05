@@ -149,7 +149,9 @@ public final class Ardoco extends Pipeline {
 
     /**
      * Decides whether the start-of-run wipe may delete what the database holds: an empty database or data of an earlier ArDoCo run (a
-     * {@code RunMetadata} node) may be deleted, other data only with the opt-in. Logs one warning before a non-empty database is deleted.
+     * {@code RunMetadata} node) may be deleted, other data only with the opt-in. Logs one warning before a non-empty database is deleted. The
+     * messages name the database by {@link PersistenceBridge.Settings.KnowledgeGraph#location()}, which never contains a password and, for a
+     * handler registered from outside, says so instead of showing a uri.
      *
      * @throws IllegalStateException if the database holds data without a {@code RunMetadata} node and the wipe is not allowed
      */
@@ -160,14 +162,14 @@ public final class Ardoco extends Pipeline {
         if (contents.hasRunMetadata()) {
             classLogger.warn(
                     "Knowledge-graph mode: the database at {} is not empty (node count {}) and has a RunMetadata node, so an earlier ArDoCo run left the data behind; deleting all data before the run",
-                    settings.uri(), contents.nodeCount());
+                    settings.location(), contents.nodeCount());
         } else if (settings.allowWipe()) {
             classLogger.warn(
                     "Knowledge-graph mode: the database at {} is not empty (node count {}) and has no RunMetadata node, so no ArDoCo run wrote the data; deleting all data before the run because PersistenceBridge::knowledgeGraphAllowWipe or ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE is true",
-                    settings.uri(), contents.nodeCount());
+                    settings.location(), contents.nodeCount());
         } else {
             throw new IllegalStateException("Knowledge-graph mode: the run stopped before any write. The database at " + settings
-                    .uri() + " is not empty (node count " + contents
+                    .location() + " is not empty (node count " + contents
                             .nodeCount() + ") and has no RunMetadata node, so no ArDoCo run wrote the data. A knowledge-graph run deletes all data in its database at the start and end of every run. Use a dedicated database server or container for ArDoCo, or allow the deletion with the configuration key PersistenceBridge::knowledgeGraphAllowWipe=true or the environment variable ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE=true.");
         }
     }

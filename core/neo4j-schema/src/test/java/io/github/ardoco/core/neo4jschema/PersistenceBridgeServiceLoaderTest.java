@@ -86,7 +86,7 @@ class PersistenceBridgeServiceLoaderTest {
     void noPasswordConnectsWithoutAuthentication() {
         PersistenceBridge.clearHandler();
         String boltUrl = containerWithoutAuthentication.getBoltUrl();
-        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph", "PersistenceBridge::neo4jUri", boltUrl);
+        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph", "Neo4jPersistenceHandlerProvider::uri", boltUrl);
 
         try (MockedStatic<Environment> ignored = Mockito.mockStatic(Environment.class)) {
             PersistenceBridge.getInstance().applyConfiguration(config);
@@ -117,7 +117,7 @@ class PersistenceBridgeServiceLoaderTest {
     void noPasswordAgainstAuthenticatedDatabaseFails() {
         PersistenceBridge.clearHandler();
         String boltUrl = container.getBoltUrl();
-        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph", "PersistenceBridge::neo4jUri", boltUrl);
+        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph", "Neo4jPersistenceHandlerProvider::uri", boltUrl);
         PersistenceBridge bridge = PersistenceBridge.getInstance();
 
         try (MockedStatic<Environment> ignored = Mockito.mockStatic(Environment.class)) {
@@ -156,6 +156,20 @@ class PersistenceBridgeServiceLoaderTest {
         IllegalStateException exception = Assertions.assertThrows(IllegalStateException.class, () -> bridge.applyConfiguration(configWithBadUri));
         Assertions.assertTrue(exception.getMessage().contains("bolt://127.0.0.1:1"), "message should name the attempted URI");
         Assertions.assertFalse(exception.getMessage().contains("wrong-password"), "the password must never appear in an error message");
+    }
+
+    @Test
+    @DisplayName("The old key PersistenceBridge::neo4jUri is rejected with a message naming Neo4jPersistenceHandlerProvider::uri, before any connection")
+    void oldUriKeyIsRejected() {
+        PersistenceBridge.clearHandler();
+        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph", "PersistenceBridge::neo4jUri", container.getBoltUrl());
+        PersistenceBridge bridge = PersistenceBridge.getInstance();
+
+        IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> bridge.applyConfiguration(config));
+
+        Assertions.assertTrue(exception.getMessage().contains("PersistenceBridge::neo4jUri"), exception.getMessage());
+        Assertions.assertTrue(exception.getMessage().contains("Neo4jPersistenceHandlerProvider::uri"), exception.getMessage());
+        Assertions.assertFalse(PersistenceBridge.isKnowledgeGraphStorage());
     }
 
     @Test
@@ -224,8 +238,8 @@ class PersistenceBridgeServiceLoaderTest {
     private static ImmutableSortedMap<String, String> configFor(String uri, String username, String password) {
         return SortedMaps.immutable.with(//
                 "PersistenceBridge::storage", "knowledgegraph", //
-                "PersistenceBridge::neo4jUri", uri, //
-                "PersistenceBridge::neo4jUsername", username, //
-                "PersistenceBridge::neo4jPassword", password);
+                "Neo4jPersistenceHandlerProvider::uri", uri, //
+                "Neo4jPersistenceHandlerProvider::username", username, //
+                "Neo4jPersistenceHandlerProvider::password", password);
     }
 }

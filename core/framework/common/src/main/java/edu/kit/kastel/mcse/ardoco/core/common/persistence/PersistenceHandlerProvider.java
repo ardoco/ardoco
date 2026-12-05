@@ -13,25 +13,38 @@ import org.eclipse.collections.api.map.sorted.ImmutableSortedMap;
  * both the implementation and its {@code META-INF/services} registration; {@link PersistenceBridge} finds it purely
  * at runtime.
  *
+ * <p>A provider owns the connection settings of its backend: it reads them from the run configuration (under keys of its own) and from the
+ * environment. {@link PersistenceBridge} only passes the configuration on and compares {@link Connection#key()} to decide whether a handler it
+ * bootstrapped earlier can be kept.
+ *
  * @see PersistenceBridge
  */
 public interface PersistenceHandlerProvider {
 
-    /** Connection property key for the Bolt URI, e.g. {@code bolt://127.0.0.1:7687}. */
-    String PROPERTY_URI = "uri";
-
-    /** Connection property key for the database username. */
-    String PROPERTY_USERNAME = "username";
-
-    /** Connection property key for the database password, optional: without it the connection uses no authentication. Never logged by implementations. */
-    String PROPERTY_PASSWORD = "password";
+    /**
+     * The resolved connection of a provider.
+     *
+     * @param key      identifies the connection; two configurations with the same key may share a handler. Contains a password only as a digest.
+     * @param location where the handler connects, for messages; never contains a password
+     */
+    record Connection(String key, String location) {
+    }
 
     /**
-     * Creates or reuses a {@link PersistenceHandler} connected with the given properties.
+     * Resolves this provider's connection settings from the configuration and the environment, without connecting.
      *
-     * @param connectionProperties known keys: {@link #PROPERTY_URI}, {@link #PROPERTY_USERNAME}, {@link #PROPERTY_PASSWORD}
-     * @return a handler ready to use; never {@code null}
-     * @throws RuntimeException if no connection could be established
+     * @param configuration the run configuration
+     * @return the resolved connection
      */
-    PersistenceHandler createHandler(ImmutableSortedMap<String, String> connectionProperties);
+    Connection connection(ImmutableSortedMap<String, String> configuration);
+
+    /**
+     * Creates or reuses a {@link PersistenceHandler} connected with the settings that {@link #connection(ImmutableSortedMap)} resolves from the same
+     * configuration.
+     *
+     * @param configuration the run configuration
+     * @return a handler ready to use; never {@code null}
+     * @throws RuntimeException if no connection could be established; the message names the location and never a password
+     */
+    PersistenceHandler createHandler(ImmutableSortedMap<String, String> configuration);
 }

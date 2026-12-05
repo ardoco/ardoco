@@ -1,12 +1,8 @@
 /* Licensed under MIT 2026. */
 package edu.kit.kastel.mcse.ardoco.core.common.persistence;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -18,7 +14,6 @@ import java.util.function.Supplier;
 
 import org.eclipse.collections.api.factory.SortedMaps;
 import org.eclipse.collections.api.map.sorted.ImmutableSortedMap;
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,12 +43,11 @@ import edu.kit.kastel.mcse.ardoco.core.configuration.Configurable;
  * </ul>
  * Any other storage value, including the former value {@code neo4j}, is rejected with an {@link IllegalArgumentException} that names the
  * valid values.
- * In knowledge-graph mode the Neo4j connection is read from the configuration keys {@value #KEY_NEO4J_URI}, {@value #KEY_NEO4J_USERNAME} and
- * {@value #KEY_NEO4J_PASSWORD}, else from the environment variables {@code NEO4J_URI}, {@code NEO4J_USERNAME} and {@code NEO4J_PASSWORD}
- * (also read from a {@code .env} file). A blank value counts as not set. The uri and the username have defaults, the password is optional and
- * has no default: without a password the connection uses no authentication, for a Neo4j started with {@code NEO4J_AUTH=none}.
- * {@value #KEY_ALLOW_WIPE} or {@code ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE} ({@code true}, default {@code false}) allows a run to delete a
- * non-empty database that no ArDoCo run wrote; see {@link Settings.KnowledgeGraph#allowWipe()}.
+ * In knowledge-graph mode the connection settings belong to the {@link PersistenceHandlerProvider}: the bridge passes the configuration on, and
+ * the provider reads its own configuration keys and environment variables (the provider of the Neo4j module documents them). A handler
+ * registered from outside via {@link #setHandler} is used as it is, without a provider lookup.
+ * {@value #KEY_ALLOW_WIPE} or {@code ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE} ({@code true}, default {@code false}; a blank value counts as not set)
+ * allows a run to delete a non-empty database that no ArDoCo run wrote; see {@link Settings.KnowledgeGraph#allowWipe()}.
  * The configuration keys of the removed per-kind write flags ({@link #LEGACY_KEYS}) are rejected with an
  * {@link IllegalArgumentException} naming the storage key, and renamed keys ({@link #RENAMED_KEYS}) with one naming the new key.
  */
@@ -62,26 +56,24 @@ public class PersistenceBridge extends AbstractConfigurable {
 
     private static final PersistenceBridge INSTANCE = new PersistenceBridge();
 
-    /** Default Bolt URI. {@code 127.0.0.1}, not {@code localhost}: avoids IPv6 resolution trouble seen on Windows. */
-    private static final String DEFAULT_NEO4J_URI = "bolt://127.0.0.1:7687";
-    private static final String DEFAULT_NEO4J_USERNAME = "neo4j";
-
     private static final String KEY_STORAGE = "PersistenceBridge::storage";
-    private static final String KEY_NEO4J_URI = "PersistenceBridge::neo4jUri";
-    private static final String KEY_NEO4J_USERNAME = "PersistenceBridge::neo4jUsername";
-    private static final String KEY_NEO4J_PASSWORD = "PersistenceBridge::neo4jPassword";
     private static final String KEY_ALLOW_WIPE = "PersistenceBridge::knowledgeGraphAllowWipe";
-    private static final String ENV_NEO4J_PASSWORD = "NEO4J_PASSWORD";
     private static final String ENV_ALLOW_WIPE = "ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE";
 
-    /** Stands in for the password digest in the connection key when no password is set. */
-    private static final String NO_PASSWORD = "-";
+    /** Connection of a handler registered from outside via {@link #setHandler}: the bridge does not know where such a handler connects. */
+    private static final PersistenceHandlerProvider.Connection EXTERNAL_CONNECTION = new PersistenceHandlerProvider.Connection("external",
+            "(handler registered from outside via PersistenceBridge.setHandler)");
 
     static final List<String> LEGACY_KEYS = List.of("PersistenceBridge::usePersistence", "PersistenceBridge::persistTextState",
             "PersistenceBridge::persistRecommendations", "PersistenceBridge::persistNerConnection");
 
-    /** Former configuration keys and the keys that replace them; a former key is rejected with a message naming its replacement. */
-    static final ImmutableSortedMap<String, String> RENAMED_KEYS = SortedMaps.immutable.with("PersistenceBridge::neo4jAllowWipe", KEY_ALLOW_WIPE);
+    /**
+     * Former configuration keys and the keys that replace them; a former key is rejected with a message naming its replacement. The former
+     * connection keys of the bridge are replaced by the keys of the provider in the Neo4j module.
+     */
+    static final ImmutableSortedMap<String, String> RENAMED_KEYS = SortedMaps.immutable.with("PersistenceBridge::neo4jAllowWipe", KEY_ALLOW_WIPE,
+            "PersistenceBridge::neo4jPassword", "Neo4jPersistenceHandlerProvider::password", "PersistenceBridge::neo4jUri",
+            "Neo4jPersistenceHandlerProvider::uri", "PersistenceBridge::neo4jUsername", "Neo4jPersistenceHandlerProvider::username");
 
     /** The valid storage values, for messages. */
     private static final String STORAGE_VALUES = PersistenceStorage.MEMORY + "|" + PersistenceStorage.KNOWLEDGE_GRAPH;
@@ -141,18 +133,19 @@ public class PersistenceBridge extends AbstractConfigurable {
         }
 
         /**
-         * Knowledge-graph mode. The connection is a key of uri, username and a SHA-256 digest of the password. The configuration is the whole
-         * configuration map a knowledge-graph run reads from {@link #getLastAppliedConfiguration()} (for its run metadata and its configured export
-         * path), so two runners with the same connection but another configuration have different settings.
+         * Knowledge-graph mode. The connection is the key of {@link PersistenceHandlerProvider.Connection}, or a fixed value for a handler registered
+         * from outside. The configuration is the whole configuration map a knowledge-graph run reads from {@link #getLastAppliedConfiguration()} (for
+         * its run metadata and its configured export path), so two runners with the same connection but another configuration have different
+         * settings.
          *
          * @param connection    the connection key
-         * @param uri           the Neo4j uri of the connection, for messages
+         * @param location      where the handler connects, for messages; never contains a password
          * @param allowWipe     whether a run may delete a non-empty database that has no {@code RunMetadata} node, i.e. data that no ArDoCo run
          *                      wrote ({@code PersistenceBridge::knowledgeGraphAllowWipe} or {@code ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE} set to
          *                      {@code true})
          * @param configuration the applied configuration
          */
-        record KnowledgeGraph(String connection, String uri, boolean allowWipe, ImmutableSortedMap<String, String> configuration) implements Settings {
+        record KnowledgeGraph(String connection, String location, boolean allowWipe, ImmutableSortedMap<String, String> configuration) implements Settings {
             @Override
             public PersistenceStorage storage() {
                 return PersistenceStorage.KNOWLEDGE_GRAPH;
@@ -191,7 +184,7 @@ public class PersistenceBridge extends AbstractConfigurable {
 
     /**
      * Registers a handler set from outside (a test or the Spring activator). It is used in knowledge-graph mode and is never replaced by a
-     * bootstrapped one.
+     * bootstrapped one. The bridge does not know where it connects, so the settings name it as registered from outside.
      *
      * @param newHandler the handler to register
      */
@@ -593,20 +586,11 @@ public class PersistenceBridge extends AbstractConfigurable {
         if (parseStorage(this.storage) != PersistenceStorage.KNOWLEDGE_GRAPH) {
             return;
         }
-        String uri = resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_URI, "NEO4J_URI", DEFAULT_NEO4J_URI);
-        String username = resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_USERNAME, "NEO4J_USERNAME", DEFAULT_NEO4J_USERNAME);
-        String password = resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_PASSWORD, ENV_NEO4J_PASSWORD);
-        boolean allowWipe = Boolean.parseBoolean(resolveConnectionProperty(additionalConfiguration, KEY_ALLOW_WIPE, ENV_ALLOW_WIPE, "false").trim());
-        String connection = connectionKey(uri, username, password);
-        boolean needsBootstrap = switch (this.registration) {
-            case None none -> true;
-            case External external -> false;
-            case Bootstrapped bootstrapped -> !bootstrapped.connection().equals(connection);
-        };
-        if (needsBootstrap) {
-            this.registration = bootstrapHandler(uri, username, password, connection);
-        }
-        this.applied = new Settings.KnowledgeGraph(connection, uri, allowWipe, additionalConfiguration);
+        boolean allowWipe = Boolean.parseBoolean(resolveSetting(additionalConfiguration, KEY_ALLOW_WIPE, ENV_ALLOW_WIPE, "false").trim());
+        PersistenceHandlerProvider.Connection connection = this.registration instanceof External ?
+                EXTERNAL_CONNECTION :
+                bootstrapHandlerIfNeeded(additionalConfiguration);
+        this.applied = new Settings.KnowledgeGraph(connection.key(), connection.location(), allowWipe, additionalConfiguration);
     }
 
     /**
@@ -623,92 +607,64 @@ public class PersistenceBridge extends AbstractConfigurable {
         throw new IllegalArgumentException(KEY_STORAGE + "=" + value + " is not supported; use " + KEY_STORAGE + "=" + STORAGE_VALUES);
     }
 
-    private static String connectionKey(String uri, String username, @Nullable String password) {
-        if (password == null) {
-            return uri + "\n" + username + "\n" + NO_PASSWORD;
-        }
-        try {
-            byte[] passwordDigest = MessageDigest.getInstance("SHA-256").digest(password.getBytes(StandardCharsets.UTF_8));
-            return uri + "\n" + username + "\n" + HexFormat.of().formatHex(passwordDigest);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 is not available", e);
-        }
-    }
-
     /**
-     * Resolves a connection property: the configuration map, then the environment variable (also read from a {@code .env} file), then the default.
-     * A blank value counts as not set. The Neo4j connection settings are not {@link Configurable} fields: a configurable field takes its value from the
-     * configuration map only, while
-     * these also fall back to an environment variable. They are read directly from the raw map instead, and only in knowledge-graph mode, so a
-     * memory-mode configuration reads no environment variable. The wipe opt-in is resolved the same way.
+     * Resolves a setting: the configuration map, then the environment variable (also read from a {@code .env} file), then the default. A blank value
+     * counts as not set. Used for the wipe opt-in, which is not a {@link Configurable} field: a configurable field takes its value from the
+     * configuration map only, while the wipe opt-in also falls back to an environment variable. It is read directly from the raw map instead, and only
+     * in knowledge-graph mode, so a memory-mode configuration reads no environment variable.
      */
-    private static String resolveConnectionProperty(ImmutableSortedMap<String, String> additionalConfiguration, String key, String envVariable,
-            String defaultValue) {
-        String resolved = resolveConnectionProperty(additionalConfiguration, key, envVariable);
-        return resolved != null ? resolved : defaultValue;
-    }
-
-    /**
-     * Resolves a connection property without a default, like {@link #resolveConnectionProperty(ImmutableSortedMap, String, String, String)}.
-     *
-     * @return the value, or {@code null} if neither the configuration map nor the environment sets a non-blank one
-     */
-    private static @Nullable String resolveConnectionProperty(ImmutableSortedMap<String, String> additionalConfiguration, String key, String envVariable) {
+    private static String resolveSetting(ImmutableSortedMap<String, String> additionalConfiguration, String key, String envVariable, String defaultValue) {
         String configured = additionalConfiguration.get(key);
         if (configured != null && !configured.isBlank()) {
             return configured;
         }
         String fromEnvironment = Environment.getEnv(envVariable);
-        return fromEnvironment == null || fromEnvironment.isBlank() ? null : fromEnvironment;
+        return fromEnvironment == null || fromEnvironment.isBlank() ? defaultValue : fromEnvironment;
     }
 
     /**
-     * Looks up a {@link PersistenceHandlerProvider} via {@link ServiceLoader} and returns the registration of the handler it creates, after the
-     * provider's connectivity check. Called when no handler is registered yet, or when the handler was bootstrapped here for other connection
-     * settings (a handler set by a test or the Spring activator wins). Without a password the provider connects without authentication. On any
-     * failure no handler stays registered, so the next configuration bootstraps again.
+     * Looks up a {@link PersistenceHandlerProvider} via {@link ServiceLoader}, resolves its connection and bootstraps a handler unless one was
+     * bootstrapped here for the same connection key. On any failure no handler stays registered, so the next configuration bootstraps again.
      *
-     * @return the registration of the created handler for the given connection key
+     * @return the resolved connection
      * @throws IllegalStateException if no provider is registered, or the provider could not connect
      */
-    private static Registration bootstrapHandler(String uri, String username, @Nullable String password, String connection) {
+    private PersistenceHandlerProvider.Connection bootstrapHandlerIfNeeded(ImmutableSortedMap<String, String> additionalConfiguration) {
         try {
-            return new Bootstrapped(createHandler(uri, username, password), connection);
+            PersistenceHandlerProvider provider = findProvider();
+            PersistenceHandlerProvider.Connection connection = provider.connection(additionalConfiguration);
+            boolean bootstrappedForThisConnection = this.registration instanceof Bootstrapped bootstrapped && bootstrapped.connection()
+                    .equals(connection.key());
+            if (!bootstrappedForThisConnection) {
+                this.registration = new Bootstrapped(createHandler(provider, connection, additionalConfiguration), connection.key());
+            }
+            return connection;
         } catch (RuntimeException ex) {
             clearHandler();
             throw ex;
         }
     }
 
-    private static PersistenceHandler createHandler(String uri, String username, @Nullable String password) {
-        PersistenceHandlerProvider provider = ServiceLoader.load(PersistenceHandlerProvider.class)
+    private static PersistenceHandlerProvider findProvider() {
+        return ServiceLoader.load(PersistenceHandlerProvider.class)
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException(
-                        KEY_STORAGE + "=" + PersistenceStorage.KNOWLEDGE_GRAPH + " but no PersistenceHandlerProvider is registered via ServiceLoader. Add a module " + "providing one (e.g. 'neo4j-schema') to the runtime classpath. Attempted connection: " + uri + " as " + username));
+                        KEY_STORAGE + "=" + PersistenceStorage.KNOWLEDGE_GRAPH + " but no PersistenceHandlerProvider is registered via ServiceLoader. Add a module providing one (e.g. 'neo4j-schema') to the runtime classpath."));
+    }
 
-        var connectionProperties = SortedMaps.mutable.<String, String>empty();
-        connectionProperties.put(PersistenceHandlerProvider.PROPERTY_URI, uri);
-        connectionProperties.put(PersistenceHandlerProvider.PROPERTY_USERNAME, username);
-        if (password != null) {
-            connectionProperties.put(PersistenceHandlerProvider.PROPERTY_PASSWORD, password);
-        }
-
+    private static PersistenceHandler createHandler(PersistenceHandlerProvider provider, PersistenceHandlerProvider.Connection connection,
+            ImmutableSortedMap<String, String> additionalConfiguration) {
         PersistenceHandler created;
         try {
-            created = provider.createHandler(connectionProperties.toImmutable());
+            created = provider.createHandler(additionalConfiguration);
         } catch (RuntimeException ex) {
-            throw new IllegalStateException(
-                    KEY_STORAGE + "=" + PersistenceStorage.KNOWLEDGE_GRAPH + ": could not connect to Neo4j at " + uri + " as " + username + ": " + ex
-                            .getMessage(), ex);
+            throw new IllegalStateException(KEY_STORAGE + "=" + PersistenceStorage.KNOWLEDGE_GRAPH + ": " + ex.getMessage(), ex);
         }
         if (created == null) {
-            throw new IllegalStateException("PersistenceHandlerProvider " + provider.getClass().getName() + " returned no handler for " + uri);
+            throw new IllegalStateException("PersistenceHandlerProvider " + provider.getClass().getName() + " returned no handler for " + connection
+                    .location());
         }
-        if (password == null) {
-            LOGGER.info("Neo4j persistence bootstrapped via ServiceLoader provider {} (uri={}, without authentication)", provider.getClass().getName(), uri);
-        } else {
-            LOGGER.info("Neo4j persistence bootstrapped via ServiceLoader provider {} (uri={}, username={})", provider.getClass().getName(), uri, username);
-        }
+        LOGGER.info("Persistence handler bootstrapped via ServiceLoader provider {} at {}", provider.getClass().getName(), connection.location());
         return created;
     }
 }

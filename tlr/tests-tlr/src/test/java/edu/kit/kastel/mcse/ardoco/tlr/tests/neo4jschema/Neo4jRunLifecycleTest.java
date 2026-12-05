@@ -228,7 +228,7 @@ class Neo4jRunLifecycleTest extends AbstractPersistenceTest {
         clearNeo4jGraph();
         deleteExportedGraph();
         var runner = new Swattr(projectName);
-        runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), neo4jConfigsWithUri(false), outputDir);
+        runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), neo4jConfigs(false), outputDir);
         testRunnerAssertions(runner);
 
         List<String> warnings = new ArrayList<>();
@@ -247,7 +247,7 @@ class Neo4jRunLifecycleTest extends AbstractPersistenceTest {
         deleteExportedGraph();
         neo4jClient.query("CREATE (:RunMetadata {projectName: 'killed-run'}), (:LeftoverFromKilledRun {marker: 'stale-from-a-killed-run'})").run();
         var runner = new Swattr(projectName);
-        runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), neo4jConfigsWithUri(false), outputDir);
+        runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), neo4jConfigs(false), outputDir);
         testRunnerAssertions(runner);
 
         List<String> warnings = new ArrayList<>();
@@ -255,7 +255,7 @@ class Neo4jRunLifecycleTest extends AbstractPersistenceTest {
 
         Assertions.assertNotNull(result);
         Assertions.assertEquals(1, warnings.size(), warnings::toString);
-        Assertions.assertTrue(warnings.getFirst().contains(neo4jBoltUrl()), warnings.getFirst());
+        Assertions.assertTrue(warnings.getFirst().contains("registered from outside"), warnings.getFirst());
         Assertions.assertTrue(warnings.getFirst().contains("node count 2"), warnings.getFirst());
         String json = readFile(knowledgeGraphFile());
         Assertions.assertFalse(json.contains("stale-from-a-killed-run"), "the leftover must be wiped before the run");
@@ -270,13 +270,14 @@ class Neo4jRunLifecycleTest extends AbstractPersistenceTest {
         deleteExportedGraph();
         neo4jClient.query("CREATE (:ForeignData {marker: 'not-written-by-ardoco'})").run();
         var runner = new Swattr(projectName);
-        runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), neo4jConfigsWithUri(false), outputDir);
+        runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), neo4jConfigs(false), outputDir);
         testRunnerAssertions(runner);
 
         IllegalStateException thrown = Assertions.assertThrows(IllegalStateException.class, runner::run);
 
         String message = thrown.getMessage();
-        Assertions.assertTrue(message.contains(neo4jBoltUrl()), message);
+        Assertions.assertTrue(message.contains("registered from outside"), message);
+        Assertions.assertFalse(message.contains("bolt://"), message);
         Assertions.assertTrue(message.contains("node count 1"), message);
         Assertions.assertTrue(message.contains("PersistenceBridge::knowledgeGraphAllowWipe=true"), message);
         Assertions.assertTrue(message.contains("ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE=true"), message);
@@ -293,7 +294,7 @@ class Neo4jRunLifecycleTest extends AbstractPersistenceTest {
         deleteExportedGraph();
         neo4jClient.query("CREATE (:ForeignData {marker: 'not-written-by-ardoco'})").run();
         var runner = new Swattr(projectName);
-        runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), neo4jConfigsWithUri(true), outputDir);
+        runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), neo4jConfigs(true), outputDir);
         testRunnerAssertions(runner);
 
         List<String> warnings = new ArrayList<>();
@@ -301,16 +302,15 @@ class Neo4jRunLifecycleTest extends AbstractPersistenceTest {
 
         Assertions.assertNotNull(result);
         Assertions.assertEquals(1, warnings.size(), warnings::toString);
-        Assertions.assertTrue(warnings.getFirst().contains(neo4jBoltUrl()), warnings.getFirst());
+        Assertions.assertTrue(warnings.getFirst().contains("registered from outside"), warnings.getFirst());
         Assertions.assertTrue(warnings.getFirst().contains("node count 1"), warnings.getFirst());
         Assertions.assertFalse(readFile(knowledgeGraphFile()).contains("not-written-by-ardoco"), "the foreign data must be wiped before the run");
         Assertions.assertEquals(0, countAllNodesDirect());
     }
 
-    private ImmutableSortedMap<String, String> neo4jConfigsWithUri(boolean allowWipe) {
+    private ImmutableSortedMap<String, String> neo4jConfigs(boolean allowWipe) {
         var configs = SortedMaps.mutable.<String, String>empty();
         configs.putAll(getConfigsWithNeo4jStorage().toSortedMap());
-        configs.put("PersistenceBridge::neo4jUri", neo4jBoltUrl());
         if (allowWipe) {
             configs.put("PersistenceBridge::knowledgeGraphAllowWipe", "true");
         }

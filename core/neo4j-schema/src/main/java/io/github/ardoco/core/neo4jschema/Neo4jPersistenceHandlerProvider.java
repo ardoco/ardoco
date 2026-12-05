@@ -1,6 +1,10 @@
 /* Licensed under MIT 2026. */
 package io.github.ardoco.core.neo4jschema;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
@@ -18,6 +22,7 @@ import org.springframework.data.neo4j.core.Neo4jClient;
 
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceHandler;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceHandlerProvider;
+import edu.kit.kastel.mcse.ardoco.core.common.util.Environment;
 
 /**
  * {@link PersistenceHandlerProvider} registered via {@code META-INF/services} so {@code PersistenceBridge} can
@@ -25,9 +30,17 @@ import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceHandlerProv
  * modules to this one (this module already depends on {@code pipeline-tlr}/{@code pipeline-id}; a dependency the
  * other way would be a cycle).
  *
+ * <h2>Connection settings</h2>
+ * The uri, the username and the password are read from the configuration keys {@value #KEY_URI}, {@value #KEY_USERNAME} and
+ * {@value #KEY_PASSWORD}, else from the environment variables {@value #ENV_URI}, {@value #ENV_USERNAME} and {@value #ENV_PASSWORD} (also read
+ * from a {@code .env} file). A blank value counts as not set. The uri and the username have defaults ({@value #DEFAULT_URI},
+ * {@value #DEFAULT_USERNAME}); the password is optional and has no default: without a password the connection uses no authentication, for a
+ * Neo4j started with {@code NEO4J_AUTH=none}. The connection key holds the uri, the username and a SHA-256 digest of the password (or
+ * {@value #NO_PASSWORD} without one); the location holds the uri and the username, never the password.
+ *
  * <h2>Spring context lifecycle</h2>
  * Starting a Spring context costs seconds, so one is started on first use and reused across calls as long as the
- * connection properties (uri/username/password) do not change; if they do, the old context is closed and a new one
+ * connection settings (uri/username/password) do not change; if they do, the old context is closed and a new one
  * started. A JVM shutdown hook closes the context so it never outlives the process. All of this is synchronized: two
  * concurrent callers never start two contexts.
  *
@@ -38,24 +51,66 @@ import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceHandlerProv
 public final class Neo4jPersistenceHandlerProvider implements PersistenceHandlerProvider {
     private static final Logger LOGGER = LoggerFactory.getLogger(Neo4jPersistenceHandlerProvider.class);
 
+    private static final String KEY_URI = "Neo4jPersistenceHandlerProvider::uri";
+    private static final String KEY_USERNAME = "Neo4jPersistenceHandlerProvider::username";
+    private static final String KEY_PASSWORD = "Neo4jPersistenceHandlerProvider::password";
+    private static final String ENV_URI = "NEO4J_URI";
+    private static final String ENV_USERNAME = "NEO4J_USERNAME";
+    private static final String ENV_PASSWORD = "NEO4J_PASSWORD";
+
+    /** Default Bolt URI. {@code 127.0.0.1}, not {@code localhost}: avoids IPv6 resolution trouble seen on Windows. */
+    private static final String DEFAULT_URI = "bolt://127.0.0.1:7687";
+    private static final String DEFAULT_USERNAME = "neo4j";
+
+    /** Stands in for the password digest in the connection key when no password is set. */
+    private static final String NO_PASSWORD = "-";
+
     private static final ReentrantLock LOCK = new ReentrantLock();
 
     private static @Nullable ActiveContext active;
 
     /**
-     * The running Spring context together with the connection properties it was started for. {@link #toString()} masks the password.
+     * The resolved connection settings. {@link #toString()} masks the password.
      *
-     * @param context    the running context
-     * @param properties the connection properties of the context
+     * @param uri      the Bolt uri
+     * @param username the username
+     * @param password the password, or {@code null} for no authentication
      */
-    private record ActiveContext(ConfigurableApplicationContext context, ImmutableSortedMap<String, String> properties) {
+    private record ConnectionSettings(String uri, String username, @Nullable String password) {
+
+        /** @return the uri, the username and a SHA-256 digest of the password, or {@code -} without a password */
+        String key() {
+            String secret = this.password;
+            if (secret == null) {
+                return this.uri + "\n" + this.username + "\n" + NO_PASSWORD;
+            }
+            try {
+                byte[] passwordDigest = MessageDigest.getInstance("SHA-256").digest(secret.getBytes(StandardCharsets.UTF_8));
+                return this.uri + "\n" + this.username + "\n" + HexFormat.of().formatHex(passwordDigest);
+            } catch (NoSuchAlgorithmException e) {
+                throw new IllegalStateException("SHA-256 is not available", e);
+            }
+        }
+
+        /** @return the uri with the username, or with "without authentication" when no password is set; never the password */
+        String location() {
+            return this.password == null ? this.uri + " without authentication" : this.uri + " as " + this.username;
+        }
+
         @Override
         public String toString() {
-            ImmutableSortedMap<String, String> masked = properties.containsKey(PROPERTY_PASSWORD) ?
-                    properties.newWithKeyValue(PROPERTY_PASSWORD, "***") :
-                    properties;
-            return "ActiveContext[context=" + context + ", properties=" + masked + "]";
+            return "ConnectionSettings[uri=" + this.uri + ", username=" + this.username + ", password=" + (this.password == null ? "none" : "***") + "]";
         }
+    }
+
+    /**
+     * The running Spring context together with the connection settings it was started for. {@link #toString()} does not show the password, because
+     * {@link ConnectionSettings#toString()} masks it.
+     *
+     * @param context  the running context
+     * @param settings the connection settings of the context
+     */
+    private record ActiveContext(ConfigurableApplicationContext context, ConnectionSettings settings) {
     }
 
     static {
@@ -63,38 +118,67 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
     }
 
     @Override
-    public PersistenceHandler createHandler(ImmutableSortedMap<String, String> connectionProperties) {
+    public Connection connection(ImmutableSortedMap<String, String> configuration) {
+        ConnectionSettings settings = resolve(configuration);
+        return new Connection(settings.key(), settings.location());
+    }
+
+    @Override
+    public PersistenceHandler createHandler(ImmutableSortedMap<String, String> configuration) {
+        ConnectionSettings settings = resolve(configuration);
         LOCK.lock();
         try {
-            ConfigurableApplicationContext ctx = getOrStartContext(connectionProperties);
-            verifyConnectivity(ctx, connectionProperties);
+            ConfigurableApplicationContext ctx = getOrStartContext(settings);
+            verifyConnectivity(ctx);
             return ctx.getBean(Neo4jPersistenceHandler.class);
+        } catch (RuntimeException ex) {
+            throw new IllegalStateException("could not connect to Neo4j at " + settings.location() + ": " + ex.getMessage(), ex);
         } finally {
             LOCK.unlock();
         }
     }
 
-    private static ConfigurableApplicationContext getOrStartContext(ImmutableSortedMap<String, String> properties) {
+    private static ConnectionSettings resolve(ImmutableSortedMap<String, String> configuration) {
+        String uri = resolveSetting(configuration, KEY_URI, ENV_URI);
+        String username = resolveSetting(configuration, KEY_USERNAME, ENV_USERNAME);
+        String password = resolveSetting(configuration, KEY_PASSWORD, ENV_PASSWORD);
+        return new ConnectionSettings(uri != null ? uri : DEFAULT_URI, username != null ? username : DEFAULT_USERNAME, password);
+    }
+
+    /**
+     * Resolves a setting: the configuration map, then the environment variable (also read from a {@code .env} file). A blank value counts as not
+     * set.
+     *
+     * @return the value, or {@code null} if neither the configuration map nor the environment sets a non-blank one
+     */
+    private static @Nullable String resolveSetting(ImmutableSortedMap<String, String> configuration, String key, String envVariable) {
+        String configured = configuration.get(key);
+        if (configured != null && !configured.isBlank()) {
+            return configured;
+        }
+        String fromEnvironment = Environment.getEnv(envVariable);
+        return fromEnvironment == null || fromEnvironment.isBlank() ? null : fromEnvironment;
+    }
+
+    private static ConfigurableApplicationContext getOrStartContext(ConnectionSettings settings) {
         ActiveContext current = active;
-        if (current != null && current.context().isActive() && properties.equals(current.properties())) {
+        if (current != null && current.context().isActive() && settings.equals(current.settings())) {
             return current.context();
         }
         closeContext();
 
-        String uri = properties.get(PROPERTY_URI);
-        String username = properties.get(PROPERTY_USERNAME);
-        String password = properties.getIfAbsentValue(PROPERTY_PASSWORD, "");
-        LOGGER.debug("Starting the Neo4j persistence context (uri={}, username={})", uri, username);
+        LOGGER.debug("Starting the Neo4j persistence context ({})", settings.location());
 
         // SpringApplicationBuilder.properties(...) only sets "default properties" (Spring Boot's lowest-precedence
         // source), which this module's own classpath application.properties would silently win over (it defines the
         // same keys with its own, fixed defaults). An initializer that adds a property source with addFirst() runs
         // before bean creation and outranks every other source, so these properties reliably reach the Neo4j driver
         // regardless of what application.properties says.
+        String password = settings.password();
         Map<String, Object> connectionProperties = new LinkedHashMap<>();
-        connectionProperties.put("spring.neo4j.uri", uri);
-        connectionProperties.put("spring.neo4j.authentication.username", username);
-        connectionProperties.put("spring.neo4j.authentication.password", password);
+        connectionProperties.put("spring.neo4j.uri", settings.uri());
+        connectionProperties.put("spring.neo4j.authentication.username", settings.username());
+        connectionProperties.put("spring.neo4j.authentication.password", password == null ? "" : password);
         connectionProperties.put("ardoco.persistence.neo4j.enabled", "true");
         connectionProperties.put("ardoco.persistence.neo4j.register-bridge", "false");
         connectionProperties.put("spring.neo4j.pool.metrics-enabled", "false");
@@ -105,7 +189,7 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
                         .getPropertySources()
                         .addFirst(new MapPropertySource("persistenceBridgeConnectionProperties", connectionProperties)))
                 .run();
-        active = new ActiveContext(started, properties);
+        active = new ActiveContext(started, settings);
         return started;
     }
 
@@ -117,7 +201,7 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
     private static final int VERIFY_CONNECTIVITY_ATTEMPTS = 5;
     private static final long VERIFY_CONNECTIVITY_RETRY_DELAY_MILLIS = 1200;
 
-    private void verifyConnectivity(ConfigurableApplicationContext ctx, ImmutableSortedMap<String, String> properties) {
+    private void verifyConnectivity(ConfigurableApplicationContext ctx) {
         Neo4jClient client = ctx.getBean(Neo4jClient.class);
         for (int attempt = 1; attempt < VERIFY_CONNECTIVITY_ATTEMPTS; attempt++) {
             try {
@@ -137,8 +221,7 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
             // Neo4jInitializer swallows its own index-creation failures; without this explicit check, a dead database
             // would otherwise look like a successfully bootstrapped handler.
             closeContext();
-            throw new IllegalStateException("Could not connect to Neo4j at " + properties.get(PROPERTY_URI) + " as " + properties.get(
-                    PROPERTY_USERNAME) + ": " + lastFailure.getMessage(), lastFailure);
+            throw lastFailure;
         }
     }
 
@@ -168,7 +251,7 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
     }
 
     /**
-     * Test-only: force-closes a context started by this provider and forgets the active properties, so a test does
+     * Test-only: force-closes a context started by this provider and forgets the active settings, so a test does
      * not leak a Spring context (or its beans' registration with {@code PersistenceBridge}) into the next one.
      */
     public static void resetForTesting() {

@@ -13,7 +13,7 @@ class RunMetadataFilterTest {
 
     @Test
     void dropsSecretLikeKeys() {
-        assertThat(RunMetadataFilter.isSecretLikeKey("PersistenceBridge::neo4jPassword")).isTrue();
+        assertThat(RunMetadataFilter.isSecretLikeKey("Neo4jPersistenceHandlerProvider::password")).isTrue();
         assertThat(RunMetadataFilter.isSecretLikeKey("apiKey")).isTrue();
         assertThat(RunMetadataFilter.isSecretLikeKey("X-TOKEN")).isTrue();
     }
@@ -45,16 +45,16 @@ class RunMetadataFilterTest {
 
     @Test
     void filterSecretsDropsAndMasksAndReportsDroppedKeys() {
-        var configuration = SortedMaps.immutable.of("PersistenceBridge::storage", "knowledgegraph", "PersistenceBridge::neo4jPassword",
-                "s3cr3t-run-metadata-test", "PersistenceBridge::neo4jUri", "bolt://user:s3cr3t-run-metadata-test@127.0.0.1:7687");
+        var configuration = SortedMaps.immutable.of("PersistenceBridge::storage", "knowledgegraph", "Neo4jPersistenceHandlerProvider::password",
+                "s3cr3t-run-metadata-test", "Neo4jPersistenceHandlerProvider::uri", "bolt://user:s3cr3t-run-metadata-test@127.0.0.1:7687");
 
         List<String> droppedKeys = new ArrayList<>();
         var filtered = RunMetadataFilter.filterSecrets(configuration, droppedKeys);
 
         assertThat(filtered).containsEntry("PersistenceBridge::storage", "knowledgegraph")
-                .containsEntry("PersistenceBridge::neo4jUri", "bolt://***@127.0.0.1:7687");
-        assertThat(filtered.containsKey("PersistenceBridge::neo4jPassword")).isFalse();
+                .containsEntry("Neo4jPersistenceHandlerProvider::uri", "bolt://***@127.0.0.1:7687");
+        assertThat(filtered.containsKey("Neo4jPersistenceHandlerProvider::password")).isFalse();
         assertThat(filtered.toString()).doesNotContain("s3cr3t-run-metadata-test");
-        assertThat(droppedKeys).containsExactly("PersistenceBridge::neo4jPassword");
+        assertThat(droppedKeys).containsExactly("Neo4jPersistenceHandlerProvider::password");
     }
 }

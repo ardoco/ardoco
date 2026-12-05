@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentMatchers;
 import org.mockito.MockedStatic;
@@ -73,6 +74,24 @@ class PersistenceBridgeTest {
         Assertions.assertTrue(exception.getMessage().contains("PersistenceBridge::knowledgeGraphAllowWipe"), exception.getMessage());
     }
 
+    @ParameterizedTest
+    @CsvSource({ "PersistenceBridge::neo4jUri, Neo4jPersistenceHandlerProvider::uri",
+            "PersistenceBridge::neo4jUsername, Neo4jPersistenceHandlerProvider::username",
+            "PersistenceBridge::neo4jPassword, Neo4jPersistenceHandlerProvider::password" })
+    @DisplayName("an old connection key is rejected with a message naming the Neo4jPersistenceHandlerProvider key that replaces it")
+    void oldConnectionKeyIsRejected(String oldKey, String newKey) {
+        PersistenceBridge.setHandler(new ThrowingPersistenceHandler());
+        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph", oldKey, "old-value");
+        PersistenceBridge bridge = PersistenceBridge.getInstance();
+
+        IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> bridge.applyConfiguration(config));
+
+        Assertions.assertTrue(exception.getMessage().contains(oldKey), exception.getMessage());
+        Assertions.assertTrue(exception.getMessage().contains(newKey), exception.getMessage());
+        Assertions.assertFalse(exception.getMessage().contains("old-value"), exception.getMessage());
+        Assertions.assertFalse(PersistenceBridge.isKnowledgeGraphStorage());
+    }
+
     @Test
     @DisplayName("storage resets to memory when applyConfiguration omits the key, instead of keeping the previous run's value")
     void storageResetsToMemoryWhenAbsent() {
@@ -106,71 +125,16 @@ class PersistenceBridgeTest {
     }
 
     @Test
-    @DisplayName("storage=knowledgegraph still resolves the connection from the environment when the configuration does not set it")
-    void knowledgeGraphStorageResolvesConnectionFromEnvironment() {
+    @DisplayName("A blank wipe opt-in counts as not set, so the environment applies")
+    void blankAllowWipeCountsAsNotSet() {
         PersistenceBridge.setHandler(new ThrowingPersistenceHandler());
-        try (MockedStatic<Environment> environment = Mockito.mockStatic(Environment.class)) {
-            PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph"));
-
-            Assertions.assertTrue(PersistenceBridge.isKnowledgeGraphStorage());
-            environment.verify(() -> Environment.getEnv("NEO4J_URI"));
-            environment.verify(() -> Environment.getEnv("NEO4J_USERNAME"));
-            environment.verify(() -> Environment.getEnv("NEO4J_PASSWORD"));
-        }
-    }
-
-    @Test
-    @DisplayName("storage=knowledgegraph without a password is no set-up error: the bootstrap goes on to the provider lookup")
-    void knowledgeGraphStorageWithoutPasswordBootstrapsWithoutAuthentication() {
-        PersistenceBridge.clearHandler();
-        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph", "PersistenceBridge::neo4jUri", "bolt://example.invalid:7687",
-                "PersistenceBridge::neo4jUsername", "example-user");
-        PersistenceBridge bridge = PersistenceBridge.getInstance();
-        try (MockedStatic<Environment> environment = Mockito.mockStatic(Environment.class)) {
-            IllegalStateException exception = Assertions.assertThrows(IllegalStateException.class, () -> bridge.applyConfiguration(config));
-
-            Assertions.assertTrue(exception.getMessage().contains("PersistenceHandlerProvider"), exception.getMessage());
-            Assertions.assertTrue(exception.getMessage().contains("ServiceLoader"), exception.getMessage());
-            Assertions.assertFalse(exception.getMessage().contains("NEO4J_PASSWORD"), exception.getMessage());
-            Assertions.assertFalse(PersistenceBridge.isKnowledgeGraphStorage());
-            environment.verify(() -> Environment.getEnv("NEO4J_PASSWORD"));
-        }
-    }
-
-    @Test
-    @DisplayName("storage=knowledgegraph with a blank password is treated like no password")
-    void knowledgeGraphStorageWithBlankPasswordBootstrapsWithoutAuthentication() {
-        PersistenceBridge.clearHandler();
-        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph", "PersistenceBridge::neo4jPassword", "  ");
-        PersistenceBridge bridge = PersistenceBridge.getInstance();
-        try (MockedStatic<Environment> ignored = Mockito.mockStatic(Environment.class)) {
-            IllegalStateException exception = Assertions.assertThrows(IllegalStateException.class, () -> bridge.applyConfiguration(config));
-
-            Assertions.assertTrue(exception.getMessage().contains("PersistenceHandlerProvider"), exception.getMessage());
-            Assertions.assertTrue(exception.getMessage().contains("ServiceLoader"), exception.getMessage());
-            Assertions.assertFalse(exception.getMessage().contains("NEO4J_PASSWORD"), exception.getMessage());
-            Assertions.assertFalse(PersistenceBridge.isKnowledgeGraphStorage());
-        }
-    }
-
-    @Test
-    @DisplayName("A blank uri, username or wipe opt-in counts as not set, so the environment or the default applies")
-    void blankConnectionSettingsCountAsNotSet() {
-        PersistenceBridge.setHandler(new ThrowingPersistenceHandler());
-        var blankConfig = SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph", "PersistenceBridge::neo4jUri", "  ",
-                "PersistenceBridge::neo4jUsername", "", "PersistenceBridge::knowledgeGraphAllowWipe", " ");
-        var explicitConfig = SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph", "PersistenceBridge::neo4jUri", "bolt://127.0.0.1:7687",
-                "PersistenceBridge::neo4jUsername", "neo4j");
+        var blankConfig = SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph", "PersistenceBridge::knowledgeGraphAllowWipe", " ");
         try (MockedStatic<Environment> environment = Mockito.mockStatic(Environment.class)) {
             environment.when(() -> Environment.getEnv("ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE")).thenReturn("true");
-            PersistenceBridge.getInstance().applyConfiguration(explicitConfig);
-            var explicit = Assertions.assertInstanceOf(PersistenceBridge.Settings.KnowledgeGraph.class, PersistenceBridge.currentSettings());
-
             PersistenceBridge.getInstance().applyConfiguration(blankConfig);
-            var blank = Assertions.assertInstanceOf(PersistenceBridge.Settings.KnowledgeGraph.class, PersistenceBridge.currentSettings());
 
-            Assertions.assertAll(() -> Assertions.assertEquals("bolt://127.0.0.1:7687", blank.uri()), () -> Assertions.assertEquals(explicit.connection(), blank
-                    .connection()), () -> Assertions.assertTrue(blank.allowWipe()));
+            Assertions.assertTrue(Assertions.assertInstanceOf(PersistenceBridge.Settings.KnowledgeGraph.class, PersistenceBridge.currentSettings())
+                    .allowWipe());
         }
     }
 
@@ -236,7 +200,7 @@ class PersistenceBridgeTest {
     void storageKnowledgeGraphWithoutProviderAborts() {
         PersistenceBridge.clearHandler();
 
-        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph", "PersistenceBridge::neo4jPassword", "test-password");
+        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph");
         PersistenceBridge bridge = PersistenceBridge.getInstance();
         IllegalStateException exception = Assertions.assertThrows(IllegalStateException.class, () -> bridge.applyConfiguration(config));
         Assertions.assertTrue(exception.getMessage().contains("PersistenceHandlerProvider"));

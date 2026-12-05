@@ -47,9 +47,6 @@ class ArtemisSetUpOrderTest {
 
         MutableSortedMap<String, String> configs = SortedMaps.mutable.empty();
         configs.put("PersistenceBridge::storage", "knowledgegraph");
-        configs.put("PersistenceBridge::neo4jUri", "bolt://127.0.0.1:1");
-        configs.put("PersistenceBridge::neo4jUsername", "stub");
-        configs.put("PersistenceBridge::neo4jPassword", "stub");
 
         Artemis runner = new Artemis("artemis-set-up-order");
         runner.setUp(inputText, null, null, configs.toImmutable(), outputDirectory, LargeLanguageModel.GPT_4_O, List.of());
