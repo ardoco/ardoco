@@ -1,0 +1,22 @@
+/* Licensed under MIT 2026. */
+package io.github.ardoco.core.neo4jschema.entities.codemodel;
+
+import org.jspecify.annotations.Nullable;
+import org.springframework.data.neo4j.core.schema.Node;
+
+@Node("CodeAssembly")
+public class CodeAssemblyNode extends CodeModuleNode {
+    private @Nullable String language;
+
+    public CodeAssemblyNode(String name, String ardocoId, @Nullable String language) {
+        super(name, ardocoId);
+        this.language = language;
+    }
+
+    protected CodeAssemblyNode() {
+    }
+
+    public @Nullable String getLanguage() {
+        return language;
+    }
+}
