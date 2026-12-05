@@ -72,7 +72,7 @@ public class ConnectionStateImpl extends AbstractState implements ConnectionStat
     public void addToLinks(RecommendedInstance recommendedModelInstance, ModelEntity modelEntity, Claimant claimant, double probability) {
 
         // Persist RI→Architecture and RI→Code instance links (and derived sentence→model edges).
-        boolean persistLinks = PersistenceBridge.isNeo4jStorage() && (modelEntity instanceof ArchitectureEntity || modelEntity instanceof CodeItem);
+        boolean persistLinks = PersistenceBridge.isKnowledgeGraphStorage() && (modelEntity instanceof ArchitectureEntity || modelEntity instanceof CodeItem);
         MutableList<TraceLink<SentenceEntity, ModelEntity>> linksToPersist = Lists.mutable.empty();
         MutableList<TraceLink<?, ?>> instanceLinksToPersist = Lists.mutable.empty();
 

@@ -39,14 +39,14 @@ public final class DataRepositorySyncer {
     }
 
     /**
-     * Re-saves recommended instances that reference the given noun mapping in Neo4j.
+     * Re-saves recommended instances that reference the given noun mapping in the knowledge graph.
      * Used after noun-mapping merges so {@code HAS_NAME_MAPPING} / {@code HAS_TYPE_MAPPING} edges match in-memory state.
      *
      * @param dataRepository the data repository
      * @param nounMapping    the mapping that was just merged or updated
      */
     public static void repersistRecommendedInstancesReferencing(DataRepository dataRepository, NounMapping nounMapping) {
-        if (!PersistenceBridge.isNeo4jStorage()) {
+        if (!PersistenceBridge.isKnowledgeGraphStorage()) {
             return;
         }
         var recommendationStates = dataRepository.getData(RecommendationStates.ID, RecommendationStates.class);

@@ -276,21 +276,21 @@ public final class DataRepositoryHelper {
      */
     public static void putPreprocessingData(DataRepository dataRepository, PreprocessingData preprocessingData) {
         dataRepository.addData(PreprocessingData.ID, preprocessingData);
-        if (PersistenceBridge.isNeo4jStorage()) {
+        if (PersistenceBridge.isKnowledgeGraphStorage()) {
             PersistenceBridge.requireHandler().savePreprocessedText(preprocessingData.getText(), PreprocessingData.ID);
         }
     }
 
     /**
      * Put the given {@link SimplePreprocessingData} into the given {@link DataRepository}. This will override existing data!
-     * Dual-writes SimpleText to Neo4j in Neo4j storage mode.
+     * Dual-writes SimpleText to the knowledge graph in knowledge-graph storage mode.
      *
      * @param dataRepository    the dataRepository
      * @param preprocessingData the preprocessingData
      */
     public static void putSimplePreprocessingData(DataRepository dataRepository, SimplePreprocessingData preprocessingData) {
         dataRepository.addData(SimplePreprocessingData.ID, preprocessingData);
-        if (PersistenceBridge.isNeo4jStorage()) {
+        if (PersistenceBridge.isKnowledgeGraphStorage()) {
             PersistenceBridge.requireHandler().saveSimpleText(preprocessingData.getText(), SimplePreprocessingData.ID);
         }
     }

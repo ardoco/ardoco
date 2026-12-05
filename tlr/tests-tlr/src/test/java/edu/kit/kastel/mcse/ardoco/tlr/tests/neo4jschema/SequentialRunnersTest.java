@@ -38,7 +38,7 @@ class SequentialRunnersTest extends AbstractPersistenceTest {
         IllegalStateException failure = Assertions.assertThrows(IllegalStateException.class, runnerA::run);
 
         String message = failure.getMessage();
-        Assertions.assertTrue(message.contains(PersistenceStorage.NEO4J.toString()), message);
+        Assertions.assertTrue(message.contains(PersistenceStorage.KNOWLEDGE_GRAPH.toString()), message);
         Assertions.assertTrue(message.contains(PersistenceStorage.MEMORY.toString()), message);
         Assertions.assertFalse(message.contains(neo4jPassword()), "the message must never contain the password");
         Assertions.assertArrayEquals(new String[0], outputFiles(dirA), "the failed run must write no output file");
@@ -56,7 +56,7 @@ class SequentialRunnersTest extends AbstractPersistenceTest {
 
         Swattr runnerB = setUpRunner(getConfigsWithMemoryStorage(), dirB);
         Assertions.assertNotNull(runnerB.run());
-        Assertions.assertFalse(PersistenceBridge.isNeo4jStorage());
+        Assertions.assertFalse(PersistenceBridge.isKnowledgeGraphStorage());
         Assertions.assertFalse(new File(dirB, "knowledgeGraph_" + projectName + ".json").exists(), "the memory run must not export a knowledge graph");
         Assertions.assertTrue(outputFiles(dirB).length > 0, "the memory run must write its output files");
         Assertions.assertEquals(0, countNodes(), "the database must be empty after both runs");

@@ -57,13 +57,13 @@ class PersistenceBridgeServiceLoaderTest {
     }
 
     @Test
-    @DisplayName("storage=neo4j bootstraps a Neo4jPersistenceHandler via ServiceLoader, connected to this container (not e.g. a live Neo4j Desktop)")
+    @DisplayName("storage=knowledgegraph bootstraps a Neo4jPersistenceHandler via ServiceLoader, connected to this container (not e.g. a live Neo4j Desktop)")
     void bootstrapsHandlerViaServiceLoader() {
         PersistenceBridge.clearHandler();
 
         PersistenceBridge.getInstance().applyConfiguration(configFor(container.getBoltUrl(), "neo4j", container.getAdminPassword()));
 
-        Assertions.assertTrue(PersistenceBridge.isNeo4jStorage());
+        Assertions.assertTrue(PersistenceBridge.isKnowledgeGraphStorage());
         PersistenceHandler handler = PersistenceBridge.requireHandler();
         Assertions.assertInstanceOf(Neo4jPersistenceHandler.class, handler);
 
@@ -82,11 +82,11 @@ class PersistenceBridgeServiceLoaderTest {
     }
 
     @Test
-    @DisplayName("storage=neo4j without a password connects without authentication to a Neo4j started with NEO4J_AUTH=none")
+    @DisplayName("storage=knowledgegraph without a password connects without authentication to a Neo4j started with NEO4J_AUTH=none")
     void noPasswordConnectsWithoutAuthentication() {
         PersistenceBridge.clearHandler();
         String boltUrl = containerWithoutAuthentication.getBoltUrl();
-        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j", "PersistenceBridge::neo4jUri", boltUrl);
+        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph", "PersistenceBridge::neo4jUri", boltUrl);
 
         try (MockedStatic<Environment> ignored = Mockito.mockStatic(Environment.class)) {
             PersistenceBridge.getInstance().applyConfiguration(config);
@@ -98,7 +98,7 @@ class PersistenceBridgeServiceLoaderTest {
     }
 
     @Test
-    @DisplayName("storage=neo4j with an empty password connects without authentication to a Neo4j started with NEO4J_AUTH=none")
+    @DisplayName("storage=knowledgegraph with an empty password connects without authentication to a Neo4j started with NEO4J_AUTH=none")
     void emptyPasswordConnectsWithoutAuthentication() {
         PersistenceBridge.clearHandler();
         String boltUrl = containerWithoutAuthentication.getBoltUrl();
@@ -113,11 +113,11 @@ class PersistenceBridgeServiceLoaderTest {
     }
 
     @Test
-    @DisplayName("storage=neo4j without a password against a Neo4j with authentication fails to connect, with a message naming the uri")
+    @DisplayName("storage=knowledgegraph without a password against a Neo4j with authentication fails to connect, with a message naming the uri")
     void noPasswordAgainstAuthenticatedDatabaseFails() {
         PersistenceBridge.clearHandler();
         String boltUrl = container.getBoltUrl();
-        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j", "PersistenceBridge::neo4jUri", boltUrl);
+        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph", "PersistenceBridge::neo4jUri", boltUrl);
         PersistenceBridge bridge = PersistenceBridge.getInstance();
 
         try (MockedStatic<Environment> ignored = Mockito.mockStatic(Environment.class)) {
@@ -125,12 +125,12 @@ class PersistenceBridgeServiceLoaderTest {
 
             Assertions.assertTrue(exception.getMessage().contains("could not connect to Neo4j at " + boltUrl), exception.getMessage());
             Assertions.assertFalse(exception.getMessage().contains(container.getAdminPassword()), "the password must never appear in an error message");
-            Assertions.assertFalse(PersistenceBridge.isNeo4jStorage());
+            Assertions.assertFalse(PersistenceBridge.isKnowledgeGraphStorage());
         }
     }
 
     @Test
-    @DisplayName("storage=neo4j with a blank username and a password uses the default username and authenticates")
+    @DisplayName("storage=knowledgegraph with a blank username and a password uses the default username and authenticates")
     void blankUsernameUsesTheDefaultUsername() {
         PersistenceBridge.clearHandler();
         String boltUrl = container.getBoltUrl();
@@ -146,7 +146,7 @@ class PersistenceBridgeServiceLoaderTest {
     }
 
     @Test
-    @DisplayName("storage=neo4j with a bad connection aborts with a clear message, never containing the password")
+    @DisplayName("storage=knowledgegraph with a bad connection aborts with a clear message, never containing the password")
     void badConnectionAborts() {
         PersistenceBridge.clearHandler();
 
@@ -223,7 +223,7 @@ class PersistenceBridgeServiceLoaderTest {
 
     private static ImmutableSortedMap<String, String> configFor(String uri, String username, String password) {
         return SortedMaps.immutable.with(//
-                "PersistenceBridge::storage", "neo4j", //
+                "PersistenceBridge::storage", "knowledgegraph", //
                 "PersistenceBridge::neo4jUri", uri, //
                 "PersistenceBridge::neo4jUsername", username, //
                 "PersistenceBridge::neo4jPassword", password);

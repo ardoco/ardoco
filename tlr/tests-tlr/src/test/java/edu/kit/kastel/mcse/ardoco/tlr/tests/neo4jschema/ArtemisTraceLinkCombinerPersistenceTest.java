@@ -70,7 +70,7 @@ class ArtemisTraceLinkCombinerPersistenceTest extends AbstractPersistenceTest im
         DataRepository dataRepository = new DataRepository();
         try {
             PersistenceBridge.setHandler(persistenceHandler);
-            PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j"));
+            PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph"));
 
             ModelStates modelStates = new ModelStates();
             modelStates.addModel(Metamodel.ARCHITECTURE_WITH_COMPONENTS, archModel);

@@ -91,7 +91,7 @@ public final class Ardoco extends Pipeline {
     }
 
     /**
-     * Runs the pipeline. In Neo4j mode ({@code PersistenceBridge::storage=neo4j}), this is the single lifecycle point
+     * Runs the pipeline. In knowledge-graph mode ({@code PersistenceBridge::storage=knowledgegraph}), this is the single lifecycle point
      * for both {@link #runAndSave} and a bare {@code run()} (e.g. via {@code ArdocoRunner#runWithoutSaving}, which
      * has no output directory): clean the database first (a crashed earlier run cannot clean up after itself), run
      * the pipeline, then on success export the knowledge graph and wipe, or on failure wipe (best-effort) and
@@ -100,16 +100,16 @@ public final class Ardoco extends Pipeline {
      * {@link #resolveConfiguredExportDirectory}, which always resolves to a usable directory (falling back to a
      * default one) so a run never silently loses its one deliverable.
      * <p>
-     * Every wipe deletes all data in the database, so a neo4j run needs a database of its own. Before the start-of-run wipe the run checks what
-     * the database holds: an empty database is cleaned as before; data with a {@code RunMetadata} node, which every neo4j run writes first, was
-     * left behind by an earlier ArDoCo run and is deleted with a warning; other data is deleted with a warning only if
-     * {@code PersistenceBridge::neo4jAllowWipe} or the environment variable {@code NEO4J_ALLOW_WIPE} is {@code true}, otherwise the run fails
-     * before any write and leaves the database untouched.
+     * Every wipe deletes all data in the database, so a knowledge-graph run needs a database of its own. Before the start-of-run wipe the run
+     * checks what the database holds: an empty database is cleaned as before; data with a {@code RunMetadata} node, which every knowledge-graph
+     * run writes first, was left behind by an earlier ArDoCo run and is deleted with a warning; other data is deleted with a warning only if
+     * {@code PersistenceBridge::knowledgeGraphAllowWipe} or the environment variable {@code ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE} is {@code true},
+     * otherwise the run fails before any write and leaves the database untouched.
      * <p>
      * The persistence settings are global per JVM. If another runner was set up after this one with a different storage mode, connection or, in
-     * neo4j mode, configuration, the run fails before any write instead of running with the other runner's settings.
+     * knowledge-graph mode, configuration, the run fails before any write instead of running with the other runner's settings.
      *
-     * @throws IllegalStateException if the persistence settings changed since this instance's runner was set up, or, in neo4j mode, if the
+     * @throws IllegalStateException if the persistence settings changed since this instance's runner was set up, or, in knowledge-graph mode, if the
      *                               database holds data that no ArDoCo run wrote and the wipe is not allowed
      */
     @Override
@@ -118,31 +118,31 @@ public final class Ardoco extends Pipeline {
         if (this.settingsAtSetUp != null && !this.settingsAtSetUp.equals(currentSettings)) {
             throw new IllegalStateException("The persistence settings changed after this runner was set up: it was set up with storage " + this.settingsAtSetUp
                     .storage() + ", the current storage is " + currentSettings
-                            .storage() + " (or the Neo4j connection or configuration differs). Another runner was set up " + "in between; set up and run one runner at a time.");
+                            .storage() + " (or the knowledge-graph connection or configuration differs). Another runner was set up " + "in between; set up and run one runner at a time.");
         }
-        boolean neo4jMode = PersistenceBridge.isNeo4jStorage();
-        if (currentSettings instanceof PersistenceBridge.Settings.Neo4j neo4jSettings) {
+        boolean knowledgeGraphMode = PersistenceBridge.isKnowledgeGraphStorage();
+        if (currentSettings instanceof PersistenceBridge.Settings.KnowledgeGraph knowledgeGraphSettings) {
             PersistenceHandler persistenceHandler = PersistenceBridge.requireHandler();
-            checkDatabaseBeforeWipe(persistenceHandler.inspectDatabase(), neo4jSettings);
-            classLogger.info("Neo4j mode: cleaning the database before the run (a crashed earlier run may have left data behind)");
+            checkDatabaseBeforeWipe(persistenceHandler.inspectDatabase(), knowledgeGraphSettings);
+            classLogger.info("Knowledge-graph mode: cleaning the database before the run (a crashed earlier run may have left data behind)");
             persistenceHandler.deleteAllData();
         }
 
         boolean completed = false;
         try {
-            if (neo4jMode) {
+            if (knowledgeGraphMode) {
                 writeRunMetadataStart();
                 writeProjectMetadata();
             }
             super.run();
             completed = true;
         } finally {
-            if (neo4jMode && !completed) {
+            if (knowledgeGraphMode && !completed) {
                 wipeAfterFailure();
             }
         }
 
-        if (neo4jMode) {
+        if (knowledgeGraphMode) {
             exportAndWipeKnowledgeGraph();
         }
     }
@@ -153,22 +153,22 @@ public final class Ardoco extends Pipeline {
      *
      * @throws IllegalStateException if the database holds data without a {@code RunMetadata} node and the wipe is not allowed
      */
-    private static void checkDatabaseBeforeWipe(PersistenceHandler.DatabaseContents contents, PersistenceBridge.Settings.Neo4j settings) {
+    private static void checkDatabaseBeforeWipe(PersistenceHandler.DatabaseContents contents, PersistenceBridge.Settings.KnowledgeGraph settings) {
         if (contents.nodeCount() == 0) {
             return;
         }
         if (contents.hasRunMetadata()) {
             classLogger.warn(
-                    "Neo4j mode: the database at {} is not empty (node count {}) and has a RunMetadata node, so an earlier ArDoCo run left the data behind; deleting all data before the run",
+                    "Knowledge-graph mode: the database at {} is not empty (node count {}) and has a RunMetadata node, so an earlier ArDoCo run left the data behind; deleting all data before the run",
                     settings.uri(), contents.nodeCount());
         } else if (settings.allowWipe()) {
             classLogger.warn(
-                    "Neo4j mode: the database at {} is not empty (node count {}) and has no RunMetadata node, so no ArDoCo run wrote the data; deleting all data before the run because PersistenceBridge::neo4jAllowWipe or NEO4J_ALLOW_WIPE is true",
+                    "Knowledge-graph mode: the database at {} is not empty (node count {}) and has no RunMetadata node, so no ArDoCo run wrote the data; deleting all data before the run because PersistenceBridge::knowledgeGraphAllowWipe or ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE is true",
                     settings.uri(), contents.nodeCount());
         } else {
-            throw new IllegalStateException("Neo4j mode: the run stopped before any write. The database at " + settings
+            throw new IllegalStateException("Knowledge-graph mode: the run stopped before any write. The database at " + settings
                     .uri() + " is not empty (node count " + contents
-                            .nodeCount() + ") and has no RunMetadata node, so no ArDoCo run wrote the data. A neo4j run deletes all data in its database at the start and end of every run. Use a dedicated Neo4j server or container for ArDoCo, or allow the deletion with the configuration key PersistenceBridge::neo4jAllowWipe=true or the environment variable NEO4J_ALLOW_WIPE=true.");
+                            .nodeCount() + ") and has no RunMetadata node, so no ArDoCo run wrote the data. A knowledge-graph run deletes all data in its database at the start and end of every run. Use a dedicated database server or container for ArDoCo, or allow the deletion with the configuration key PersistenceBridge::knowledgeGraphAllowWipe=true or the environment variable ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE=true.");
         }
     }
 
@@ -194,7 +194,7 @@ public final class Ardoco extends Pipeline {
     }
 
     /**
-     * Runs the ARDoCo pipeline and saves the results to the specified output directory. The Neo4j-mode lifecycle
+     * Runs the ARDoCo pipeline and saves the results to the specified output directory. The knowledge-graph-mode lifecycle
      * (clean/export/wipe) runs inside {@link #run()}; this method only has to tell it where to export.
      *
      * @param outputDir the directory where output files should be saved
@@ -228,7 +228,7 @@ public final class Ardoco extends Pipeline {
     }
 
     /**
-     * Writes the run's knowledge graph as a lossless JSON dump, then wipes the database: in Neo4j mode, Neo4j is a
+     * Writes the run's knowledge graph as a lossless JSON dump, then wipes the database: in knowledge-graph mode, the database is a
      * transient per-run store like the {@link DataRepository}, so nothing but the exported graph survives. The
      * export directory is {@link #runAndSave}'s output directory if set, otherwise
      * {@link #resolveConfiguredExportDirectory} - which always returns a usable directory, falling back to a default
@@ -245,7 +245,7 @@ public final class Ardoco extends Pipeline {
         PersistenceHandler persistenceHandler = PersistenceBridge.requireHandler();
         persistenceHandler.saveRunMetadataFinish(this.projectName, Instant.now().toString());
 
-        classLogger.debug("Exporting the Neo4j knowledge graph...");
+        classLogger.debug("Exporting the knowledge graph...");
         String json = persistenceHandler.exportGraphAsJson();
         File file = getOutputFile(this.projectName, exportDirectory, "knowledgeGraph_", ".json");
         try {
@@ -256,7 +256,7 @@ public final class Ardoco extends Pipeline {
         }
         classLogger.info("Wrote the knowledge graph to {}", file);
 
-        classLogger.info("Wiping the Neo4j database (transient per-run store; the export above is what is kept)...");
+        classLogger.info("Wiping the knowledge-graph database (transient per-run store; the export above is what is kept)...");
         persistenceHandler.deleteAllData();
     }
 
@@ -276,7 +276,7 @@ public final class Ardoco extends Pipeline {
             return new File(configured);
         }
         File defaultDirectory = new File(DEFAULT_EXPORT_DIRECTORY);
-        classLogger.info("Neo4j mode: no output directory and no configured export path ({}); exporting to the default directory {}",
+        classLogger.info("Knowledge-graph mode: no output directory and no configured export path ({}); exporting to the default directory {}",
                 CONFIGURED_EXPORT_PATH_KEY, defaultDirectory.getAbsolutePath());
         return defaultDirectory;
     }
@@ -288,11 +288,12 @@ public final class Ardoco extends Pipeline {
      * an aborted run is cleaned up by the next run's own start-of-run wipe.
      */
     private void wipeAfterFailure() {
-        classLogger.error("Run failed; wiping the Neo4j database so no partial results are kept");
+        classLogger.error("Run failed; wiping the knowledge-graph database so no partial results are kept");
         try {
             PersistenceBridge.requireHandler().deleteAllData();
         } catch (RuntimeException wipeException) {
-            classLogger.warn("Failed to wipe Neo4j after the aborted run; a stale database may remain until the next run starts", wipeException);
+            classLogger.warn("Failed to wipe the knowledge-graph database after the aborted run; a stale database may remain until the next run starts",
+                    wipeException);
         }
     }
 

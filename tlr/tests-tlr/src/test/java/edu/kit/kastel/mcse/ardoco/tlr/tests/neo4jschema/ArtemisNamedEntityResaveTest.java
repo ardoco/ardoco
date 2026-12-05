@@ -54,7 +54,7 @@ class ArtemisNamedEntityResaveTest extends AbstractPersistenceTest implements Cl
 
         try {
             PersistenceBridge.setHandler(persistenceHandler);
-            PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j"));
+            PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph"));
             persistenceHandler.saveModel(Metamodel.CODE_WITH_COMPILATION_UNITS, codeModel);
             ArtemisConnectionState state = ArtemisConnectionStatesImpl.build(List.of(CLASS_TARGET)).getState(CLASS_TARGET);
 

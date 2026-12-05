@@ -34,11 +34,11 @@ class ArtemisSetUpOrderTest {
     }
 
     @Test
-    @DisplayName("An Artemis runner set up with storage=neo4j after a memory configuration passes the settings check and reaches the database clean")
-    void neo4jSetUpAfterMemoryReachesTheDatabaseClean(@TempDir File directory) throws IOException {
+    @DisplayName("An Artemis runner set up with storage=knowledgegraph after a memory configuration passes the settings check and reaches the database clean")
+    void knowledgeGraphSetUpAfterMemoryReachesTheDatabaseClean(@TempDir File directory) throws IOException {
         PersistenceBridge.setHandler(sentinelHandler());
         PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.empty());
-        Assertions.assertFalse(PersistenceBridge.isNeo4jStorage());
+        Assertions.assertFalse(PersistenceBridge.isKnowledgeGraphStorage());
 
         File inputText = new File(directory, "input.txt");
         Files.writeString(inputText.toPath(), "The client calls the server.");
@@ -46,14 +46,14 @@ class ArtemisSetUpOrderTest {
         Assertions.assertTrue(outputDirectory.mkdirs());
 
         MutableSortedMap<String, String> configs = SortedMaps.mutable.empty();
-        configs.put("PersistenceBridge::storage", "neo4j");
+        configs.put("PersistenceBridge::storage", "knowledgegraph");
         configs.put("PersistenceBridge::neo4jUri", "bolt://127.0.0.1:1");
         configs.put("PersistenceBridge::neo4jUsername", "stub");
         configs.put("PersistenceBridge::neo4jPassword", "stub");
 
         Artemis runner = new Artemis("artemis-set-up-order");
         runner.setUp(inputText, null, null, configs.toImmutable(), outputDirectory, LargeLanguageModel.GPT_4_O, List.of());
-        Assertions.assertTrue(PersistenceBridge.isNeo4jStorage());
+        Assertions.assertTrue(PersistenceBridge.isKnowledgeGraphStorage());
 
         Assertions.assertThrows(SentinelException.class, runner::run);
     }

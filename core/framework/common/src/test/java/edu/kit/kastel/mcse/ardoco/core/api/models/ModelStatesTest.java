@@ -38,7 +38,7 @@ class ModelStatesTest {
     void addModelPersistsSameModelObjectOnlyOnce() {
         AtomicInteger saveCount = new AtomicInteger();
         PersistenceBridge.setHandler(new CountingPersistenceHandler(saveCount));
-        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j"));
+        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph"));
 
         ArchitectureModelWithComponentsAndInterfaces model = new ArchitectureModelWithComponentsAndInterfaces(new ArrayList<>());
 
@@ -57,7 +57,7 @@ class ModelStatesTest {
     void addModelPersistsDistinctModelsSeparately() {
         AtomicInteger saveCount = new AtomicInteger();
         PersistenceBridge.setHandler(new CountingPersistenceHandler(saveCount));
-        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j"));
+        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph"));
 
         ModelStates modelStates = new ModelStates();
         modelStates.addModel(Metamodel.ARCHITECTURE_WITH_COMPONENTS, new ArchitectureModelWithComponentsAndInterfaces(new ArrayList<>()));
@@ -71,7 +71,7 @@ class ModelStatesTest {
     void addModelPersistsDistinctModelObjectsWithSameId() {
         AtomicInteger saveCount = new AtomicInteger();
         PersistenceBridge.setHandler(new CountingPersistenceHandler(saveCount));
-        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j"));
+        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph"));
 
         // IdentifierProvider.reset() runs before every extraction (see ModelProviderInformant.process()), so two
         // distinct models extracted in the same run (e.g. a PCM architecture model and a code model read from a
@@ -92,7 +92,7 @@ class ModelStatesTest {
     void addModelPersistsSameModelObjectUnderTwoKeysOnlyOnce() {
         AtomicInteger saveCount = new AtomicInteger();
         PersistenceBridge.setHandler(new CountingPersistenceHandler(saveCount));
-        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j"));
+        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph"));
 
         ArchitectureModelWithComponentsAndInterfaces model = new ArchitectureModelWithComponentsAndInterfaces(new ArrayList<>());
 
@@ -108,7 +108,7 @@ class ModelStatesTest {
     void addModelPersistsDistinctModelObjectsUnderOneKeyTwice() {
         AtomicInteger saveCount = new AtomicInteger();
         PersistenceBridge.setHandler(new CountingPersistenceHandler(saveCount));
-        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j"));
+        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph"));
 
         ModelStates modelStates = new ModelStates();
         modelStates.addModel(Metamodel.ARCHITECTURE_WITH_COMPONENTS, new ArchitectureModelWithComponentsAndInterfaces(new ArrayList<>()));

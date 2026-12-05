@@ -32,7 +32,7 @@ import edu.kit.kastel.mcse.ardoco.core.pipeline.agent.Claimant;
 /**
  * The Class NounMapping is a basic realization of {@link NounMapping}.
  *
- * <p>{@code ardocoId} is a UUID so Neo4j upserts stay unique across JVM restarts.
+ * <p>{@code ardocoId} is a UUID so knowledge-graph upserts stay unique across JVM restarts.
  * In-process merges still keep the earliest mapping's id via {@link #ardocoIdOfEarliest}.
  * {@link #CREATION_TIME_COUNTER} is only for in-run merge ordering, not graph identity.
  */
@@ -270,7 +270,7 @@ public class NounMappingImpl implements NounMapping {
 
     /**
      * Returns the ardoco id of the mapping with the earliest creation time.
-     * Used so merges keep a stable Neo4j identity.
+     * Used so merges keep a stable knowledge-graph identity.
      */
     public static String ardocoIdOfEarliest(NounMapping... nounMappings) {
         NounMappingImpl earliest = null;
@@ -286,7 +286,7 @@ public class NounMappingImpl implements NounMapping {
     }
 
     /**
-     * Fresh graph-stable id. UUID avoids collisions when the same Neo4j DB is reused across JVM runs
+     * Fresh graph-stable id. UUID avoids collisions when the same knowledge-graph database is reused across JVM runs
      * (unlike {@code IdentifierProvider}'s process-local counter).
      */
     private static String newArdocoId() {

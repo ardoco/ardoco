@@ -34,7 +34,7 @@ public class ArtemisConnectionStateImpl extends AbstractState implements Artemis
 
     /**
      * Creates the connection state of one ArTEMiS target. The target is used as the key under which the named entities of this state are stored in
-     * Neo4j storage mode.
+     * knowledge-graph storage mode.
      *
      * @param target the ArTEMiS target (metamodel and entity type) of this state
      */
@@ -47,7 +47,7 @@ public class ArtemisConnectionStateImpl extends AbstractState implements Artemis
     }
 
     /**
-     * Adds named entities and, in Neo4j storage mode, saves each of them for this state's target as linked.
+     * Adds named entities and, in knowledge-graph storage mode, saves each of them for this state's target as linked.
      */
     @Override
     public boolean addNamedEntities(MutableList<NamedArchitectureEntity> namedEntities) {
@@ -59,7 +59,7 @@ public class ArtemisConnectionStateImpl extends AbstractState implements Artemis
     }
 
     /**
-     * Adds trace links and, in Neo4j storage mode, saves them.
+     * Adds trace links and, in knowledge-graph storage mode, saves them.
      */
     @Override
     public boolean addTraceLinks(MutableList<TraceLink<NamedArchitectureEntityOccurrence, ModelEntity>> traceLinks) {
@@ -69,7 +69,7 @@ public class ArtemisConnectionStateImpl extends AbstractState implements Artemis
     }
 
     /**
-     * Adds unlinked named entities and, in Neo4j storage mode, saves each of them for this state's target as unlinked.
+     * Adds unlinked named entities and, in knowledge-graph storage mode, saves each of them for this state's target as unlinked.
      */
     @Override
     public boolean addUnlinkedNamedEntities(MutableList<NamedArchitectureEntity> namedEntities) {

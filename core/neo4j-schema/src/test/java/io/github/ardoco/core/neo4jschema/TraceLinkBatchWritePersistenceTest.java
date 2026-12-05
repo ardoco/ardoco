@@ -80,7 +80,7 @@ class TraceLinkBatchWritePersistenceTest extends AbstractNeo4jTest {
     @DisplayName("Trace links saved in several calls within one stage are written in one handler call, deduplicated by (source, target, type)")
     void deduplicatesAcrossTheStage() {
         PersistenceBridge.setHandler(persistenceHandler);
-        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j"));
+        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph"));
 
         List<ILoggingEvent> events = captureTraceLinkServiceLog(() -> PersistenceBridge.withDeferredWrites("stage-dedup", () -> {
             PersistenceBridge.saveTraceLinks(List.of(new ArchitectureCodeTraceLink(architectureItem, codeItem)));

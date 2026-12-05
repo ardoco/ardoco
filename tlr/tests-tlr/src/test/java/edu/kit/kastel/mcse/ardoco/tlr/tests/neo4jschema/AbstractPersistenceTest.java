@@ -237,7 +237,7 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
         ImmutableSortedMap<String, String> configs = ConfigurationHelper.loadAdditionalConfigs(new File(additionalConfigs));
         MutableSortedMap<String, String> result = SortedMaps.mutable.empty();
         result.putAll(configs.toSortedMap());
-        result.put("PersistenceBridge::storage", neo4jStorage ? "neo4j" : "memory");
+        result.put("PersistenceBridge::storage", neo4jStorage ? "knowledgegraph" : "memory");
         return result.toImmutable();
     }
 
@@ -259,7 +259,7 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
         }
         ImmutableSortedMap<String, String> configs = ConfigurationHelper.loadAdditionalConfigs(new File(resource.toURI()));
         MutableSortedMap<String, String> result = configs.toSortedMap();
-        result.put("PersistenceBridge::storage", neo4jStorage ? "neo4j" : "memory");
+        result.put("PersistenceBridge::storage", neo4jStorage ? "knowledgegraph" : "memory");
         return result.toImmutable();
     }
 

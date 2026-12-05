@@ -21,7 +21,7 @@ import tools.jackson.databind.JsonNode;
 class InconsistencyGraphTargetTest extends AbstractPersistenceTest {
 
     @Test
-    @DisplayName("TeaStore InconsistencyDetection, storage=neo4j: every text inconsistency hangs on Sentence n-1 for its 1-based sentence n")
+    @DisplayName("TeaStore InconsistencyDetection, storage=knowledgegraph: every text inconsistency hangs on Sentence n-1 for its 1-based sentence n")
     void textInconsistenciesAttachToTheirSentence() throws Exception {
         deleteExportedGraph();
         var runner = new InconsistencyDetection(projectName);

@@ -76,7 +76,7 @@ public class CompoundAgentInformant extends TextExtractionInformant {
                     .addNounMapping(compoundWords.toImmutableSortedSet(), MappingKind.NAME, this, this.compoundConfidence, compoundWords.toImmutableList(),
                             compoundWords.collect(Word::getText).toImmutableList(), createReferenceForCompound(compoundWords));
             ((NounMappingImpl) nounMapping).setIsDefinedAsCompound(true);
-            // The mapping was saved before the flag was set; save again so Neo4j stores isCompound = true.
+            // The mapping was saved before the flag was set; save again so the knowledge graph stores isCompound = true.
             PersistenceBridge.saveNounMapping(nounMapping);
         } else {
             for (var nounMapping : similarReferenceNounMappings) {

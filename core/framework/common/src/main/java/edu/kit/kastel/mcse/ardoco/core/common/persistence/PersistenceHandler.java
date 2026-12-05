@@ -18,7 +18,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TraceLink;
  * Interface defining persistence operations.
  * Implemented by the neo4j-schema module.
  * <p>
- * Write-only by design: nothing reads Neo4j during a run (memory is authoritative). Reads needed outside write
+ * Write-only by design: nothing reads the knowledge graph during a run (memory is authoritative). Reads needed outside write
  * paths (e.g. the neo4j-schema module's own facade tests, or matching existing nodes by id before creating an
  * edge inside a write path) stay on the concrete {@code Neo4jPersistenceHandler}/service classes, not here. The one
  * read here is {@link #inspectDatabase()}, the check before the start-of-run wipe.
@@ -36,7 +36,7 @@ public interface PersistenceHandler {
     }
 
     /**
-     * Counts the nodes in the database and checks for a {@code RunMetadata} node, in one query. A Neo4j run calls this before its start-of-run
+     * Counts the nodes in the database and checks for a {@code RunMetadata} node, in one query. A knowledge-graph run calls this before its start-of-run
      * wipe, so that it deletes only data left behind by an earlier ArDoCo run, or other data when the wipe is explicitly allowed.
      *
      * @return the node count and whether a {@code RunMetadata} node exists
@@ -103,7 +103,7 @@ public interface PersistenceHandler {
     void deleteAllInconsistencies();
 
     /**
-     * Wipes the entire persistence storage: every node and relationship in the database, not only data ArDoCo wrote. A Neo4j run calls it at its
+     * Wipes the entire persistence storage: every node and relationship in the database, not only data ArDoCo wrote. A knowledge-graph run calls it at its
      * start (after {@link #inspectDatabase()}), after its export and after a failure.
      */
     void deleteAllData();
@@ -187,7 +187,7 @@ public interface PersistenceHandler {
 
     /**
      * Exports the entire graph as a lossless JSON dump: every node (id, labels, properties) and every relationship
-     * (id, type, start/end node id, properties) currently stored. Used to keep a Neo4j-mode run's knowledge graph on
+     * (id, type, start/end node id, properties) currently stored. Used to keep a knowledge-graph run's graph on
      * disk once the run ends; the live database itself is wiped after every run (interim format until the final
      * knowledge-graph format is researched).
      *

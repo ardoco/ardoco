@@ -80,7 +80,7 @@ class NounMappingBatchWriteTest extends AbstractNeo4jTest {
         neo4jClient.query("MATCH (n) DETACH DELETE n").run();
         createFixture();
         PersistenceBridge.setHandler(persistenceHandler);
-        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j"));
+        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph"));
         List<String> statements = captureCypherStatements(() -> PersistenceBridge.withDeferredWrites("stage-delete", () -> {
             deletedIds.forEach(PersistenceBridge::deleteNounMapping);
             return null;

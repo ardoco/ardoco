@@ -32,7 +32,7 @@ public final class ModelStates implements PipelineStepData {
     // and extractor.getMetamodel(), which resolve to the same value for e.g. PcmExtractor); persisting on every
     // addModel call would then save the identical model twice per run. Track which model instances have been persisted
     // already (by object identity, not Model.getId() - IdentifierProvider.reset() before every extraction means two
-    // distinct models in one run can share an id) so a given model object is written to Neo4j only once, regardless
+    // distinct models in one run can share an id) so a given model object is written to the knowledge graph only once, regardless
     // of how many keys it is registered under.
     private final List<Model> persistedModels = new ArrayList<>();
 
@@ -53,7 +53,7 @@ public final class ModelStates implements PipelineStepData {
      */
     public void addModel(Metamodel id, Model model) {
         this.models.put(id, model);
-        if ((id.isArchitectureModel() || id.isCodeModel()) && PersistenceBridge.isNeo4jStorage() && markPersisted(model)) {
+        if ((id.isArchitectureModel() || id.isCodeModel()) && PersistenceBridge.isKnowledgeGraphStorage() && markPersisted(model)) {
             PersistenceBridge.requireHandler().saveModel(id, model);
         }
     }

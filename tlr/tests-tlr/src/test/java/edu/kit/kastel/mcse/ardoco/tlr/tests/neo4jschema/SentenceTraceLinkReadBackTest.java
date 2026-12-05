@@ -38,7 +38,7 @@ import edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema.util.PersistenceTestSupp
 class SentenceTraceLinkReadBackTest extends AbstractPersistenceTest {
 
     @Test
-    @DisplayName("TransArC with storage=neo4j: sentence trace links per metamodel equal the DataRepository-only run; the exported graph matches by type")
+    @DisplayName("TransArC with storage=knowledgegraph: sentence trace links per metamodel equal the DataRepository-only run; the exported graph matches by type")
     void testNeo4jStorageSentenceTraceLinks() {
         clearNeo4jGraph();
         Map<Metamodel, SortedSet<String>> baseline = runTransarcAndCollectSentenceLinks(false);

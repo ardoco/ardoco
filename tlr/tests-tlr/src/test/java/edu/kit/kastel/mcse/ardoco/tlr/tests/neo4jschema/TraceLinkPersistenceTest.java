@@ -21,7 +21,7 @@ import edu.kit.kastel.mcse.ardoco.tlr.execution.Transarc;
 import edu.kit.kastel.mcse.ardoco.tlr.models.agents.ArchitectureConfiguration;
 
 /**
- * End-to-end checks that TLR pipelines write (or skip) Neo4j persistence correctly. With {@code storage=neo4j} the run wipes the database at its
+ * End-to-end checks that TLR pipelines write (or skip) Neo4j persistence correctly. With {@code storage=knowledgegraph} the run wipes the database at its
  * end; the exported knowledge graph JSON is what remains to inspect.
  */
 public class TraceLinkPersistenceTest extends AbstractPersistenceTest {
@@ -118,7 +118,7 @@ public class TraceLinkPersistenceTest extends AbstractPersistenceTest {
     }
 
     @Test
-    @DisplayName("ARDoCode with storage=neo4j writes RI→Code instance links")
+    @DisplayName("ARDoCode with storage=knowledgegraph writes RI→Code instance links")
     void testArDoCodeWritesRecommendationCodeLinksWithNeo4jStorage() {
         deleteExportedGraph();
         var runner = new Ardocode(projectName);

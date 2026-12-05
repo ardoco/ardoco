@@ -25,7 +25,7 @@ import edu.kit.kastel.mcse.ardoco.core.pipeline.AbstractPipelineStep;
  */
 class ArdocoRunFailureTest {
 
-    private static final String FAILURE_LOG_MESSAGE = "Run failed; wiping the Neo4j database so no partial results are kept";
+    private static final String FAILURE_LOG_MESSAGE = "Run failed; wiping the knowledge-graph database so no partial results are kept";
 
     private static final List<String> EXPECTED_HANDLER_CALLS = List.of("inspectDatabase", "deleteAllData", "saveRunMetadataStart", "deleteAllData");
 
@@ -40,10 +40,10 @@ class ArdocoRunFailureTest {
     }
 
     @Test
-    @DisplayName("An Error thrown by a step of a Neo4j run propagates as the same instance after the failure wipe, and nothing is exported")
+    @DisplayName("An Error thrown by a step of a knowledge-graph run propagates as the same instance after the failure wipe, and nothing is exported")
     void errorInStepPropagatesAfterFailureWipe() {
         StepError failure = new StepError();
-        Ardoco ardoco = neo4jRunWithFailingStep(failure);
+        Ardoco ardoco = knowledgeGraphRunWithFailingStep(failure);
 
         String log = runCapturingStandardError(() -> Assertions.assertSame(failure, Assertions.assertThrows(StepError.class, ardoco::run)));
 
@@ -51,10 +51,10 @@ class ArdocoRunFailureTest {
     }
 
     @Test
-    @DisplayName("A RuntimeException thrown by a step of a Neo4j run propagates as the same instance after the failure wipe, and nothing is exported")
+    @DisplayName("A RuntimeException thrown by a step of a knowledge-graph run propagates as the same instance after the failure wipe, and nothing is exported")
     void runtimeExceptionInStepPropagatesAfterFailureWipe() {
         IllegalArgumentException failure = new IllegalArgumentException("simulated step failure");
-        Ardoco ardoco = neo4jRunWithFailingStep(failure);
+        Ardoco ardoco = knowledgeGraphRunWithFailingStep(failure);
 
         String log = runCapturingStandardError(() -> Assertions.assertSame(failure, Assertions.assertThrows(IllegalArgumentException.class, ardoco::run)));
 
@@ -67,7 +67,7 @@ class ArdocoRunFailureTest {
         Assertions.assertFalse(this.handlerCalls.contains("saveRunMetadataFinish"), this.handlerCalls::toString);
         Assertions.assertEquals(List.of("configure", "before", "process"), this.stepCalls);
         Assertions.assertTrue(log.contains(FAILURE_LOG_MESSAGE), log);
-        Assertions.assertFalse(log.contains("Failed to wipe Neo4j after the aborted run"), log);
+        Assertions.assertFalse(log.contains("Failed to wipe the knowledge-graph database after the aborted run"), log);
     }
 
     private static String runCapturingStandardError(Runnable action) {
@@ -82,9 +82,9 @@ class ArdocoRunFailureTest {
         return errBuffer.toString(StandardCharsets.UTF_8);
     }
 
-    private Ardoco neo4jRunWithFailingStep(Throwable failure) {
+    private Ardoco knowledgeGraphRunWithFailingStep(Throwable failure) {
         PersistenceBridge.setHandler(recordingHandler());
-        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j"));
+        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph"));
         Ardoco ardoco = new Ardoco("run-failure");
         ardoco.addPipelineStep(new AbstractPipelineStep("FailingStep", ardoco.getDataRepository()) {
             @Override

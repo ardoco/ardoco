@@ -26,7 +26,7 @@ import edu.kit.kastel.mcse.ardoco.core.pipeline.AbstractPipelineStep;
  */
 class ArdocoStorageChangeDuringRunTest {
 
-    private static final String EXPECTED_MESSAGE = "PersistenceBridge::storage is memory, not neo4j, so no PersistenceHandler is available; the persistence settings were changed while a Neo4j run was in progress";
+    private static final String EXPECTED_MESSAGE = "PersistenceBridge::storage is memory, not knowledgegraph, so no PersistenceHandler is available; the persistence settings were changed while a knowledge-graph run was in progress";
 
     private final List<String> handlerCalls = new ArrayList<>();
 
@@ -37,9 +37,9 @@ class ArdocoStorageChangeDuringRunTest {
     }
 
     @Test
-    @DisplayName("Storage switched to memory during a successful Neo4j run: the export fails with an IllegalStateException")
+    @DisplayName("Storage switched to memory during a successful knowledge-graph run: the export fails with an IllegalStateException")
     void exportAfterStorageChangeFailsWithIllegalStateException() {
-        Ardoco ardoco = neo4jRunWithStorageChangingStep(null);
+        Ardoco ardoco = knowledgeGraphRunWithStorageChangingStep(null);
 
         IllegalStateException thrown = Assertions.assertThrows(IllegalStateException.class, ardoco::run);
 
@@ -48,10 +48,10 @@ class ArdocoStorageChangeDuringRunTest {
     }
 
     @Test
-    @DisplayName("Storage switched to memory during a failing Neo4j run: the step's failure is rethrown and the wipe logs an IllegalStateException")
+    @DisplayName("Storage switched to memory during a failing knowledge-graph run: the step's failure is rethrown and the wipe logs an IllegalStateException")
     void wipeAfterStorageChangeLogsIllegalStateException() {
         RuntimeException stepFailure = new RuntimeException("step failed");
-        Ardoco ardoco = neo4jRunWithStorageChangingStep(stepFailure);
+        Ardoco ardoco = knowledgeGraphRunWithStorageChangingStep(stepFailure);
 
         ByteArrayOutputStream errBuffer = new ByteArrayOutputStream();
         PrintStream originalErr = System.err;
@@ -65,7 +65,7 @@ class ArdocoStorageChangeDuringRunTest {
         String log = errBuffer.toString(StandardCharsets.UTF_8);
 
         Assertions.assertSame(stepFailure, thrown);
-        Assertions.assertTrue(log.contains("Failed to wipe Neo4j after the aborted run"), log);
+        Assertions.assertTrue(log.contains("Failed to wipe the knowledge-graph database after the aborted run"), log);
         Assertions.assertTrue(log.contains(IllegalStateException.class.getName() + ": " + EXPECTED_MESSAGE), log);
         Assertions.assertFalse(log.contains(NullPointerException.class.getName()), log);
     }
@@ -75,9 +75,9 @@ class ArdocoStorageChangeDuringRunTest {
      * are intentionally empty.
      */
     @SuppressWarnings("java:S1186") // the test step needs no lifecycle hooks
-    private Ardoco neo4jRunWithStorageChangingStep(RuntimeException failure) {
+    private Ardoco knowledgeGraphRunWithStorageChangingStep(RuntimeException failure) {
         PersistenceBridge.setHandler(recordingHandler());
-        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j"));
+        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph"));
         Ardoco ardoco = new Ardoco("storage-change");
         ardoco.addPipelineStep(new AbstractPipelineStep("SwitchStorageToMemory", ardoco.getDataRepository()) {
             @Override

@@ -26,7 +26,7 @@ class PersistenceBridgeDeferredWritesFailureTest {
     @BeforeEach
     void setUp() {
         PersistenceBridge.setHandler(recordingHandler(this.calls));
-        configure("neo4j");
+        configure("knowledgegraph");
     }
 
     @AfterEach

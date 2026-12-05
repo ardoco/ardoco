@@ -169,7 +169,7 @@ public final class DefaultTextStateStrategy implements TextStateStrategy {
 
         String mergedReference = mergedReferenceWords.collect(Word::getText).makeString(" ");
 
-        // Keep the ardocoId of the chronologically earlier mapping so Neo4j upserts stay stable across merges.
+        // Keep the ardocoId of the chronologically earlier mapping so knowledge-graph upserts stay stable across merges.
         return new NounMappingImpl(NounMappingImpl.ardocoIdOfEarliest(firstNounMapping, secondNounMapping), NounMappingImpl.earliestCreationTime(
                 firstNounMapping, secondNounMapping), mergedWords.toSortedSet().toImmutable(), mergedDistribution.toImmutable(), mergedReferenceWords
                         .toImmutable(), mergedSurfaceForms.toImmutable(), mergedReference);

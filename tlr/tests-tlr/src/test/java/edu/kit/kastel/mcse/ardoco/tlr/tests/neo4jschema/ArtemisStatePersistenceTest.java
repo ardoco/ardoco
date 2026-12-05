@@ -61,7 +61,7 @@ class ArtemisStatePersistenceTest extends AbstractPersistenceTest implements Cla
         Fixture fixture = new Fixture();
         try {
             PersistenceBridge.setHandler(persistenceHandler);
-            PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j"));
+            PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph"));
             persistenceHandler.saveModel(Metamodel.ARCHITECTURE_WITH_COMPONENTS, new ArchitectureModelWithComponentsAndInterfaces(List.<ArchitectureItem>of(
                     component)));
             persistenceHandler.saveModel(Metamodel.CODE_WITH_COMPILATION_UNITS, codeModel);

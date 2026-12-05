@@ -17,7 +17,7 @@ import edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema.util.PersistenceTestSupp
 public class TextStateRecommendationPersistenceTest extends AbstractPersistenceTest {
 
     @Test
-    @DisplayName("SWATTR with storage=neo4j exports NounMappings and RecommendedInstances as a consistent graph")
+    @DisplayName("SWATTR with storage=knowledgegraph exports NounMappings and RecommendedInstances as a consistent graph")
     void testSwattrNeo4jStorageWritesConsistentTextStateAndRecommendations() {
         clearNeo4jGraph();
         deleteExportedGraph();
@@ -42,7 +42,7 @@ public class TextStateRecommendationPersistenceTest extends AbstractPersistenceT
                 "Every persisted RecommendedInstance must have HAS_NAME_MAPPING or HAS_TYPE_MAPPING");
         Assertions.assertEquals(0, graph.countNodesWithLabelWithoutOutgoing("NounMapping", Set.of("MAPS_WORD")),
                 "Every persisted NounMapping must map at least one Word");
-        Assertions.assertEquals(0L, countAllNodesInDatabase(), "storage=neo4j must leave the database empty after the run");
+        Assertions.assertEquals(0L, countAllNodesInDatabase(), "storage=knowledgegraph must leave the database empty after the run");
     }
 
     private long countAllNodesInDatabase() {

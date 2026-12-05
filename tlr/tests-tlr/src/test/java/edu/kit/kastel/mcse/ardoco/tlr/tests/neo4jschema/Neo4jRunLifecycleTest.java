@@ -38,7 +38,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Verifies revised Phase 1 step 1.2: the Neo4j-mode run lifecycle ({@code PersistenceBridge::storage=neo4j}) - clean
+ * Verifies revised Phase 1 step 1.2: the Neo4j-mode run lifecycle ({@code PersistenceBridge::storage=knowledgegraph}) - clean
  * the database at the start of a run, export the knowledge graph and wipe on success, wipe and rethrow on failure.
  * Neo4j is used like the {@link edu.kit.kastel.mcse.ardoco.core.data.DataRepository}: nothing survives a run except
  * the exported JSON file.
@@ -82,8 +82,9 @@ class Neo4jRunLifecycleTest extends AbstractPersistenceTest {
         String json = readFile(exportFile);
         Assertions.assertTrue(json.contains("\"nodeCount\""));
         Assertions.assertTrue(json.contains("\"relationshipCount\""));
-        Assertions.assertTrue(json.contains("\"NounMapping\""), "storage=neo4j writes NounMapping nodes, so they must be in the export");
-        Assertions.assertTrue(json.contains("\"RecommendedInstance\""), "storage=neo4j writes RecommendedInstance nodes, so they must be in the export");
+        Assertions.assertTrue(json.contains("\"NounMapping\""), "storage=knowledgegraph writes NounMapping nodes, so they must be in the export");
+        Assertions.assertTrue(json.contains("\"RecommendedInstance\""),
+                "storage=knowledgegraph writes RecommendedInstance nodes, so they must be in the export");
     }
 
     @Test
@@ -161,7 +162,7 @@ class Neo4jRunLifecycleTest extends AbstractPersistenceTest {
         testRunnerAssertions(runner);
 
         PersistenceHandler realHandler = PersistenceBridge.requireHandler();
-        Assertions.assertNotNull(realHandler, "storage=neo4j must have a handler available (registered by the Spring test context)");
+        Assertions.assertNotNull(realHandler, "storage=knowledgegraph must have a handler available (registered by the Spring test context)");
         // Since 1.3a, NounMapping saves are deferred per stage and flushed as one saveNounMappings(Collection) batch at the end of
         // TextExtraction, not one saveNounMapping(NounMapping) call per mapping during the stage.
         PersistenceBridge.setHandler(failingOn(realHandler, "saveNounMappings"));
@@ -277,9 +278,9 @@ class Neo4jRunLifecycleTest extends AbstractPersistenceTest {
         String message = thrown.getMessage();
         Assertions.assertTrue(message.contains(neo4jBoltUrl()), message);
         Assertions.assertTrue(message.contains("node count 1"), message);
-        Assertions.assertTrue(message.contains("PersistenceBridge::neo4jAllowWipe=true"), message);
-        Assertions.assertTrue(message.contains("NEO4J_ALLOW_WIPE=true"), message);
-        Assertions.assertTrue(message.contains("dedicated Neo4j server or container"), message);
+        Assertions.assertTrue(message.contains("PersistenceBridge::knowledgeGraphAllowWipe=true"), message);
+        Assertions.assertTrue(message.contains("ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE=true"), message);
+        Assertions.assertTrue(message.contains("dedicated database server or container"), message);
         Assertions.assertEquals(1, countNodesWithLabel("ForeignData"), "the foreign data must still be there");
         Assertions.assertEquals(1, countAllNodesDirect(), "the run must not write anything");
         Assertions.assertFalse(knowledgeGraphFile().exists(), "the run must not export a knowledge graph");
@@ -311,7 +312,7 @@ class Neo4jRunLifecycleTest extends AbstractPersistenceTest {
         configs.putAll(getConfigsWithNeo4jStorage().toSortedMap());
         configs.put("PersistenceBridge::neo4jUri", neo4jBoltUrl());
         if (allowWipe) {
-            configs.put("PersistenceBridge::neo4jAllowWipe", "true");
+            configs.put("PersistenceBridge::knowledgeGraphAllowWipe", "true");
         }
         return configs.toImmutable();
     }

@@ -7,13 +7,13 @@ package edu.kit.kastel.mcse.ardoco.core.common.persistence;
  * @see PersistenceBridge
  */
 public enum PersistenceStorage {
-    /** No Neo4j writes; the {@link edu.kit.kastel.mcse.ardoco.core.data.DataRepository DataRepository} is the only store. Default. */
+    /** No knowledge-graph writes; the {@link edu.kit.kastel.mcse.ardoco.core.data.DataRepository DataRepository} is the only store. Default. */
     MEMORY("memory"),
     /**
-     * Neo4j is built up during the run alongside the DataRepository (text, models, NounMappings, RecommendedInstances, NER, trace links,
-     * inconsistencies).
+     * The knowledge graph is built up in its database during the run alongside the DataRepository (text, models, NounMappings,
+     * RecommendedInstances, NER, trace links, inconsistencies).
      */
-    NEO4J("neo4j");
+    KNOWLEDGE_GRAPH("knowledgegraph");
 
     private final String key;
 
@@ -22,8 +22,8 @@ public enum PersistenceStorage {
     }
 
     /**
-     * {@return the lower-case configuration value, e.g. {@code "memory"} or {@code "neo4j"}} Matched exactly (case-sensitively) by
-     * {@code AbstractConfigurable}'s enum parsing, consistent with every other configuration value in ArDoCo.
+     * {@return the lower-case configuration value, e.g. {@code "memory"} or {@code "knowledgegraph"}} Matched exactly (case-sensitively) by
+     * {@link PersistenceBridge}, consistent with every other configuration value in ArDoCo.
      */
     @Override
     public String toString() {

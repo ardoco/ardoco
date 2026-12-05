@@ -28,7 +28,7 @@ public final class ArchitectureModelWithComponentsAndInterfaces extends Architec
     }
 
     /**
-     * Creates a new architecture model with the specified identifier. (Used for neo4j reconstruction)
+     * Creates a new architecture model with the specified identifier. (Used for knowledge-graph reconstruction)
      *
      * @param id      the identifier of the architecture model
      * @param content the content of the architecture model

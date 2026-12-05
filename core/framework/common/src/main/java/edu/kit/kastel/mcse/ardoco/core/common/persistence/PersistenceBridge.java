@@ -35,24 +35,27 @@ import edu.kit.kastel.mcse.ardoco.core.configuration.AbstractConfigurable;
 import edu.kit.kastel.mcse.ardoco.core.configuration.Configurable;
 
 /**
- * Holder for a concrete {@link PersistenceHandler} (Neo4j) so pipeline stages can access persistence statically.
+ * Holder for a concrete {@link PersistenceHandler} (the knowledge-graph backend, today the Neo4j module) so pipeline stages can access persistence
+ * statically.
  *
  * <p>{@link #storage} is the only persistence switch, evaluated once per {@link #applyConfiguration}:
  * <ul>
- * <li>{@code storage = memory} (the default, also when the key is absent): nothing is written to Neo4j; the
+ * <li>{@code storage = memory} (the default, also when the key is absent): nothing is written to the knowledge graph; the
  * {@code DataRepository} is the only store.</li>
- * <li>{@code storage = neo4j}: the {@code DataRepository} stays the working store and every persisted kind is written to
- * Neo4j alongside it. A {@link PersistenceHandler} is bootstrapped via {@link ServiceLoader} if none is registered yet;
+ * <li>{@code storage = knowledgegraph}: the {@code DataRepository} stays the working store and every persisted kind is written to
+ * the knowledge graph alongside it. A {@link PersistenceHandler} is bootstrapped via {@link ServiceLoader} if none is registered yet;
  * if that is not possible, the configuration fails. Every persistence failure propagates, so the run aborts.</li>
  * </ul>
- * In neo4j mode the connection is read from the configuration keys {@value #KEY_NEO4J_URI}, {@value #KEY_NEO4J_USERNAME} and
+ * Any other storage value, including the former value {@code neo4j}, is rejected with an {@link IllegalArgumentException} that names the
+ * valid values.
+ * In knowledge-graph mode the Neo4j connection is read from the configuration keys {@value #KEY_NEO4J_URI}, {@value #KEY_NEO4J_USERNAME} and
  * {@value #KEY_NEO4J_PASSWORD}, else from the environment variables {@code NEO4J_URI}, {@code NEO4J_USERNAME} and {@code NEO4J_PASSWORD}
  * (also read from a {@code .env} file). A blank value counts as not set. The uri and the username have defaults, the password is optional and
  * has no default: without a password the connection uses no authentication, for a Neo4j started with {@code NEO4J_AUTH=none}.
- * {@value #KEY_NEO4J_ALLOW_WIPE} or {@code NEO4J_ALLOW_WIPE} ({@code true}, default {@code false}) allows a run to delete a
- * non-empty database that no ArDoCo run wrote; see {@link Settings.Neo4j#allowWipe()}.
+ * {@value #KEY_ALLOW_WIPE} or {@code ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE} ({@code true}, default {@code false}) allows a run to delete a
+ * non-empty database that no ArDoCo run wrote; see {@link Settings.KnowledgeGraph#allowWipe()}.
  * The configuration keys of the removed per-kind write flags ({@link #LEGACY_KEYS}) are rejected with an
- * {@link IllegalArgumentException} naming the storage key.
+ * {@link IllegalArgumentException} naming the storage key, and renamed keys ({@link #RENAMED_KEYS}) with one naming the new key.
  */
 public class PersistenceBridge extends AbstractConfigurable {
     private static final Logger LOGGER = LoggerFactory.getLogger(PersistenceBridge.class);
@@ -67,15 +70,21 @@ public class PersistenceBridge extends AbstractConfigurable {
     private static final String KEY_NEO4J_URI = "PersistenceBridge::neo4jUri";
     private static final String KEY_NEO4J_USERNAME = "PersistenceBridge::neo4jUsername";
     private static final String KEY_NEO4J_PASSWORD = "PersistenceBridge::neo4jPassword";
-    private static final String KEY_NEO4J_ALLOW_WIPE = "PersistenceBridge::neo4jAllowWipe";
+    private static final String KEY_ALLOW_WIPE = "PersistenceBridge::knowledgeGraphAllowWipe";
     private static final String ENV_NEO4J_PASSWORD = "NEO4J_PASSWORD";
-    private static final String ENV_NEO4J_ALLOW_WIPE = "NEO4J_ALLOW_WIPE";
+    private static final String ENV_ALLOW_WIPE = "ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE";
 
     /** Stands in for the password digest in the connection key when no password is set. */
     private static final String NO_PASSWORD = "-";
 
     static final List<String> LEGACY_KEYS = List.of("PersistenceBridge::usePersistence", "PersistenceBridge::persistTextState",
             "PersistenceBridge::persistRecommendations", "PersistenceBridge::persistNerConnection");
+
+    /** Former configuration keys and the keys that replace them; a former key is rejected with a message naming its replacement. */
+    static final ImmutableSortedMap<String, String> RENAMED_KEYS = SortedMaps.immutable.with("PersistenceBridge::neo4jAllowWipe", KEY_ALLOW_WIPE);
+
+    /** The valid storage values, for messages. */
+    private static final String STORAGE_VALUES = PersistenceStorage.MEMORY + "|" + PersistenceStorage.KNOWLEDGE_GRAPH;
 
     /**
      * Max items per batched Cypher round trip (see {@link DeferredWrites#chunk(List)}); one commit per chunk is fine, a later failure wipes everything
@@ -89,9 +98,12 @@ public class PersistenceBridge extends AbstractConfigurable {
     /** Write scope of the current thread, see {@link #withDeferredWrites(Supplier)}. */
     private static final ThreadLocal<DeferredWrites> DEFERRED_WRITES = new ThreadLocal<>();
 
-    /** Storage mode for this run, see the class javadoc. */
+    /**
+     * Storage mode for this run, see the class javadoc. Kept as the raw configuration value and mapped to a {@link PersistenceStorage} in
+     * {@link #delegateApplyConfigurationToInternalObjects}, so an unknown value is rejected with a message that names the valid values.
+     */
     @Configurable
-    private PersistenceStorage storage = PersistenceStorage.MEMORY;
+    private String storage = PersistenceStorage.MEMORY.toString();
 
     /** Settings in effect, replaced only after a configuration has been applied completely (a failed bootstrap leaves {@link Settings.Memory}). */
     private Settings applied = new Settings.Memory();
@@ -100,8 +112,9 @@ public class PersistenceBridge extends AbstractConfigurable {
     private Registration registration = new None();
 
     /**
-     * Storage mode, connection and configuration in effect: {@link Memory} in memory mode, {@link Neo4j} in neo4j mode. Two settings are equal if
-     * they have the same storage mode and, in neo4j mode, the same connection and an equal configuration, so a runner can detect that another runner
+     * Storage mode, connection and configuration in effect: {@link Memory} in memory mode, {@link KnowledgeGraph} in knowledge-graph mode. Two
+     * settings are equal if they have the same storage mode and, in knowledge-graph mode, the same connection and an equal configuration, so a
+     * runner can detect that another runner
      * changed them. {@link #toString()} shows only the storage mode, so a value can be compared but never leaks connection details or configuration
      * values into a message.
      */
@@ -113,7 +126,7 @@ public class PersistenceBridge extends AbstractConfigurable {
         PersistenceStorage storage();
 
         /**
-         * Memory mode: nothing is written to Neo4j.
+         * Memory mode: nothing is written to the knowledge graph.
          */
         record Memory() implements Settings {
             @Override
@@ -128,20 +141,21 @@ public class PersistenceBridge extends AbstractConfigurable {
         }
 
         /**
-         * Neo4j mode. The connection is a key of uri, username and a SHA-256 digest of the password. The configuration is the whole configuration map
-         * a neo4j run reads from {@link #getLastAppliedConfiguration()} (for its run metadata and its configured export path), so two runners with the
-         * same connection but another configuration have different settings.
+         * Knowledge-graph mode. The connection is a key of uri, username and a SHA-256 digest of the password. The configuration is the whole
+         * configuration map a knowledge-graph run reads from {@link #getLastAppliedConfiguration()} (for its run metadata and its configured export
+         * path), so two runners with the same connection but another configuration have different settings.
          *
          * @param connection    the connection key
          * @param uri           the Neo4j uri of the connection, for messages
          * @param allowWipe     whether a run may delete a non-empty database that has no {@code RunMetadata} node, i.e. data that no ArDoCo run
-         *                      wrote ({@code PersistenceBridge::neo4jAllowWipe} or {@code NEO4J_ALLOW_WIPE} set to {@code true})
+         *                      wrote ({@code PersistenceBridge::knowledgeGraphAllowWipe} or {@code ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE} set to
+         *                      {@code true})
          * @param configuration the applied configuration
          */
-        record Neo4j(String connection, String uri, boolean allowWipe, ImmutableSortedMap<String, String> configuration) implements Settings {
+        record KnowledgeGraph(String connection, String uri, boolean allowWipe, ImmutableSortedMap<String, String> configuration) implements Settings {
             @Override
             public PersistenceStorage storage() {
-                return PersistenceStorage.NEO4J;
+                return PersistenceStorage.KNOWLEDGE_GRAPH;
             }
 
             @Override
@@ -176,7 +190,8 @@ public class PersistenceBridge extends AbstractConfigurable {
     }
 
     /**
-     * Registers a handler set from outside (a test or the Spring activator). It is used in neo4j mode and is never replaced by a bootstrapped one.
+     * Registers a handler set from outside (a test or the Spring activator). It is used in knowledge-graph mode and is never replaced by a
+     * bootstrapped one.
      *
      * @param newHandler the handler to register
      */
@@ -185,7 +200,7 @@ public class PersistenceBridge extends AbstractConfigurable {
     }
 
     /**
-     * Removes the registered handler, so the next neo4j configuration bootstraps one via {@link ServiceLoader}.
+     * Removes the registered handler, so the next knowledge-graph configuration bootstraps one via {@link ServiceLoader}.
      */
     public static void clearHandler() {
         INSTANCE.registration = new None();
@@ -211,46 +226,47 @@ public class PersistenceBridge extends AbstractConfigurable {
         return INSTANCE.applied.storage();
     }
 
-    public static boolean isNeo4jStorage() {
-        return INSTANCE.applied instanceof Settings.Neo4j;
+    public static boolean isKnowledgeGraphStorage() {
+        return INSTANCE.applied instanceof Settings.KnowledgeGraph;
     }
 
     /**
-     * @return the storage mode, connection and, in neo4j mode, the configuration of the last completely applied configuration
+     * @return the storage mode, connection and, in knowledge-graph mode, the configuration of the last completely applied configuration
      */
     public static Settings currentSettings() {
         return INSTANCE.applied;
     }
 
     /**
-     * Returns the registered handler for a caller that needs Neo4j storage, such as a write in neo4j mode or a Neo4j run that is already in
-     * progress.
+     * Returns the registered handler for a caller that needs knowledge-graph storage, such as a write in knowledge-graph mode or a knowledge-graph
+     * run that is already in progress.
      *
      * @return the registered handler
-     * @throws IllegalStateException if the storage mode is not neo4j (for example because another configuration was applied during the run) or
-     *                               no handler is registered
+     * @throws IllegalStateException if the storage mode is not knowledgegraph (for example because another configuration was applied during the
+     *                               run) or no handler is registered
      */
     public static PersistenceHandler requireHandler() {
-        if (!isNeo4jStorage()) {
+        if (!isKnowledgeGraphStorage()) {
             throw new IllegalStateException(
-                    KEY_STORAGE + " is " + getStorage() + ", not neo4j, so no PersistenceHandler is available; " + "the persistence settings were changed while a Neo4j run was in progress");
+                    KEY_STORAGE + " is " + getStorage() + ", not " + PersistenceStorage.KNOWLEDGE_GRAPH + ", so no PersistenceHandler is available; " + "the persistence settings were changed while a knowledge-graph run was in progress");
         }
         return switch (INSTANCE.registration) {
-            case None none -> throw new IllegalStateException(KEY_STORAGE + "=neo4j but no PersistenceHandler is registered");
+            case None none -> throw new IllegalStateException(
+                    KEY_STORAGE + "=" + PersistenceStorage.KNOWLEDGE_GRAPH + " but no PersistenceHandler is registered");
             case External external -> external.handler();
             case Bootstrapped bootstrapped -> bootstrapped.handler();
         };
     }
 
     /**
-     * Saves a noun mapping in Neo4j storage mode. Inside {@link #withDeferredWrites} the save is deferred and batched with the other
+     * Saves a noun mapping in knowledge-graph storage mode. Inside {@link #withDeferredWrites} the save is deferred and batched with the other
      * noun-mapping saves of the scope; a pending deletion of the same {@code ardocoId} is cancelled (the node is updated instead of deleted and
      * recreated).
      *
      * @param nounMapping the noun mapping to save
      */
     public static void saveNounMapping(NounMapping nounMapping) {
-        if (!isNeo4jStorage()) {
+        if (!isKnowledgeGraphStorage()) {
             return;
         }
         DeferredWrites scope = DEFERRED_WRITES.get();
@@ -262,13 +278,13 @@ public class PersistenceBridge extends AbstractConfigurable {
     }
 
     /**
-     * Saves a collection of trace links in Neo4j storage mode. Inside {@link #withDeferredWrites} the save is deferred and batched with the
+     * Saves a collection of trace links in knowledge-graph storage mode. Inside {@link #withDeferredWrites} the save is deferred and batched with the
      * other trace-link saves of the scope.
      *
      * @param traceLinks the trace links to save
      */
     public static void saveTraceLinks(Collection<? extends TraceLink<?, ?>> traceLinks) {
-        if (traceLinks.isEmpty() || !isNeo4jStorage()) {
+        if (traceLinks.isEmpty() || !isKnowledgeGraphStorage()) {
             return;
         }
         DeferredWrites scope = DEFERRED_WRITES.get();
@@ -280,13 +296,13 @@ public class PersistenceBridge extends AbstractConfigurable {
     }
 
     /**
-     * Saves a collection of inconsistencies in Neo4j storage mode. Inside {@link #withDeferredWrites} the save is deferred and batched with
+     * Saves a collection of inconsistencies in knowledge-graph storage mode. Inside {@link #withDeferredWrites} the save is deferred and batched with
      * the other inconsistency saves of the scope.
      *
      * @param inconsistencies the inconsistencies to save
      */
     public static void addInconsistencies(Collection<? extends Inconsistency> inconsistencies) {
-        if (inconsistencies.isEmpty() || !isNeo4jStorage()) {
+        if (inconsistencies.isEmpty() || !isKnowledgeGraphStorage()) {
             return;
         }
         DeferredWrites scope = DEFERRED_WRITES.get();
@@ -298,7 +314,7 @@ public class PersistenceBridge extends AbstractConfigurable {
     }
 
     /**
-     * Saves a named architecture entity in Neo4j storage mode. Inside {@link #withDeferredWrites} the save is deferred and batched (per
+     * Saves a named architecture entity in knowledge-graph storage mode. Inside {@link #withDeferredWrites} the save is deferred and batched (per
      * ArTEMiS target and linked/unlinked bucket) with the other NER saves of the scope.
      *
      * @param entity   the entity to save
@@ -306,7 +322,7 @@ public class PersistenceBridge extends AbstractConfigurable {
      * @param unlinked true if stored in the unlinked set
      */
     public static void saveNamedArchitectureEntity(NamedArchitectureEntity entity, ArtemisTarget target, boolean unlinked) {
-        if (!isNeo4jStorage()) {
+        if (!isKnowledgeGraphStorage()) {
             return;
         }
         DeferredWrites scope = DEFERRED_WRITES.get();
@@ -330,13 +346,13 @@ public class PersistenceBridge extends AbstractConfigurable {
     }
 
     /**
-     * Deletes a noun mapping in Neo4j storage mode. Inside {@link #withDeferredWrites} the deletion is deferred to the end of the scope; it is
+     * Deletes a noun mapping in knowledge-graph storage mode. Inside {@link #withDeferredWrites} the deletion is deferred to the end of the scope; it is
      * cancelled if a noun mapping with the same {@code ardocoId} is saved afterwards within the scope.
      *
      * @param ardocoId the ardocoId of the noun mapping to delete
      */
     public static void deleteNounMapping(String ardocoId) {
-        if (!isNeo4jStorage()) {
+        if (!isKnowledgeGraphStorage()) {
             return;
         }
         DeferredWrites scope = DEFERRED_WRITES.get();
@@ -348,7 +364,7 @@ public class PersistenceBridge extends AbstractConfigurable {
     }
 
     /**
-     * Saves a recommended instance in Neo4j storage mode if the metamodel is known. Inside {@link #withDeferredWrites} the save is deferred and
+     * Saves a recommended instance in knowledge-graph storage mode if the metamodel is known. Inside {@link #withDeferredWrites} the save is deferred and
      * batched (per metamodel) with the other recommended-instance saves of the scope; multiple saves of the same instance within a scope result
      * in a single save of its final state.
      *
@@ -356,7 +372,7 @@ public class PersistenceBridge extends AbstractConfigurable {
      * @param metamodel           the metamodel of the recommendation state the instance belongs to
      */
     public static void saveRecommendedInstance(RecommendedInstance recommendedInstance, Metamodel metamodel) {
-        if (metamodel == null || !isNeo4jStorage()) {
+        if (metamodel == null || !isKnowledgeGraphStorage()) {
             return;
         }
         DeferredWrites scope = DEFERRED_WRITES.get();
@@ -379,7 +395,7 @@ public class PersistenceBridge extends AbstractConfigurable {
     }
 
     /**
-     * Runs {@code body} as one write-behind scope: Neo4j writes made during {@code body} (noun mappings, recommended instances, NER entities, trace
+     * Runs {@code body} as one write-behind scope: knowledge-graph writes made during {@code body} (noun mappings, recommended instances, NER entities, trace
      * links, inconsistencies, and noun-mapping deletions) are collected instead of written immediately. When the outermost scope ends successfully,
      * the collected writes are flushed in a fixed order - noun mappings, recommended instances, NER entities, trace links, inconsistencies, then
      * deletions last - because trace links and inconsistencies match their endpoints (noun mappings, recommended instances, NER entities) by id, so
@@ -563,20 +579,24 @@ public class PersistenceBridge extends AbstractConfigurable {
         this.applied = new Settings.Memory();
         for (String legacyKey : LEGACY_KEYS) {
             if (additionalConfiguration.containsKey(legacyKey)) {
-                throw new IllegalArgumentException(legacyKey + " is no longer supported; use " + KEY_STORAGE + "=memory|neo4j instead");
+                throw new IllegalArgumentException(legacyKey + " is no longer supported; use " + KEY_STORAGE + "=" + STORAGE_VALUES + " instead");
+            }
+        }
+        for (String renamedKey : RENAMED_KEYS.keysView()) {
+            if (additionalConfiguration.containsKey(renamedKey)) {
+                throw new IllegalArgumentException(renamedKey + " is no longer supported; use " + RENAMED_KEYS.get(renamedKey) + " instead");
             }
         }
         if (!additionalConfiguration.containsKey(KEY_STORAGE)) {
-            this.storage = PersistenceStorage.MEMORY;
+            this.storage = PersistenceStorage.MEMORY.toString();
         }
-        if (this.storage != PersistenceStorage.NEO4J) {
+        if (parseStorage(this.storage) != PersistenceStorage.KNOWLEDGE_GRAPH) {
             return;
         }
         String uri = resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_URI, "NEO4J_URI", DEFAULT_NEO4J_URI);
         String username = resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_USERNAME, "NEO4J_USERNAME", DEFAULT_NEO4J_USERNAME);
         String password = resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_PASSWORD, ENV_NEO4J_PASSWORD);
-        boolean allowWipe = Boolean.parseBoolean(resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_ALLOW_WIPE, ENV_NEO4J_ALLOW_WIPE, "false")
-                .trim());
+        boolean allowWipe = Boolean.parseBoolean(resolveConnectionProperty(additionalConfiguration, KEY_ALLOW_WIPE, ENV_ALLOW_WIPE, "false").trim());
         String connection = connectionKey(uri, username, password);
         boolean needsBootstrap = switch (this.registration) {
             case None none -> true;
@@ -586,7 +606,21 @@ public class PersistenceBridge extends AbstractConfigurable {
         if (needsBootstrap) {
             this.registration = bootstrapHandler(uri, username, password, connection);
         }
-        this.applied = new Settings.Neo4j(connection, uri, allowWipe, additionalConfiguration);
+        this.applied = new Settings.KnowledgeGraph(connection, uri, allowWipe, additionalConfiguration);
+    }
+
+    /**
+     * Maps a configured storage value to its {@link PersistenceStorage}, matching {@link PersistenceStorage#toString()} exactly.
+     *
+     * @throws IllegalArgumentException if the value is none of the valid values; the message names the valid values
+     */
+    private static PersistenceStorage parseStorage(String value) {
+        for (PersistenceStorage candidate : PersistenceStorage.values()) {
+            if (candidate.toString().equals(value)) {
+                return candidate;
+            }
+        }
+        throw new IllegalArgumentException(KEY_STORAGE + "=" + value + " is not supported; use " + KEY_STORAGE + "=" + STORAGE_VALUES);
     }
 
     private static String connectionKey(String uri, String username, @Nullable String password) {
@@ -605,8 +639,8 @@ public class PersistenceBridge extends AbstractConfigurable {
      * Resolves a connection property: the configuration map, then the environment variable (also read from a {@code .env} file), then the default.
      * A blank value counts as not set. The Neo4j connection settings are not {@link Configurable} fields: a configurable field takes its value from the
      * configuration map only, while
-     * these also fall back to an environment variable. They are read directly from the raw map instead, and only in neo4j mode, so a memory-mode
-     * configuration reads no environment variable.
+     * these also fall back to an environment variable. They are read directly from the raw map instead, and only in knowledge-graph mode, so a
+     * memory-mode configuration reads no environment variable. The wipe opt-in is resolved the same way.
      */
     private static String resolveConnectionProperty(ImmutableSortedMap<String, String> additionalConfiguration, String key, String envVariable,
             String defaultValue) {
@@ -650,7 +684,7 @@ public class PersistenceBridge extends AbstractConfigurable {
         PersistenceHandlerProvider provider = ServiceLoader.load(PersistenceHandlerProvider.class)
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException(
-                        "PersistenceBridge::storage=neo4j but no PersistenceHandlerProvider is registered via ServiceLoader. Add a module " + "providing one (e.g. 'neo4j-schema') to the runtime classpath. Attempted connection: " + uri + " as " + username));
+                        KEY_STORAGE + "=" + PersistenceStorage.KNOWLEDGE_GRAPH + " but no PersistenceHandlerProvider is registered via ServiceLoader. Add a module " + "providing one (e.g. 'neo4j-schema') to the runtime classpath. Attempted connection: " + uri + " as " + username));
 
         var connectionProperties = SortedMaps.mutable.<String, String>empty();
         connectionProperties.put(PersistenceHandlerProvider.PROPERTY_URI, uri);
@@ -663,8 +697,9 @@ public class PersistenceBridge extends AbstractConfigurable {
         try {
             created = provider.createHandler(connectionProperties.toImmutable());
         } catch (RuntimeException ex) {
-            throw new IllegalStateException("PersistenceBridge::storage=neo4j: could not connect to Neo4j at " + uri + " as " + username + ": " + ex
-                    .getMessage(), ex);
+            throw new IllegalStateException(
+                    KEY_STORAGE + "=" + PersistenceStorage.KNOWLEDGE_GRAPH + ": could not connect to Neo4j at " + uri + " as " + username + ": " + ex
+                            .getMessage(), ex);
         }
         if (created == null) {
             throw new IllegalStateException("PersistenceHandlerProvider " + provider.getClass().getName() + " returned no handler for " + uri);
