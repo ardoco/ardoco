@@ -23,7 +23,7 @@ public interface PersistenceHandlerProvider {
     /** Connection property key for the database username. */
     String PROPERTY_USERNAME = "username";
 
-    /** Connection property key for the database password. Never logged by implementations. */
+    /** Connection property key for the database password, optional: without it the connection uses no authentication. Never logged by implementations. */
     String PROPERTY_PASSWORD = "password";
 
     /**

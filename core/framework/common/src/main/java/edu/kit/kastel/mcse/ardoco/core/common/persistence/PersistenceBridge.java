@@ -47,8 +47,9 @@ import edu.kit.kastel.mcse.ardoco.core.configuration.Configurable;
  * </ul>
  * In neo4j mode the connection is read from the configuration keys {@value #KEY_NEO4J_URI}, {@value #KEY_NEO4J_USERNAME} and
  * {@value #KEY_NEO4J_PASSWORD}, else from the environment variables {@code NEO4J_URI}, {@code NEO4J_USERNAME} and {@code NEO4J_PASSWORD}
- * (also read from a {@code .env} file). The uri and the username have defaults, the password has none: bootstrapping a handler without a
- * password fails. {@value #KEY_NEO4J_ALLOW_WIPE} or {@code NEO4J_ALLOW_WIPE} ({@code true}, default {@code false}) allows a run to delete a
+ * (also read from a {@code .env} file). A blank value counts as not set. The uri and the username have defaults, the password is optional and
+ * has no default: without a password the connection uses no authentication, for a Neo4j started with {@code NEO4J_AUTH=none}.
+ * {@value #KEY_NEO4J_ALLOW_WIPE} or {@code NEO4J_ALLOW_WIPE} ({@code true}, default {@code false}) allows a run to delete a
  * non-empty database that no ArDoCo run wrote; see {@link Settings.Neo4j#allowWipe()}.
  * The configuration keys of the removed per-kind write flags ({@link #LEGACY_KEYS}) are rejected with an
  * {@link IllegalArgumentException} naming the storage key.
@@ -70,7 +71,7 @@ public class PersistenceBridge extends AbstractConfigurable {
     private static final String ENV_NEO4J_PASSWORD = "NEO4J_PASSWORD";
     private static final String ENV_NEO4J_ALLOW_WIPE = "NEO4J_ALLOW_WIPE";
 
-    /** Stands in for the password digest in the connection key when no password is set (only possible with a handler registered from outside). */
+    /** Stands in for the password digest in the connection key when no password is set. */
     private static final String NO_PASSWORD = "-";
 
     static final List<String> LEGACY_KEYS = List.of("PersistenceBridge::usePersistence", "PersistenceBridge::persistTextState",
@@ -573,7 +574,7 @@ public class PersistenceBridge extends AbstractConfigurable {
         }
         String uri = resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_URI, "NEO4J_URI", DEFAULT_NEO4J_URI);
         String username = resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_USERNAME, "NEO4J_USERNAME", DEFAULT_NEO4J_USERNAME);
-        String password = resolvePassword(additionalConfiguration);
+        String password = resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_PASSWORD, ENV_NEO4J_PASSWORD);
         boolean allowWipe = Boolean.parseBoolean(resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_ALLOW_WIPE, ENV_NEO4J_ALLOW_WIPE, "false")
                 .trim());
         String connection = connectionKey(uri, username, password);
@@ -602,7 +603,8 @@ public class PersistenceBridge extends AbstractConfigurable {
 
     /**
      * Resolves a connection property: the configuration map, then the environment variable (also read from a {@code .env} file), then the default.
-     * The Neo4j connection settings are not {@link Configurable} fields: a configurable field takes its value from the configuration map only, while
+     * A blank value counts as not set. The Neo4j connection settings are not {@link Configurable} fields: a configurable field takes its value from the
+     * configuration map only, while
      * these also fall back to an environment variable. They are read directly from the raw map instead, and only in neo4j mode, so a memory-mode
      * configuration reads no environment variable.
      */
@@ -615,41 +617,28 @@ public class PersistenceBridge extends AbstractConfigurable {
     /**
      * Resolves a connection property without a default, like {@link #resolveConnectionProperty(ImmutableSortedMap, String, String, String)}.
      *
-     * @return the value, or {@code null} if neither the configuration map nor the environment sets one
+     * @return the value, or {@code null} if neither the configuration map nor the environment sets a non-blank one
      */
     private static @Nullable String resolveConnectionProperty(ImmutableSortedMap<String, String> additionalConfiguration, String key, String envVariable) {
         String configured = additionalConfiguration.get(key);
-        if (configured != null) {
+        if (configured != null && !configured.isBlank()) {
             return configured;
         }
-        return Environment.getEnv(envVariable);
-    }
-
-    /**
-     * Resolves the Neo4j password like the other connection properties, but without a default. A blank value counts as not set.
-     *
-     * @return the password, or {@code null} if none is set
-     */
-    private static @Nullable String resolvePassword(ImmutableSortedMap<String, String> additionalConfiguration) {
-        String password = resolveConnectionProperty(additionalConfiguration, KEY_NEO4J_PASSWORD, ENV_NEO4J_PASSWORD);
-        return password == null || password.isBlank() ? null : password;
+        String fromEnvironment = Environment.getEnv(envVariable);
+        return fromEnvironment == null || fromEnvironment.isBlank() ? null : fromEnvironment;
     }
 
     /**
      * Looks up a {@link PersistenceHandlerProvider} via {@link ServiceLoader} and returns the registration of the handler it creates, after the
      * provider's connectivity check. Called when no handler is registered yet, or when the handler was bootstrapped here for other connection
-     * settings (a handler set by a test or the Spring activator wins; it does not need the password here). On any failure no handler stays
-     * registered, so the next configuration bootstraps again.
+     * settings (a handler set by a test or the Spring activator wins). Without a password the provider connects without authentication. On any
+     * failure no handler stays registered, so the next configuration bootstraps again.
      *
      * @return the registration of the created handler for the given connection key
-     * @throws IllegalStateException if no password is set, no provider is registered, or the provider could not connect
+     * @throws IllegalStateException if no provider is registered, or the provider could not connect
      */
     private static Registration bootstrapHandler(String uri, String username, @Nullable String password, String connection) {
         try {
-            if (password == null) {
-                throw new IllegalStateException(
-                        KEY_STORAGE + "=neo4j needs a Neo4j password and none is set: set the environment variable " + ENV_NEO4J_PASSWORD + " (also read from a .env file) or the configuration key " + KEY_NEO4J_PASSWORD);
-            }
             return new Bootstrapped(createHandler(uri, username, password), connection);
         } catch (RuntimeException ex) {
             clearHandler();
@@ -657,7 +646,7 @@ public class PersistenceBridge extends AbstractConfigurable {
         }
     }
 
-    private static PersistenceHandler createHandler(String uri, String username, String password) {
+    private static PersistenceHandler createHandler(String uri, String username, @Nullable String password) {
         PersistenceHandlerProvider provider = ServiceLoader.load(PersistenceHandlerProvider.class)
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException(
@@ -666,7 +655,9 @@ public class PersistenceBridge extends AbstractConfigurable {
         var connectionProperties = SortedMaps.mutable.<String, String>empty();
         connectionProperties.put(PersistenceHandlerProvider.PROPERTY_URI, uri);
         connectionProperties.put(PersistenceHandlerProvider.PROPERTY_USERNAME, username);
-        connectionProperties.put(PersistenceHandlerProvider.PROPERTY_PASSWORD, password);
+        if (password != null) {
+            connectionProperties.put(PersistenceHandlerProvider.PROPERTY_PASSWORD, password);
+        }
 
         PersistenceHandler created;
         try {
@@ -678,7 +669,11 @@ public class PersistenceBridge extends AbstractConfigurable {
         if (created == null) {
             throw new IllegalStateException("PersistenceHandlerProvider " + provider.getClass().getName() + " returned no handler for " + uri);
         }
-        LOGGER.info("Neo4j persistence bootstrapped via ServiceLoader provider {} (uri={}, username={})", provider.getClass().getName(), uri, username);
+        if (password == null) {
+            LOGGER.info("Neo4j persistence bootstrapped via ServiceLoader provider {} (uri={}, without authentication)", provider.getClass().getName(), uri);
+        } else {
+            LOGGER.info("Neo4j persistence bootstrapped via ServiceLoader provider {} (uri={}, username={})", provider.getClass().getName(), uri, username);
+        }
         return created;
     }
 }

@@ -83,8 +83,8 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
 
         String uri = properties.get(PROPERTY_URI);
         String username = properties.get(PROPERTY_USERNAME);
-        String password = properties.get(PROPERTY_PASSWORD);
-        LOGGER.info("Starting the Neo4j persistence context (uri={}, username={})", uri, username);
+        String password = properties.getIfAbsentValue(PROPERTY_PASSWORD, "");
+        LOGGER.debug("Starting the Neo4j persistence context (uri={}, username={})", uri, username);
 
         // SpringApplicationBuilder.properties(...) only sets "default properties" (Spring Boot's lowest-precedence
         // source), which this module's own classpath application.properties would silently win over (it defines the

@@ -11,6 +11,9 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+import org.neo4j.driver.AuthToken;
 import org.neo4j.driver.AuthTokens;
 import org.neo4j.driver.Driver;
 import org.neo4j.driver.GraphDatabase;
@@ -19,6 +22,7 @@ import org.testcontainers.containers.Neo4jContainer;
 
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceBridge;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceHandler;
+import edu.kit.kastel.mcse.ardoco.core.common.util.Environment;
 
 /**
  * Verifies the production bootstrap path (B1 of revised Phase 1 step 1): {@link PersistenceBridge} finding and using
@@ -29,16 +33,20 @@ import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceHandler;
 class PersistenceBridgeServiceLoaderTest {
 
     private static Neo4jContainer<?> container;
+    private static Neo4jContainer<?> containerWithoutAuthentication;
 
     @BeforeAll
     static void startContainer() {
         container = new Neo4jContainer<>(AbstractNeo4jTest.NEO4J_IMAGE).withReuse(true);
         container.start();
+        containerWithoutAuthentication = new Neo4jContainer<>(AbstractNeo4jTest.NEO4J_IMAGE).withoutAuthentication();
+        containerWithoutAuthentication.start();
     }
 
     @AfterAll
     static void resetProvider() {
         Neo4jPersistenceHandlerProvider.resetForTesting();
+        containerWithoutAuthentication.stop();
     }
 
     @AfterEach
@@ -71,6 +79,70 @@ class PersistenceBridgeServiceLoaderTest {
                 Assertions.assertEquals(1, count, "the handler must be writing to this Testcontainers instance, not e.g. a live Neo4j Desktop");
             }
         }
+    }
+
+    @Test
+    @DisplayName("storage=neo4j without a password connects without authentication to a Neo4j started with NEO4J_AUTH=none")
+    void noPasswordConnectsWithoutAuthentication() {
+        PersistenceBridge.clearHandler();
+        String boltUrl = containerWithoutAuthentication.getBoltUrl();
+        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j", "PersistenceBridge::neo4jUri", boltUrl);
+
+        try (MockedStatic<Environment> ignored = Mockito.mockStatic(Environment.class)) {
+            PersistenceBridge.getInstance().applyConfiguration(config);
+        }
+
+        String marker = "no-password-marker-" + System.nanoTime();
+        PersistenceBridge.requireHandler().saveProjectMetadata(marker, "x");
+        Assertions.assertEquals(1, countProjects(boltUrl, AuthTokens.none(), marker), "the marker must be in the database without authentication");
+    }
+
+    @Test
+    @DisplayName("storage=neo4j with an empty password connects without authentication to a Neo4j started with NEO4J_AUTH=none")
+    void emptyPasswordConnectsWithoutAuthentication() {
+        PersistenceBridge.clearHandler();
+        String boltUrl = containerWithoutAuthentication.getBoltUrl();
+
+        try (MockedStatic<Environment> ignored = Mockito.mockStatic(Environment.class)) {
+            PersistenceBridge.getInstance().applyConfiguration(configFor(boltUrl, "neo4j", ""));
+        }
+
+        String marker = "empty-password-marker-" + System.nanoTime();
+        PersistenceBridge.requireHandler().saveProjectMetadata(marker, "x");
+        Assertions.assertEquals(1, countProjects(boltUrl, AuthTokens.none(), marker), "the marker must be in the database without authentication");
+    }
+
+    @Test
+    @DisplayName("storage=neo4j without a password against a Neo4j with authentication fails to connect, with a message naming the uri")
+    void noPasswordAgainstAuthenticatedDatabaseFails() {
+        PersistenceBridge.clearHandler();
+        String boltUrl = container.getBoltUrl();
+        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j", "PersistenceBridge::neo4jUri", boltUrl);
+        PersistenceBridge bridge = PersistenceBridge.getInstance();
+
+        try (MockedStatic<Environment> ignored = Mockito.mockStatic(Environment.class)) {
+            IllegalStateException exception = Assertions.assertThrows(IllegalStateException.class, () -> bridge.applyConfiguration(config));
+
+            Assertions.assertTrue(exception.getMessage().contains("could not connect to Neo4j at " + boltUrl), exception.getMessage());
+            Assertions.assertFalse(exception.getMessage().contains(container.getAdminPassword()), "the password must never appear in an error message");
+            Assertions.assertFalse(PersistenceBridge.isNeo4jStorage());
+        }
+    }
+
+    @Test
+    @DisplayName("storage=neo4j with a blank username and a password uses the default username and authenticates")
+    void blankUsernameUsesTheDefaultUsername() {
+        PersistenceBridge.clearHandler();
+        String boltUrl = container.getBoltUrl();
+
+        try (MockedStatic<Environment> ignored = Mockito.mockStatic(Environment.class)) {
+            PersistenceBridge.getInstance().applyConfiguration(configFor(boltUrl, "", container.getAdminPassword()));
+        }
+
+        String marker = "blank-username-marker-" + System.nanoTime();
+        PersistenceBridge.requireHandler().saveProjectMetadata(marker, "x");
+        Assertions.assertEquals(1, countProjects(boltUrl, container.getAdminPassword(), marker), "the marker must be written to the database");
+        deleteProjects(boltUrl, container.getAdminPassword(), marker);
     }
 
     @Test
@@ -134,7 +206,11 @@ class PersistenceBridgeServiceLoaderTest {
     }
 
     private static long countProjects(String boltUrl, String password, String projectName) {
-        try (Driver directDriver = GraphDatabase.driver(boltUrl, AuthTokens.basic("neo4j", password)); Session session = directDriver.session()) {
+        return countProjects(boltUrl, AuthTokens.basic("neo4j", password), projectName);
+    }
+
+    private static long countProjects(String boltUrl, AuthToken authToken, String projectName) {
+        try (Driver directDriver = GraphDatabase.driver(boltUrl, authToken); Session session = directDriver.session()) {
             return session.run("MATCH (p:Project {projectName: $name}) RETURN count(p) AS c", Map.of("name", projectName)).single().get("c").asLong();
         }
     }

@@ -95,23 +95,57 @@ class PersistenceBridgeTest {
     }
 
     @Test
-    @DisplayName("storage=neo4j without a password in the configuration, the environment or .env fails at set-up with a message naming both settings")
-    void neo4jStorageWithoutPasswordFailsAtSetUp() {
+    @DisplayName("storage=neo4j without a password is no set-up error: the bootstrap goes on to the provider lookup")
+    void neo4jStorageWithoutPasswordBootstrapsWithoutAuthentication() {
         PersistenceBridge.clearHandler();
-        String uri = "bolt://example.invalid:7687";
-        String username = "example-user";
-        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j", "PersistenceBridge::neo4jUri", uri, "PersistenceBridge::neo4jUsername",
-                username);
+        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j", "PersistenceBridge::neo4jUri", "bolt://example.invalid:7687",
+                "PersistenceBridge::neo4jUsername", "example-user");
         PersistenceBridge bridge = PersistenceBridge.getInstance();
         try (MockedStatic<Environment> environment = Mockito.mockStatic(Environment.class)) {
             IllegalStateException exception = Assertions.assertThrows(IllegalStateException.class, () -> bridge.applyConfiguration(config));
 
-            Assertions.assertTrue(exception.getMessage().contains("NEO4J_PASSWORD"), exception.getMessage());
-            Assertions.assertTrue(exception.getMessage().contains("PersistenceBridge::neo4jPassword"), exception.getMessage());
-            Assertions.assertFalse(exception.getMessage().contains(uri), exception.getMessage());
-            Assertions.assertFalse(exception.getMessage().contains(username), exception.getMessage());
+            Assertions.assertTrue(exception.getMessage().contains("PersistenceHandlerProvider"), exception.getMessage());
+            Assertions.assertTrue(exception.getMessage().contains("ServiceLoader"), exception.getMessage());
+            Assertions.assertFalse(exception.getMessage().contains("NEO4J_PASSWORD"), exception.getMessage());
             Assertions.assertFalse(PersistenceBridge.isNeo4jStorage());
             environment.verify(() -> Environment.getEnv("NEO4J_PASSWORD"));
+        }
+    }
+
+    @Test
+    @DisplayName("storage=neo4j with a blank password is treated like no password")
+    void neo4jStorageWithBlankPasswordBootstrapsWithoutAuthentication() {
+        PersistenceBridge.clearHandler();
+        var config = SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j", "PersistenceBridge::neo4jPassword", "  ");
+        PersistenceBridge bridge = PersistenceBridge.getInstance();
+        try (MockedStatic<Environment> ignored = Mockito.mockStatic(Environment.class)) {
+            IllegalStateException exception = Assertions.assertThrows(IllegalStateException.class, () -> bridge.applyConfiguration(config));
+
+            Assertions.assertTrue(exception.getMessage().contains("PersistenceHandlerProvider"), exception.getMessage());
+            Assertions.assertTrue(exception.getMessage().contains("ServiceLoader"), exception.getMessage());
+            Assertions.assertFalse(exception.getMessage().contains("NEO4J_PASSWORD"), exception.getMessage());
+            Assertions.assertFalse(PersistenceBridge.isNeo4jStorage());
+        }
+    }
+
+    @Test
+    @DisplayName("A blank uri, username or wipe opt-in counts as not set, so the environment or the default applies")
+    void blankConnectionSettingsCountAsNotSet() {
+        PersistenceBridge.setHandler(new ThrowingPersistenceHandler());
+        var blankConfig = SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j", "PersistenceBridge::neo4jUri", "  ",
+                "PersistenceBridge::neo4jUsername", "", "PersistenceBridge::neo4jAllowWipe", " ");
+        var explicitConfig = SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j", "PersistenceBridge::neo4jUri", "bolt://127.0.0.1:7687",
+                "PersistenceBridge::neo4jUsername", "neo4j");
+        try (MockedStatic<Environment> environment = Mockito.mockStatic(Environment.class)) {
+            environment.when(() -> Environment.getEnv("NEO4J_ALLOW_WIPE")).thenReturn("true");
+            PersistenceBridge.getInstance().applyConfiguration(explicitConfig);
+            var explicit = Assertions.assertInstanceOf(PersistenceBridge.Settings.Neo4j.class, PersistenceBridge.currentSettings());
+
+            PersistenceBridge.getInstance().applyConfiguration(blankConfig);
+            var blank = Assertions.assertInstanceOf(PersistenceBridge.Settings.Neo4j.class, PersistenceBridge.currentSettings());
+
+            Assertions.assertAll(() -> Assertions.assertEquals("bolt://127.0.0.1:7687", blank.uri()), () -> Assertions.assertEquals(explicit.connection(), blank
+                    .connection()), () -> Assertions.assertTrue(blank.allowWipe()));
         }
     }
 
