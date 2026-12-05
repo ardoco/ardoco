@@ -585,7 +585,7 @@ public class TraceLinkPersistenceService {
                 result.add(new RecommendationModelTraceLink(ri, target));
             }
         }
-        logger.info("Loaded {} RecommendationModelTraceLinks ({}) from Neo4j", result.size(), type);
+        logger.debug("Loaded {} RecommendationModelTraceLinks ({}) from Neo4j", result.size(), type);
         return result;
     }
 

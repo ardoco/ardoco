@@ -196,7 +196,7 @@ public class InconsistencyPersistenceService implements InconsistencyNodeVisitor
         if (!sentenceNumbers.isEmpty()) {
             inconsistencyRepository.deleteBySentenceNumbers(sentenceNumbers);
         }
-        logger.info("Deleted {} inconsistencies ({} model-based, {} text-based).", inconsistencies.size(), modelIds.size(), sentenceNumbers.size());
+        logger.debug("Deleted {} inconsistencies ({} model-based, {} text-based).", inconsistencies.size(), modelIds.size(), sentenceNumbers.size());
     }
 
     /**

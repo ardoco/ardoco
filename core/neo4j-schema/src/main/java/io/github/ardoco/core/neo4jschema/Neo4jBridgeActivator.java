@@ -35,7 +35,7 @@ public class Neo4jBridgeActivator {
         }
         // Plug the implementation into the static bridge so the persistence handler can be used by other components.
         PersistenceBridge.setHandler(this.handler);
-        logger.info("Neo4j Persistence has been plugged into the ArDoCo Core Framework.");
+        logger.debug("Neo4j Persistence has been plugged into the ArDoCo Core Framework.");
     }
 
     @PreDestroy

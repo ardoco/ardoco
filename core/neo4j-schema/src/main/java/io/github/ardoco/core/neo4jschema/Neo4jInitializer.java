@@ -34,7 +34,7 @@ public class Neo4jInitializer {
         execute("CREATE INDEX inconsistency_id_idx IF NOT EXISTS FOR (i:Inconsistency) ON (i.id);");
         execute("CALL db.awaitIndexes(" + AWAIT_INDEXES_SECONDS + ")");
 
-        logger.info("Neo4j Indexes initialized successfully.");
+        logger.debug("Neo4j Indexes initialized successfully.");
     }
 
     private void execute(String cypher) {

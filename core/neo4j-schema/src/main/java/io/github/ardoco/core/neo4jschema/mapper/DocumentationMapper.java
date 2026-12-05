@@ -75,7 +75,7 @@ public class DocumentationMapper {
     }
 
     public Text toDomain(TextNode textNode) {
-        logger.info("Mapping TextNode (ID: {}) to Domain Model.", textNode.getArdocoId());
+        logger.debug("Mapping TextNode (ID: {}) to Domain Model.", textNode.getArdocoId());
         Map<Integer, Neo4jWord> globalWordMap = new HashMap<>();
 
         var sentenceNodes = new ArrayList<>(textNode.getSentences());

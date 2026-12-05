@@ -130,7 +130,7 @@ public class TextStatePersistenceService {
             long creationTime = NounMappingImpl.nextEarliestCreationTime();
             result.add(nounMappingMapper.toDomain(node, wordsByPosition, creationTime));
         }
-        logger.info("Loaded {} NounMappings from Neo4j", result.size());
+        logger.debug("Loaded {} NounMappings from Neo4j", result.size());
         return result;
     }
 

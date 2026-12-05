@@ -116,7 +116,7 @@ public class RecommendationPersistenceService {
             }
             result.add(recommendedInstanceMapper.toDomain(node, nounMappingsById));
         }
-        logger.info("Loaded {} RecommendedInstances for {} from Neo4j", result.size(), metamodelName);
+        logger.debug("Loaded {} RecommendedInstances for {} from Neo4j", result.size(), metamodelName);
         return result;
     }
 

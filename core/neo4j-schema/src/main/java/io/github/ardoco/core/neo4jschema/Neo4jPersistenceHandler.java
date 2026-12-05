@@ -97,7 +97,7 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
 
     @Override
     public void saveModel(Metamodel metamodel, Model model) {
-        logger.info("Saving model of type: {}", metamodel);
+        logger.debug("Saving model of type: {}", metamodel);
         if (metamodel.isArchitectureModel() && model instanceof ArchitectureModel architectureModel) {
             architectureService.saveArchitectureModel(architectureModel);
         } else if (metamodel.isCodeModel() && model instanceof CodeModel codeModel) {
@@ -108,7 +108,7 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
     }
 
     public @Nullable Model loadModel(Metamodel metamodel) {
-        logger.info("Loading model of type: {}", metamodel);
+        logger.debug("Loading model of type: {}", metamodel);
         if (metamodel.isCodeModel()) {
             return codeService.loadCodeModel(metamodel).orElse(null);
         } else if (metamodel.isArchitectureModel()) {
@@ -126,12 +126,12 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
 
     @Override
     public void savePreprocessedText(Text text, String identifier) {
-        logger.info("Saving preprocessed text for {}", identifier);
+        logger.debug("Saving preprocessed text for {}", identifier);
         this.documentationService.savePreprocessedText(text, identifier);
     }
 
     public @Nullable Text loadPreprocessedText(String identifier) {
-        logger.info("Loading preprocessed text for {}", identifier);
+        logger.debug("Loading preprocessed text for {}", identifier);
 
         Text text = this.documentationService.loadPreprocessedText(identifier).orElse(null);
         if (text == null) {
@@ -141,56 +141,56 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
     }
 
     public boolean hasPreprocessedText(String identifier) {
-        logger.info("Checking if preprocessed text is available for {}", identifier);
+        logger.debug("Checking if preprocessed text is available for {}", identifier);
         return this.documentationService.hasPreprocessedText(identifier);
     }
 
     @Override
     public boolean saveTraceLinks(Collection<? extends TraceLink<?, ?>> traceLinks) {
-        logger.info("Saving {} Transitive/Sentence-Model/ArchitectureCode Tracelinks", traceLinks.size());
+        logger.debug("Saving {} Transitive/Sentence-Model/ArchitectureCode Tracelinks", traceLinks.size());
         return this.traceLinkService.saveTracelinks(traceLinks);
     }
 
     public Collection<ArchitectureCodeTraceLink> loadArchitectureCodeTraceLinks() {
-        logger.info("Loading ArchitectureCodeTraceLinks from neo4j");
+        logger.debug("Loading ArchitectureCodeTraceLinks from neo4j");
         Set<ArchitectureCodeTraceLink> links = this.traceLinkService.loadAllArchitectureCodeTraceLinks();
-        logger.info("Loaded {} ArchitectureCodeTraceLinks", links.size());
+        logger.debug("Loaded {} ArchitectureCodeTraceLinks", links.size());
         return links;
     }
 
     public Collection<? extends TraceLink<SentenceEntity, ? extends ModelEntity>> loadTransitiveTraceLinks() {
-        logger.info("Loading TransitiveTraceLinks from neo4j");
+        logger.debug("Loading TransitiveTraceLinks from neo4j");
         Set<TraceLink<SentenceEntity, ? extends ModelEntity>> transitiveLinks = this.traceLinkService.loadTransitiveTraceLinks();
-        logger.info("Loaded {} TransitiveTraceLinks", transitiveLinks.size());
+        logger.debug("Loaded {} TransitiveTraceLinks", transitiveLinks.size());
         return transitiveLinks;
     }
 
     public Collection<SentenceModelTraceLink> loadSentenceModelTraceLinks() {
-        logger.info("Loading SentenceModelTraceLinks from neo4j");
+        logger.debug("Loading SentenceModelTraceLinks from neo4j");
         Set<SentenceModelTraceLink> links = this.traceLinkService.loadAllSentenceArchitectureModelTraceLinks();
         Set<SentenceModelTraceLink> codeLinks = this.traceLinkService.loadAllSentenceCodeModelTraceLinks();
         links.addAll(codeLinks);
-        logger.info("Loaded {} SentenceModelTraceLinks", links.size());
+        logger.debug("Loaded {} SentenceModelTraceLinks", links.size());
         return links;
     }
 
     @Override
     public boolean addInconsistencies(Collection<? extends Inconsistency> inconsistencies) {
-        logger.info("Saving {} inconsistencies", inconsistencies.size());
+        logger.debug("Saving {} inconsistencies", inconsistencies.size());
         return this.inconsistencyService.addInconsistencies(inconsistencies);
     }
 
     public Collection<? extends Inconsistency> getInconsistencies() {
-        logger.info("Loading inconsistencies from neo4j");
+        logger.debug("Loading inconsistencies from neo4j");
         Collection<? extends Inconsistency> inconsistencies = this.inconsistencyService.getInconsistencies();
-        logger.info("Loaded {} inconsistencies", inconsistencies.size());
+        logger.debug("Loaded {} inconsistencies", inconsistencies.size());
         return inconsistencies;
     }
 
     @Override
     @Transactional
     public void deleteModel(Metamodel metamodel) {
-        logger.info("Starting  deletion for model: {}", metamodel);
+        logger.debug("Starting deletion for model: {}", metamodel);
         if (metamodel.isArchitectureModel()) {
             inconsistencyService.deleteInconsistenciesOfArchitectureItems();
             traceLinkService.deleteTraceLinksByType(TraceLinkType.ARCHITECTURE_CODE);
@@ -211,7 +211,7 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
         traceLinkService.deleteTraceLinksByType(TraceLinkType.SENTENCE_CODE);
         traceLinkService.deleteTraceLinksByType(TraceLinkType.SENTENCE_ARCHITECTURE);
         documentationService.deletePreprocessedText(identifier);
-        logger.info("Starting cascading deletion for text: {}", identifier);
+        logger.debug("Starting cascading deletion for text: {}", identifier);
     }
 
     @Override
@@ -246,13 +246,13 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
 
     @Override
     public void deleteInconsistencies(Collection<? extends Inconsistency> inconsistencies) {
-        logger.info("Deleting {} specific inconsistencies", inconsistencies.size());
+        logger.debug("Deleting {} specific inconsistencies", inconsistencies.size());
         inconsistencyService.deleteInconsistencies(inconsistencies);
     }
 
     @Override
     public void deleteAllInconsistencies() {
-        logger.info("Deleting all inconsistencies from persistence");
+        logger.debug("Deleting all inconsistencies from persistence");
         inconsistencyService.deleteAllInconsistencies();
     }
 
@@ -297,7 +297,7 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
     }
 
     public Collection<NounMapping> loadNounMappings(Text annotatedText) {
-        logger.info("Loading NounMappings from Neo4j");
+        logger.debug("Loading NounMappings from Neo4j");
         return this.textStateService.loadAllNounMappings(annotatedText);
     }
 
@@ -306,7 +306,7 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
     }
 
     public Collection<RecommendedInstance> loadRecommendedInstances(Metamodel metamodel, SortedMap<String, NounMapping> nounMappingsById) {
-        logger.info("Loading RecommendedInstances for {} from Neo4j", metamodel);
+        logger.debug("Loading RecommendedInstances for {} from Neo4j", metamodel);
         return this.recommendationService.loadRecommendedInstances(metamodel, nounMappingsById);
     }
 
@@ -332,19 +332,19 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
     @Transactional(readOnly = true)
     public Collection<RecommendationModelTraceLink> loadRecommendationModelTraceLinks(SortedMap<String, RecommendedInstance> recommendedInstancesById,
             SortedMap<String, ArchitectureItem> architectureItemsById) {
-        logger.info("Loading RecommendationModelTraceLinks (architecture) from Neo4j");
+        logger.debug("Loading RecommendationModelTraceLinks (architecture) from Neo4j");
         return this.traceLinkService.loadAllRecommendationArchitectureTraceLinks(recommendedInstancesById, architectureItemsById);
     }
 
     public Collection<RecommendationModelTraceLink> loadRecommendationCodeTraceLinks(SortedMap<String, RecommendedInstance> recommendedInstancesById,
             SortedMap<String, CodeItem> codeItemsById) {
-        logger.info("Loading RecommendationModelTraceLinks (code) from Neo4j");
+        logger.debug("Loading RecommendationModelTraceLinks (code) from Neo4j");
         return this.traceLinkService.loadAllRecommendationCodeTraceLinks(recommendedInstancesById, codeItemsById);
     }
 
     @Override
     public void saveSimpleText(SimpleText simpleText, String identifier) {
-        logger.info("Saving SimpleText for {}", identifier);
+        logger.debug("Saving SimpleText for {}", identifier);
         this.simpleTextService.saveSimpleText(simpleText, identifier);
     }
 
@@ -353,13 +353,13 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
     }
 
     public @Nullable SimpleText loadSimpleText(String identifier) {
-        logger.info("Loading SimpleText for {}", identifier);
+        logger.debug("Loading SimpleText for {}", identifier);
         return this.simpleTextService.loadSimpleText(identifier).orElse(null);
     }
 
     @Override
     public void saveProjectMetadata(String projectName, String inputText) {
-        logger.info("Saving Project metadata for {}", projectName);
+        logger.debug("Saving Project metadata for {}", projectName);
         this.projectService.saveProjectMetadata(projectName, inputText);
     }
 
@@ -377,13 +377,13 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
 
     @Override
     public void saveRunMetadataStart(String projectName, String startTimestamp, String configurationJson) {
-        logger.info("Saving run metadata start for {}", projectName);
+        logger.debug("Saving run metadata start for {}", projectName);
         this.runMetadataService.saveRunMetadataStart(projectName, startTimestamp, configurationJson);
     }
 
     @Override
     public void saveRunMetadataFinish(String projectName, String finishTimestamp) {
-        logger.info("Saving run metadata finish for {}", projectName);
+        logger.debug("Saving run metadata finish for {}", projectName);
         this.runMetadataService.saveRunMetadataFinish(projectName, finishTimestamp);
     }
 
@@ -408,13 +408,13 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
     }
 
     public Collection<NamedArchitectureEntity> loadNamedArchitectureEntities(Metamodel metamodel, boolean unlinkedOnly) {
-        logger.info("Loading NamedArchitectureEntities for {} (unlinkedOnly={})", metamodel, unlinkedOnly);
+        logger.debug("Loading NamedArchitectureEntities for {} (unlinkedOnly={})", metamodel, unlinkedOnly);
         return this.nerService.loadNamedArchitectureEntities(metamodel, unlinkedOnly);
     }
 
     public Collection<NamedArchitectureEntityToModelTraceLink> loadNerTraceLinks(Metamodel metamodel,
             SortedMap<String, NamedArchitectureEntityOccurrence> occurrencesById, SortedMap<String, ModelEntity> modelEntitiesById) {
-        logger.info("Loading NER trace links for {} from Neo4j", metamodel);
+        logger.debug("Loading NER trace links for {} from Neo4j", metamodel);
         return this.nerService.loadNerTraceLinks(metamodel, occurrencesById, modelEntitiesById);
     }
 

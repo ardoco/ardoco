@@ -245,7 +245,7 @@ public final class Ardoco extends Pipeline {
         PersistenceHandler persistenceHandler = PersistenceBridge.requireHandler();
         persistenceHandler.saveRunMetadataFinish(this.projectName, Instant.now().toString());
 
-        classLogger.info("Exporting the Neo4j knowledge graph...");
+        classLogger.debug("Exporting the Neo4j knowledge graph...");
         String json = persistenceHandler.exportGraphAsJson();
         File file = getOutputFile(this.projectName, exportDirectory, "knowledgeGraph_", ".json");
         try {

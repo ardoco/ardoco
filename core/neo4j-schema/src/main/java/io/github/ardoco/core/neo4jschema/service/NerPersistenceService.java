@@ -184,7 +184,7 @@ public class NerPersistenceService {
                         new NamedArchitectureEntityToModelTraceLink(occurrence, modelEntity));
             }
         }
-        logger.info("Loaded {} NER trace links for {}", links.size(), metamodel);
+        logger.debug("Loaded {} NER trace links for {}", links.size(), metamodel);
         return links;
     }
 
