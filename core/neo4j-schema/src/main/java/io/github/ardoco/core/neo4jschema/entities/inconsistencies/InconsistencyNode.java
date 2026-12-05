@@ -19,10 +19,10 @@ public abstract class InconsistencyNode {
     @GeneratedValue(generatorClass = UUIDStringGenerator.class)
     private @Nullable String id;
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     protected String reason;
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     protected String type;
 
     @Relationship(type = "HAS_INCONSISTENCY", direction = Relationship.Direction.INCOMING)

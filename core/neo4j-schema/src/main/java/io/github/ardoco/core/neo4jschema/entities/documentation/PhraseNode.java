@@ -21,9 +21,9 @@ public class PhraseNode {
     public PhraseNode() {
     }
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String text;
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String phraseType; // e.g., NP, VP
 
     @Relationship(type = "HAS_CHILD_PHRASE", direction = Relationship.Direction.OUTGOING)

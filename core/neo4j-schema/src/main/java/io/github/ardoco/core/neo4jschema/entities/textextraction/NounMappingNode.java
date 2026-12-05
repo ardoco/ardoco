@@ -19,12 +19,12 @@ import io.github.ardoco.core.neo4jschema.entities.documentation.WordNode;
 public class NounMappingNode {
 
     @Id
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String ardocoId;
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String reference;
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String kind;
     private double probability;
     private boolean isCompound;

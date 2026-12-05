@@ -14,12 +14,12 @@ public class TraceLinkRelationship {
     @GeneratedValue
     protected @Nullable String id;
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the relationship
     private TraceLinkType traceLinkType;
     private @Nullable Double confidence;
 
     @TargetNode
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the relationship
     private TraceableNode targetNode;
 
     public TraceLinkRelationship() {

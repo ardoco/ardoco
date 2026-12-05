@@ -203,7 +203,7 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
      *
      * <p>The sleep is the intended opt-in pause: by default the property is {@code 0} and the test does not sleep.
      */
-    @SuppressWarnings("java:S2925")
+    @SuppressWarnings("java:S2925") // the opt-in inspection pause sleeps on purpose
     protected static void pauseForNeo4jInspection() {
         long seconds;
         try {

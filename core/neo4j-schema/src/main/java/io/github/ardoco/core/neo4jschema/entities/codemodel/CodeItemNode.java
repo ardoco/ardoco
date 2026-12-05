@@ -14,7 +14,7 @@ import io.github.ardoco.core.neo4jschema.entities.tracelink.TraceableNode;
 @Node("CodeItem")
 public class CodeItemNode extends TraceableNode implements Comparable<CodeItemNode> {
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String name;
 
     private @Nullable String comment;

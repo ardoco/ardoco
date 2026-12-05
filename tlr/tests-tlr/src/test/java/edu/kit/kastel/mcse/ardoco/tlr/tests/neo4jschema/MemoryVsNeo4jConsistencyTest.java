@@ -390,8 +390,10 @@ class MemoryVsNeo4jConsistencyTest extends AbstractPersistenceTest {
             }
             for (TraceLink<SentenceEntity, ? extends ModelEntity> link : codeTraceabilityState.getSadCodeTraceLinks()) {
                 if (link instanceof TransitiveTraceLink<?, ?> transitive) {
+                    // The legs of a SAD-code transitive link are SAD-SAM and SAM-code trace links.
                     @SuppressWarnings("unchecked") TraceLink<SentenceEntity, ? extends ModelEntity> firstLeg = (TraceLink<SentenceEntity, ? extends ModelEntity>) transitive
                             .getFirstTraceLink();
+                    // The legs of a SAD-code transitive link are SAD-SAM and SAM-code trace links.
                     @SuppressWarnings("unchecked") TraceLink<? extends ModelEntity, ? extends ModelEntity> secondLeg = (TraceLink<? extends ModelEntity, ? extends ModelEntity>) transitive
                             .getSecondTraceLink();
                     keys.add(key(sentenceKey(firstLeg.getFirstEndpoint()), modelKey(firstLeg.getSecondEndpoint()), "SENTENCE_ARCHITECTURE"));

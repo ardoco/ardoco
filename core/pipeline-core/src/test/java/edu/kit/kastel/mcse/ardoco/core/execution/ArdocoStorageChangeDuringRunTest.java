@@ -74,7 +74,7 @@ class ArdocoStorageChangeDuringRunTest {
      * Sets up a Neo4j run whose only step switches the storage to memory and then throws {@code failure}, if given. The step's lifecycle hooks
      * are intentionally empty.
      */
-    @SuppressWarnings("java:S1186")
+    @SuppressWarnings("java:S1186") // the test step needs no lifecycle hooks
     private Ardoco neo4jRunWithStorageChangingStep(RuntimeException failure) {
         PersistenceBridge.setHandler(recordingHandler());
         PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "neo4j"));

@@ -9,7 +9,7 @@ public class TextInconsistencyNode extends InconsistencyNode {
 
     private double confidence;
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String name;
 
     public TextInconsistencyNode(String name, int sentenceNumber, double confidence, String reason, String type) {

@@ -19,11 +19,11 @@ public class WordNode {
     private @Nullable String id;
 
     private int position;
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String text;
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String lemma;
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String posTag;
 
     @Relationship(type = "NEXT_WORD", direction = Relationship.Direction.OUTGOING)

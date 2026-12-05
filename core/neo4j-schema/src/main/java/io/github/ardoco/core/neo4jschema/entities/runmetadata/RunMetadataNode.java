@@ -9,15 +9,15 @@ import org.springframework.data.neo4j.core.schema.Node;
 public class RunMetadataNode {
 
     @Id
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String projectName;
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String startTimestamp;
 
     private @Nullable String finishTimestamp;
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String configurationJson;
 
     public RunMetadataNode() {

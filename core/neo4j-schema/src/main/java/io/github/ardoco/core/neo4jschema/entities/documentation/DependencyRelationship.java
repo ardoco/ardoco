@@ -17,11 +17,11 @@ public class DependencyRelationship {
     @GeneratedValue
     private @Nullable String id;
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the relationship
     private String dependencyType; // Stores DependencyTag.name()
 
     @TargetNode
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the relationship
     private WordNode targetWord;
 
     public DependencyRelationship(String dependencyType, WordNode targetWord) {

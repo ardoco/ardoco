@@ -10,7 +10,7 @@ public class ModelInconsistencyNode extends InconsistencyNode {
 
     private static final String INCONSISTENCY_TYPE_NAME = "ModelEntityAbsentFromText";
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String modelArdocoId;
 
     public ModelInconsistencyNode(String modelArdocoId, String reason) {

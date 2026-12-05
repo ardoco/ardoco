@@ -15,7 +15,7 @@ import io.github.ardoco.core.neo4jschema.entities.inconsistencies.InconsistencyN
 public abstract class TraceableNode {
 
     @Id
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     protected String ardocoId;
 
     @Relationship(type = "TRACES_TO", direction = Relationship.Direction.OUTGOING)

@@ -18,15 +18,15 @@ import io.github.ardoco.core.neo4jschema.entities.textextraction.NounMappingNode
 public class RecommendedInstanceNode {
 
     @Id
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String ardocoId;
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String name;
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String type;
     private double probability;
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String metamodel;
 
     @Relationship(type = "HAS_NAME_MAPPING", direction = Relationship.Direction.OUTGOING)

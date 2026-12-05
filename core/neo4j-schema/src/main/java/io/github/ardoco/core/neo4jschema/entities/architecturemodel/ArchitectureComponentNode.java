@@ -10,7 +10,7 @@ import org.springframework.data.neo4j.core.schema.Relationship;
 @Node("ArchitectureComponent")
 public class ArchitectureComponentNode extends ArchitectureItemNode implements Comparable<ArchitectureComponentNode> {
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String type;
 
     @Relationship(type = "HAS_SUBCOMPONENT", direction = Relationship.Direction.OUTGOING)

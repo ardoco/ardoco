@@ -18,10 +18,10 @@ public class ArchitectureModelNode {
     @GeneratedValue(generatorClass = UUIDStringGenerator.class)
     private @Nullable String id;
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String modelId;
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String metamodel;
 
     @Relationship(type = "HAS_COMPONENT", direction = Relationship.Direction.OUTGOING)

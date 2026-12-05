@@ -128,7 +128,9 @@ public class CodePersistenceService {
         String itemContext = "code item of model " + modelId;
         for (Map<String, Object> row : itemRows) {
             String id = CypherRows.required(row, "id", String.class, itemContext);
+            // Cypher returns labels as a list of strings and properties as a map of strings to values.
             @SuppressWarnings("unchecked") List<String> labels = CypherRows.required(row, "labels", List.class, itemContext);
+            // Cypher returns labels as a list of strings and properties as a map of strings to values.
             @SuppressWarnings("unchecked") Map<String, Object> props = CypherRows.required(row, PROPS, Map.class, itemContext);
             nodeMap.put(id, instantiateItemNode(id, labels, props));
         }
@@ -169,6 +171,7 @@ public class CodePersistenceService {
                 """).bind(modelId).to(MODEL_ID).fetch().all();
         List<CodeFile> codeFiles = new ArrayList<>();
         for (Map<String, Object> row : rows) {
+            // Cypher returns labels as a list of strings and properties as a map of strings to values.
             @SuppressWarnings("unchecked") Map<String, Object> props = CypherRows.required(row, PROPS, Map.class, "code file of model " + modelId);
             Map<String, Object> json = new LinkedHashMap<>();
             json.put("id", props.get(ARDOCO_ID));

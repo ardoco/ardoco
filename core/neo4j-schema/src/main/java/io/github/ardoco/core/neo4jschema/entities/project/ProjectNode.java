@@ -11,10 +11,10 @@ import org.springframework.data.neo4j.core.schema.Node;
 public class ProjectNode {
 
     @Id
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String projectName;
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String inputText;
 
     public ProjectNode() {

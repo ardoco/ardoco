@@ -21,7 +21,7 @@ public class TextNode {
     @Relationship(type = "HAS_SENTENCE", direction = Relationship.Direction.OUTGOING)
     private List<SentenceNode> sentences = new ArrayList<>();
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String ardocoId;
 
     public TextNode(String ardocoId) {

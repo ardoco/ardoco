@@ -14,10 +14,10 @@ import org.springframework.data.neo4j.core.schema.Node;
 public class SimpleTextNode {
 
     @Id
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String identifier;
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String text;
 
     private List<String> lines = new ArrayList<>();

@@ -15,7 +15,7 @@ import io.github.ardoco.core.neo4jschema.entities.tracelink.TraceableNode;
 public class SentenceNode extends TraceableNode {
 
     private int sentenceNumber;
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String text;
 
     @Relationship(type = "NEXT_SENTENCE", direction = Relationship.Direction.OUTGOING)

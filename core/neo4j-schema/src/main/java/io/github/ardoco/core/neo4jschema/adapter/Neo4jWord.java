@@ -25,9 +25,9 @@ public class Neo4jWord implements Word {
     private final String lemma;
     private final POSTag posTag;
     private final Neo4jSentence parentSentence;
-    @SuppressWarnings("java:S1948")
+    @SuppressWarnings("java:S1948") // the adapter is built from the graph for inspection and never serialized
     private final MutableListMultimap<DependencyTag, Word> outgoingDependencies = Multimaps.mutable.list.empty();
-    @SuppressWarnings("java:S1948")
+    @SuppressWarnings("java:S1948") // the adapter is built from the graph for inspection and never serialized
     private final MutableListMultimap<DependencyTag, Word> incomingDependencies = Multimaps.mutable.list.empty();
     private @Nullable Neo4jWord nextWord;
     private @Nullable Neo4jWord preWord;

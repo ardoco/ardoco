@@ -8,11 +8,11 @@ import org.springframework.data.neo4j.core.schema.Node;
 @Node("CodeCompilationUnit")
 public class CodeCompilationUnitNode extends CodeItemNode {
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String extension; // File extension
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String language; // Enum stored as String
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private List<String> pathElements;
 
     public CodeCompilationUnitNode(String name, String ardocoId, String extension, String language, List<String> pathElements) {

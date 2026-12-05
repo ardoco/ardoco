@@ -16,9 +16,9 @@ import edu.kit.kastel.mcse.ardoco.core.api.text.Word;
  */
 public class Neo4jText implements Text {
 
-    @SuppressWarnings("java:S1948")
+    @SuppressWarnings("java:S1948") // the adapter is built from the graph for inspection and never serialized
     private final ImmutableList<Sentence> sentences;
-    @SuppressWarnings("java:S1948")
+    @SuppressWarnings("java:S1948") // the adapter is built from the graph for inspection and never serialized
     private final ImmutableList<Word> words;
 
     public Neo4jText(List<Neo4jSentence> sentences) {

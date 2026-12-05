@@ -20,9 +20,9 @@ public class CodeModelNode {
     @GeneratedValue(generatorClass = UUIDStringGenerator.class)
     private @Nullable String id;
 
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String modelId;
-    @SuppressWarnings("NullAway.Init")
+    @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String metamodel; //(e.g., "CODE_WITH_COMPILATION_UNITS")
 
     @Relationship(type = "CONTAINS_CODE_ROOT", direction = Relationship.Direction.OUTGOING)
