@@ -23,7 +23,8 @@ import edu.kit.kastel.mcse.ardoco.tlr.models.informants.LargeLanguageModel;
 
 /**
  * The Artemis runner must apply its persistence configuration before it records the persistence settings for the run-time check in
- * {@code Ardoco.run()}. Uses a stub handler and no NER strategy, so neither a Neo4j database nor a language model is involved.
+ * {@code Ardoco.run()}, and the set-up without an output directory must apply it as well. Uses a stub handler and no NER strategy, so neither a
+ * Neo4j database nor a language model is involved.
  */
 class ArtemisSetUpOrderTest {
 
@@ -53,6 +54,25 @@ class ArtemisSetUpOrderTest {
         Assertions.assertTrue(PersistenceBridge.isKnowledgeGraphStorage());
 
         Assertions.assertThrows(SentinelException.class, runner::run);
+    }
+
+    @Test
+    @DisplayName("An Artemis runner set up without an output directory applies storage=knowledgegraph after a memory configuration")
+    void setUpWithoutOutputDirectoryAppliesTheStorage(@TempDir File directory) throws IOException {
+        PersistenceBridge.setHandler(sentinelHandler());
+        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.empty());
+        Assertions.assertFalse(PersistenceBridge.isKnowledgeGraphStorage());
+
+        File inputText = new File(directory, "input.txt");
+        Files.writeString(inputText.toPath(), "The client calls the server.");
+
+        MutableSortedMap<String, String> configs = SortedMaps.mutable.empty();
+        configs.put("PersistenceBridge::storage", "knowledgegraph");
+
+        Artemis runner = new Artemis("artemis-set-up-without-output-directory");
+        runner.setUp(inputText, null, null, configs.toImmutable(), LargeLanguageModel.GPT_4_O, List.of());
+
+        Assertions.assertTrue(PersistenceBridge.isKnowledgeGraphStorage());
     }
 
     private static PersistenceHandler sentinelHandler() {

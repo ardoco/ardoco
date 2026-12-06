@@ -3,11 +3,13 @@ package edu.kit.kastel.mcse.ardoco.core.execution.runner;
 
 import java.io.File;
 
+import org.eclipse.collections.api.map.sorted.ImmutableSortedMap;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import edu.kit.kastel.mcse.ardoco.core.api.output.ArdocoResult;
+import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceBridge;
 import edu.kit.kastel.mcse.ardoco.core.data.DataRepository;
 import edu.kit.kastel.mcse.ardoco.core.execution.Ardoco;
 
@@ -82,5 +84,14 @@ public abstract class ArdocoRunner {
     protected void setOutputDirectory(File outputDirectory) {
         this.outputDirectory = outputDirectory;
         this.ardoco.rememberPersistenceSettings();
+    }
+
+    /**
+     * Applies the persistence settings of the given configuration. Call it before definePipeline, which may already persist.
+     *
+     * @param additionalConfigs the additional configurations of the runner
+     */
+    protected static void applyPersistenceConfiguration(ImmutableSortedMap<String, String> additionalConfigs) {
+        PersistenceBridge.getInstance().applyConfiguration(additionalConfigs);
     }
 }
