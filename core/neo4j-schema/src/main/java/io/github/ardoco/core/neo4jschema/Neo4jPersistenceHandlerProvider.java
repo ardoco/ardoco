@@ -167,7 +167,9 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
         }
         closeContext();
 
-        LOGGER.debug("Starting the Neo4j persistence context ({})", settings.location());
+        if (LOGGER.isDebugEnabled()) {
+            LOGGER.debug("Starting the Neo4j persistence context ({})", settings.location());
+        }
 
         // SpringApplicationBuilder.properties(...) only sets "default properties" (Spring Boot's lowest-precedence
         // source), which this module's own classpath application.properties would silently win over (it defines the
