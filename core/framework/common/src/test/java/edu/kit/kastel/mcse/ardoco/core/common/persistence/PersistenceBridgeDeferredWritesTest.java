@@ -30,7 +30,7 @@ import edu.kit.kastel.mcse.ardoco.core.pipeline.agent.Claimant;
 import edu.kit.kastel.mcse.ardoco.naer.model.NamedEntityType;
 
 /**
- * Unit tests for the write-behind scope of {@link PersistenceBridge#withDeferredWrites}: originally noun-mapping merges (Fix 2a), now the
+ * Unit tests for the write-behind scope of {@link PersistenceBridge#withDeferredWrites}: originally noun-mapping merges, now the
  * stage-level write-behind for all five dual-write kinds (noun mappings, recommended instances, NER entities, trace links, inconsistencies), each
  * batched into one call per scope, plus noun-mapping deletions.
  */

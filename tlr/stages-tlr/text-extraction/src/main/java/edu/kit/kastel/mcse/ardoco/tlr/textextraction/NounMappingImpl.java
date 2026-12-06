@@ -32,7 +32,7 @@ import edu.kit.kastel.mcse.ardoco.core.pipeline.agent.Claimant;
 /**
  * The Class NounMapping is a basic realization of {@link NounMapping}.
  *
- * <p>{@code ardocoId} is a UUID so knowledge-graph upserts stay unique across JVM restarts.
+ * <p>{@code ardocoId} is a UUID, so knowledge-graph upserts stay unique within a run.
  * In-process merges still keep the earliest mapping's id via {@link #ardocoIdOfEarliest}.
  * {@link #CREATION_TIME_COUNTER} is only for in-run merge ordering, not graph identity.
  */
@@ -271,6 +271,9 @@ public class NounMappingImpl implements NounMapping {
     /**
      * Returns the ardoco id of the mapping with the earliest creation time.
      * Used so merges keep a stable knowledge-graph identity.
+     *
+     * @param nounMappings the noun mappings to choose from
+     * @return the ardoco id of the earliest mapping, or a fresh id if none of the mappings is a {@code NounMappingImpl}
      */
     public static String ardocoIdOfEarliest(NounMapping... nounMappings) {
         NounMappingImpl earliest = null;
@@ -286,8 +289,7 @@ public class NounMappingImpl implements NounMapping {
     }
 
     /**
-     * Fresh graph-stable id. UUID avoids collisions when the same knowledge-graph database is reused across JVM runs
-     * (unlike {@code IdentifierProvider}'s process-local counter).
+     * Fresh id; a UUID, unlike {@code IdentifierProvider}'s process-local counter, cannot collide with ids from other id sources.
      */
     private static String newArdocoId() {
         return UUID.randomUUID().toString();
@@ -299,6 +301,8 @@ public class NounMappingImpl implements NounMapping {
 
     /**
      * Advances the in-process creation-time counter (e.g. when stored mappings are mapped back to the domain).
+     *
+     * @return the next creation time
      */
     public static long nextEarliestCreationTime() {
         return CREATION_TIME_COUNTER.incrementAndGet();
