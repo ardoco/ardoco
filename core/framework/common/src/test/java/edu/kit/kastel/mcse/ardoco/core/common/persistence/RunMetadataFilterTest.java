@@ -24,6 +24,21 @@ class RunMetadataFilterTest {
     }
 
     @Test
+    void keyWordInClassNameIsKept() {
+        assertThat(RunMetadataFilter.isSecretLikeKey("KeywordInformant::threshold")).isFalse();
+    }
+
+    @Test
+    void keyWordInsideFieldNameIsKept() {
+        assertThat(RunMetadataFilter.isSecretLikeKey("X::keywordList")).isFalse();
+    }
+
+    @Test
+    void credentialFieldIsDropped() {
+        assertThat(RunMetadataFilter.isSecretLikeKey("X::apiCredential")).isTrue();
+    }
+
+    @Test
     void masksUserInfoInBoltUri() {
         assertThat(RunMetadataFilter.maskUserInfo("bolt://user:pass@127.0.0.1:7687")).isEqualTo("bolt://***@127.0.0.1:7687");
     }
