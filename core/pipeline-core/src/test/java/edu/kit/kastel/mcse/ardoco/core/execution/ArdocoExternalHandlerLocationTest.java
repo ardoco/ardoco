@@ -53,7 +53,7 @@ class ArdocoExternalHandlerLocationTest {
 
         IllegalStateException thrown = Assertions.assertThrows(IllegalStateException.class, ardoco::run);
 
-        Assertions.assertTrue(thrown.getMessage().contains("The database at " + settings.location() + " is not empty"), thrown.getMessage());
+        Assertions.assertTrue(thrown.getMessage().contains("The database (" + settings.location() + ") is not empty"), thrown.getMessage());
         Assertions.assertFalse(thrown.getMessage().contains(DEFAULT_URI), thrown.getMessage());
         Assertions.assertFalse(this.handlerCalls.contains("deleteAllData"), this.handlerCalls::toString);
     }

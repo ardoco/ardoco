@@ -118,7 +118,7 @@ public final class Ardoco extends Pipeline {
         if (this.settingsAtSetUp != null && !this.settingsAtSetUp.equals(currentSettings)) {
             throw new IllegalStateException("The persistence settings changed after this runner was set up: it was set up with storage " + this.settingsAtSetUp
                     .storage() + ", the current storage is " + currentSettings
-                            .storage() + " (or the knowledge-graph connection or configuration differs). Another runner was set up " + "in between; set up and run one runner at a time.");
+                            .storage() + " (or the knowledge-graph connection or configuration differs). Another runner was set up in between; set up and run one runner at a time.");
         }
         boolean knowledgeGraphMode = PersistenceBridge.isKnowledgeGraphStorage();
         if (currentSettings instanceof PersistenceBridge.Settings.KnowledgeGraph knowledgeGraphSettings) {
@@ -161,15 +161,15 @@ public final class Ardoco extends Pipeline {
         }
         if (contents.hasRunMetadata()) {
             classLogger.warn(
-                    "Knowledge-graph mode: the database at {} is not empty (node count {}) and has a RunMetadata node, so an earlier ArDoCo run left the data behind; deleting all data before the run",
+                    "Knowledge-graph mode: the database ({}) is not empty (node count {}) and has a RunMetadata node, so an earlier ArDoCo run left the data behind; deleting all data before the run",
                     settings.location(), contents.nodeCount());
         } else if (settings.allowWipe()) {
             classLogger.warn(
-                    "Knowledge-graph mode: the database at {} is not empty (node count {}) and has no RunMetadata node, so no ArDoCo run wrote the data; deleting all data before the run because PersistenceBridge::knowledgeGraphAllowWipe or ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE is true",
+                    "Knowledge-graph mode: the database ({}) is not empty (node count {}) and has no RunMetadata node, so no ArDoCo run wrote the data; deleting all data before the run because PersistenceBridge::knowledgeGraphAllowWipe or ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE is true",
                     settings.location(), contents.nodeCount());
         } else {
-            throw new IllegalStateException("Knowledge-graph mode: the run stopped before any write. The database at " + settings
-                    .location() + " is not empty (node count " + contents
+            throw new IllegalStateException("Knowledge-graph mode: the run stopped before any write. The database (" + settings
+                    .location() + ") is not empty (node count " + contents
                             .nodeCount() + ") and has no RunMetadata node, so no ArDoCo run wrote the data. A knowledge-graph run deletes all data in its database at the start and end of every run. Use a dedicated database server or container for ArDoCo, or allow the deletion with the configuration key PersistenceBridge::knowledgeGraphAllowWipe=true or the environment variable ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE=true.");
         }
     }

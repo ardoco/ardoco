@@ -205,6 +205,7 @@ class PersistenceBridgeTest {
         IllegalStateException exception = Assertions.assertThrows(IllegalStateException.class, () -> bridge.applyConfiguration(config));
         Assertions.assertTrue(exception.getMessage().contains("PersistenceHandlerProvider"));
         Assertions.assertTrue(exception.getMessage().contains("ServiceLoader"));
+        Assertions.assertFalse(exception.getMessage().contains("neo4j-schema"), exception.getMessage());
         Assertions.assertFalse(PersistenceBridge.isKnowledgeGraphStorage());
     }
 

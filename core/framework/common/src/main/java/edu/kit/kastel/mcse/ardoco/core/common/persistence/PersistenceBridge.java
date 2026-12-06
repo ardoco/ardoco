@@ -178,6 +178,9 @@ public class PersistenceBridge extends AbstractConfigurable {
         // Private constructor for Singleton
     }
 
+    /**
+     * @return the single bridge instance of this JVM
+     */
     public static PersistenceBridge getInstance() {
         return INSTANCE;
     }
@@ -215,10 +218,16 @@ public class PersistenceBridge extends AbstractConfigurable {
         }
     }
 
+    /**
+     * @return the storage mode of the last completely applied configuration
+     */
     public static PersistenceStorage getStorage() {
         return INSTANCE.applied.storage();
     }
 
+    /**
+     * @return whether the last completely applied configuration selects knowledge-graph storage
+     */
     public static boolean isKnowledgeGraphStorage() {
         return INSTANCE.applied instanceof Settings.KnowledgeGraph;
     }
@@ -241,7 +250,7 @@ public class PersistenceBridge extends AbstractConfigurable {
     public static PersistenceHandler requireHandler() {
         if (!isKnowledgeGraphStorage()) {
             throw new IllegalStateException(
-                    KEY_STORAGE + " is " + getStorage() + ", not " + PersistenceStorage.KNOWLEDGE_GRAPH + ", so no PersistenceHandler is available; " + "the persistence settings were changed while a knowledge-graph run was in progress");
+                    KEY_STORAGE + " is " + getStorage() + ", not " + PersistenceStorage.KNOWLEDGE_GRAPH + ", so no PersistenceHandler is available; the persistence settings were changed while a knowledge-graph run was in progress");
         }
         return switch (INSTANCE.registration) {
             case None none -> throw new IllegalStateException(
@@ -357,7 +366,7 @@ public class PersistenceBridge extends AbstractConfigurable {
     }
 
     /**
-     * Saves a recommended instance in knowledge-graph storage mode if the metamodel is known. Inside {@link #withDeferredWrites} the save is deferred and
+     * Saves a recommended instance in knowledge-graph storage mode. Inside {@link #withDeferredWrites} the save is deferred and
      * batched (per metamodel) with the other recommended-instance saves of the scope; multiple saves of the same instance within a scope result
      * in a single save of its final state.
      *
@@ -365,7 +374,7 @@ public class PersistenceBridge extends AbstractConfigurable {
      * @param metamodel           the metamodel of the recommendation state the instance belongs to
      */
     public static void saveRecommendedInstance(RecommendedInstance recommendedInstance, Metamodel metamodel) {
-        if (metamodel == null || !isKnowledgeGraphStorage()) {
+        if (!isKnowledgeGraphStorage()) {
             return;
         }
         DeferredWrites scope = DEFERRED_WRITES.get();
@@ -649,7 +658,7 @@ public class PersistenceBridge extends AbstractConfigurable {
         return ServiceLoader.load(PersistenceHandlerProvider.class)
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException(
-                        KEY_STORAGE + "=" + PersistenceStorage.KNOWLEDGE_GRAPH + " but no PersistenceHandlerProvider is registered via ServiceLoader. Add a module providing one (e.g. 'neo4j-schema') to the runtime classpath."));
+                        KEY_STORAGE + "=" + PersistenceStorage.KNOWLEDGE_GRAPH + " but no PersistenceHandlerProvider is registered via ServiceLoader. Add a module that provides a PersistenceHandlerProvider to the runtime classpath."));
     }
 
     private static PersistenceHandler createHandler(PersistenceHandlerProvider provider, PersistenceHandlerProvider.Connection connection,
