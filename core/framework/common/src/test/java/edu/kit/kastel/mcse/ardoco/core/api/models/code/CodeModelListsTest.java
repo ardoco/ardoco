@@ -36,6 +36,13 @@ class CodeModelListsTest {
             }},"content":["p","q"],"codeFiles":[]}
             """;
 
+    private static final String MISSING_AND_NULL_DATATYPE_CONTENT = """
+            {"id":"model","codeItemRepository":{"repository":{
+            "c":{"type":"ClassUnit","id":"c","name":"Missing"},
+            "i":{"type":"InterfaceUnit","id":"i","name":"Null","content":null}
+            }},"content":["c","i"],"codeFiles":[]}
+            """;
+
     private static SortedMap<String, CodeItem> read(String json) {
         CodeModelDto dto = JsonHandling.createObjectMapper().readValue(json, CodeModelDto.class);
         return dto.codeItemRepository().getRepository();
@@ -62,6 +69,16 @@ class CodeModelListsTest {
             CodeModule module = (CodeModule) items.get(id);
             assertEquals(List.of(), module.getRawContentIds(), id);
             assertTrue(module.getContent().isEmpty(), id);
+        }
+    }
+
+    @Test
+    void missingOrNullDatatypeContentIsReadAsEmptyList() {
+        SortedMap<String, CodeItem> items = read(MISSING_AND_NULL_DATATYPE_CONTENT);
+        for (String id : List.of("c", "i")) {
+            Datatype datatype = (Datatype) items.get(id);
+            assertEquals(List.of(), datatype.getContentIds(), id);
+            assertTrue(datatype.getContent().isEmpty(), id);
         }
     }
 

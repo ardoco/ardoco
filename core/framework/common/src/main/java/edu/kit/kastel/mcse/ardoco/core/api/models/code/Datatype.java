@@ -51,6 +51,7 @@ public sealed class Datatype extends CodeItem permits ClassUnit, InterfaceUnit {
     @JsonSetter(nulls = Nulls.AS_EMPTY)
     private List<String> datatypeReferencesIds;
     @JsonProperty
+    @JsonSetter(nulls = Nulls.AS_EMPTY)
     private List<String> content;
 
     // Jackson sets the fields reflectively during deserialization.
@@ -60,6 +61,7 @@ public sealed class Datatype extends CodeItem permits ClassUnit, InterfaceUnit {
         this.extendedDataTypesIds = new ArrayList<>();
         this.implementedDataTypesIds = new ArrayList<>();
         this.datatypeReferencesIds = new ArrayList<>();
+        this.content = new ArrayList<>();
     }
 
     /**
