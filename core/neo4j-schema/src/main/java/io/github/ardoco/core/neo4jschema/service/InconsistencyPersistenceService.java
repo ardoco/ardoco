@@ -43,6 +43,7 @@ public class InconsistencyPersistenceService implements InconsistencyNodeVisitor
     private static final Logger logger = LoggerFactory.getLogger(InconsistencyPersistenceService.class);
     private static final String REASON = "reason";
     private static final String MATCHES = "matches";
+    private static final String SENTENCE_NUMBER = "sentenceNumber";
     private static final String TEXT_CONTEXT = "unresolved text inconsistency";
     private static final String MODEL_CONTEXT = "unresolved model inconsistency";
 
@@ -114,7 +115,7 @@ public class InconsistencyPersistenceService implements InconsistencyNodeVisitor
                 modelRows.put(uid + "\n" + reason, Map.of("uid", uid, REASON, reason));
             } else if (inconsistency instanceof TextInconsistency ti) {
                 Map<String, Object> row = textRow(ti, reason);
-                textRows.put(row.get("sentenceNumber") + "\n" + reason + "\n" + row.get("type") + "\n" + row.get("confidence"), row);
+                textRows.put(row.get(SENTENCE_NUMBER) + "\n" + reason + "\n" + row.get("type") + "\n" + row.get("confidence"), row);
             } else {
                 errors.missing("unknown inconsistency type", 1, inconsistency.getClass().getName());
             }
@@ -126,7 +127,7 @@ public class InconsistencyPersistenceService implements InconsistencyNodeVisitor
                 .bind(chunk)
                 .to("rows")
                 .fetch()
-                .all(), unresolved -> errors.recordEdge("HAS_INCONSISTENCY (Sentence)", "sentence " + unresolved.get("sentenceNumber"), CypherRows.required(
+                .all(), unresolved -> errors.recordEdge("HAS_INCONSISTENCY (Sentence)", "sentence " + unresolved.get(SENTENCE_NUMBER), CypherRows.required(
                         unresolved, REASON, String.class, TEXT_CONTEXT), CypherRows.required(unresolved, MATCHES, Number.class, TEXT_CONTEXT).longValue(), 1));
         forEachUnresolvedRow(modelRows.values(), chunk -> neo4jClient.query(MODEL_INCONSISTENCY_QUERY).bind(chunk).to("rows").fetch().all(),
                 unresolved -> errors.recordEdge("HAS_INCONSISTENCY (model item)", CypherRows.required(unresolved, "uid", String.class, MODEL_CONTEXT),
@@ -146,7 +147,7 @@ public class InconsistencyPersistenceService implements InconsistencyNodeVisitor
             name = team.name();
         }
         Map<String, Object> row = new HashMap<>();
-        row.put("sentenceNumber", sentenceNumber);
+        row.put(SENTENCE_NUMBER, sentenceNumber);
         row.put("sentenceIndex", sentenceNumber - 1);
         row.put("name", name);
         row.put("confidence", confidence);
