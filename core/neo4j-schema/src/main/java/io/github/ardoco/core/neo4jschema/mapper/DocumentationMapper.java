@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -98,12 +99,7 @@ public class DocumentationMapper {
 
         String wordContext = "word of sentence " + sentenceNumber;
         List<Map<String, Object>> wordsData = CypherRows.required(data, "words", List.class, sentenceContext);
-        Map<Integer, WordNode> wordLookup = new HashMap<>();
-        for (Map<String, Object> w : wordsData) {
-            WordNode wn = new WordNode(CypherRows.required(w, "position", Number.class, wordContext).intValue(), CypherRows.required(w, "text", String.class,
-                    wordContext), CypherRows.required(w, "lemma", String.class, wordContext), CypherRows.required(w, "posTag", String.class, wordContext));
-            wordLookup.put(wn.getPosition(), wn);
-        }
+        Map<Integer, WordNode> wordLookup = readWords(wordsData, wordContext);
         sNode.setWords(new ArrayList<>(wordLookup.values()));
 
         List<String> rootPhraseIds = CypherRows.required(data, "rootPhraseIds", List.class, sentenceContext);
@@ -112,7 +108,27 @@ public class DocumentationMapper {
 
         Map<String, PhraseNode> phraseLookup = new HashMap<>();
         Map<String, List<String>> hierarchyMap = new HashMap<>();
+        readPhrases(phrasesData, phraseContext, wordLookup, phraseLookup, hierarchyMap);
+        linkPhraseHierarchy(phraseLookup, hierarchyMap);
 
+        List<PhraseNode> rootPhrases = rootPhraseIds.stream().map(phraseLookup::get).filter(java.util.Objects::nonNull).toList();
+
+        sNode.setRootPhrases(new ArrayList<>(rootPhrases));
+        return sNode;
+    }
+
+    private static Map<Integer, WordNode> readWords(List<Map<String, Object>> wordsData, String wordContext) {
+        Map<Integer, WordNode> wordLookup = new HashMap<>();
+        for (Map<String, Object> w : wordsData) {
+            WordNode wn = new WordNode(CypherRows.required(w, "position", Number.class, wordContext).intValue(), CypherRows.required(w, "text", String.class,
+                    wordContext), CypherRows.required(w, "lemma", String.class, wordContext), CypherRows.required(w, "posTag", String.class, wordContext));
+            wordLookup.put(wn.getPosition(), wn);
+        }
+        return wordLookup;
+    }
+
+    private static void readPhrases(List<Map<String, Object>> phrasesData, String phraseContext, Map<Integer, WordNode> wordLookup,
+            Map<String, PhraseNode> phraseLookup, Map<String, List<String>> hierarchyMap) {
         for (Map<String, Object> pMap : phrasesData) {
             String id = (String) pMap.get("id");
             PhraseNode pNode = new PhraseNode(CypherRows.required(pMap, "text", String.class, phraseContext), CypherRows.required(pMap, "phraseType",
@@ -123,14 +139,17 @@ public class DocumentationMapper {
             if (wordPos != null) {
                 for (Object pos : wordPos) {
                     WordNode wn = wordLookup.get(((Number) pos).intValue());
-                    if (wn != null)
+                    if (wn != null) {
                         pNode.addContainedWord(wn);
+                    }
                 }
             }
             phraseLookup.put(id, pNode);
             hierarchyMap.put(id, (List<String>) pMap.get("childIds"));
         }
+    }
 
+    private static void linkPhraseHierarchy(Map<String, PhraseNode> phraseLookup, Map<String, List<String>> hierarchyMap) {
         for (Map.Entry<String, PhraseNode> entry : phraseLookup.entrySet()) {
             PhraseNode parentNode = entry.getValue();
             List<String> childrenIds = hierarchyMap.get(entry.getKey());
@@ -144,11 +163,6 @@ public class DocumentationMapper {
                 }
             }
         }
-
-        List<PhraseNode> rootPhrases = rootPhraseIds.stream().map(phraseLookup::get).filter(java.util.Objects::nonNull).toList();
-
-        sNode.setRootPhrases(new ArrayList<>(rootPhrases));
-        return sNode;
     }
 
     public Neo4jSentence mapSentenceToDomain(SentenceNode sNode, Map<Integer, Neo4jWord> globalWordMap) {
@@ -219,30 +233,37 @@ public class DocumentationMapper {
         for (SentenceNode sNode : textNode.getSentences()) {
             for (WordNode wNode : sNode.getWords()) {
                 Neo4jWord source = globalWordMap.get(wNode.getPosition());
-                if (source == null)
-                    continue;
-
-                List<DependencyRelationship> deps = wNode.getDependencies();
-                if (deps != null && !deps.isEmpty()) {
-                    for (DependencyRelationship rel : deps) {
-                        WordNode targetNode = rel.getTargetWord();
-                        if (targetNode == null)
-                            continue;
-
-                        Neo4jWord target = globalWordMap.get(targetNode.getPosition());
-
-                        try {
-                            DependencyTag tag = DependencyTag.valueOf(rel.getDependencyType());
-                            if (target != null) {
-                                source.addOutgoingDependency(tag, target);
-                                target.addIncomingDependency(tag, source);
-                            }
-                        } catch (IllegalArgumentException e) {
-                            logger.warn("Unknown Dependency Tag: {}", rel.getDependencyType());
-                        }
-                    }
+                if (source != null) {
+                    addDependencies(source, wNode.getDependencies(), globalWordMap);
                 }
             }
+        }
+    }
+
+    private static void addDependencies(Neo4jWord source, @Nullable List<DependencyRelationship> deps, Map<Integer, Neo4jWord> globalWordMap) {
+        if (deps == null) {
+            return;
+        }
+        for (DependencyRelationship rel : deps) {
+            WordNode targetNode = rel.getTargetWord();
+            if (targetNode == null) {
+                continue;
+            }
+            Neo4jWord target = globalWordMap.get(targetNode.getPosition());
+            DependencyTag tag = parseDependencyTag(rel.getDependencyType());
+            if (tag != null && target != null) {
+                source.addOutgoingDependency(tag, target);
+                target.addIncomingDependency(tag, source);
+            }
+        }
+    }
+
+    private static @Nullable DependencyTag parseDependencyTag(String dependencyType) {
+        try {
+            return DependencyTag.valueOf(dependencyType);
+        } catch (IllegalArgumentException e) {
+            logger.warn("Unknown Dependency Tag: {}", dependencyType);
+            return null;
         }
     }
 
