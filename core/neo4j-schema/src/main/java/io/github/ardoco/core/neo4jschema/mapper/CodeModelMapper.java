@@ -4,6 +4,7 @@ package io.github.ardoco.core.neo4jschema.mapper;
 import java.util.*;
 import java.util.function.BiFunction;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 import edu.kit.kastel.mcse.ardoco.core.api.models.CodeModel;
@@ -31,33 +32,36 @@ public class CodeModelMapper {
         CodeItemRepository itemRepo = model.createCodeModelDto().codeItemRepository();
         Map<String, CodeItem> allItems = itemRepo.getRepository();
 
-        // Pass 0: Instantiate a node for EVERY item in the repository. The repository - not the containment hierarchy reachable from the model's declared roots -
-        // is the authoritative set of items. Relying on getContent() traversal from the roots silently dropped every item whose top-most ancestor was not part of
-        // the model's declared content() (observed as ~58% data loss on real code models).
+        createNodes(allItems, cache);
+        wireItems(allItems, cache);
+        addRoots(model, itemRepo, cache, modelNode);
+        linkAllTypeReferences(itemRepo, cache);
+        addRepositoryItems(cache, modelNode);
+
+        return modelNode;
+    }
+
+    /**
+     * Pass 0: Instantiate a node for EVERY item in the repository. The repository - not the containment hierarchy reachable from the model's declared roots -
+     * is the authoritative set of items. Relying on getContent() traversal from the roots silently dropped every item whose top-most ancestor was not part of
+     * the model's declared content() (observed as ~58% data loss on real code models).
+     */
+    private void createNodes(Map<String, CodeItem> allItems, Map<String, CodeItemNode> cache) {
         for (CodeItem item : allItems.values()) {
             createNode(item, cache);
         }
+    }
 
-        // Pass 1: Wire the containment hierarchy (CONTAINS_CODE_ITEM) and the explicit parent / compilation-unit / parent-datatype references for every item. The
-        // latter are stored verbatim (not derived) because the domain keeps them independent of the content lists (see CodeItemNode#getParentModuleId()).
+    /**
+     * Pass 1: Wire the containment hierarchy (CONTAINS_CODE_ITEM) and the explicit parent / compilation-unit / parent-datatype references for every item. The
+     * latter are stored verbatim (not derived) because the domain keeps them independent of the content lists (see CodeItemNode#getParentModuleId()).
+     */
+    private void wireItems(Map<String, CodeItem> allItems, Map<String, CodeItemNode> cache) {
         for (Map.Entry<String, CodeItem> entry : allItems.entrySet()) {
             CodeItem item = entry.getValue();
             CodeItemNode itemNode = Objects.requireNonNull(cache.get(entry.getKey()), () -> "No node was created for code item " + entry.getKey());
-            for (CodeItem child : item.getContent()) {
-                CodeItemNode childNode = cache.get(child.getId());
-                if (childNode != null) {
-                    itemNode.addContent(childNode);
-                }
-            }
-            // Persist the content order verbatim from the raw id list (not from getContent(), which drops unresolvable ids). The CONTAINS_CODE_ITEM relationship
-            // above is unordered; see CodeItemNode#getContentIds().
-            List<String> rawContentIds = switch (item) {
-                case CodeModule module -> module.getRawContentIds();
-                case ClassUnit classUnit -> classUnit.getContentIds();
-                case InterfaceUnit interfaceUnit -> interfaceUnit.getContentIds();
-                default -> null;
-            };
-            itemNode.setContentIds(rawContentIds == null ? null : new ArrayList<>(rawContentIds));
+            addContentNodes(item, itemNode, cache);
+            itemNode.setContentIds(rawContentIdsOf(item));
             itemNode.setComment(item.getComment());
             if (item instanceof CodeModule module) {
                 CodeModule parentModule = module.getParent();
@@ -66,21 +70,52 @@ public class CodeModelMapper {
                 }
             }
             if (item instanceof Datatype datatype && itemNode instanceof DatatypeNode datatypeNode) {
-                CodeCompilationUnit compilationUnit = datatype.getCompilationUnit();
-                if (compilationUnit != null) {
-                    datatypeNode.setCompilationUnitId(compilationUnit.getId());
-                }
-                Datatype parentDatatype = datatype.getParentDatatype();
-                if (parentDatatype != null) {
-                    datatypeNode.setParentDatatypeId(parentDatatype.getId());
-                }
-                datatypeNode.setExtendedDataTypesIds(datatype.getExtendedDataTypesIds());
-                datatypeNode.setImplementedDataTypesIds(datatype.getImplementedDataTypesIds());
-                datatypeNode.setDatatypeReferencesIds(datatype.getDatatypeReferencesIds());
+                copyDatatypeReferences(datatype, datatypeNode);
             }
         }
+    }
 
-        // Pass 2: Roots (CONTAINS_CODE_ROOT) come from the model's declared content.
+    private static void addContentNodes(CodeItem item, CodeItemNode itemNode, Map<String, CodeItemNode> cache) {
+        for (CodeItem child : item.getContent()) {
+            CodeItemNode childNode = cache.get(child.getId());
+            if (childNode != null) {
+                itemNode.addContent(childNode);
+            }
+        }
+    }
+
+    /**
+     * Persist the content order verbatim from the raw id list (not from getContent(), which drops unresolvable ids). The CONTAINS_CODE_ITEM relationship is
+     * unordered; see CodeItemNode#getContentIds().
+     */
+    private static @Nullable List<String> rawContentIdsOf(CodeItem item) {
+        List<String> rawContentIds = switch (item) {
+            case CodeModule module -> module.getRawContentIds();
+            case ClassUnit classUnit -> classUnit.getContentIds();
+            case InterfaceUnit interfaceUnit -> interfaceUnit.getContentIds();
+            default -> null;
+        };
+        return rawContentIds == null ? null : new ArrayList<>(rawContentIds);
+    }
+
+    private static void copyDatatypeReferences(Datatype datatype, DatatypeNode datatypeNode) {
+        CodeCompilationUnit compilationUnit = datatype.getCompilationUnit();
+        if (compilationUnit != null) {
+            datatypeNode.setCompilationUnitId(compilationUnit.getId());
+        }
+        Datatype parentDatatype = datatype.getParentDatatype();
+        if (parentDatatype != null) {
+            datatypeNode.setParentDatatypeId(parentDatatype.getId());
+        }
+        datatypeNode.setExtendedDataTypesIds(datatype.getExtendedDataTypesIds());
+        datatypeNode.setImplementedDataTypesIds(datatype.getImplementedDataTypesIds());
+        datatypeNode.setDatatypeReferencesIds(datatype.getDatatypeReferencesIds());
+    }
+
+    /**
+     * Pass 2: Roots (CONTAINS_CODE_ROOT) come from the model's declared content.
+     */
+    private void addRoots(CodeModel model, CodeItemRepository itemRepo, Map<String, CodeItemNode> cache, CodeModelNode modelNode) {
         Set<String> modelContentIds = new HashSet<>(model.createCodeModelDto().content());
         for (String id : modelContentIds) {
             CodeItem item = itemRepo.getCodeItem(id);
@@ -88,20 +123,26 @@ public class CodeModelMapper {
                 modelNode.addContent(Objects.requireNonNull(cache.get(id), () -> "No node was created for root code item " + id));
             }
         }
+    }
 
-        // Pass 3: Type references (EXTENDS / IMPLEMENTS / REFERENCES_DATATYPE).
+    /**
+     * Pass 3: Type references (EXTENDS / IMPLEMENTS / REFERENCES_DATATYPE).
+     */
+    private void linkAllTypeReferences(CodeItemRepository itemRepo, Map<String, CodeItemNode> cache) {
         cache.forEach((id, node) -> {
             if (node instanceof DatatypeNode dtNode && itemRepo.getCodeItem(id) instanceof Datatype dt) {
                 linkTypeReferencesToNode(dt, dtNode, cache);
             }
         });
+    }
 
-        // Pass 4: Attach every item to the model via HAS_REPOSITORY_ITEM so persistence retains the complete repository, independent of hierarchy reachability.
+    /**
+     * Pass 4: Attach every item to the model via HAS_REPOSITORY_ITEM so persistence retains the complete repository, independent of hierarchy reachability.
+     */
+    private static void addRepositoryItems(Map<String, CodeItemNode> cache, CodeModelNode modelNode) {
         for (CodeItemNode node : cache.values()) {
             modelNode.addRepositoryItem(node);
         }
-
-        return modelNode;
     }
 
     /**
@@ -156,46 +197,64 @@ public class CodeModelMapper {
         // Pass 2: Linking
         for (CodeItemNode itemNode : allNodes) {
             CodeItem currentItem = repository.getCodeItem(itemNode.getArdocoId());
-            if (currentItem == null)
+            if (currentItem == null) {
                 continue;
-
-            List<String> contentIds = itemNode.getContentIds();
+            }
+            restoreContentIds(currentItem, itemNode.getContentIds());
             if (currentItem instanceof CodeModule module) {
-                module.setRawContentIds(contentIds == null ? new ArrayList<>() : new ArrayList<>(contentIds));
-            } else if (currentItem instanceof ClassUnit classUnit) {
-                // ClassUnit never uses a null content list in the domain (Jackson + constructors always initialize it to []).
-                classUnit.setRawContentIds(contentIds == null ? new ArrayList<>() : new ArrayList<>(contentIds));
-            } else if (currentItem instanceof InterfaceUnit interfaceUnit) {
-                interfaceUnit.setRawContentIds(contentIds == null ? new ArrayList<>() : new ArrayList<>(contentIds));
+                restoreParentModule(module, itemNode.getParentModuleId(), repository);
             }
-
-            // Explicit parent link (only if it was set in the original model).
-            if (currentItem instanceof CodeModule module && itemNode.getParentModuleId() != null) {
-                CodeItem parent = repository.getCodeItem(itemNode.getParentModuleId());
-                if (parent instanceof CodeModule parentModule)
-                    module.setParent(parentModule);
-            }
-
-            // Explicit datatype links + cross-references.
             if (itemNode instanceof DatatypeNode dtNode && currentItem instanceof Datatype dtItem) {
-                if (dtNode.getCompilationUnitId() != null) {
-                    CodeItem compilationUnit = repository.getCodeItem(dtNode.getCompilationUnitId());
-                    if (compilationUnit instanceof CodeCompilationUnit codeCompilationUnit)
-                        dtItem.setCompilationUnit(codeCompilationUnit);
-                }
-                if (dtNode.getParentDatatypeId() != null) {
-                    CodeItem parentDatatype = repository.getCodeItem(dtNode.getParentDatatypeId());
-                    if (parentDatatype instanceof Datatype parentDt)
-                        dtItem.setParentDatatype(parentDt);
-                }
-                dtItem.setExtendedDataTypesIds(new ArrayList<>(dtNode.getExtendedDataTypesIds()));
-                dtItem.setImplementedDataTypesIds(new ArrayList<>(dtNode.getImplementedDataTypesIds()));
-                dtItem.setDatatypeReferencesIds(new ArrayList<>(dtNode.getDatatypeReferencesIds()));
+                restoreDatatypeLinks(dtItem, dtNode, repository);
             }
         }
 
         repository.init();
         return finalizeCodeModel(node, repository, codeFiles);
+    }
+
+    /**
+     * Restores the raw content-id list of a code module, class unit or interface unit; a missing list becomes an empty list. ClassUnit never uses a null
+     * content list in the domain (Jackson + constructors always initialize it to []).
+     */
+    private static void restoreContentIds(CodeItem item, @Nullable List<String> contentIds) {
+        if (item instanceof CodeModule module) {
+            module.setRawContentIds(copyOrEmpty(contentIds));
+        } else if (item instanceof ClassUnit classUnit) {
+            classUnit.setRawContentIds(copyOrEmpty(contentIds));
+        } else if (item instanceof InterfaceUnit interfaceUnit) {
+            interfaceUnit.setRawContentIds(copyOrEmpty(contentIds));
+        }
+    }
+
+    private static List<String> copyOrEmpty(@Nullable List<String> ids) {
+        return ids == null ? new ArrayList<>() : new ArrayList<>(ids);
+    }
+
+    /**
+     * Explicit parent link (only if it was set in the original model).
+     */
+    private static void restoreParentModule(CodeModule module, @Nullable String parentModuleId, CodeItemRepository repository) {
+        if (parentModuleId != null && repository.getCodeItem(parentModuleId) instanceof CodeModule parentModule) {
+            module.setParent(parentModule);
+        }
+    }
+
+    /**
+     * Explicit datatype links + cross-references.
+     */
+    private static void restoreDatatypeLinks(Datatype dtItem, DatatypeNode dtNode, CodeItemRepository repository) {
+        String compilationUnitId = dtNode.getCompilationUnitId();
+        if (compilationUnitId != null && repository.getCodeItem(compilationUnitId) instanceof CodeCompilationUnit codeCompilationUnit) {
+            dtItem.setCompilationUnit(codeCompilationUnit);
+        }
+        String parentDatatypeId = dtNode.getParentDatatypeId();
+        if (parentDatatypeId != null && repository.getCodeItem(parentDatatypeId) instanceof Datatype parentDt) {
+            dtItem.setParentDatatype(parentDt);
+        }
+        dtItem.setExtendedDataTypesIds(new ArrayList<>(dtNode.getExtendedDataTypesIds()));
+        dtItem.setImplementedDataTypesIds(new ArrayList<>(dtNode.getImplementedDataTypesIds()));
+        dtItem.setDatatypeReferencesIds(new ArrayList<>(dtNode.getDatatypeReferencesIds()));
     }
 
     private CodeItem instantiateDomainObject(CodeItemNode node, CodeItemRepository repo) {
