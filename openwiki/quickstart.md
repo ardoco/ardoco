@@ -83,6 +83,8 @@ sources:
     resource: repo://tlr/stages-tlr/artemis/pom.xml
   - id: openwiki-source-e6a11af18d07af19ac0ed272
     resource: repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ArtemisConnectionInformant.java
+  - id: openwiki-source-db9e7c4d6348537d2dab4db6
+    resource: repo://tlr/stages-tlr/artemis/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ArtemisConnectionInformantTest.java
   - id: openwiki-source-13a39754b1871635f3d3754d
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java
   - id: openwiki-source-4bb5c117e90fceb82cb69f02
@@ -95,10 +97,10 @@ sources:
     resource: repo://tlr/stages-tlr/text-preprocessing/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/text/providers/informants/corenlp/textprocessor/HttpCommunicator.java
   - id: openwiki-source-6fc674d44f4df015eca8837e
     resource: repo://tlr/stages-tlr/text-preprocessing/src/main/resources/config.properties
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T17:36:17.444Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:43:23.884Z" }
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T17:36:17.444Z
+    at: 2026-12-07T17:43:23.884Z
 ---
 
 # ARDoCo — OpenWiki Quickstart
@@ -197,19 +199,24 @@ All environment lookups in the framework and stages funnel through the `Environm
 | `NLP_PROVIDER_SOURCE` | text-preprocessing `ConfigManager` | `microservice` selects the remote Stanford CoreNLP service; anything else uses local CoreNLP |
 | `MICROSERVICE_URL` | text-preprocessing `ConfigManager` | URL of the StanfordCoreNLP provider service (default `http://localhost:8080`) |
 | `SCNLP_SERVICE_USER` / `SCNLP_SERVICE_PASSWORD` | `HttpCommunicator` | HTTP basic-auth credentials for the microservice |
-| `OPENAI_API_KEY` | llm-access chat models, llm-access `EmbeddingCreator` (ArTEMiS embeddings), NAER `ChatModelFactory` | Required for every OpenAI-platform model and for the ArTEMiS embedding model |
+| `OPENAI_API_KEY` | llm-access chat models, llm-access `EmbeddingCreator` (ArTEMiS embeddings, default platform), NAER `ChatModelFactory` | Required for every OpenAI-platform model and for the default ArTEMiS embedding configuration |
 | `OPENAI_ORGANIZATION_ID` | llm-access | Optional OpenAI organization, sent by llm-access when set |
 | `OPENAI_MODEL_NAME` | `LargeLanguageModel.OPENAI_GENERIC` | Custom OpenAI chat model name for the generic variant |
-| `OLLAMA_HOST` | llm-access, NAER `ChatModelFactory`, test gating | Ollama host URL for local LLMs (also enables Ollama-based integration tests) |
+| `OLLAMA_HOST` | llm-access, NAER `ChatModelFactory`, test gating | Ollama host URL for local chat LLMs (also enables Ollama-based integration tests) |
 | `OLLAMA_USER` / `OLLAMA_PASSWORD` | llm-access, NAER `ChatModelFactory` | Ollama basic-auth credentials |
+| `OLLAMA_EMBEDDING_HOST` | llm-access `EmbeddingCreator` (ArTEMiS embeddings, Ollama platform) | Host of the Ollama *embeddings* server — read separately from the chat-model `OLLAMA_HOST` (also enables the Ollama embedding live test) |
+| `OLLAMA_EMBEDDING_USER` / `OLLAMA_EMBEDDING_PASSWORD` | llm-access `EmbeddingCreator` (ArTEMiS embeddings, Ollama platform) | HTTP basic auth for the Ollama embeddings server |
 | `OLLAMA_TOKEN` | llm-access | OpenAI-compatible token against the Ollama host (NAER does not read it) |
 | `OLLAMA_MODEL_NAME` | `LargeLanguageModel.OLLAMA_GENERIC` | Custom Ollama model name |
+| `BIFROST_URL` | llm-access Bifrost chat models, llm-access `EmbeddingCreator` (ArTEMiS embeddings, Bifrost platform) | Base URL of the OpenAI-compatible Bifrost gateway (also enables Bifrost-based live tests) |
+| `BIFROST_API_KEY` | llm-access Bifrost chat models, llm-access `EmbeddingCreator` (ArTEMiS embeddings, Bifrost platform) | API key for the Bifrost gateway |
+| `BIFROST_MODEL_NAME` | `LargeLanguageModel.BIFROST_GENERIC` | Model name for the generic Bifrost variant; Bifrost names carry a provider prefix, e.g. `openai/gpt-4o-mini` |
 | `LLM_CACHE_DIR` | `LlmCache` → llm-access `CacheManager` | Chat and embedding cache directory (default `.cache-llm/`) |
 | `SEED` | `LargeLanguageModel` | Shared random seed for reproducibility (default `422413373`; an unparsable value fails at class load) |
 | `CACHE_HIERARCHY`, `CACHE_REPLACEMENT_STRATEGY`, `REDIS_URL`, `REST_REDIS_URI`/`USERNAME`/`PASSWORD` | llm-access only | Layered cache backends; declared (commented out) in `sample.env`, no in-repo consumer |
-| `MODEL_NAME_NER` | — | Declared in `sample.env` as a template placeholder; currently no consumer in the codebase |
+| `MODEL_NAME_NER` | — | Declared in `sample.env` as a template placeholder; currently no consumer in the codebase (the ArTEMiS connection stage reads the configurable `embeddingPlatform`/`embeddingModelName` informant settings instead) |
 
-The `LargeLanguageModel` enum (`tlr/stages-tlr/model-provider`) pins GPT-5.5 (`gpt-5.5-2026-04-23`), the GPT-5.4 family (`GPT_5_4`, `GPT_5_4_MINI`, `GPT_5_4_NANO`), GPT-5, GPT-4o, and GPT-4.1 to dated OpenAI snapshots, plus the `OPENAI_GENERIC`/`OLLAMA_GENERIC` variants backed by `OPENAI_MODEL_NAME`/`OLLAMA_MODEL_NAME`. The enum is only a selector that pairs platform, model name, and temperature: model construction, authentication, timeouts, and response caching live in the external `llm-access` library (`io.github.ardoco:llm-access`, `0.3.1` in the root POM). `create()` builds a llm-access `ChatModelProvider` from an `LlmConfiguration` carrying the model name, the shared `SEED`, and the `Environment::getEnv` accessor, and wraps the model in a `CachingChatModel` backed by the `LlmCache`-managed `CacheManager`; a generic constant whose variable is unset fails fast at creation. `LlmCache` configures the cache directory from `LLM_CACHE_DIR` (default `.cache-llm/`) on first use — chat caches and the ArTEMiS embedding caches (fixed OpenAI model `text-embedding-3-large`) share it. Model selection, prompt resources, and the validation-agent tooling are documented in [LLM Integration](llm-integration.md).
+The `LargeLanguageModel` enum (`tlr/stages-tlr/model-provider`) pins GPT-5.5 (`gpt-5.5-2026-04-23`), the GPT-5.4 family (`GPT_5_4`, `GPT_5_4_MINI`, `GPT_5_4_NANO`), GPT-5, GPT-4o, and GPT-4.1 to dated OpenAI snapshots, plus the `OPENAI_GENERIC`/`OLLAMA_GENERIC`/`BIFROST_GENERIC` variants backed by `OPENAI_MODEL_NAME`/`OLLAMA_MODEL_NAME`/`BIFROST_MODEL_NAME` (Bifrost model names carry a provider prefix, e.g. `openai/gpt-4o-mini`). The enum is only a selector that pairs platform, model name, and temperature: model construction, authentication, timeouts, and response caching live in the external `llm-access` library (`io.github.ardoco:llm-access`, `0.3.1` in the root POM). `create()` builds a llm-access `ChatModelProvider` from an `LlmConfiguration` carrying the model name, the shared `SEED`, and the `Environment::getEnv` accessor, and wraps the model in a `CachingChatModel` backed by the `LlmCache`-managed `CacheManager`; a generic constant whose variable is unset fails fast at creation. `LlmCache` configures the cache directory from `LLM_CACHE_DIR` (default `.cache-llm/`) on first use — chat caches and the ArTEMiS embedding caches share it. The embedding platform and model of the ArTEMiS connection stage are themselves `@Configurable` informant settings (defaults: OpenAI / `text-embedding-3-large`, requiring `OPENAI_API_KEY`), but a runner can retarget them to Bifrost (`BIFROST_URL`/`BIFROST_API_KEY`) or Ollama (`OLLAMA_EMBEDDING_HOST` with `OLLAMA_EMBEDDING_USER`/`OLLAMA_EMBEDDING_PASSWORD`). Model selection, prompt resources, and the validation-agent tooling are documented in [LLM Integration](llm-integration.md).
 
 Test-selection variables (`CI`, `testCodeFull`, `testBaseline`, `mutipleRuns`) and their effects are covered in [Testing & Evaluation](testing.md).
 

@@ -12,7 +12,7 @@ openwiki:
   validation_commands: ["mvn -pl core clean verify"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T17:36:17.444Z
+    at: 2026-12-07T17:43:23.884Z
 sources:
   - id: openwiki-source-e8bd8600c70da3abe8947ae8
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/entity/ArchitectureEntity.java
@@ -212,7 +212,7 @@ sources:
     resource: repo://tlr/stages-tlr/text-preprocessing/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/text/providers/TextPreprocessingAgent.java
   - id: openwiki-source-5aa6dcb718f68c72bfc478f3
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/ConfigurationTest.java
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T17:36:17.444Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:43:23.884Z" }
 ---
 
 # Architecture
@@ -238,7 +238,7 @@ Ardoco (extends Pipeline)
 |-------|--------|------|
 | `AbstractPipelineStep` | `core/framework/common/.../pipeline/AbstractPipelineStep.java` | Base class for all pipeline components; extends `AbstractConfigurable`, provides the lifecycle (`before()` → `process()` → `after()` via `run()`), logging, and the `DataRepository` reference |
 | `Pipeline` | `core/framework/common/.../pipeline/Pipeline.java` | Composite container that executes added steps sequentially in `process()`, logs per-step timing, and sets `hasFinished()` in `after()`; `preparePipelineSteps()` re-delegates configuration to children |
-| `AbstractExecutionStage` | `core/framework/common/.../pipeline/AbstractExecutionStage.java` | Specialized `Pipeline` for stages; final `preparePipelineSteps()` calls `initializeState()`, then adds only agents listed in `enabledAgents` |
+| `AbstractExecutionStage` | `core/framework/common/.../pipeline/AbstractExecutionStage.java` | Specialized `Pipeline` for stages; final `preparePipelineSteps()` calls `super.preparePipelineSteps()` (configuration flow-down), then `initializeState()`, then adds only agents listed in `enabledAgents` |
 | `PipelineAgent` | `core/framework/common/.../pipeline/agent/PipelineAgent.java` | A `Pipeline` + `Agent` that runs a list of `Informant`s; final `initialize()` adds only informants listed in `enabledInformants` |
 | `Informant` | `core/framework/common/.../pipeline/agent/Informant.java` | Abstract `AbstractPipelineStep` implementing `Claimant`; performs the actual computation inside an agent |
 | `Claimant` | `core/framework/common/.../pipeline/agent/Claimant.java` | Marker interface for classes that claim intermediate results; `Confidence` tracks the contributing `Claimant`s |
@@ -313,18 +313,18 @@ State accessors degrade gracefully: when `ConnectionStates`, `InconsistencyState
 
 ## Configuration System
 
-All pipeline components extend `AbstractConfigurable` (`core/framework/common/.../configuration/AbstractConfigurable.java`), which is also the base of `AbstractPipelineStep` — so every stage, agent, informant, and state is configurable. Fields annotated with `@Configurable` can be overridden at runtime, enabling fine-grained control over thresholds, filters, and algorithm parameters without code changes.
+All pipeline components extend `AbstractConfigurable` (`core/framework/common/.../configuration/AbstractConfigurable.java`), which is also the base of `AbstractPipelineStep` — so every stage, agent, informant, and state is configurable. Fields annotated with `@Configurable` can be overridden at runtime (plain values, not just lists), enabling fine-grained control over thresholds, filters, and algorithm parameters without code changes.
 
 ### Key resolution and supported types
 
 - `applyConfiguration(ImmutableSortedMap<String, String>)` reflects over declared fields of the class hierarchy (stopping at `Object`/`AbstractConfigurable`), applies values for matching keys, then delegates the same map to child components.
 - The default key is `<SimpleClassName>::<fieldName>` (`CLASS_ATTRIBUTE_CONNECTOR = "::"`); a custom key can be set via `@Configurable(key = "...")`. With `@ChildClassConfigurable`, the key uses the **concrete** subclass name instead of the declaring class, so inherited fields are configurable per subclass (combining both on one field throws).
 - `@NoConfiguration` on a class skips that class level entirely.
-- Supported field types: `Integer`, `Double`, `Boolean`, enums (by constant name), and `List<String>` (values separated by `LIST_SEPARATOR = ","`). Other types are rejected.
+- Supported field types: `String` (taken verbatim, checked first), `Integer`, `Double`, `Boolean`, enums (by constant name), and `List<String>` (values separated by `LIST_SEPARATOR = ","`). Other types are rejected with an `IllegalArgumentException`.
 
 ### File format and defaults
 
-`ConfigurationHelper.loadAdditionalConfigs(File)` (in `core/pipeline-core/.../execution/`) parses UTF-8 text files with one `KEY=VALUE` per line, where `KEY` is typically `SimpleClassName::attributeName`, e.g. `ConnectionGenerator::initialFilters=true` (blank lines are skipped, malformed lines are logged, and a non-existing file is rejected with an `IllegalArgumentException`). `ConfigurationHelper.getDefaultConfigurationOptions()` reflects over all concrete `AbstractConfigurable` subclasses under `edu.kit.kastel.mcse.ardoco` — excluding test packages, classes without any `@Configurable` field, and classes annotated `@NoDefaultConfiguration` — instantiates each reflectively via `ConfigurationInstantiatorUtils`, and records every `@Configurable` field's default value as a string; a duplicate key throws. This is how the full set of tunable options is discovered.
+`ConfigurationHelper.loadAdditionalConfigs(File)` (in `core/pipeline-core/.../execution/`) parses UTF-8 text files with one `KEY=VALUE` per line, where `KEY` is typically `SimpleClassName::attributeName`, e.g. `ConnectionGenerator::initialFilters=true` (blank lines are skipped, malformed lines are logged, and a non-existing file is rejected with an `IllegalArgumentException`). `ConfigurationHelper.getDefaultConfigurationOptions()` reflects over all concrete `AbstractConfigurable` subclasses under `edu.kit.kastel.mcse.ardoco` — excluding test packages, classes without any `@Configurable` field, and classes annotated `@NoDefaultConfiguration` — instantiates each reflectively via `ConfigurationInstantiatorUtils`, and records every `@Configurable` field's default value as a string. Reflective instantiation failures are wrapped in an `IllegalStateException` and abort the extraction, duplicate keys abort it with an `IllegalArgumentException`, and a default value of an unsupported type aborts it with an `IllegalArgumentException`. This is how the full set of tunable options is discovered.
 
 ### Stages without default configuration (@NoDefaultConfiguration)
 
@@ -332,7 +332,7 @@ Some stages and agents cannot be instantiated generically because their agents o
 
 ### Configuration flows down the composite
 
-Configuration is applied top-down through the same composite that executes steps: `Pipeline.delegateApplyConfigurationToInternalObjects` applies the map to each step, `AbstractExecutionStage` additionally applies it to all agents, and `PipelineAgent` to all informants. Because agents and informants are only added as pipeline steps during `preparePipelineSteps()`, each `Pipeline` re-applies its `getLastAppliedConfiguration()` there — a configuration applied to a stage before the run reaches every enabled agent and informant. Stages and agents therefore expose static factories like `TextExtraction.get(additionalConfigs, dataRepository)` that construct and then `applyConfiguration`.
+Configuration is applied top-down through the same composite that executes steps: `Pipeline.delegateApplyConfigurationToInternalObjects` applies the map to each step, `AbstractExecutionStage` additionally applies it to all constructor-provided agents (not only the enabled ones), and `PipelineAgent` to all constructor-provided informants. Because agents and informants are only added as pipeline steps during `preparePipelineSteps()`, each `Pipeline` re-applies its `getLastAppliedConfiguration()` there — a configuration applied to a stage before the run reaches every enabled agent and informant. Stages and agents therefore expose static factories like `TextExtraction.get(additionalConfigs, dataRepository)` that construct and then `applyConfiguration`.
 
 ### Gating: stages gate agents, agents gate informants
 

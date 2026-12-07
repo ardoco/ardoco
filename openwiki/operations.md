@@ -138,10 +138,10 @@ sources:
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/ExArchIT.java
   - id: openwiki-source-14f886f1a214908e7068814d
     resource: repo://tlr/update_integration_tests.sh
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T17:36:17.444Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:43:23.884Z" }
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T17:36:17.444Z
+    at: 2026-12-07T17:43:23.884Z
 ---
 
 # Operations
@@ -398,14 +398,19 @@ Key configuration areas:
 
 | Variable | Purpose |
 |----------|---------|
-| `OPENAI_API_KEY` | OpenAI API key (required for OpenAI models and the ArTEMiS embedding model) |
+| `OPENAI_API_KEY` | OpenAI API key (required for OpenAI-platform chat models and the default OpenAI embeddings) |
 | `OPENAI_ORGANIZATION_ID` | OpenAI organization ID (optional; sent by llm-access when set) |
 | `OPENAI_MODEL_NAME` | Model name for the `OPENAI_GENERIC` model variant |
-| `OLLAMA_HOST` | Ollama host URL (also enables Ollama-based integration tests) |
-| `OLLAMA_USER` / `OLLAMA_PASSWORD` | Ollama credentials (sent as HTTP basic auth header) |
+| `OLLAMA_HOST` | Ollama host URL for chat models (also enables Ollama-based integration tests) |
+| `OLLAMA_USER` / `OLLAMA_PASSWORD` | Ollama credentials for chat models (sent as HTTP basic auth header) |
 | `OLLAMA_TOKEN` | OpenAI-compatible API token against the Ollama host |
 | `OLLAMA_MODEL_NAME` | Model name for the `OLLAMA_GENERIC` model variant |
-| `MODEL_NAME_NER` | Declared in `sample.env` as a template placeholder; currently no consumer in this codebase (the ArTEMiS connection stage embeds names with the fixed OpenAI model `text-embedding-3-large`) |
+| `BIFROST_URL` | Base URL of the OpenAI-compatible Bifrost gateway (also enables Bifrost-based integration tests) |
+| `BIFROST_API_KEY` | API key for the Bifrost gateway |
+| `BIFROST_MODEL_NAME` | Model name for the `BIFROST_GENERIC` model variant; Bifrost names carry a provider prefix, e.g. `openai/gpt-4o-mini` |
+| `OLLAMA_EMBEDDING_HOST` | Host of the Ollama *embeddings* server used by the ArTEMiS connection stage (distinct from `OLLAMA_HOST`, which is for chat models) |
+| `OLLAMA_EMBEDDING_USER` / `OLLAMA_EMBEDDING_PASSWORD` | HTTP basic auth for the Ollama embeddings server |
+| `MODEL_NAME_NER` | Declared in `sample.env` as a template placeholder; currently no consumer in this codebase (the ArTEMiS connection stage reads the configurable `embeddingPlatform`/`embeddingModelName` informant settings instead) |
 | `LLM_CACHE_DIR` | Directory for the chat and embedding caches (default `.cache-llm/`; see below) |
 
 ### Reproducibility
@@ -430,12 +435,12 @@ The llm-access `CacheManager` behind `LlmCache` supports layered cache backends 
 
 `LargeLanguageModel` (`tlr/stages-tlr/model-provider`) is the single provider entry point for the LLM-based TLR and ID stages, and it is a thin selector: the `@Deterministic` enum only pairs a platform (`ChatModelPlatform.OPENAI`/`OLLAMA`) with a model name and a temperature, while model construction, authentication, timeouts, and response caching live in the external `io.github.ardoco:llm-access` library (0.3.1, managed in the root POM). ARDoCo code no longer constructs OpenAI or Ollama clients or sets timeouts directly.
 
-- Built-in OpenAI models are pinned to **dated snapshots** (e.g. `gpt-4o-2024-08-06`, `gpt-4.1-2025-04-14`, `gpt-5-2025-08-07`, plus the 2026-dated GPT-5.x family such as `gpt-5.5-2026-04-23` and `gpt-5.4-nano-2026-03-17`) with temperature `0.0` (`1.0` only for `GPT_5` and `GPT_5_5`). `OPENAI_MODEL_NAME` and `OLLAMA_MODEL_NAME` expose generic variants for custom deployments; a generic constant whose variable is unset fails fast at creation with an error naming the variable to set.
-- Every model is built by a llm-access `ChatModelProvider` configured from an `LlmConfiguration` that carries the model name, the `SEED`, the temperature, and the `Environment::getEnv` accessor. The library reads the credentials itself: `OPENAI_API_KEY` (required, optional `OPENAI_ORGANIZATION_ID`) for OpenAI, and `OLLAMA_HOST` with `OLLAMA_USER`/`OLLAMA_PASSWORD` basic auth or an OpenAI-compatible endpoint via `OLLAMA_TOKEN` for Ollama.
+- Built-in OpenAI models are pinned to **dated snapshots** (e.g. `gpt-4o-2024-08-06`, `gpt-4.1-2025-04-14`, `gpt-5-2025-08-07`, plus the 2026-dated GPT-5.x family such as `gpt-5.5-2026-04-23` and `gpt-5.4-nano-2026-03-17`) with temperature `0.0` (`1.0` only for `GPT_5` and `GPT_5_5`). `OPENAI_MODEL_NAME`, `OLLAMA_MODEL_NAME`, and `BIFROST_MODEL_NAME` expose the `OPENAI_GENERIC`, `OLLAMA_GENERIC`, and `BIFROST_GENERIC` variants for custom deployments; a generic constant whose variable is unset fails fast at creation with an error naming the variable to set.
+- Every model is built by a llm-access `ChatModelProvider` configured from an `LlmConfiguration` that carries the model name, the `SEED`, the temperature, and the `Environment::getEnv` accessor. The library reads the credentials itself: `OPENAI_API_KEY` (required, optional `OPENAI_ORGANIZATION_ID`) for OpenAI, `OLLAMA_HOST` with `OLLAMA_USER`/`OLLAMA_PASSWORD` basic auth or an OpenAI-compatible endpoint via `OLLAMA_TOKEN` for Ollama, and `BIFROST_URL` plus `BIFROST_API_KEY` for Bifrost, an OpenAI-compatible gateway whose model names carry a provider prefix (e.g. `openai/gpt-4o-mini`).
 - **Seeding**: the seed is resolved once at class load from `SEED` and **defaults to `422413373`**; an unparsable value aborts with `IllegalArgumentException` rather than silently degrading. The same seed goes into every cached and uncached model.
 - **Caching**: `create()` wraps the provider model in llm-access `CachingChatModel`, backed by the `LlmCache`-managed `CacheManager`. Chat cache identity is the provider's `ChatCacheParameter` (model name, seed, temperature), giving **one JSON file per model variant** under `LLM_CACHE_DIR` (default `.cache-llm/`) — e.g. `Chat_gpt-4o-2024-08-06_422413373.json`, with the temperature appended only when non-default. Repeated prompts are served from the cache without provider calls, which makes LLM runs reproducible and cheap to re-execute. `createUncached()` bypasses the cache — the ID validation agents use it.
 - **Guard tests**: `LargeLanguageModelTest` pins the expected cache file name of every non-generic constant (changing a constant's platform, model name, seed, or temperature would silently orphan its existing cache file), and the `model-provider` surefire configuration keeps these tests offline by pointing `LLM_CACHE_DIR` at `target/llm-cache-test` and setting a dummy `OPENAI_API_KEY`. `LlmCache` is static, synchronized state: runners call `ensureConfigured()` in `setUp`, and tests must `reset()` it.
-- **Embeddings**: the ArTEMiS connection stage (`tlr/stages-tlr/artemis`) embeds named-architecture-entity and model-entity names via llm-access `EmbeddingCreator` with OpenAI's fixed `text-embedding-3-large` model (requires `OPENAI_API_KEY`); embedding caches live in the same cache directory and are flushed in the informant's `after()` hook.
+- **Embeddings**: the ArTEMiS connection stage (`tlr/stages-tlr/artemis`) embeds named-architecture-entity and model-entity names via llm-access `EmbeddingCreator` with a configurable platform and model on the connection informants — the `@Configurable` `embeddingPlatform`/`embeddingModelName` settings default to `EmbeddingPlatform.OPENAI` / `text-embedding-3-large` (requires `OPENAI_API_KEY`), but a runner can reconfigure them to another platform (Bifrost via `BIFROST_URL`/`BIFROST_API_KEY`, Ollama via `OLLAMA_EMBEDDING_HOST` with `OLLAMA_EMBEDDING_USER`/`OLLAMA_EMBEDDING_PASSWORD`, a host read separate from the chat-model `OLLAMA_HOST`); embedding caches live in the same cache directory and are flushed in the informant's `after()` hook.
 
 Model selection details, prompt layout, and the validation-agent pattern are documented in [LLM Integration](llm-integration.md); the environment variables are summarized above.
 
