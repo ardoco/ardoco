@@ -2,6 +2,7 @@
 package io.github.ardoco.core.neo4jschema.service;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -230,27 +231,24 @@ public class CodePersistenceService {
         if (value == null) {
             return result;
         }
-        if (value instanceof List<?> list) {
-            for (Object element : list) {
-                result.add(element == null ? null : element.toString());
-            }
-            return result;
+        for (Object element : asIterable(value)) {
+            result.add(element == null ? null : element.toString());
         }
-        // Neo4j sometimes surfaces single-element collections as a bare value, or arrays as Object[].
+        return result;
+    }
+
+    /**
+     * Neo4j sometimes surfaces single-element collections as a bare value, or arrays as Object[]. A list is an iterable; an array is read as a list and a
+     * single value as a one-element list.
+     */
+    private static Iterable<?> asIterable(Object value) {
         if (value instanceof Object[] array) {
-            for (Object element : array) {
-                result.add(element == null ? null : element.toString());
-            }
-            return result;
+            return Arrays.asList(array);
         }
         if (value instanceof Iterable<?> iterable) {
-            for (Object element : iterable) {
-                result.add(element == null ? null : element.toString());
-            }
-            return result;
+            return iterable;
         }
-        result.add(value.toString());
-        return result;
+        return List.of(value);
     }
 
     /**
