@@ -21,11 +21,11 @@ class TreeSitterCppVariableExtractorTest {
         Assertions.assertEquals(2, variables.size());
         Assertions.assertEquals("myCar", variables.getFirst().getName());
         Assertions.assertEquals("Entities::Car", variables.getFirst().getDataType());
-        Assertions.assertEquals("main()", variables.getFirst().getParentIdentifier().name());
+        Assertions.assertEquals("main", variables.getFirst().getParentIdentifier().name());
         Assertions.assertEquals(Type.FUNCTION, variables.getFirst().getParentIdentifier().type());
         Assertions.assertEquals("person", variables.get(1).getName());
         Assertions.assertEquals("Entities::Person", variables.get(1).getDataType());
-        Assertions.assertEquals("main()", variables.get(1).getParentIdentifier().name());
+        Assertions.assertEquals("main", variables.get(1).getParentIdentifier().name());
         Assertions.assertEquals(Type.FUNCTION, variables.get(1).getParentIdentifier().type());
     }
 

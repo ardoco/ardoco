@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodeItemRepository;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.elements.ClassElement;
+import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.elements.Element;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.elements.VariableElement;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.extraction.cpp.CppExtractor;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.management.cpp.CppElementStorageRegistry;
@@ -68,10 +69,36 @@ class TreeSitterCppEdgeCasesTest {
         extractor.extract("src/test/resources/cpp/interface/edu/");
         CppElementStorageRegistry registry = extractor.getElements();
 
-        Assertions.assertTrue(hasFunction(registry, "src/Entities.cpp", "Car::Car(std::stringmake,std::stringmodel,intyear)", "Entities"));
-        Assertions.assertTrue(hasFunction(registry, "src/Entities.cpp", "Person::Person(std::stringname,intage)", "Entities"));
-        Assertions.assertTrue(hasFunction(registry, "src/Entities.cpp", "Garage::Mechanic::Mechanic(std::stringname)", "Entities"));
-        Assertions.assertTrue(hasFunction(registry, "src/Entities.cpp", "Child::Child(std::stringname,intage)", "Entities"));
+        Assertions.assertTrue(hasFunction(registry, "src/Entities.cpp", "Car::Car", "Entities"));
+        Assertions.assertTrue(hasFunction(registry, "src/Entities.cpp", "Person::Person", "Entities"));
+        Assertions.assertTrue(hasFunction(registry, "src/Entities.cpp", "Garage::Mechanic::Mechanic", "Entities"));
+        Assertions.assertTrue(hasFunction(registry, "src/Entities.cpp", "Child::Child", "Entities"));
+        Assertions.assertTrue(hasFunction(registry, "src/Entities.cpp", "operator<<", "Entities"));
+        Assertions.assertTrue(hasFunction(registry, "src/Entities.cpp", "Car::displayInfo", "Entities"));
+    }
+
+    @Test
+    void functionNamesAreNameOnlyWithoutReturnTypeOrParameters() {
+        TreeSitterCppElementExtractor extractor = new TreeSitterCppElementExtractor();
+        extractor.extract(EDGE_ROOT);
+        CppElementStorageRegistry registry = extractor.getElements();
+
+        Assertions.assertTrue(hasFunction(registry, "function-names.cpp", "Box::Box", "Names"));
+        Assertions.assertTrue(hasFunction(registry, "function-names.cpp", "Box::~Box", "Names"));
+        Assertions.assertTrue(hasFunction(registry, "function-names.cpp", "Box::pointerReturn", "Names"));
+        Assertions.assertTrue(hasFunction(registry, "function-names.cpp", "Box::referenceReturn", "Names"));
+        Assertions.assertTrue(hasFunction(registry, "function-names.cpp", "Box::value", "Names"));
+        Assertions.assertTrue(hasFunction(registry, "function-names.cpp", "operator<<", "Names"));
+        Assertions.assertTrue(hasFunction(registry, "function-names.cpp", "main", "Names"));
+
+        List<Element> overloads = functionsNamed(registry, "function-names.cpp", "Box::overload");
+        Assertions.assertEquals(2, overloads.size(), "Two overloads must remain separate elements: " + overloads);
+        Assertions.assertNotEquals(overloads.get(0).getStartLine(), overloads.get(1).getStartLine());
+        Assertions.assertTrue(overloads.stream().noneMatch(f -> f.getName().contains("*") || f.getName().contains("&") || f.getName().contains("(")));
+        Assertions.assertTrue(functionsNamed(registry, "function-names.cpp", "Box::pointerReturn").stream()
+                .noneMatch(f -> f.getName().startsWith("*") || f.getName().contains("(")));
+        Assertions.assertTrue(functionsNamed(registry, "function-names.cpp", "Box::referenceReturn").stream()
+                .noneMatch(f -> f.getName().startsWith("&") || f.getName().contains("const")));
     }
 
     private static List<String> classNamesIn(CppElementStorageRegistry registry, String pathSuffix) {
@@ -103,10 +130,20 @@ class TreeSitterCppEdgeCasesTest {
     }
 
     private static boolean hasFunction(CppElementStorageRegistry registry, String pathSuffix, String name, String parentName) {
-        return registry.getFunctions()
-                .stream()
-                .anyMatch(f -> f.getPath().replace('\\', '/').endsWith(pathSuffix) && name.equals(f.getName()) && f.getParentIdentifier() != null && parentName
-                        .equals(f.getParentIdentifier().name()));
+        return !functionsNamed(registry, pathSuffix, name).stream()
+                .filter(f -> f.getParentIdentifier() != null && parentName.equals(f.getParentIdentifier().name()))
+                .toList()
+                .isEmpty();
+    }
+
+    private static List<Element> functionsNamed(CppElementStorageRegistry registry, String pathSuffix, String name) {
+        List<Element> matches = new ArrayList<>();
+        for (Element function : registry.getFunctions()) {
+            if (function.getPath().replace('\\', '/').endsWith(pathSuffix) && name.equals(function.getName())) {
+                matches.add(function);
+            }
+        }
+        return matches;
     }
 
     private static CppElementStorageRegistry extractAntlr(String sourcePath) {

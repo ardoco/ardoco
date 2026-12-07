@@ -443,9 +443,10 @@ public final class TreeSitterCppElementExtractor extends ElementExtractor {
         if (declarator == null || declarator.isNull()) {
             return null;
         }
-        // Match ANTLR: name is the full declarator text (includes qualifiers / parameter list).
-        String name = WHITESPACE.matcher(textOf(declarator)).replaceAll("");
-        if (name.isBlank()) {
+        // Name only (Java/TS/Python style): unwrap pointer/reference wrappers, take function_declarator's
+        // "declarator" field — no "*", "&", parameter list, or trailing const.
+        String name = extractFunctionName(declarator);
+        if (name == null || name.isBlank()) {
             return null;
         }
         int startLine = lineOf(node.getStartPoint().getRow());
@@ -456,6 +457,53 @@ public final class TreeSitterCppElementExtractor extends ElementExtractor {
         elementRegistry.addFunction(function);
         extractedFunctions.add(new ExtractedSymbol(name, path, startLine, parentIdentifier.type() == Type.FILE ? null : parentIdentifier.name()));
         return identifier;
+    }
+
+    /**
+     * Unwraps {@code pointer_declarator} / {@code reference_declarator} (and nested /
+     * {@code parenthesized_declarator}) to the {@code function_declarator}, then returns the text of
+     * its {@code declarator} field (e.g. {@code StrPair::ParseText}, {@code operator<<}, {@code main}).
+     */
+    private @Nullable String extractFunctionName(TSNode declarator) {
+        TSNode functionDeclarator = findFunctionDeclarator(declarator);
+        if (functionDeclarator == null) {
+            return null;
+        }
+        TSNode nameNode = functionDeclarator.getChildByFieldName("declarator");
+        if (nameNode == null || nameNode.isNull()) {
+            return null;
+        }
+        return WHITESPACE.matcher(textOf(nameNode).trim()).replaceAll("");
+    }
+
+    private static @Nullable TSNode findFunctionDeclarator(TSNode node) {
+        if (node == null || node.isNull()) {
+            return null;
+        }
+        String type = node.getType();
+        if ("function_declarator".equals(type)) {
+            return node;
+        }
+        if ("pointer_declarator".equals(type) || "reference_declarator".equals(type) || "parenthesized_declarator".equals(type)) {
+            TSNode inner = node.getChildByFieldName("declarator");
+            if (inner != null && !inner.isNull()) {
+                return findFunctionDeclarator(inner);
+            }
+            // Some bindings omit the field name on reference_declarator — scan all children.
+            return findFunctionDeclaratorAmongChildren(node);
+        }
+        return findFunctionDeclaratorAmongChildren(node);
+    }
+
+    private static @Nullable TSNode findFunctionDeclaratorAmongChildren(TSNode node) {
+        int childCount = node.getChildCount();
+        for (int i = 0; i < childCount; i++) {
+            TSNode found = findFunctionDeclarator(node.getChild(i));
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
     }
 
     private void visitDeclarationLike(TSNode node, ElementIdentifier parentIdentifier, String path) {

@@ -19,7 +19,7 @@ class TreeSitterCppControlExtractorTest {
         List<Element> controls = functionsIn("src/main.cpp");
 
         Assertions.assertEquals(1, controls.size());
-        Assertions.assertEquals("main()", controls.getFirst().getName());
+        Assertions.assertEquals("main", controls.getFirst().getName());
         Assertions.assertEquals("main", controls.getFirst().getParentIdentifier().name());
         Assertions.assertEquals(Type.FILE, controls.getFirst().getParentIdentifier().type());
     }
