@@ -8,6 +8,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -111,42 +113,58 @@ public class InconsistencyPersistenceService implements InconsistencyNodeVisitor
                 String uid = mi.getModelInstanceUid();
                 modelRows.put(uid + "\n" + reason, Map.of("uid", uid, REASON, reason));
             } else if (inconsistency instanceof TextInconsistency ti) {
-                int sentenceNumber = ti.getSentenceNumber();
-                String type = ti.getType();
-                double confidence = ti instanceof TextEntityAbsentFromModelInconsistency team ? team.confidence() : -1.0;
-                Map<String, Object> row = new HashMap<>();
-                row.put("sentenceNumber", sentenceNumber);
-                row.put("sentenceIndex", sentenceNumber - 1);
-                row.put("name", ti instanceof TextEntityAbsentFromModelInconsistency team ? team.name() : "unknown");
-                row.put("confidence", confidence);
-                row.put(REASON, reason);
-                row.put("type", type);
-                textRows.put(sentenceNumber + "\n" + reason + "\n" + type + "\n" + confidence, row);
+                Map<String, Object> row = textRow(ti, reason);
+                textRows.put(row.get("sentenceNumber") + "\n" + reason + "\n" + row.get("type") + "\n" + row.get("confidence"), row);
             } else {
                 errors.missing("unknown inconsistency type", 1, inconsistency.getClass().getName());
             }
         }
 
-        for (List<Map<String, Object>> chunk : chunk(new ArrayList<>(textRows.values()))) {
-            for (Map<String, Object> unresolved : neo4jClient.query(TEXT_INCONSISTENCY_QUERY)
-                    .bind(PreprocessingData.ID)
-                    .to("textId")
-                    .bind(chunk)
-                    .to("rows")
-                    .fetch()
-                    .all()) {
-                errors.recordEdge("HAS_INCONSISTENCY (Sentence)", "sentence " + unresolved.get("sentenceNumber"), CypherRows.required(unresolved, REASON,
-                        String.class, TEXT_CONTEXT), CypherRows.required(unresolved, MATCHES, Number.class, TEXT_CONTEXT).longValue(), 1);
-            }
-        }
-        for (List<Map<String, Object>> chunk : chunk(new ArrayList<>(modelRows.values()))) {
-            for (Map<String, Object> unresolved : neo4jClient.query(MODEL_INCONSISTENCY_QUERY).bind(chunk).to("rows").fetch().all()) {
-                errors.recordEdge("HAS_INCONSISTENCY (model item)", CypherRows.required(unresolved, "uid", String.class, MODEL_CONTEXT), CypherRows.required(
-                        unresolved, REASON, String.class, MODEL_CONTEXT), CypherRows.required(unresolved, MATCHES, Number.class, MODEL_CONTEXT).longValue(), 1);
-            }
-        }
+        forEachUnresolvedRow(textRows.values(), chunk -> neo4jClient.query(TEXT_INCONSISTENCY_QUERY)
+                .bind(PreprocessingData.ID)
+                .to("textId")
+                .bind(chunk)
+                .to("rows")
+                .fetch()
+                .all(), unresolved -> errors.recordEdge("HAS_INCONSISTENCY (Sentence)", "sentence " + unresolved.get("sentenceNumber"), CypherRows.required(
+                        unresolved, REASON, String.class, TEXT_CONTEXT), CypherRows.required(unresolved, MATCHES, Number.class, TEXT_CONTEXT).longValue(), 1));
+        forEachUnresolvedRow(modelRows.values(), chunk -> neo4jClient.query(MODEL_INCONSISTENCY_QUERY).bind(chunk).to("rows").fetch().all(),
+                unresolved -> errors.recordEdge("HAS_INCONSISTENCY (model item)", CypherRows.required(unresolved, "uid", String.class, MODEL_CONTEXT),
+                        CypherRows.required(unresolved, REASON, String.class, MODEL_CONTEXT), CypherRows.required(unresolved, MATCHES, Number.class,
+                                MODEL_CONTEXT).longValue(), 1));
         errors.throwIfAny(logger);
         return true;
+    }
+
+    private static Map<String, Object> textRow(TextInconsistency ti, String reason) {
+        int sentenceNumber = ti.getSentenceNumber();
+        String type = ti.getType();
+        double confidence = -1.0;
+        String name = "unknown";
+        if (ti instanceof TextEntityAbsentFromModelInconsistency team) {
+            confidence = team.confidence();
+            name = team.name();
+        }
+        Map<String, Object> row = new HashMap<>();
+        row.put("sentenceNumber", sentenceNumber);
+        row.put("sentenceIndex", sentenceNumber - 1);
+        row.put("name", name);
+        row.put("confidence", confidence);
+        row.put(REASON, reason);
+        row.put("type", type);
+        return row;
+    }
+
+    /**
+     * Runs the query once per chunk of at most {@value #WRITE_CHUNK_SIZE} rows and passes every row it returns to the consumer.
+     */
+    private static void forEachUnresolvedRow(Collection<Map<String, Object>> rows, Function<List<Map<String, Object>>, Collection<Map<String, Object>>> query,
+            Consumer<Map<String, Object>> onUnresolved) {
+        for (List<Map<String, Object>> chunk : chunk(new ArrayList<>(rows))) {
+            for (Map<String, Object> unresolved : query.apply(chunk)) {
+                onUnresolved.accept(unresolved);
+            }
+        }
     }
 
     private static List<List<Map<String, Object>>> chunk(List<Map<String, Object>> rows) {
