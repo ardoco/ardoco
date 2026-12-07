@@ -59,6 +59,7 @@ public final class TreeSitterTypeScriptElementExtractor extends ElementExtractor
     private final LinkedHashMap<String, List<String>> pendingImportsByPath = new LinkedHashMap<>();
     private final List<ErrorOccurrence> errorOccurrences = new ArrayList<>();
     private final List<ExtractedFunction> extractedFunctions = new ArrayList<>();
+    private final List<Comment> extractedComments = new ArrayList<>();
 
     private int errorNodeCount;
     private int missingNodeCount;
@@ -108,6 +109,10 @@ public final class TreeSitterTypeScriptElementExtractor extends ElementExtractor
 
     public List<ExtractedFunction> getExtractedFunctions() {
         return Collections.unmodifiableList(extractedFunctions);
+    }
+
+    public List<Comment> getExtractedComments() {
+        return Collections.unmodifiableList(extractedComments);
     }
 
     public long getParseMillis() {
@@ -167,6 +172,7 @@ public final class TreeSitterTypeScriptElementExtractor extends ElementExtractor
         pendingImportsByPath.clear();
         errorOccurrences.clear();
         extractedFunctions.clear();
+        extractedComments.clear();
 
         if (files.isEmpty()) {
             return;
@@ -218,9 +224,30 @@ public final class TreeSitterTypeScriptElementExtractor extends ElementExtractor
         }
 
         ElementIdentifier moduleIdentifier = new ElementIdentifier(moduleNameFromPath(relativePath), relativePath, Type.MODULE);
+        List<Comment> fileComments = new ArrayList<>();
+        // Comments are grammar extras — collect via full child walk (not named-only cursor).
+        collectComments(root, relativePath, fileComments);
         visitNode(root, moduleIdentifier, relativePath, null, false);
         addModule(relativePath);
+        // Match only after this file's elements exist (doc comments sit above their targets).
+        if (!fileComments.isEmpty()) {
+            elementRegistry.addComments(fileComments);
+        }
+        extractedComments.addAll(fileComments);
         walkNanos += System.nanoTime() - walkStarted;
+    }
+
+    private void collectComments(TSNode node, String path, List<Comment> fileComments) {
+        if (node.isNull()) {
+            return;
+        }
+        if ("comment".equals(node.getType())) {
+            visitComment(node, path, fileComments);
+        }
+        int childCount = node.getChildCount();
+        for (int i = 0; i < childCount; i++) {
+            collectComments(node.getChild(i), path, fileComments);
+        }
     }
 
     private void visitNode(TSNode node, ElementIdentifier moduleIdentifier, String path, @Nullable ElementIdentifier typeParent, boolean insideFunctionBody) {
@@ -230,7 +257,6 @@ public final class TreeSitterTypeScriptElementExtractor extends ElementExtractor
         String type = node.getType();
         switch (type) {
             case "import_statement" -> visitImportStatement(node, path);
-            case "comment" -> visitComment(node, path);
             case "class_declaration", "abstract_class_declaration", "enum_declaration" -> visitClassLike(node, moduleIdentifier, path);
             case "interface_declaration" -> visitInterface(node, moduleIdentifier, path);
             case "function_declaration", "generator_function_declaration" -> {
@@ -422,7 +448,7 @@ public final class TreeSitterTypeScriptElementExtractor extends ElementExtractor
         return new ImportClauseParts(namedExports, hasNamespaceOrDefault);
     }
 
-    private void visitComment(TSNode node, String path) {
+    private void visitComment(TSNode node, String path, List<Comment> fileComments) {
         String raw = textOf(node).trim();
         if (raw.isEmpty() || !(raw.startsWith("//") || raw.startsWith("/*"))) {
             return;
@@ -430,7 +456,7 @@ public final class TreeSitterTypeScriptElementExtractor extends ElementExtractor
         String cleansed = cleanseComment(raw);
         int startLine = lineOf(node.getStartPoint().getRow());
         int endLine = lineOf(node.getEndPoint().getRow());
-        elementRegistry.addComments(List.of(new Comment(cleansed, startLine, endLine, path)));
+        fileComments.add(new Comment(cleansed, startLine, endLine, path));
     }
 
     private List<String> collectInherits(TSNode classNode) {
