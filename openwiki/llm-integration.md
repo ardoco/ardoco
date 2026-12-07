@@ -12,7 +12,7 @@ openwiki:
   validation_commands: ["mvn -pl tlr clean verify", "mvn -pl inconsistency-detection clean verify"]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T17:36:17.444Z
+    at: 2026-12-07T17:43:23.884Z
 sources:
   - id: openwiki-source-72aad5dc7092822341541825
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/readonlytools/CodeDirectoryReadOnlyTools.java
@@ -78,6 +78,8 @@ sources:
     resource: repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/strategies/ClassArtemisNerStrategy.java
   - id: openwiki-source-08efc3c29769fcff609df5d7
     resource: repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/strategies/ComponentArtemisNerStrategy.java
+  - id: openwiki-source-db9e7c4d6348537d2dab4db6
+    resource: repo://tlr/stages-tlr/artemis/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ArtemisConnectionInformantTest.java
   - id: openwiki-source-3020e595ef94d0a0a3df1a37
     resource: repo://tlr/stages-tlr/model-provider/pom.xml
   - id: openwiki-source-13a39754b1871635f3d3754d
@@ -88,6 +90,8 @@ sources:
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmArchitectureProviderInformant.java
   - id: openwiki-source-4bb5c117e90fceb82cb69f02
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCache.java
+  - id: openwiki-source-85b4a223429d7c410998775a
+    resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/BifrostChatModelLiveTest.java
   - id: openwiki-source-f5b0f433a088b73bb36bbd69
     resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModelTest.java
   - id: openwiki-source-1a4a4d28c828284cf4d75ce7
@@ -96,7 +100,7 @@ sources:
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/ArtemisIT.java
   - id: openwiki-source-f4aa43830655fb133573851b
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/ExArchIT.java
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T17:36:17.444Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:43:23.884Z" }
 ---
 
 # LLM Integration
@@ -112,7 +116,7 @@ All of these share one provider entry point (`LargeLanguageModel`), one cache ma
 | NER (ArTEMiS) | `ArtemisNerInformant` (one per `ArtemisNerStrategy`) | `create()` — cached | Recognize named architecture entities (components, classes, datafiles, programming languages, architectural patterns) per strategy prompt |
 | SAM synthesis (ExArch) | `LlmArchitectureProviderInformant` | `create()` — cached | Extract component names from documentation/code packages and build an architecture model |
 | Statement validation (ID) | `Code{Directory,Model}{ProgrammingLanguage,ArchitecturalStylePattern}InconsistencyInformant` | `createUncached()` | Validate documentation statements via an AiServices agent with read-only tools |
-| Embedding (ArTEMiS links) | `ArtemisConnectionInformant` | llm-access `EmbeddingCreator` | Embed entity names with `text-embedding-3-large`; bypasses `LargeLanguageModel` |
+| Embedding (ArTEMiS links) | `ArtemisConnectionInformant` | llm-access `EmbeddingCreator` | Embed entity and endpoint names for cosine-similarity matching; platform and model are configurable (defaults: OpenAI, `text-embedding-3-large`); bypasses `LargeLanguageModel` |
 
 An ID run uses **two distinct model roles**: the pipeline runners accept a `llmForNer` for the NER stage and a separate `validationAgentLlm` for the validation agent, so a large model can do recognition while a cheaper model does per-statement validation.
 
@@ -133,27 +137,35 @@ An ID run uses **two distinct model roles**: the pipeline runners accept a `llmF
 | `GPT_5` | GPT-5 | `gpt-5-2025-08-07` | 1.0 |
 | `OPENAI_GENERIC` | value of `OPENAI_MODEL_NAME` | value of `OPENAI_MODEL_NAME` | 0.0 |
 | `OLLAMA_GENERIC` | value of `OLLAMA_MODEL_NAME` | value of `OLLAMA_MODEL_NAME` | 0.0 |
+| `BIFROST_GENERIC` | value of `BIFROST_MODEL_NAME` | value of `BIFROST_MODEL_NAME` | 0.0 |
 
 The built-in OpenAI variants are pinned to **dated snapshots**, so a model name never silently floats to a newer release. The `*_GENERIC` variants read their model name from the environment at enum-class initialization and exist for custom or local deployments; a generic constant whose variable is unset fails fast at provider creation with an error naming the variable to set. All constants are evaluated lazily — the provider is only built when `create()` or `createUncached()` is called.
 
 ### Delegation to llm-access
 
-Each model is built by a `ChatModelProvider` created from an `LlmConfiguration`:
+Each model is built by a `ChatModelProvider` created from an `LlmConfiguration`. The model name comes from the constant, with the platform switch naming which environment variable supplies it for the generic variants:
 
 ```java
 private ChatModelProvider createProvider() {
     return new ChatModelProvider(LlmConfiguration.builder(platform)
-            .modelName(Objects.requireNonNull(modelName, () -> this.name() + " has no model name; set " + (isOpenAi() ?
-                    "OPENAI_MODEL_NAME" :
-                    "OLLAMA_MODEL_NAME")))
+            .modelName(Objects.requireNonNull(modelName, () -> this.name() + " has no model name; set " + modelNameVariable()))
             .seed(SEED)
             .temperature(temperature)
             .environment(Environment::getEnv)
             .build());
 }
+
+private String modelNameVariable() {
+    return switch (platform) {
+        case OPENAI -> "OPENAI_MODEL_NAME";
+        case OLLAMA -> "OLLAMA_MODEL_NAME";
+        case BIFROST -> "BIFROST_MODEL_NAME";
+        default -> throw new IllegalStateException("Unsupported platform " + platform);
+    };
+}
 ```
 
-The enum passes a `environment` accessor (`Environment::getEnv`), so the library reads credentials and hosts itself: `OPENAI_API_KEY` (required) with an optional `OPENAI_ORGANIZATION_ID` for OpenAI, and `OLLAMA_HOST` with either `OLLAMA_USER`/`OLLAMA_PASSWORD` basic auth or `OLLAMA_TOKEN` for an OpenAI-compatible endpoint in front of Ollama, per the enum's javadoc and [`/sample.env`](../sample.env). ARDoCo code no longer constructs OpenAI or Ollama clients, sets timeouts, or checks credentials directly — all of that lives in llm-access.
+The enum passes an `environment` accessor (`Environment::getEnv`), so the library reads credentials and hosts itself: `OPENAI_API_KEY` (required) with an optional `OPENAI_ORGANIZATION_ID` for OpenAI; `OLLAMA_HOST` with either `OLLAMA_USER`/`OLLAMA_PASSWORD` basic auth or `OLLAMA_TOKEN` for an OpenAI-compatible endpoint in front of Ollama; and **Bifrost**, an OpenAI-compatible gateway configured via `BIFROST_URL` and `BIFROST_API_KEY` whose model names carry a provider prefix (e.g. `openai/gpt-4o-mini`), per the enum's javadoc and [`/sample.env`](../sample.env). ARDoCo code no longer constructs provider clients (OpenAI, Ollama, or Bifrost), sets timeouts, or checks credentials directly — all of that lives in llm-access.
 
 ### Deterministic Seeding
 
@@ -171,7 +183,7 @@ public ChatModel create() {
 
 `create()` wraps the provider model in llm-access's `CachingChatModel`, backed by a `Cache<ChatCacheKey>` obtained from `LlmCache.cacheManager()` for the provider's `ChatCacheParameter` (see [below](#llmcache-static-cache-manager-for-reproducible-runs) for the resulting cache identity). `createUncached()` returns the provider model directly, so every request reaches the LLM. NER and ExArch model synthesis use the cached accessor; the validation agents still use the uncached accessor — their source comment is now an open TODO ("check whether this agent should stay uncached; llm-access caches tool calls since 0.3.0 (see #220)"), i.e. the historical reason (a cache that cannot support tool calling) no longer applies, and switching the agents to cached models is a pending decision.
 
-Two predicates drive selection logic: `isGeneric()` (constant name ends with `_GENERIC`) and `isOpenAi()` (platform is OpenAI). The ExArch evaluation harness skips generic variants entirely and omits unconfigured generics from result reporting; the ArTEMiS evaluation harness iterates **all** declared values, so generic variants are only exercised when their environment variables are set. `isOpenAi()` today only steers the fail-fast message about which model-name variable to set.
+Two predicates drive selection logic: `isGeneric()` (constant name ends with `_GENERIC`) and `isOpenAi()` (platform is OpenAI). The ExArch evaluation harness skips generic variants entirely and omits unconfigured generics from result reporting; the ArTEMiS evaluation harness iterates **all** declared values, so generic variants are only exercised when their environment variables are set. `isOpenAi()` today only steers the fail-fast message via the platform switch above (and the cache-name guard test asserts it).
 
 ### Who Selects Which Model
 
@@ -191,9 +203,9 @@ flowchart TD
     MGR --> CACHE
     CACHE --> KEY{"Prompt already cached for this ChatCacheParameter?"}
     KEY -->|"hit"| HIT["Return stored response without provider call"]
-    KEY -->|"miss"| CALL["Delegate to OpenAI or Ollama, store response in cache"]
+    KEY -->|"miss"| CALL["Delegate to OpenAI, Ollama, or Bifrost, store response in cache"]
     AGENT["LLM validation agents"] -->|"llm.createUncached()"| RAW["Provider ChatModel directly, no cache"]
-    EMB["ArtemisConnectionInformant"] -->|"EmbeddingCreator"| FLUSH["Embedding caches flushed in after()"]
+    EMB["ArtemisConnectionInformant"] -->|"EmbeddingCreator over LlmCache"| FLUSH["Embedding caches flushed in after()"]
 ```
 
 *Model creation and request flow: every runner's `setUp` configures `LlmCache`; NER and architecture synthesis chat through the llm-access cache; validation agents bypass it (TODO #220); embeddings use separate caches flushed when the informant finishes.*
@@ -214,6 +226,10 @@ flowchart TD
 ### Cache Identity and Persistence
 
 Chat caches are identified by the provider's `ChatCacheParameter` (model name, seed, and temperature), giving **one JSON file per model variant** under the cache directory — e.g. `Chat_gpt-4o-2024-08-06_422413373.json`, with the temperature appended only when non-default (`Chat_gpt-5.5-2026-04-23_422413373_1.0.json`). The guard test [`LargeLanguageModelTest`](../tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModelTest.java) pins these file names for every non-generic constant, because changing the platform, model name, seed, or temperature of a constant would silently stop using its existing cache file. Cache contents live in memory and are persisted on `flush()`; tests flush explicitly, and the embedding path flushes in the informant's `after()` hook (see below).
+
+### Configurable Embeddings
+
+The embedding path bypasses `LargeLanguageModel` entirely. [`ArtemisConnectionInformant`](../tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ArtemisConnectionInformant.java) — the base class of the ArTEMiS connection informants — declares two `@Configurable` fields, `embeddingPlatform` (default `EmbeddingPlatform.OPENAI`) and `embeddingModelName` (default `text-embedding-3-large`), overridable via the usual `Informant::applyConfiguration` keys `ArtemisConnectionInformant::embeddingPlatform` / `::embeddingModelName`. On first use it lazily builds a per-informant llm-access `EmbeddingCreator` from an `EmbeddingConfiguration` (platform + model name + `Environment::getEnv` accessor) and the shared `LlmCache.cacheManager()`, so **embedding caches live in the same directory as the chat caches** (`LLM_CACHE_DIR`). The informant embeds architecture-entity names (with alternative names) and model-endpoint names, caches the vectors in per-instance maps, and treats two names as matching when their cosine similarity reaches `EMBEDDING_SIMILARITY_THRESHOLD = 0.6`. Because the underlying cache manager keeps new embeddings in memory, the informant overrides `after()` to flush the manager once — only when an embedding creator was actually created — so newly calculated embeddings persist at the end of the informant's run instead of disappearing at JVM shutdown.
 
 ### Interaction with Evaluation
 
@@ -367,7 +383,7 @@ The stages and their informants are wired by factory methods — `ArchitecturalS
 - **ID evaluation ITs** (`tests-inconsistency`, all `@Disabled("Only for manual execution")`) pin their models in code: `LLM = GPT_5_5` for NER and `VALIDATION_AGENT_LLM = GPT_5_4_MINI` for the validation agents, in both the programming-language and the architectural-style-pattern evaluation.
 - **Offline unit tests**: the model-provider surefire configuration sets `LLM_CACHE_DIR` to `target/llm-cache-test` and `OPENAI_API_KEY` to a dummy value ("a dummy key never reaches a paid API"), so `LargeLanguageModel.create()` works in unit tests without credentials or network access.
 - **Reproducibility recipe**: pinned dated model snapshots + temperature pinning (0.0, or 1.0 for the GPT-5-family reasoning models) + the shared `SEED` (default `422413373`) + the llm-access caches under `LLM_CACHE_DIR` (one JSON file per model variant). Clearing the cache directory forces fresh provider calls.
-- **Switching models**: set `OPENAI_MODEL_NAME` or `OLLAMA_MODEL_NAME` and use the `OPENAI_GENERIC`/`OLLAMA_GENERIC` constants at runner call sites (a generic constant without its variable fails fast at model creation), or pass any other enum constant directly in the runner `setUp` calls.
+- **Switching models**: set `OPENAI_MODEL_NAME`, `OLLAMA_MODEL_NAME`, or `BIFROST_MODEL_NAME` and use the `OPENAI_GENERIC`/`OLLAMA_GENERIC`/`BIFROST_GENERIC` constants at runner call sites (a generic constant without its variable fails fast at model creation), or pass any other enum constant directly in the runner `setUp` calls.
 - **Adding an entity type or validator**: add a prompt pair under `src/main/resources/artemis/prompts/` and an `ArtemisNerStrategy`; register specialized `ArchitecturalStylePatternStatementValidator` implementations in `ArchitecturalStylePatternStatementValidatorRegistry.withDefaultValidators()` to preempt the LLM for known patterns.
 
 ### Environment Variables
@@ -383,6 +399,11 @@ All lookups funnel through the `Environment` utility (a `.env` file takes preced
 | `OLLAMA_USER` / `OLLAMA_PASSWORD` | llm-access | HTTP basic auth against Ollama |
 | `OLLAMA_TOKEN` | llm-access | Token auth for an OpenAI-compatible Ollama endpoint |
 | `OLLAMA_MODEL_NAME` | `LargeLanguageModel.OLLAMA_GENERIC` | Model name of the generic Ollama variant |
+| `OLLAMA_EMBEDDING_HOST` | llm-access `EmbeddingCreator` (Ollama platform) | Host of the Ollama embeddings server (distinct from `OLLAMA_HOST`; used e.g. for local `nomic-embed-text`) |
+| `OLLAMA_EMBEDDING_USER` / `OLLAMA_EMBEDDING_PASSWORD` | llm-access `EmbeddingCreator` (Ollama platform) | Basic auth for the Ollama embeddings server |
+| `BIFROST_URL` | llm-access (Bifrost platform) | Base URL of the OpenAI-compatible Bifrost gateway |
+| `BIFROST_API_KEY` | llm-access (Bifrost platform) | API key for the Bifrost gateway |
+| `BIFROST_MODEL_NAME` | `LargeLanguageModel.BIFROST_GENERIC` | Model name of the generic Bifrost variant; names carry a provider prefix, e.g. `openai/gpt-4o-mini` |
 | `SEED` | `LargeLanguageModel.loadSeed()` | Shared deterministic seed (default `422413373`) |
 | `LLM_CACHE_DIR` | `LlmCache.configure()` | Cache directory for chat and embedding caches (default `.cache-llm/`) |
 | `CACHE_HIERARCHY`, `CACHE_REPLACEMENT_STRATEGY`, `REDIS_URL`, `REST_REDIS_URI/USERNAME/PASSWORD` | llm-access only | Layered cache backends; no in-repo consumer |

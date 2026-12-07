@@ -5,7 +5,7 @@ description: "The ArTEMiS stage family (ArtemisPreprocessing, ArtemisNer, Artemi
 tags: [tlr, artemis, ner, llm, traceability, connection-generator, pipeline, state-model]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T17:36:17.444Z
+    at: 2026-12-07T17:43:23.884Z
 sources:
   - id: openwiki-source-6cf9904c086606cdfcb39482
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/stage/connectiongenerator/artemis/ArtemisConnectionState.java
@@ -65,6 +65,8 @@ sources:
     resource: repo://inconsistency-detection/tests-inconsistency/src/test/java/edu/kit/kastel/mcse/ardoco/id/tests/integration/inconsistencyhelper/artemis/runproducer/ArtemisInconsistencyRunSupport.java
   - id: openwiki-source-2355f81d7cf522f8dbdaabd4
     resource: repo://pom.xml
+  - id: openwiki-source-05268939a714aa11095abad9
+    resource: repo://sample.env
   - id: openwiki-source-58fde56953e283ce09c02d19
     resource: repo://tlr/pipeline-tlr/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/execution/Artemis.java
   - id: openwiki-source-2bd4599c9ffad1923ee75c57
@@ -103,6 +105,8 @@ sources:
     resource: repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/strategies/ComponentArtemisNerStrategy.java
   - id: openwiki-source-b3fa3d9cd50a9d7703b390b4
     resource: repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/strategies/DatafileArtemisNerStrategy.java
+  - id: openwiki-source-db9e7c4d6348537d2dab4db6
+    resource: repo://tlr/stages-tlr/artemis/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ArtemisConnectionInformantTest.java
   - id: openwiki-source-f2336e735ad5982c140bb838
     resource: repo://tlr/stages-tlr/code-traceability/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/codetraceability/informants/TraceLinkCombiner.java
   - id: openwiki-source-4bb5c117e90fceb82cb69f02
@@ -113,7 +117,7 @@ sources:
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/ArtemisIT.java
   - id: openwiki-source-0b4b3f2bf6278206067dfd82
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/evaluation/AbstractArtemisEvaluation.java
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T17:36:17.444Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:43:23.884Z" }
 ---
 
 # ArTEMiS — NER-based Traceability Stage Family
@@ -220,7 +224,7 @@ NAER's `NamedEntityRecognizer` performs the LLM interaction: `prompt.process(...
 
 - **Strong name similarity**: `SimilarityUtils.getInstance().areWordsSimilar` on the primary name and on each alternative name, checked in both directions.
 - **Weak name-part similarity**: `areWordsOfListsSimilar` over the split name parts — `NamedArchitectureEntity.getNameParts()` (primary name) and `getAllNameParts()` (primary plus alternative names) versus `ModelEntity.getNameParts()` — also checked in both directions. The base class additionally offers `areWeaklySimilarIncludingAlternativeNameParts`, which the component informant does not currently call.
-- **Embedding similarity**: embeddings are computed lazily and cached per informant (`LinkedHashMap` keyed by the compared entity) for the model endpoint's name and for the NAE's name plus alternative names. The embeddings come from an `EmbeddingCreator` built once per informant with an `EmbeddingConfiguration` for `EmbeddingPlatform.OPENAI` and the fixed model name `text-embedding-3-large` (the `EmbeddingCreator`/`EmbeddingConfiguration` types belong to the external `io.github.ardoco:llm-access` library, version 0.3.1). Two embeddings are considered similar when `dev.langchain4j.store.embedding.CosineSimilarity.between(...)` is at least `EMBEDDING_SIMILARITY_THRESHOLD = 0.6`.
+- **Embedding similarity**: embeddings are computed lazily and memoized per informant (`LinkedHashMap` keyed by the compared entity) for the model endpoint's name and for the NAE's name plus alternative names. The embeddings come from an `EmbeddingCreator` that is created lazily on first use from an `EmbeddingConfiguration` built from two `@Configurable` fields of the abstract informant — `embeddingPlatform` (default `EmbeddingPlatform.OPENAI`) and `embeddingModelName` (default `text-embedding-3-large`) — resolved via `Environment::getEnv` (the `EmbeddingCreator`/`EmbeddingConfiguration` types belong to the external `io.github.ardoco:llm-access` library, version 0.3.1). Two embeddings are considered similar when `dev.langchain4j.store.embedding.CosineSimilarity.between(...)` is at least `EMBEDDING_SIMILARITY_THRESHOLD = 0.6`.
 
 ```mermaid
 flowchart TD
@@ -241,7 +245,7 @@ flowchart TD
 
 Trace-link creation is shared: `createTraceLinks(namedEntity, modelEntity)` emits one `NamedArchitectureEntityToModelTraceLink` **per occurrence** of the matched entity, each carrying the informant as `Claimant` and `DEFAULT_PROBABILITY = 0.92`. After processing, an informant stores its trace links via `state.addTraceLinks(...)` and the entities that matched nothing via `state.addUnlinkedNamedEntities(...)`.
 
-When an informant actually created embeddings, its `after()` hook flushes `LlmCache.cacheManager()` so the cached embedding vectors persist beyond the JVM lifetime.
+An informant's `after()` hook flushes `LlmCache.cacheManager()` only when the informant actually used embeddings — that is, when its lazily created `EmbeddingCreator` is non-null — so newly computed embedding vectors persist beyond the JVM lifetime.
 
 ## The state model
 
@@ -310,14 +314,14 @@ Two consumers read the connection states after the pipeline finishes:
 ## Configuration and operations
 
 - **`@NoDefaultConfiguration`**: `ArtemisPreprocessing`, `ArtemisNer`, `ArtemisNerAgent`, and `ArtemisConnectionAgent` (as well as the ID-side `ProgrammingLanguageInconsistencyChecker`, `ArchitecturalStylePatternInconsistencyChecker`, and the LLM-validated agents) carry `@NoDefaultConfiguration` with a `TODO` comment explaining that their agents/informants depend on constructor-passed strategies or LLMs, so reflective default-configuration extraction skips them entirely. Their `@Configurable` fields — notably the stage-level `enabledAgents` list — remain overridable at run time through `applyConfiguration`.
-- **Cache and credentials**: the runners call `LlmCache.ensureConfigured()` during `setUp`, which configures the shared llm-access `CacheManager` from the `LLM_CACHE_DIR` environment variable (default `.cache-llm/`). All model and embedding configuration receives `Environment::getEnv`, which resolves values from a project-root `.env` file first and falls back to system environment variables; `OPENAI_API_KEY` is required for the OpenAI chat variants and for the `text-embedding-3-large` embedding model, and `OPENAI_MODEL_NAME`/`OLLAMA_MODEL_NAME` back the `*_GENERIC` chat variants. The full variable table is on [Operations](operations.md) and [Quickstart](quickstart.md).
+- **Cache and credentials**: the runners call `LlmCache.ensureConfigured()` during `setUp`, which configures the shared llm-access `CacheManager` from the `LLM_CACHE_DIR` environment variable (default `.cache-llm/`). All model and embedding configuration receives `Environment::getEnv`, which resolves values from a project-root `.env` file first and falls back to system environment variables; `OPENAI_API_KEY` is required for the default `text-embedding-3-large` embedding model (as well as the OpenAI chat variants), and `OPENAI_MODEL_NAME`/`OLLAMA_MODEL_NAME` back the `*_GENERIC` chat variants. Alternative embedding platforms exist: Bifrost (`BIFROST_URL`/`BIFROST_API_KEY`) and Ollama (`OLLAMA_EMBEDDING_HOST`/`OLLAMA_EMBEDDING_USER`/`OLLAMA_EMBEDDING_PASSWORD`, a host read separate from the `OLLAMA_HOST` used by chat models). The full variable table is on [Operations](operations.md) and [Quickstart](quickstart.md).
 - **Model selection**: NER stages construct the chat model through `LargeLanguageModel.create()` (cached); the ID validation agents use `createUncached()` with a `TODO` noting that llm-access caches tool calls since 0.3.0 (issue #220).
 
 ## Testing and evaluation
 
 The ArTEMiS integration tests are LLM-based and therefore manual-only: `ArtemisIT`, `ArtemisInExArchIT`, and `ArtemisInTransarcIT` are `@Disabled("Only for manual execution")`, assume `OPENAI_API_KEY` or `OLLAMA_HOST` is set, and skip on CI. `ArtemisIT` evaluates the three entity families — `ComponentArtemisEvaluation` against PCM architecture models, `ClassArtemisEvaluation` and `DatafileArtemisEvaluation` (plus the `DatafileExtensionArtemisEvaluation` text extension) against cached code models — parameterized over **all** `LargeLanguageModel` values × projects, with an optional multi-run variant gated on the `mutipleRuns` environment variable (the multi-run warning notes that averaging is not meaningful over a warm LLM cache). The hybrids pin `GPT_4_O` for ExArch synthesis and `GPT_5` for NER in their evaluation ITs.
 
-`AbstractArtemisEvaluation` runs a runner, fetches the per-target `ArtemisConnectionState` from the result's data repository, converts the trace links to `<line> -> <endpoint id>` strings, and computes classification metrics against the project's gold standard; the Component evaluation uses lines × endpoints as the confusion-matrix sum.
+`AbstractArtemisEvaluation` runs a runner, fetches the per-target `ArtemisConnectionState` from the result's data repository, converts the trace links to `<line> -> <endpoint id>` strings, and computes classification metrics against the project's gold standard; the Component evaluation uses lines × endpoints as the confusion-matrix sum. Separately, `ArtemisConnectionInformantTest` covers the embedding configuration of the connection informants: it asserts the `OPENAI`/`text-embedding-3-large` defaults, verifies that `ArtemisConnectionInformant::embeddingPlatform` and `::embeddingModelName` are configurable (e.g. to `BIFROST` with `openai/text-embedding-3-small`), and its live Bifrost/Ollama tests skip unless `BIFROST_URL`+`BIFROST_API_KEY` or `OLLAMA_EMBEDDING_HOST` are set — when they run they assert the expected cache file (e.g. `Embedding_nomic-embed-text.json`) after flushing the cache manager.
 
 The ID evaluation forces missed links with hold-back variants built on the strategy/informant extension points:
 
