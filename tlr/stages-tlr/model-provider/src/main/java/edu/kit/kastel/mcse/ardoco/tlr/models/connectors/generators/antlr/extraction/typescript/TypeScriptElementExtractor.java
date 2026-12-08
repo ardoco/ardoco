@@ -17,6 +17,7 @@ import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.RecognitionException;
 import org.antlr.v4.runtime.Recognizer;
 import org.antlr.v4.runtime.tree.ParseTree;
+import org.jspecify.annotations.Nullable;
 
 import edu.kit.kastel.mcse.ardoco.tlr.models.antlr4.typescript.TypeScriptLexer;
 import edu.kit.kastel.mcse.ardoco.tlr.models.antlr4.typescript.TypeScriptParser;
@@ -55,15 +56,12 @@ public class TypeScriptElementExtractor extends ElementExtractor {
     private int filesWithParseErrors;
 
     public TypeScriptElementExtractor() {
-        super();
-        this.elementRegistry = new TypeScriptElementStorageRegistry();
-        this.commentExtractor = new TypeScriptCommentExtractor(elementRegistry);
+        this(new TypeScriptElementStorageRegistry());
     }
 
     public TypeScriptElementExtractor(TypeScriptElementStorageRegistry elementRegistry) {
-        super();
+        super(new TypeScriptCommentExtractor(elementRegistry));
         this.elementRegistry = elementRegistry;
-        this.commentExtractor = new TypeScriptCommentExtractor(elementRegistry);
     }
 
     public int getParseErrorCount() {
@@ -244,7 +242,7 @@ public class TypeScriptElementExtractor extends ElementExtractor {
         pendingImportsByPath.computeIfAbsent(importPath, key -> new ArrayList<>()).addAll(importedNames);
     }
 
-    private ElementIdentifier visitClassDeclaration(ClassDeclarationContext ctx, ElementIdentifier parentIdentifier) {
+    private @Nullable ElementIdentifier visitClassDeclaration(ClassDeclarationContext ctx, ElementIdentifier parentIdentifier) {
         if (ctx.identifier() == null) {
             return null;
         }
@@ -304,7 +302,7 @@ public class TypeScriptElementExtractor extends ElementExtractor {
         addFunctionElement(name, path, parentIdentifier, startLine, endLine, calleeNames);
     }
 
-    private ElementIdentifier visitInterfaceDeclaration(InterfaceDeclarationContext ctx, ElementIdentifier parentIdentifier) {
+    private @Nullable ElementIdentifier visitInterfaceDeclaration(InterfaceDeclarationContext ctx, ElementIdentifier parentIdentifier) {
         if (ctx.identifier() == null) {
             return null;
         }
@@ -337,7 +335,7 @@ public class TypeScriptElementExtractor extends ElementExtractor {
         addFunctionElement(name, path, parentIdentifier, startLine, endLine, List.of());
     }
 
-    private ElementIdentifier visitFunctionDeclaration(FunctionDeclarationContext ctx, ElementIdentifier parentIdentifier) {
+    private @Nullable ElementIdentifier visitFunctionDeclaration(FunctionDeclarationContext ctx, ElementIdentifier parentIdentifier) {
         if (ctx.identifier() == null) {
             return null;
         }
@@ -398,7 +396,7 @@ public class TypeScriptElementExtractor extends ElementExtractor {
         }
     }
 
-    private ArrowFunctionDeclarationContext findArrowFunction(TypeScriptParser.SingleExpressionContext expression) {
+    private @Nullable ArrowFunctionDeclarationContext findArrowFunction(TypeScriptParser.SingleExpressionContext expression) {
         if (expression instanceof FunctionExpressionContext functionExpression && functionExpression.anonymousFunction() != null) {
             return functionExpression.anonymousFunction().arrowFunctionDeclaration();
         }

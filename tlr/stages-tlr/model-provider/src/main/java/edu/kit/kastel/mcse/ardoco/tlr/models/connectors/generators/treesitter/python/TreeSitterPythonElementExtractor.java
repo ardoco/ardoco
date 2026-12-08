@@ -32,6 +32,7 @@ import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.element
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.elements.VariableElement;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.extraction.ElementExtractor;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.management.python3.Python3ElementStorageRegistry;
+import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.treesitter.TreeSitterUnusedCommentExtractor;
 
 /**
  * Tree-sitter based Python structure extractor. Fills the same
@@ -107,9 +108,8 @@ public final class TreeSitterPythonElementExtractor extends ElementExtractor {
     }
 
     public TreeSitterPythonElementExtractor(Python3ElementStorageRegistry elementRegistry) {
-        super();
+        super(new TreeSitterUnusedCommentExtractor(elementRegistry));
         this.elementRegistry = elementRegistry;
-        this.commentExtractor = null;
     }
 
     public int getErrorNodeCount() {

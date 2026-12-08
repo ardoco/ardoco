@@ -33,6 +33,7 @@ import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.element
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.elements.VariableElement;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.extraction.ElementExtractor;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.management.cpp.CppElementStorageRegistry;
+import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.treesitter.TreeSitterUnusedCommentExtractor;
 
 /**
  * Tree-sitter based C/C++ structure extractor. Fills the same
@@ -81,16 +82,15 @@ public final class TreeSitterCppElementExtractor extends ElementExtractor {
     private long visitNanos;
     private byte[] currentSourceBytes = new byte[0];
     private String currentSourceText = "";
-    private @Nullable String[] currentSourceLines;
+    private String @Nullable [] currentSourceLines;
 
     public TreeSitterCppElementExtractor() {
         this(new CppElementStorageRegistry());
     }
 
     public TreeSitterCppElementExtractor(CppElementStorageRegistry elementRegistry) {
-        super();
+        super(new TreeSitterUnusedCommentExtractor(elementRegistry));
         this.elementRegistry = elementRegistry;
-        this.commentExtractor = null;
     }
 
     public int getErrorNodeCount() {

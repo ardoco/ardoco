@@ -29,10 +29,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-
 import edu.kit.kastel.mcse.ardoco.core.api.models.CodeModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodeItemRepository;
 import edu.kit.kastel.mcse.ardoco.core.common.util.Environment;
@@ -59,6 +55,9 @@ import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.code.CodeExtr
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.treesitter.cpp.TreeSitterCppElementExtractor;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.treesitter.python.TreeSitterPythonElementExtractor;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.treesitter.typescript.TreeSitterTypeScriptElementExtractor;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Exports CodeModels for ANTLR vs tree-sitter backends and writes comparison summaries.
@@ -416,7 +415,7 @@ class TreeSitterResultsExportTest {
             } else {
                 detail.append(" jsonTreesEqualButBytesDiffer");
             }
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             detail.append(" (not valid JSON for structural diff)");
         }
         return detail.toString();
@@ -442,8 +441,12 @@ class TreeSitterResultsExportTest {
         }
         if (left.isObject()) {
             Set<String> names = new LinkedHashSet<>();
-            left.fieldNames().forEachRemaining(names::add);
-            right.fieldNames().forEachRemaining(names::add);
+            for (Map.Entry<String, JsonNode> entry : left.properties()) {
+                names.add(entry.getKey());
+            }
+            for (Map.Entry<String, JsonNode> entry : right.properties()) {
+                names.add(entry.getKey());
+            }
             for (String name : names) {
                 String childPath = path.isEmpty() ? name : path + "." + name;
                 collectJsonDiffs(left.get(name), right.get(name), childPath, out, max);
@@ -490,8 +493,7 @@ class TreeSitterResultsExportTest {
         root.put("projects", jsonProjects);
 
         ObjectMapper mapper = createObjectMapper();
-        mapper.enable(SerializationFeature.INDENT_OUTPUT);
-        mapper.writeValue(OUT_DIR.resolve("summary.json").toFile(), root);
+        mapper.writerWithDefaultPrettyPrinter().writeValue(OUT_DIR.resolve("summary.json").toFile(), root);
         Files.writeString(OUT_DIR.resolve("summary.md"), md.toString(), StandardCharsets.UTF_8);
     }
 

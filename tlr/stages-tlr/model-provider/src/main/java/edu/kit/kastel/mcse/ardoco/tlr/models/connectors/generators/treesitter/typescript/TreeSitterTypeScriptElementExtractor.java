@@ -26,6 +26,7 @@ import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.element
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.elements.Type;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.extraction.ElementExtractor;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.management.typescript.TypeScriptElementStorageRegistry;
+import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.treesitter.TreeSitterUnusedCommentExtractor;
 
 /**
  * Tree-sitter based TypeScript structure extractor. Fills the same
@@ -74,9 +75,8 @@ public final class TreeSitterTypeScriptElementExtractor extends ElementExtractor
     }
 
     public TreeSitterTypeScriptElementExtractor(TypeScriptElementStorageRegistry elementRegistry) {
-        super();
+        super(new TreeSitterUnusedCommentExtractor(elementRegistry));
         this.elementRegistry = elementRegistry;
-        this.commentExtractor = null;
     }
 
     /**

@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:08b8634ba7430a7e5b8131651e7597d3199cd121b113114d27faf87de33caec1",
+  "claims": [
+    {
+      "id": "claim_5484cd72c0fc49a1be3ca1b5b001ba76",
+      "statement": "Spotless (3.10.4) is configured once in the root POM's pluginManagement and inherited by all four module trees (root, core, tlr, inconsistency-detection); its Java formatting uses the tree-local formatter.xml Eclipse profile, removes unused imports, enforces the license-header template, applies the java/javax/org/com import order from spotless.importorder, sorts POMs (sortPom), and ratchets all checks with ratchetFrom origin/main so only files changed relative to origin/main are checked or rewritten.",
+      "evidence": [
+        {
+          "resource": "repo://core/pom.xml#L111-L114",
+          "version": "repo-lines-v1:sha256:11c022f26403751dfe714d9d4fc3cea9b28f1a53f33149a6e6b0cd3915a6940a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODczNWU4Y2MzNDlmMzI0YzQwMzE4MmI5MjExMzQ5OTgzMzU2YzVkMDY4ZDU5ZWI5MWM2Y2EzMzQyNmEyMGI0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2I1YmU4NDE5M2ZmNDgyMzlkMDhmOGI3ZGM4NjIwNDA4OTg5OTlmNmY2MjliZDBkNDk1MGFkNDQ0MDgzNzQxNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWMxYTk1MGRkYmUxZTc2MDlmYzNkZGZkOTNhZDI2MTM2MjhmNDU2MzkxNGQ4OTNhYWQxYmM2MzVkZTgxNGE5OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2ZmNTU4MDVlYjFlMjkwZjZhYzY4ZmQ3ODUwZGUzY2MxZTYwZDY3NjZhZGJiNTYwMmNjMjMzZGRjMTIxNzE3OCJ9"
+        },
+        {
+          "resource": "repo://inconsistency-detection/pom.xml#L111-L114",
+          "version": "repo-lines-v1:sha256:11c022f26403751dfe714d9d4fc3cea9b28f1a53f33149a6e6b0cd3915a6940a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODczNWU4Y2MzNDlmMzI0YzQwMzE4MmI5MjExMzQ5OTgzMzU2YzVkMDY4ZDU5ZWI5MWM2Y2EzMzQyNmEyMGI0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2I1YmU4NDE5M2ZmNDgyMzlkMDhmOGI3ZGM4NjIwNDA4OTg5OTlmNmY2MjliZDBkNDk1MGFkNDQ0MDgzNzQxNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWMxYTk1MGRkYmUxZTc2MDlmYzNkZGZkOTNhZDI2MTM2MjhmNDU2MzkxNGQ4OTNhYWQxYmM2MzVkZTgxNGE5OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2ZmNTU4MDVlYjFlMjkwZjZhYzY4ZmQ3ODUwZGUzY2MxZTYwZDY3NjZhZGJiNTYwMmNjMjMzZGRjMTIxNzE3OCJ9"
+        },
+        {
+          "resource": "repo://pom.xml#L309-L361",
+          "version": "repo-lines-v1:sha256:c0820c91922afe91064a8b6736c4ea280fd26a5f742f07ccb262554b844d72db:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjODgxMTM0MzNlZTgxMWNlZmM0NTNjYTQxYzU0Mjc1NzUzZjZjZmVhNzFjMGQxYjFmODg1NTAyZjA2YzdkMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyZTAwYjcyOTJjMjk2NzdhYTk5MmViMjgzZjI3ODEyYzRlZGU4NDc2NTcxMDA4NTc0NjU3MTFiZWQ3YjVkMmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5NmU3ODY3NjU0N2RjNTY2MDBjMzkzMTZlZTE1NWNkMjg2Y2ZmYmQ0OGJkNmVjNzAwY2MzMjcxZDc3NjI5MGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1MGI2YzViNGViY2E0MjI0OWY1YWQ1YTFhNjMxNDVjY2FiNWEyZDgzNjQwYTI0NWY3NzQzM2EzNDhmMDk3M2UifQ"
+        },
+        {
+          "resource": "repo://pom.xml#L81-L81",
+          "version": "repo-lines-v1:sha256:eb3f2f8161cb1f61ec6ffa82b9f0557e46ab218b3beb8e6ed7770d971f4bf261:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWIzZjJmODE2MWNiMWY2MWVjNmZmYTgyYjlmMDU1N2U0NmFiMjE4YjNiZWI4ZTZlZDc3NzBkOTcxZjRiZjI2MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWIzZjJmODE2MWNiMWY2MWVjNmZmYTgyYjlmMDU1N2U0NmFiMjE4YjNiZWI4ZTZlZDc3NzBkOTcxZjRiZjI2MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWIxNWViNWQ0M2Q0NWNkOWUwZGI5YzdlZDE1ZWU4NzliMzEyYzRkN2NjMDY5YTFiNTAyMGUxNzYyMjUxN2U0MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWQyNzFiYjBjMzg2MTk1MjU3YTQzMWI4NjllM2EzZDI3YzI4NDNjZDA2MTQ1OTkyMWMyYzk0YTUxNGY3YTc0MyJ9"
+        },
+        {
+          "resource": "repo://tlr/pom.xml#L109-L112",
+          "version": "repo-lines-v1:sha256:11c022f26403751dfe714d9d4fc3cea9b28f1a53f33149a6e6b0cd3915a6940a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODczNWU4Y2MzNDlmMzI0YzQwMzE4MmI5MjExMzQ5OTgzMzU2YzVkMDY4ZDU5ZWI5MWM2Y2EzMzQyNmEyMGI0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2I1YmU4NDE5M2ZmNDgyMzlkMDhmOGI3ZGM4NjIwNDA4OTg5OTlmNmY2MjliZDBkNDk1MGFkNDQ0MDgzNzQxNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWMxYTk1MGRkYmUxZTc2MDlmYzNkZGZkOTNhZDI2MTM2MjhmNDU2MzkxNGQ4OTNhYWQxYmM2MzVkZTgxNGE5OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2ZmNTU4MDVlYjFlMjkwZjZhYzY4ZmQ3ODUwZGUzY2MxZTYwZDY3NjZhZGJiNTYwMmNjMjMzZGRjMTIxNzE3OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_54d5074fc448402cac1e584b1d2a899b",
+      "statement": "The Format workflow enforces Spotless by auto-fix rather than failure: on pull requests to main (and manual dispatch) it checks out with full history (fetch-depth: 0, required by the ratchet), probes the POM for the Java major version, runs mvn -B spotless:apply, and auto-commits the reformat as 'Apply formatting changes' via git-auto-commit-action; Spotless is not bound to any Maven lifecycle phase, so mvn clean verify does not run it.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/format.yml#L1-L44",
+          "version": "repo-lines-v1:sha256:e3114249ec046fa4b6fd317f4b293d0c7be8ff67839634ebfdb952cc6e9d6f03:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4ZDJiZDBkMTJmYTFjNTgyZjJkZjBkZjliN2VmMjY2NzFmNGQ3MGJhNjkwYjE4MjBjMjA0OGJmMjRiNGNhNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNGJiOTRiN2MyYTIyMTI2NDA2ZWYyMmNhMjc3ZWQyMzZiN2E0NTlhODBlN2Q3ZTRiN2Q0YzhiZjRjMjViYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c7acf3f776eb4b339ec833aad6916241",
+      "statement": "org.fuchss:jspecify-maven-plugin (0.1.0, inherited from the root POM) generates git-ignored @NullMarked package-info.java files directly into each module's source directory during the process-sources phase, making every package non-null by default with org.jspecify.annotations.Nullable as the explicit opt-out; org.jspecify:jspecify 1.0.1 is a root-POM dependency.",
+      "evidence": [
+        {
+          "resource": "repo://.gitignore#L124-L124",
+          "version": "repo-lines-v1:sha256:86e66b2242660b365a133eeb9cb98e533802ab7488e799f2f309292252961838:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODZlNjZiMjI0MjY2MGIzNjVhMTMzZWViOWNiOThlNTMzODAyYWI3NDg4ZTc5OWYyZjMwOTI5MjI1Mjk2MTgzOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODZlNjZiMjI0MjY2MGIzNjVhMTMzZWViOWNiOThlNTMzODAyYWI3NDg4ZTc5OWYyZjMwOTI5MjI1Mjk2MTgzOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2U0NTI1OTRhMjU4OTExMDM3NjQwNWE5ZmVjMDQ1OThjMzc2MTIwOGM0ODc5YzY0MGZkMDM1ZmFiMzA2MzkxYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://core/.gitignore#L130-L130",
+          "version": "repo-lines-v1:sha256:86e66b2242660b365a133eeb9cb98e533802ab7488e799f2f309292252961838:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODZlNjZiMjI0MjY2MGIzNjVhMTMzZWViOWNiOThlNTMzODAyYWI3NDg4ZTc5OWYyZjMwOTI5MjI1Mjk2MTgzOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODZlNjZiMjI0MjY2MGIzNjVhMTMzZWViOWNiOThlNTMzODAyYWI3NDg4ZTc5OWYyZjMwOTI5MjI1Mjk2MTgzOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQ5NjcwZWQ2OWVmMWI1ODEyYmVhNjEyYjhjMmEwNDE5NDdhMzZjMDk1NzdiM2ZjZjJiMWE1NWRkMzc1MDVmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://pom.xml#L241-L243",
+          "version": "repo-lines-v1:sha256:852641a4e88010a4b79fe2c6b3bf696d981b0d3d053f329ed90851e80e38bd52:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTk0NWIyZGEzMmFlNmJhYjlhOTZhZjgzMDQ1NGY1NWZhZTkwYTAyNDY0MmEwNDg0NjQwMGU3OTI3MDdiZWZmYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWZkZjFiNWY0ODg1MWY2OGNjM2Y2ODk2ZmMxOGFkYjJhMWMzMDY2MGI2MTczYzg3OWM5ZDgyNmVjNjliMWRiNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzJjNDJmNDBlYTY1OTk1YWYzYzJjYTk3Yjc2YjEyMjk3MjBjOGQ5ODg4NjgxMGQ0ZTQyZTg0YTM2YzMyN2RiMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTVjYTU5ODBhNTU4ZDg1NTk4MzQ4YzlmNmY3NjdhOTg5ZTAyOTU0YTEwMjhhNTYyN2I3NTU5NTZlZGJjMzFlYiJ9"
+        },
+        {
+          "resource": "repo://pom.xml#L514-L535",
+          "version": "repo-lines-v1:sha256:9400a0cafb333f25c93953e4df2fe2075e29a52cdb80b6ce002b1b69204839d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlZjU1MGZiY2I5MTRiNDZkNzllODE5ZTBkZWIyOGYyNmY2YjcxZjMyMjg2ZWVlODk4MmY0NWZjNGUxNzYxMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0OThlZjA4MTgzYzU4YzE0OTU2OWMwYzE3NDdlNmRkNzUzNWU5OWViMjcxOWMwNjRiOTkzMmM4ODljYzUzZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwZThhMTRmNjJjNTgyOTlhNjJhMTU0ZDE5MmNhYmJhOWEzZDIyNDE1YmE1OGJhN2U0ZjU2NmI1NTE0MGZjYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3ZTIxY2Y2OWM3Zjk5MTM0OGNmOTQ2OTkxYTgyMGY1MDljYzc1NTU2OTFjNzY1NjEwMGNjYmM4Mjc0YTUxMDIifQ"
+        },
+        {
+          "resource": "repo://tlr/.gitignore#L131-L131",
+          "version": "repo-lines-v1:sha256:86e66b2242660b365a133eeb9cb98e533802ab7488e799f2f309292252961838:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODZlNjZiMjI0MjY2MGIzNjVhMTMzZWViOWNiOThlNTMzODAyYWI3NDg4ZTc5OWYyZjMwOTI5MjI1Mjk2MTgzOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODZlNjZiMjI0MjY2MGIzNjVhMTMzZWViOWNiOThlNTMzODAyYWI3NDg4ZTc5OWYyZjMwOTI5MjI1Mjk2MTgzOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2NlMWIzMmQwNDQxODRiNGIzZGYxMTE2OTRiMDhiZDUxMDMzN2VlY2IzNjM2OTE3OTM4M2JkYzg1NTMwNTBmZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_703deb12e9634bc6a860e7b0446359ad",
+      "statement": "org.codehaus.mojo:flatten-maven-plugin is pinned to exactly 1.9.0 in the root pluginManagement because 1.8.0's CI-friendly interpolator threw an NPE against this POM (mojohaus/flatten-maven-plugin#523), fixed in 1.9.0; it runs with flattenMode=resolveCiFriendliesOnly and updatePomFile=true, expands dependencyManagement and dependencies, and executes at the clean and process-resources phases so deployed POMs carry fully resolved versions instead of ${revision} placeholders.",
+      "evidence": [
+        {
+          "resource": "repo://pom.xml#L472-L505",
+          "version": "repo-lines-v1:sha256:f7f34b711451c4bf9101945254c920e0096311b90f18300f9db8dbd29ac420cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2OGUzMmJhZmUyMzlkN2UwNTY1YmNlOWY3OTVmMWVjMTlhNWQ1NDJhNjQ2NTE4ZjZkYzA3YjAzOTY5N2YwYmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MTFiM2VjMmEyZDkyMmNiNzM5MjUwMzg5YzU4Yjk0YWNkMzA2ZGY5MzNkN2E0OTQ3NTljODMwZTM5ZGUwMjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyYzhkNGUxYWI4OTgyMmM0ZmY1MDEwNTI3M2Q4Mzg5MTljYWQwYWY3ODY4NTRkZjIwNmVkNTNmOTY4ZDkyNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0NjBkYzMzNTk4ZGY0YzAxODkzZmZiMjZjNTdiNmExNWZmMGNiMDkxYjYwMjkxMzczMDRiMjIxNTgyYmFlM2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f9d265c540f1498eb43ebf1e9b815466",
+      "statement": "Dependency updates in the monorepo are managed by Renovate via a minimal renovate.json extending the shared preset local>ArDoCo/actions:renovate-preset; there is no root .github/dependabot.yml, while the three module trees (core, tlr, inconsistency-detection) retain their own dependabot.yml files (github-actions ecosystem, weekly Wednesday 11:00 Europe/Berlin) that apply only when a tree is used as its own standalone repository.",
+      "evidence": [
+        {
+          "resource": "repo://core/.github/dependabot.yml#L1-L12",
+          "version": "repo-lines-v1:sha256:1a5d5b763d26f3821bfcfba0c1eaff2de480439ea9933d38c7af1979f7d39204:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ZTBkMWFmZDZlOTYwMzZiNzc2YWIyMDY4NGRhMzVmMDc1YzUwZDZmM2MwZmQ1OTlkZGM4MjE4ZWJiZGZiNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5MmJlYmFhODMxMDgwODJmYzlkMDQ4ZTBmOTE0MmU2YmEzMTE3MWFmODMzNjJlMTNlMjBmOWYxMTgwZjk2ZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://inconsistency-detection/.github/dependabot.yml#L1-L12",
+          "version": "repo-lines-v1:sha256:1a5d5b763d26f3821bfcfba0c1eaff2de480439ea9933d38c7af1979f7d39204:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ZTBkMWFmZDZlOTYwMzZiNzc2YWIyMDY4NGRhMzVmMDc1YzUwZDZmM2MwZmQ1OTlkZGM4MjE4ZWJiZGZiNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5MmJlYmFhODMxMDgwODJmYzlkMDQ4ZTBmOTE0MmU2YmEzMTE3MWFmODMzNjJlMTNlMjBmOWYxMTgwZjk2ZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://renovate.json#L1-L4",
+          "version": "repo-lines-v1:sha256:44b93d1dfd3c9890be5b8e5985f97433835824b2e6dcf2c8ace114a46c6b786b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZmYjA4ZmRhMWFjYjk1N2I2MTE2YmQzNzgxMWExZmU0MWEwMTYxMWMwNjMxZWRiZjc4NmQ2ODg5YTI3YTU1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://tlr/.github/dependabot.yml#L1-L12",
+          "version": "repo-lines-v1:sha256:1a5d5b763d26f3821bfcfba0c1eaff2de480439ea9933d38c7af1979f7d39204:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ZTBkMWFmZDZlOTYwMzZiNzc2YWIyMDY4NGRhMzVmMDc1YzUwZDZmM2MwZmQ1OTlkZGM4MjE4ZWJiZGZiNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5MmJlYmFhODMxMDgwODJmYzlkMDQ4ZTBmOTE0MmU2YmEzMTE3MWFmODMzNjJlMTNlMjBmOWYxMTgwZjk2ZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_084d1b2259654eccaf42a8315ecc991c",
+      "statement": "The ArchUnit suites live in core/tests-base/src/main (not src/test) with compile-scoped archunit-junit5 so other modules consume them on their test classpath; tests-base itself has no test tree so the rules never execute there, and they are re-enabled only through @AnalyzeClasses test subclasses in tests-tlr (analyzing edu.kit.kastel.mcse.ardoco.core + .tlr) and tests-inconsistency (analyzing core + tlr + id), so the same rules are re-evaluated against each tree's classpath.",
+      "evidence": [
+        {
+          "resource": "repo://core/tests-base/pom.xml#L18-L23",
+          "version": "repo-lines-v1:sha256:99bd9d7eaa3db722633587b7b3f82cf145228728868de675ab0b0ec4e2daf908:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjY2NGMwZmMxYWRlYzMzMWI1MTJhMzlmZDI4NjI5OWUzNDgyNzZkZDBhY2UyOTA1ZWYwODQyM2YwNGIyNWU2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjY3ZTZmZjMxYWEzMDIzYTZlZDk5NGE2ZmRlYzY4MmQ2ZmE5ZGQ4YjBkZTU3MmVhODVhZDQ0MDA4OWI0MTFkMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDhmOWNkNjQ4N2JmOTZmNGVlZmU0M2RkMDM1N2UxODcwY2RlYTU4MjRiYTJhOWQ2Y2JjNzYyNDUyYjZlOGMxYiJ9"
+        },
+        {
+          "resource": "repo://inconsistency-detection/tests-inconsistency/src/test/java/edu/kit/kastel/mcse/ardoco/id/tests/ArchitectureTest.java#L1-L9",
+          "version": "repo-lines-v1:sha256:60f6fa34652a89950a2f3f60aeeb3341996bcc31ed9726e82de97564830f6e96:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBjNmJkNDc5ZWFjZDhmYzc3YmJjZDU3OGFlZGZhMTExYTYwNmE4M2Y5NTVhYmFmN2E0ZmY0YmQ4ZjY0YzRjZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/ArchitectureTest.java#L1-L9",
+          "version": "repo-lines-v1:sha256:dbd479b57f9d9d9fec8b7b88e190b84f34c9c929b1896fc88b8e3a1f649abec8:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBjNmJkNDc5ZWFjZDhmYzc3YmJjZDU3OGFlZGZhMTExYTYwNmE4M2Y5NTVhYmFmN2E0ZmY0YmQ4ZjY0YzRjZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_af1d275481534ba3aac4144f7cb83f79",
+      "statement": "The suite subclasses are named *Test and therefore run under Maven Surefire during mvn test/mvn verify (not under Failsafe, which runs the benchmark/evaluation *IT harnesses); core/tests-base/src/main/resources/archunit.properties sets archRule.failOnEmptyShould=false so a rule matching nothing on a given module's classpath passes instead of failing.",
+      "evidence": [
+        {
+          "resource": "repo://core/tests-base/src/main/resources/archunit.properties#L1-L1",
+          "version": "repo-lines-v1:sha256:d68929486213701219c84a1d7f093f7aa4925950bb364dd0aa1312325cca5d56:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY4OTI5NDg2MjEzNzAxMjE5Yzg0YTFkN2YwOTNmN2FhNDkyNTk1MGJiMzY0ZGQwYWExMzEyMzI1Y2NhNWQ1NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY4OTI5NDg2MjEzNzAxMjE5Yzg0YTFkN2YwOTNmN2FhNDkyNTk1MGJiMzY0ZGQwYWExMzEyMzI1Y2NhNWQ1NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/ArchitectureTest.java#L1-L9",
+          "version": "repo-lines-v1:sha256:dbd479b57f9d9d9fec8b7b88e190b84f34c9c929b1896fc88b8e3a1f649abec8:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBjNmJkNDc5ZWFjZDhmYzc3YmJjZDU3OGFlZGZhMTExYTYwNmE4M2Y5NTVhYmFmN2E0ZmY0YmQ4ZjY0YzRjZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0c359525c3ec41fe86e73d7ac37164e2",
+      "statement": "The layerRule in ArchitectureTest defines ten layers with may-only-be-accessed-by restrictions mirroring the pipeline data flow: Common (..common.., ..data.., ..api.., ..tests..), Pipeline (..pipeline..), and CodeTraceability (..codetraceability..) are unrestricted access targets; Execution (..execution..) may only be accessed by Common (needed for tests); InconsistencyDetection (..inconsistency.., ..id..) only by Pipeline, Common, and Execution; ConnectionGenerator only by CodeTraceability, InconsistencyDetection, Pipeline, Common, Execution, and Artemis; RecommendationGenerator only by ConnectionGenerator, InconsistencyDetection, Pipeline, Common, and Execution; TextExtractor and ModelExtractor by the downstream stages plus Pipeline, Common, Execution, and Artemis; and Artemis (..artemis..) only by ConnectionGenerator, Pipeline, Execution, Common, InconsistencyDetection, and CodeTraceability.",
+      "evidence": [
+        {
+          "resource": "repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/architecture/ArchitectureTest.java#L81-L122",
+          "version": "repo-lines-v1:sha256:8f5e042c773dde470082247272bc08b19bf257ceadd3d72200cd0f117395a2e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMzUwYjNjNGUwNDE0MDQ3NmY1OThlOWI2MzMyNDA4ZDU4ZDk5MmVlNzVmOWNmNDQ5MWE1NDRkZTA5OTY1ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllNmY3MTQzNjg1Y2RjYzdlYTQ1NGQ5NTQ5ODE2ZGVhMDBhMWM0NWNlZjEwYTkyNzdjODU0YzZhNGM1MDg1NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_81e3f8f1b3f548ef821edfd710bcd43c",
+      "statement": "ArchitectureTest pins stage ordering and naming with five sibling rules: noDependencyOnExecution (..execution.. may only be depended on by execution and tests code), modelInstancesOnlyAfterModelExtraction (classes named Model usable only from model, recommendation, connection, inconsistency/id, pipeline, common, output, tests, and artemis packages), linksOnlyAfterConnectionGenerator (*Link classes consumable only by connection-generator, code-traceability, trace-link, inconsistency, id, pipeline, common, api, tests, and artemis packages), usingLinkAsNamingOnlyInConnectionGenerator (*Link-named classes may reside only in tracelink, codetraceability, and connectiongenerator packages), and inconsistencyOnlyAfterInconsistencyDetection (Inconsistency-named classes usable only by inconsistency, id, execution, api, common, and tests packages).",
+      "evidence": [
+        {
+          "resource": "repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/architecture/ArchitectureTest.java#L46-L79",
+          "version": "repo-lines-v1:sha256:7b191b18fc640c8aad12838e80c89fecb6b9c90e05fa9f40eab79ca8d7529dbf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyZDM2M2UxNDVmYzRlMjlkNWU4MGUyMzY5NjQ3ZTYzYjhhOTNjNDI2MTM2MzIyNTY1Y2MyYzhmOTdjOTA3YjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5ZjI4YmUyN2NjM2M0ZjcyODk2MDRhMzE2MDk5ZDQzMDRhNTQ5MTkzYTM1MDBhN2E4ZTA3MmI4YWE1M2M1NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhZWZlYzI4MTBlYmQ5NDYwM2NmZTU5YTJjOTBjM2UxZmQ0ZmNjN2FkMzU3MzQ0NWM4MWU2NDM4NmRlYmY5MTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_167aedcd5140475d915819af16ea0b20",
+      "statement": "The noGetEnv rule forbids every class except edu.kit.kastel.mcse.ardoco.core.common.util.Environment from calling System.getenv() or System.getenv(String), making Environment the single environment-variable gateway for code analyzed by the shared suites; Environment loads a .env file from the working directory once at class initialization via io.github.cdimascio:dotenv-java (logging an info when no .env exists), and getEnv(key) returns the .env value first (a .env entry beats the system environment), falls back to System.getenv, and returns null when missing; getEnvNonNull(key) logs an error for missing variables but still returns null rather than throwing. The standalone naer library carries its own equivalent Environment copy (edu.kit.kastel.mcse.ardoco.naer.util.Environment), which sits outside the suites' analysis scope (core+tlr+id) and is therefore not a noGetEnv violation.",
+      "evidence": [
+        {
+          "resource": "repo://core/framework/common/pom.xml#L28-L31",
+          "version": "repo-lines-v1:sha256:22d6db7d9b7db82a57565f0a2d500ca307f93da9d854a78b435e827b92914d20:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjY2NGMwZmMxYWRlYzMzMWI1MTJhMzlmZDI4NjI5OWUzNDgyNzZkZDBhY2UyOTA1ZWYwODQyM2YwNGIyNWU2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmNmNWI4YTFiNzZlYjMxOGZmNDkyNDMyNDdjYzRkNzMyZTQ4MGFkNTY1NWNkNmMyMjNhNTFmZmM2YzIwYzBhNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWYxYjUwNWQ0YTM0ZjJmN2VlN2MwOTEzNDI1MTM1OTFhOTkyZGQ2M2JjNzRlMmYxZmQyODFkYTIxMDA5ZjcyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWVjZmZkYmYyNTg4MzcwYmVhNDgxYzY3ZDBlZTdmMmI4MmI1MTgzM2JiY2ZmNDI0M2FmMTNkMDAxZDgyODZkYSJ9"
+        },
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/util/Environment.java#L33-L107",
+          "version": "repo-lines-v1:sha256:04e4ae0e4db81e79dc9315ec96fb8dd3df7a7dee7656b2516df2b1aa321e1fbe:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5M2U4MjY0NDExZWVjZDBkNzFmMjdkZmI4M2I5ZDljOTE4Zjk0YmQyNGRiYWI3ODI2NGZmMzRhZDZmNzc2ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/util/Environment.java#L18-L59",
+          "version": "repo-lines-v1:sha256:53970b5a8462fb2a9ce4cf1ba766feeb0e3f0e6a0be1e881a762690353eea141:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjNzg0N2NkNDYxZmE0Nzc4OTM4MTI3Y2VkNDI2NDA0YWZiNWViNjgxMmEwZjVkNGM4ZDE3NDY1ODI0NWQ3MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyNzgxNTVlMDA5NmEzY2QzMWQyNDc2MWEyOGZjOGZmMzQ0NTRlMjExYTI5YzZmYjNlNjljOTRkNGQxNDhhOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzNmQzYTA5NWMyNjFmMmIyMjZjOTRkNzgwZDQxOTY3N2JhODZkY2VjOGMyNmJmY2EzYTdhNmE3ZmQwNTkyYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMmI5ZTIxZmRjODZmYzJjMmVlNDQ3MjE4NWQ2NzY0NjdiZGQxY2JmMmUyNGI0ZGM2NDRhYjFhYmIzMzI1NDcifQ"
+        },
+        {
+          "resource": "repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/architecture/BasicArchitectureTest.java#L77-L89",
+          "version": "repo-lines-v1:sha256:af9a532313a4607d73f4e15333bcf77f54e7dcfbc20ef6a7835430ddd8dc050d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5ZTdmMzllYTMwMTEyN2QzZWYzZmZjZTAwNTQ1ZjE2MjcyMWE1MWU1NDRkZDY3NTBhYjEwZjU0ODhjOWY0ZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxMzg2MWNmMmQyZmFlNGYzNzQ3YzIzYmFhMTE0MzlkNTAxZDk4ZDM1YjBlMGEzZTA1NmI4Y2MwNWE2OThmZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5MWMyMDBkMzI5ODBlMmU2MzE4MDczMGFmYzFkOTZhYTdiNmVmYjYxNWMzNmJlMWFkOTZjM2I1MjYxNTY4ZTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_46804935c6b54485beed63082df98895",
+      "statement": "Two ArchUnit rules tighten Jackson usage: jacksonIsConfiguredGlobally permits only JsonHandling to create or configure a Jackson mapper (forbidding other classes from calling ObjectMapper/subclass constructors and the builder, shared, and rebuild methods), and noJackson2 forbids classes under edu.kit.kastel.mcse.ardoco.. from depending on com.fasterxml.jackson.core.. or com.fasterxml.jackson.databind.. while keeping the shared com.fasterxml.jackson.annotation package allowed. JsonHandling returns one shared immutable thread-safe Jackson 3 mapper built from JsonFactory.builderWithJackson2Defaults() with configureForJackson2() to preserve the Jackson-2-era serialized format, and offers an overload accepting custom StreamReadConstraints.",
+      "evidence": [
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/JsonHandling.java#L17-L58",
+          "version": "repo-lines-v1:sha256:195e7c954ee9227ab8becab001ca093ab2c0c5d7e4aa18c643a0ff162e5e1606:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlY2VjNTg0NmNlMTllMTZkOTJjZmMxM2Y4MzgzNDhmMjU4OGU3MDA1NzUxODFkYTJkMzZiY2JhMDVlNGQ5MDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlNGFjMmE5NzBiMzU5ZGJlZmQ1YzRkY2UzNDk0NjI0MmU5NGYyOWExY2M0ODIyNDQyNTg5MjAxMWQ2ZmJhOTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/architecture/BasicArchitectureTest.java#L47-L76",
+          "version": "repo-lines-v1:sha256:0ee2b5434cf96ea83792eeb76d121a381ba9e97f0c10ee01fca2d7163f10c75e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhOTAxYWMyOTBiYTkwYzYyYzdkOTI2MGI0OTc5MDMwNWY1NDFlMDVlOTQwOGI3OTQzMTBkZTBhMTBlNTcxZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmZGU1MTU2YTIxZjQyMThkYTcwMTYyNDc4MjAxY2M1MzJkZDhiNWNjMGJjZDA1ZDI5N2M1OTcyN2M1MzQyN2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_72d46298f41943da8914da683d5fccf5",
+      "statement": "BasicArchitectureTest additionally enforces: configurableFieldsOnlyInConfigurableClasses (@Configurable fields only in AbstractConfigurable subclasses), traceLinksShouldBeFinal (every TraceLink subclass except TraceLink itself must be final), noForEachInCollectionsOrStream (forEach/forEachOrdered on Stream and List banned as side-effect lambdas), and preferEclipseCollections (interface methods outside ..metrics.. must not expose or accept raw JDK List/Set/SortedSet/Map/SortedMap types in favor of Eclipse Collections). A module-local TraceLinkArchitectureTest in core/framework/common's own test tree further requires non-private methods to use the base TraceLink type rather than its concrete subclasses in return and parameter positions.",
+      "evidence": [
+        {
+          "resource": "repo://core/framework/common/src/test/java/edu/kit/kastel/mcse/ardoco/core/TraceLinkArchitectureTest.java#L17-L57",
+          "version": "repo-lines-v1:sha256:abce976704ce6bddac975ab6fb7a599f542318582294d77314141e53a856427b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjZTM0NDc5Y2Y2MjZlYzlmMTM4NTI0MDU0ZDNjYWNiZGU4MjcyYjgxZDQ2ODgyODU3Mzg3MDE5YTVmZDkyYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5YzVhOWQyMjNhZGFlNDRiNzk0ZjYzMDNmNjU2MDc2Y2ZiOGYzZTNmNjRiY2Q0ZTE2Y2JlMzJiNDUxY2RhNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/architecture/BasicArchitectureTest.java#L33-L45",
+          "version": "repo-lines-v1:sha256:d13bedea06e69df7aa4c1fb165264000996b8fdf0262c7a92a411bd40eac164e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhMzU3MTZmY2ViNmUzNzUzMTgyYzE1OWQyMjM0MjJhOTRiZWFlMzA1MmMyMmJjYWZjYTgyZmZmZjY1ZjE1ZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmODUzOTM3YmQxNDYyOTgxZjAxYzYxOWQwMjE4ODM5MjA4OGVjYTdjNjM4OGFhNGQyZGU0YmMyMDcxYmNkM2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZTE4MDYzOGQ0MmI3MDg5MGQ3YWFlMmQyZjVmYzFiZjFlMzY0ZGQwYWI3ZGU5N2JjN2JiYjVkNTdmMjgxNzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwNGE1NTVjZmZmMGU2Yjg1MjcyMDkwNGUyZmYyZmVkZjJmNjY4YzgzMWU1ZmYxZmYyMzk5ZDU1ZWY3YzY4ZDYifQ"
+        },
+        {
+          "resource": "repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/architecture/BasicArchitectureTest.java#L97-L122",
+          "version": "repo-lines-v1:sha256:ae801a36d68ed0409074fec15fbcf5b00a2903a65ba2cf76127362ac8bf69483:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MDU1MTkzYTQyOTU0OGE1ZGFmYWEwMjZjODQ0ZjE4ZTBiYTZhY2MwYzE3NWI4YmZkYWVmMTlkNWE0YjEyMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3MDRkZmE0MTIxNmExOTI2NjU4ODY4ZTFhZTIwZmQ2MjU4NWVhZjVhZjdmM2RiN2U0MjY5ZGIyN2FkYWMzMGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiNmM0MjVhOTNiMTRkOTA4MzRjNzYxNzM5ODllNjgwMmU5OTdhNTQxNTM2OTY2YTA0NTBmNGQ1MmFiYTk0MmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyYjkyYTY4MTM1NTdjMzZlZTA4YWVjZThmYzEwZGQzM2U5NzQ3MmI2N2FjZjlmMThmMGFiMmQ1YTFhZDVmNzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1a4c71919599421a86307ee944dbbf0c",
+      "statement": "The determinism contract is annotation-driven: @Deterministic (with an optional value() reviewer comment) marks a class as deterministic by user review and is the per-class opt-out (not inherited) from forbidUnorderedSetsAndMaps, which forbids classes outside ..tests.., ..metrics.., and ..magika.. from accessing or depending on the unordered JDK/Eclipse types and factories (Set/HashSet, Mutable/ImmutableSet, Sets, Map/HashMap, Mutable/ImmutableMap, Maps); @NoHashCodeEquals marks a class that must keep identity semantics, and forbidEqualsAndHashCodeInCertainClasses fails any such class implementing equals or hashCode. forbidHashMapAndHashSetInFavorOfLinkedVersions bans HashMap/HashSet outright outside ..tests.. and ..magika.. in favor of the linked variants.",
+      "evidence": [
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/architecture/Deterministic.java#L1-L12",
+          "version": "repo-lines-v1:sha256:730b5390bbfb509a8108c99de864674c78bfb6565f201b4f8f90516bbd2c0b27:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmNjQ0ZmViNDA5NjljOTJjYTE1MTg4ZDIwNjAwMGJjNzZjNTYyYzQwZWUwZTM0YmQ1OTJlODkwOWVlODYyMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/architecture/NoHashCodeEquals.java#L1-L8",
+          "version": "repo-lines-v1:sha256:e10abb6056e9db5a5dbd26fa46ee4193d0c5ca8fcba21a31b0dcc0ae3b64b33e:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmY2NDRmZWI0MDk2OWM5MmNhMTUxODhkMjA2MDAwYmM3NmM1NjJjNDBlZTBlMzRiZDU5MmU4OTA5ZWU4NjIzMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/architecture/DeterministicArdocoTest.java#L52-L135",
+          "version": "repo-lines-v1:sha256:b85332fbbaf8351a45798b961105c597b2279db53dbb72f555f26d5266bffd46:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMmIxOTM3MGViYWQ3MzRiNzYzYzM5NzMyMGY5NzYzMWQ2YmI3NTkzMjQxYWQwNjNlM2ZkODljMDNhOTc1OTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjNThlZjE3MzdmNmZmZGE2ZTA0YTYzNzE4YzM0ZjNmY2Y3YjQxYmUwNTg4MDU2NzE3MGE3ZDJhZjE1NWIzNTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4OTNhYWMzNzExNjZjNGY0MDBhN2IyODU5NzA4ZjRmN2FmZmNiNGViYTVmNTBiOWM2ZWFhODJmMzhlODM5OTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxYjhmODNmZDA4M2QyOWI1ZWU1YWExMjE0NTMyYTQ2ZmNhNjgyZjAxZmM1YjhhMDFkOTAyZmQ4NzFjNTdhZGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_78723d70936c49a6b0da3993b3c10106",
+      "statement": "DeterministicArdocoTest also enforces equality/sorting coherence: ensureContractBetweenEqualsHashCodeAndCompareTo requires classes directly implementing Comparable (that are not enums, interfaces, or anonymous classes) to implement both equals and hashCode, and ensureSortedCollectionsOnlyForComparableTypes plus its field/return variants require sorted collection fields (SortedMap, Immutable/MutableSortedMap, SortedSet, Immutable/MutableSortedSet) and sorted-collection return types to be parameterized with Comparable element types.",
+      "evidence": [
+        {
+          "resource": "repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/architecture/DeterministicArdocoTest.java#L122-L221",
+          "version": "repo-lines-v1:sha256:59c64eaaa7f967f27e972af97dab0d2cbe348b8ce6fcd78213f8c47269977aef:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NjE3MDVmYjNjZjZlOTZhZWFlODgzN2U2ZDE0OWJkY2QzYmE4YTliMWVmYTk1OGEyMmRhOGU3MzBmZGYxOTkyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkZWNkNjJhMDJmYjliODg1MGYyMjZlYzJhZDY4NDVmNjhiMDBiNDA2YmZjOGJlNDJmNGJhMTU3OTQzOWIxNWQ4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyZTc5YjA4ZmI1ZDg5MTMxM2MzOWIxZmJiN2NkZGExYTRkMTVjNWEyNTI3YmM0MDVkYzM1MWNmMjdjMTgzNGRiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5M2I5OTQ4MDg2YzZkZjdhOTU2NjMzNjA4NjIxNzRhNDJhYTc5YTBlNjljM2Y4NTVlODBlNTc3NTZhNDI1ZDUxIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_0692d2850dcc44de989cb9e3f0e69086",
+      "statement": "AbstractConfigurable implements the configuration contract: the final applyConfiguration(ImmutableSortedMap<String, String>) reflects over declared fields of the class hierarchy (stopping at Object/AbstractConfigurable, skipping levels marked @NoConfiguration), applies values for matching keys, delegates the same map to internal child objects, and stores it as lastAppliedConfiguration. Keys default to <SimpleClassName>::<fieldName> (:: connector), can be overridden via @Configurable(key=...), and with @ChildClassConfigurable use the concrete subclass name so inherited fields are configurable per subclass (combining @ChildClassConfigurable with an explicit key throws). Supported field types are String, Integer, Double, Boolean, enums (by constant name), and List<String> (comma-separated); field application fails loudly — unsupported field types throw IllegalArgumentException, unknown enum constants throw IllegalArgumentException, and unparseable numbers throw NumberFormatException — while only a reflective field.set failure is logged as an error; fields whose key is absent from the map keep their default.",
+      "evidence": [
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/AbstractConfigurable.java#L100-L144",
+          "version": "repo-lines-v1:sha256:9cc66992b3fa17cbcba28c067243fa9128c434101f2f883e0c94e641eeb43d84:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2MjA0NDU0YmZiMDg4YTlhZjZhMGY2NjUyYTY2NGFkY2U1MTUxZDJmMjI1YWY0ZDExNTBiZjRiMTQxY2VhNTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2MDM5YTY5ZGY1MGFlMjU2NjQwMDRhNDA0N2RhNDQ5NzE5OWVmZTkyYmRlMjAxMDZjNmFhOTk1ODgzN2JlODkifQ"
+        },
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/AbstractConfigurable.java#L41-L100",
+          "version": "repo-lines-v1:sha256:d9c0b63ecc139c1190c7c74e38d6cc230612faf7ac4f023a5553502a2adaafc8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkYzJiMzExYWJlODc1NzJlOGE3Y2MwZDk5NmE2NTg0NDA3NmU1MjMyZDIxYjdhODU0NzVmOWI0MDU1Yjc0OTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5MTkzZTBkZDU5NDZhMjA2NjFiNjM0NDdjMjAwNjdkZWUwOWIyNzI3NWI3MDBiZWIzYmU3N2E2YWNlY2YyMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2ZmY5NTBhZGYzMzMyMmI5NTkwMTUxYWU5NDdmZDA0MGE5YmE5ZWI3MDUxMjg4N2M2ZmU2YWY5OTY3N2MwN2EifQ"
+        },
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/ChildClassConfigurable.java#L14-L17",
+          "version": "repo-lines-v1:sha256:f0f1e9dbc350ba2f5bd65b08686be26142f028559c604c4e9e5032b10fe2dd22:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjc3ZmJhMjg3YTAzNGY3YzZkMzU5NzI0OWM2NGUzNjNhNTczODJhMDY0ZGVhNTg4YTE3YTQ2MzY3ODhhZjgyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjJhZTZkNzc4NTI0ZDY1MDM2YzE4MTk4YmUzOWY4YTEzMTZmOTI4ZjEwZmNjNzFiYTRlYmViY2RhNGU5ODk2OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/Configurable.java#L14-L23",
+          "version": "repo-lines-v1:sha256:53375f9f321b5d844957fb3e9630ee5cf19f70d69d79572496793337e0e13e1a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3N2ZiYTI4N2EwMzRmN2M2ZDM1OTcyNDljNjRlMzYzYTU3MzgyYTA2NGRlYTU4OGExN2E0NjM2Nzg4YWY4MjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiNThhMWNhOTkzYzY5MjAyOGM4OTcxZTE4OGQyNDZmMGIzNDU2ZjQ1YTVkZWU0NzNhZTM3ZjA3NWYxYmU1Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/NoConfiguration.java#L14-L17",
+          "version": "repo-lines-v1:sha256:ec4ff411e12d2d65950f394f7f79c7b57a53c4c25c93113d4ad83060d17b914a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjc3ZmJhMjg3YTAzNGY3YzZkMzU5NzI0OWM2NGUzNjNhNTczODJhMDY0ZGVhNTg4YTE3YTQ2MzY3ODhhZjgyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZThkZDZiOTY4MmQzNzdjZGJkZjFmZjgyMTMzZjViOTY2YzAxMmY3MTFkNTk1MDIzYjFiYmQzZTE2YjMzMDcxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2d3bb2020c5b451686bf7fa25b27d11b",
+      "statement": "ConfigurationHelper (pipeline-core, @Deterministic) feeds the contract: loadAdditionalConfigs(File) parses UTF-8 override files with one KEY=VALUE line each (blank lines skipped, malformed lines logged; a null file yields an empty map and an invalid file path throws IllegalArgumentException), and getDefaultConfigurationOptions() scans all concrete non-test AbstractConfigurable subclasses under edu.kit.kastel.mcse.ardoco that are neither annotated @NoDefaultConfiguration nor lacking @Configurable fields, instantiates each via ConfigurationInstantiatorUtils.createObject (trying no-arg, (Map), (DataRepository), (String, DataRepository), (DataRepository, List), then a constructor taking only DataRepository and enum parameters, in order; none matching throws IllegalArgumentException), and records every @Configurable field's default as a string (Double as %f English locale, List<String> comma-joined, enums by name). Extraction fails hard: reflective instantiation errors are rethrown as IllegalStateException, while a duplicate key or an unsupported default type throws IllegalArgumentException — neither is logged-and-skipped. ConfigurationTestBase (bound to JUnit by a ConfigurationTest in each test tree) validates that @Configurable fields are neither final nor static and prints the full default map as a key=value configuration file.",
+      "evidence": [
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/ConfigurationInstantiatorUtils.java#L37-L77",
+          "version": "repo-lines-v1:sha256:aefff2266756f4d3075199093581937595e1cb570287c319ea2dacc4a57fc37a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4MmM2NGIwZmEwMTVhMWYyMDEwYTBhMDBlOGFhYWQ3MTg3MzBmM2EzNDFiYjU3MDhkMThiYjllZjNiMTNjNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwYjZmNzIxY2QwN2Y3ZjJlNWFmNGUxNWE2MTA1OWI5MTRmZjE2NmE2MmVlYzg2MTIzZjRmZWVlMmQ3ZTI2YjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZGZlMzUwOTQ1MDcxZjlhYjM0M2I4ODA2MWIxYjNmZGQ0NzM0Zjg4NWNmNjc4NzgxYzU3ZTEyOGM0NDVkNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkOWY5NzM2NjhjNTY4ZWNlYjA2MmM2NWNkOWI1NTU4ZThjOTUxYmQ0ODBjOGE0Y2JhOWY1NTA3Mjk4MGVkMDMifQ"
+        },
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/NoDefaultConfiguration.java#L1-L18",
+          "version": "repo-lines-v1:sha256:50196f06d8d95f26e4d07c13dcbf32549ad9bed4dc0e2d4b903cf4c97b6b71ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzOGVmY2QxOWJkN2NlZjhmOGZmZjFkOTk0YmVhOTQyMzA0YTkwNDFiNjQ0YjgwZmFkZjkxZmYyMDZlOTFjN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://core/pipeline-core/src/main/java/edu/kit/kastel/mcse/ardoco/core/execution/ConfigurationHelper.java#L43-L156",
+          "version": "repo-lines-v1:sha256:d0fd27b2ab441d62bdd8127f2341a283601ea11a34e6c2dbf4d04ae32eb44f50:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlZDhhNjkyZWFiZDRlZjUwYjZlNWY5NjYwNzljZTI2MDk1MzE0NzZhNTNjNzlmZTdiOTkyZjhjNGMwM2E2NDQwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhYWQzZTA1ZDM5OGRhNzkwM2E4ZGIyYjZhY2ExNmQ2NmE4Y2I4MmI2ODA1ZWY1YTA0NjgwNDFiYzQzMzkwY2NmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlNjZiZjBjZmRlZTJhNTNkMTAwMDQ3ZWVmZmMyNGVhMTliMzQzMDIwMzg3MWZlMjU2Njk2MTk3M2JjNTU3MjBkIn0"
+        },
+        {
+          "resource": "repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/eval/ConfigurationTestBase.java#L40-L71",
+          "version": "repo-lines-v1:sha256:f3de4e16e60052baadffd8a7c9def34c465092ba7406410752a87ff4cb39337c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1NGI2YTFjODllNDBmZDNhM2NhZDFkMjYwZDViODcyYTQ4YTIyNzNiNDdjMmQxNjA1MTgyOTY2NDIxYWQzYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwYzljYTJiZmM0OGU4N2Q2YzJlZWJmNGMyZmE2YzU1ZGI5NmQ0OWNjY2NjYmI5OGY5NTNmYzI3OWUzNzM3MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0MjhhNDM2ODI2MDhkYWE5NmE4YTc3NTNjMmNkODdkMWU3NTM4OTA1ZjZiZGJiYTA1MjM3MzBiOTg3N2ZhNDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7499393cb59c4d9bad71e110d9577f68",
+      "statement": "The root POM binds maven-failsafe-plugin (goals integration-test + verify at the integration-test phase) in pluginManagement, and the two test modules bind it, so mvn clean verify runs the ArchUnit/configuration suites under Surefire and the benchmark/evaluation integration tests under Failsafe in one build; a violated ArchUnit or configuration rule is a Surefire failure that fails the build, while Spotless violations are fixed by the Format workflow's bot commit.",
+      "evidence": [
+        {
+          "resource": "repo://inconsistency-detection/tests-inconsistency/pom.xml#L78-L83",
+          "version": "repo-lines-v1:sha256:792cd350aaa85941b3958edd1a340abbe61cdb2fae0a651fc9cb9daf9002ddeb:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODczNWU4Y2MzNDlmMzI0YzQwMzE4MmI5MjExMzQ5OTgzMzU2YzVkMDY4ZDU5ZWI5MWM2Y2EzMzQyNmEyMGI0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2NkY2NmMjgwOTRiODBkODU1OGQ1MzMzMjc4ZTMyZjI0ZWJhMGIyMTk4Njg3MmEzYWU0OWJjYzJmNWE2MzhjMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWMxYTk1MGRkYmUxZTc2MDlmYzNkZGZkOTNhZDI2MTM2MjhmNDU2MzkxNGQ4OTNhYWQxYmM2MzVkZTgxNGE5OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODZhMGEyZTRmMzZkYzMzNjM5NDQ3YmQxNjdjY2Y5ZDkyMWJhMTk2MTI2Mzc3OTY5MDQ2M2E4ZTRiZjQ3ODY0MSJ9"
+        },
+        {
+          "resource": "repo://pom.xml#L412-L421",
+          "version": "repo-lines-v1:sha256:902fcc8485a5e6ae00cdb9bacd6b18a4238b78ad6cd19cda950611807dd51df0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmNGU5YzFlMjc0NDZlZGE1YWZkN2QzY2FlMjA1ZTI1ZmYyMjk4NjU0MGViNzc0YjQ4NjIzNzM3NDkyNTlmMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0OWE1YTkzMTdmMDQzMGUyOTBmOGU0Y2VkZGMzMjBjMWMwOWQ2YzU0YmI1ODVjZjhjNjQ1Njc3ODFkNTQ1NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4MTlkNmRkNGJiZWZjMzE3MGM1N2NhYzQxZWE1ZjM3Mzc2NGE0MjUyNWM1YWY1YmE2N2JlZWM4YmY3ZTcxMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjYjM5OTIzMDFmNzA3Y2Q5MDY5OGEwZmYxZjYxNzY0ZGU4NDBmNTNkZWNmOWQ4ZGE1YzAxODc4MjE3ODYwNjEifQ"
+        },
+        {
+          "resource": "repo://tlr/tests-tlr/pom.xml#L66-L71",
+          "version": "repo-lines-v1:sha256:6a80dd5d468dbf56c15cfe58f969de42b35eaddd85429c5dde1c3c5a6cd876e1:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2NkY2NmMjgwOTRiODBkODU1OGQ1MzMzMjc4ZTMyZjI0ZWJhMGIyMTk4Njg3MmEzYWU0OWJjYzJmNWE2MzhjMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzI3YjIxNWY3NzdhMWVmYjU5NDFlNjRmMGViMWIzMmUzZmY4OWRlNDYzNzBjYWE2NThjYmUyNjY0ZGFjNWMzZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2U4YTE4YTdlNWRjNTUzYmUzN2E1NTczYzJjZDM4MGE3MDE4YTViZWU5MzA1NWM2NGY2ZGYxNmFkYTBmMGM3MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjM2MTM3MmIwZDA4MTEyYjZmNWFhNDIyNWYwMzJjMjlhYjhlMjc0Y2MyM2E4NzU0YTgzYjhhN2NjNjk5MDMzYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2a5782e04e4d40df995bd7425a1d0e51",
+      "statement": "Nullness violations are compile errors, not just IDE warnings: the inherited root maven-compiler-plugin (3.15.0) configuration forks javac with ErrorProne (error_prone_core) and the NullAway annotation processor, reporting violations as errors in JSpecify mode restricted to null-marked code (-Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true, excluding generated sources and src/test); because the checks reach into com.sun.tools.javac, the compiler args carry jdk.compiler --add-exports/--add-opens flags mirrored by each tree's .mvn/jvm.config.",
+      "evidence": [
+        {
+          "resource": "repo://core/.mvn/jvm.config#L1-L1",
+          "version": "repo-lines-v1:sha256:133aa1d030a9cee384d876e5370a561cc79c9be3261eb14ba2cf1ef929150caf:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTMzYWExZDAzMGE5Y2VlMzg0ZDg3NmU1MzcwYTU2MWNjNzljOWJlMzI2MWViMTRiYTJjZjFlZjkyOTE1MGNhZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTMzYWExZDAzMGE5Y2VlMzg0ZDg3NmU1MzcwYTU2MWNjNzljOWJlMzI2MWViMTRiYTJjZjFlZjkyOTE1MGNhZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://pom.xml#L369-L411",
+          "version": "repo-lines-v1:sha256:543f479dec69221ebade81a5035e89d35399718c16c763e68ec589b7588fae0f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZDcwNTBhMWE1ZTk5OTdkMWRiOTAzMzBiNWQ1NTgzMDE4OWFjYzQwNzNmNDhmYmIyOTU5YTllMzg1YjE0MGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZTgwNWIyN2NmODc0NWE0ZDA3MzIxYzAyODdlZTdjYTY2NDM1Y2RjMTQxOTkxY2I4MjQxY2Q1ODRlMjAyN2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkNzY3MDg0ZTY3NTk1YmFmMTljYjFkYjcwMzgyYzYxMzQ4ZjZkMmZkYTJmOTE0NGEzOGNiNmFjYzI2OWRhZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhODY5NjU0NjZhMmYwNGNiNDI4YjVhY2UyNWY5ODA1NDAzMzEyZjRkODcxZGFkYzQ2MmIzMmE1ZmE3YzYwZTMifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-07T17:43:23.884Z"
+  }
+}

@@ -4,6 +4,7 @@ package edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.extrac
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodeItemRepository;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.ProgrammingLanguage;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.extraction.AntlrExtractor;
+import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.extraction.ElementExtractor;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.management.typescript.TypeScriptElementStorageRegistry;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.mapping.typescript.TypeScriptModelMapper;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.treesitter.typescript.TreeSitterTypeScriptElementExtractor;
@@ -24,10 +25,16 @@ public class TypeScriptExtractor extends AntlrExtractor {
     }
 
     public TypeScriptExtractor(CodeItemRepository repository, String path, StructureBackend backend) {
-        super(repository, path, ProgrammingLanguage.TYPESCRIPT);
-        TypeScriptElementStorageRegistry elementManager = new TypeScriptElementStorageRegistry();
-        this.mapper = new TypeScriptModelMapper(repository, elementManager);
-        this.elementExtractor = switch (backend) {
+        this(repository, path, backend, new TypeScriptElementStorageRegistry());
+    }
+
+    private TypeScriptExtractor(CodeItemRepository repository, String path, StructureBackend backend, TypeScriptElementStorageRegistry elementManager) {
+        super(repository, path, ProgrammingLanguage.TYPESCRIPT, new TypeScriptModelMapper(repository, elementManager), createElementExtractor(backend,
+                elementManager));
+    }
+
+    private static ElementExtractor createElementExtractor(StructureBackend backend, TypeScriptElementStorageRegistry elementManager) {
+        return switch (backend) {
             case ANTLR -> new TypeScriptElementExtractor(elementManager);
             case TREE_SITTER -> new TreeSitterTypeScriptElementExtractor(elementManager);
         };

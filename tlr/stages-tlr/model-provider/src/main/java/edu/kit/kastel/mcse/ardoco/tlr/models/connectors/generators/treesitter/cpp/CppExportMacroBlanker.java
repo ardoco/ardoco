@@ -4,6 +4,8 @@ package edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.treesitter.c
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
+
 import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 
 /**
@@ -188,7 +190,7 @@ public final class CppExportMacroBlanker {
         return true;
     }
 
-    private static String matchKeyword(char[] chars, int i, String... keywords) {
+    private static @Nullable String matchKeyword(char[] chars, int i, String... keywords) {
         for (String keyword : keywords) {
             if (regionMatchesKeyword(chars, i, keyword)) {
                 return keyword;

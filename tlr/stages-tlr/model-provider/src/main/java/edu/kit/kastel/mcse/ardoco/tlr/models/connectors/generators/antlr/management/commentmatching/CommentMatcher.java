@@ -6,6 +6,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
+
 import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.elements.Comment;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.antlr.elements.Element;
@@ -42,7 +44,7 @@ public class CommentMatcher {
         }
     }
 
-    private Element findClosestElement(Comment comment, List<Element> candidates) {
+    private @Nullable Element findClosestElement(Comment comment, List<Element> candidates) {
         int closestLineDifferenceSoFar = Integer.MAX_VALUE;
         Element closestElement = null;
 

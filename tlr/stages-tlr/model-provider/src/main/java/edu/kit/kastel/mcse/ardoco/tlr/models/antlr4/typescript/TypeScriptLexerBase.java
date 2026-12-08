@@ -7,6 +7,7 @@ import java.util.Deque;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.Lexer;
 import org.antlr.v4.runtime.Token;
+import org.jspecify.annotations.Nullable;
 
 /**
  * All lexer methods that used in grammar (IsStrictMode)
@@ -19,7 +20,7 @@ public abstract class TypeScriptLexerBase extends Lexer {
      */
     private final Deque<Boolean> scopeStrictModes = new ArrayDeque<>();
 
-    private Token lastToken = null;
+    private @Nullable Token lastToken = null;
     /**
      * Default value of strict mode
      * Can be defined externally by setUseStrictDefault
