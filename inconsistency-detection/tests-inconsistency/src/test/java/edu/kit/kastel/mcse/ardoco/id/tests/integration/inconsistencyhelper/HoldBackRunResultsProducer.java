@@ -49,9 +49,7 @@ public class HoldBackRunResultsProducer {
      */
     public Map<ArchitectureItem, ArdocoResult> produceHoldBackRunResults(InconsistencyDetectionTask goldStandardProject, boolean useBaselineApproach) {
         Map<ArchitectureItem, ArdocoResult> runs = new LinkedHashMap<>();
-        this.inputModel = goldStandardProject.getArchitectureModelFile(ModelFormat.PCM);
-        this.inputText = goldStandardProject.getTextFile();
-        this.additionalConfigs = ConfigurationHelper.loadAdditionalConfigs(goldStandardProject.getFilterConfigurationFile());
+        this.initializeInputs(goldStandardProject);
 
         HoldBackArCoTLModelProvider holdBackArCoTLModelProvider = new HoldBackArCoTLModelProvider(this.inputModel);
 
@@ -67,6 +65,25 @@ public class HoldBackRunResultsProducer {
         }
 
         return runs;
+    }
+
+    /**
+     * Runs ARDoCo (or the ARDoCo-backed baseline approach) once with the complete model, i.e., without holding back any model element.
+     *
+     * @param goldStandardProject the project that should be run
+     * @param useBaselineApproach set to true if the baseline approach should be used instead of ARDoCo
+     * @return the result of the run with the complete model
+     */
+    public ArdocoResult produceBaseRunResult(InconsistencyDetectionTask goldStandardProject, boolean useBaselineApproach) {
+        this.initializeInputs(goldStandardProject);
+        HoldBackArCoTLModelProvider holdBackArCoTLModelProvider = new HoldBackArCoTLModelProvider(this.inputModel);
+        return new ArdocoResult(this.run(goldStandardProject, holdBackArCoTLModelProvider, useBaselineApproach));
+    }
+
+    private void initializeInputs(InconsistencyDetectionTask goldStandardProject) {
+        this.inputModel = goldStandardProject.getArchitectureModelFile(ModelFormat.PCM);
+        this.inputText = goldStandardProject.getTextFile();
+        this.additionalConfigs = ConfigurationHelper.loadAdditionalConfigs(goldStandardProject.getFilterConfigurationFile());
     }
 
     /**
