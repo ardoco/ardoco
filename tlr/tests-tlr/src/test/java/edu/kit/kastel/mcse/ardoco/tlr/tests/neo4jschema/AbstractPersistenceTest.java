@@ -39,7 +39,8 @@ import io.github.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
  * </ul>
  *
  * <h2>Data lifetime: pause then clear</h2>
- * Pipeline data is <em>not</em> left in Neo4j permanently.
+ * Pipeline data is <em>not</em> left in Neo4j permanently. In the default container mode each test also starts from an empty database: with
+ * container reuse switched on, the container can still hold the nodes of a test JVM that was stopped before its clean-up ran.
  * <ol>
  * <li>During the test, {@link #pauseForNeo4jInspection()} may sleep so you can open
  * Neo4j Browser ({@value #NEO4J_BROWSER}) and inspect the graph.</li>
@@ -144,6 +145,9 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
             }
         }
         graphOwnedByTest = true;
+        if (!USE_LOCAL_NEO4J) {
+            clearNeo4jGraph();
+        }
         PersistenceBridge.setHandler(neo4jPersistenceHandler);
     }
 
