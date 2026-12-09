@@ -57,6 +57,28 @@ import edu.kit.kastel.mcse.ardoco.tlr.models.agents.CodeConfiguration;
 import edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema.util.PersistenceTestSupport;
 import tools.jackson.databind.JsonNode;
 
+/**
+ * Runs each case twice, once with {@code PersistenceBridge::storage=memory} and once with {@code PersistenceBridge::storage=knowledgegraph}, and
+ * compares the two runs: both must write the same output files, and the knowledge graph exported by the second run must match the memory state of
+ * that run. Every in-memory trace link must be a {@code TRACES_TO} relationship and the other way round, every code file of the run's code models
+ * must be a {@code CodeFile} node with the same properties, index and {@code FILE_OF} relationship, no relationship may be dangling, no node or
+ * trace link may be duplicated, the graph must have the labels the pipeline writes and none of those it does not, the row counts of the trace-link output
+ * files must equal the relationship counts, fixed reference counts must hold for TeaStore and JabRef with TransArC, the persistence code must log
+ * no WARN or ERROR, and the database must be empty after the run. The cases are TeaStore and JabRef with TransArC, SWATTR, ArDoCode and ArCoTL,
+ * and Teammates, MediaStore and BigBlueButton with TransArC.
+ *
+ * <p>The test runs only with {@code -Dardoco.tests.memoryVsNeo4j=true}, for example
+ *
+ * <pre>{@code
+ * mvn verify -pl tlr/tests-tlr -am -DskipITs -Dtest=MemoryVsNeo4jConsistencyTest
+ *     -Dardoco.tests.memoryVsNeo4j=true -Dsurefire.failIfNoSpecifiedTests=false
+ * }</pre>
+ *
+ * {@code -Dardoco.tests.memoryVsNeo4j.cases} takes a comma-separated list of case names ({@code <project>-<pipeline>}, for example
+ * {@code teastore-transarc,jabref-swattr}) and runs only those. Docker must be running, because the knowledge-graph runs use the Testcontainers
+ * database of {@link AbstractPersistenceTest}. All eleven cases take about 20 to 45 minutes, most of it the JabRef cases, which is why a normal
+ * build and the full {@code verify} skip the test. Run it after a change to what is written to the knowledge graph or how.
+ */
 @EnabledIfSystemProperty(named = "ardoco.tests.memoryVsNeo4j", matches = "true")
 class MemoryVsNeo4jConsistencyTest extends AbstractPersistenceTest {
 
