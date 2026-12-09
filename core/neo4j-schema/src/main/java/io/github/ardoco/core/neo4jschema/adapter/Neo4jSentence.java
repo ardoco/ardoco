@@ -60,10 +60,12 @@ public class Neo4jSentence implements Sentence {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o)
+        if (this == o) {
             return true;
-        if (!(o instanceof Sentence s))
+        }
+        if (!(o instanceof Sentence s)) {
             return false;
+        }
         return sentenceNumber == s.getSentenceNumber() && Objects.equals(text, s.getText());
     }
 

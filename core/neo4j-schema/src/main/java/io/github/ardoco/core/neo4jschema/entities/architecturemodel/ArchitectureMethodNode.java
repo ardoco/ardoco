@@ -15,8 +15,9 @@ public class ArchitectureMethodNode extends ArchitectureItemNode implements Comp
 
     @Override
     public int compareTo(ArchitectureMethodNode o) {
-        if (this == o)
+        if (this == o) {
             return 0;
+        }
 
         if (this.ardocoId != null && o.ardocoId != null) {
             return this.ardocoId.compareTo(o.ardocoId);

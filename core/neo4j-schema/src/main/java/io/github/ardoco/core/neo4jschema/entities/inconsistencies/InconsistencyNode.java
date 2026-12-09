@@ -68,8 +68,9 @@ public abstract class InconsistencyNode {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass())
+        if (o == null || getClass() != o.getClass()) {
             return false;
+        }
         InconsistencyNode that = (InconsistencyNode) o;
         return Objects.equals(reason, that.reason) && Objects.equals(type, that.type);
     }

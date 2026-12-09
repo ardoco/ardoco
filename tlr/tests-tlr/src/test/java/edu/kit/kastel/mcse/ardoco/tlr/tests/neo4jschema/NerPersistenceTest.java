@@ -37,7 +37,7 @@ import io.github.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
 import io.github.ardoco.core.neo4jschema.mapper.NounMappingMapper;
 
 /**
- * Unit-style Neo4j Desktop tests for NER dual-write / load APIs (Phase 3).
+ * Unit-style tests for the NER save and load APIs of the Neo4j persistence.
  * Full Artemis LLM pipeline tests are optional and flag-gated separately.
  */
 class NerPersistenceTest extends AbstractPersistenceTest {

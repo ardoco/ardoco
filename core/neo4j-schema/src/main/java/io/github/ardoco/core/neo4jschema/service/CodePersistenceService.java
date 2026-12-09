@@ -91,11 +91,11 @@ public class CodePersistenceService {
     }
 
     /**
-     * Loads a code model from the database based on the provided metamodel type. If multiple models exist for the same metamodel, it returns the first one
-     * found. If no model is found for the given metamodel, it returns null.
+     * Loads a code model from the database based on the provided metamodel type. A save replaces an earlier model of the same metamodel, so there is at
+     * most one.
      *
      * @param metamodel The metamodel type used to locate the CodeModelNode in the database.
-     * @return The fist CodeModel found for the given metamodel type, or null if no such model exists.
+     * @return the stored code model, or an empty Optional if no model of the given metamodel is stored
      */
     @Transactional(readOnly = true)
     public Optional<CodeModel> loadCodeModel(Metamodel metamodel) {

@@ -301,8 +301,9 @@ public class TraceLinkPersistenceService {
     }
 
     private @Nullable TraceLinkType determineType(TraceLink<?, ?> link) {
-        if (link instanceof ArchitectureCodeTraceLink)
+        if (link instanceof ArchitectureCodeTraceLink) {
             return TraceLinkType.ARCHITECTURE_CODE;
+        }
         if (link instanceof SentenceModelTraceLink smtl) {
             if (smtl.getSecondEndpoint() instanceof ArchitectureItem) {
                 return TraceLinkType.SENTENCE_ARCHITECTURE;
@@ -361,8 +362,9 @@ public class TraceLinkPersistenceService {
         if (endpoint instanceof NamedArchitectureEntityOccurrence occ) {
             return occ.getId();
         }
-        if (endpoint instanceof ModelEntity me)
+        if (endpoint instanceof ModelEntity me) {
             return me.getId();
+        }
         String fallbackId = endpoint.toString();
         errors.recordFallbackId(endpoint.getClass().getName(), fallbackId);
         return fallbackId;
@@ -539,7 +541,7 @@ public class TraceLinkPersistenceService {
     }
 
     /**
-     * Loads all SentenceModelTraceLinks of type SENTENCE_ARCHITECTURE from the database for the given text ID. Note: the loaded architecture items won't have
+     * Loads all SentenceModelTraceLinks of type SENTENCE_ARCHITECTURE stored in the database. Note: the loaded architecture items won't have
      * their relationships to other architecture items loaded, as this method is optimized for loading sentence links and not for reconstructing the full
      * architecture model.
      *
@@ -552,9 +554,8 @@ public class TraceLinkPersistenceService {
     }
 
     /**
-     * Loads all SentenceModelTraceLinks of type SENTENCE_CODE from the database for the given text ID. Note: the loaded code items won't have their
-     * relationships to other architecture items loaded, as this method is optimized for loading sentence links and not for reconstructing the full architecture
-     * model.
+     * Loads all SentenceModelTraceLinks of type SENTENCE_CODE stored in the database. Note: the loaded code items won't have their relationships to other
+     * code items loaded, as this method is optimized for loading sentence links and not for reconstructing the full code model.
      *
      * @return A set of SentenceModelTraceLink objects representing all sentence-code trace links currently stored in the database.
      */
@@ -565,7 +566,7 @@ public class TraceLinkPersistenceService {
     }
 
     /**
-     * Loads RecommendationModelTraceLinks (RI → Architecture or RI → Code). Endpoints are resolved from the provided maps
+     * Loads RecommendationModelTraceLinks (recommended instance to architecture item or to code item). Endpoints are resolved from the provided maps
      * of recommended instances and architecture or code items.
      */
     @Transactional(readOnly = true)
@@ -596,7 +597,7 @@ public class TraceLinkPersistenceService {
                 target = codeItemsById.get(targetId);
             }
             if (ri == null || target == null) {
-                logger.warn("Skipping RI→Model link ({}): missing endpoint ri={} target={}", type, riId, targetId);
+                logger.warn("Skipping recommended-instance-to-model link ({}): missing endpoint ri={} target={}", type, riId, targetId);
                 continue;
             }
             Object confObj = row.get("confidence");
@@ -620,7 +621,7 @@ public class TraceLinkPersistenceService {
     }
 
     /**
-     * Loads all transitive trace links from sentences over architecture items to code items from the database for the given text ID. This method executes a
+     * Loads all transitive trace links from sentences over architecture items to code items stored in the database. This method executes a
      * custom Cypher query to retrieve all chains of trace links that connect sentences to architecture items and then to code items.
      *
      * @return A set of TransitiveTraceLink objects representing all transitive trace links from sentences to architecture items to code items currently stored

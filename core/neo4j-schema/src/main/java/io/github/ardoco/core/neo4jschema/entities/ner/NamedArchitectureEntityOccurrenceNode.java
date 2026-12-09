@@ -8,7 +8,7 @@ import io.github.ardoco.core.neo4jschema.entities.tracelink.TraceableNode;
 
 /**
  * Occurrence of a named architecture entity in SimpleText (sentence / line number).
- * Extends {@link TraceableNode} so NER→model links can use {@code TRACES_TO}.
+ * Extends {@link TraceableNode} so named-entity-to-model links can use {@code TRACES_TO}.
  */
 @Node("NamedArchitectureEntityOccurrence")
 public class NamedArchitectureEntityOccurrenceNode extends TraceableNode {

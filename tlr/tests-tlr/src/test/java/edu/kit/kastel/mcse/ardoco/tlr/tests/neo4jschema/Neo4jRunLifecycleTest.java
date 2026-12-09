@@ -38,7 +38,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Verifies revised Phase 1 step 1.2: the Neo4j-mode run lifecycle ({@code PersistenceBridge::storage=knowledgegraph}) - clean
+ * Verifies the knowledge-graph run lifecycle ({@code PersistenceBridge::storage=knowledgegraph}): clean
  * the database at the start of a run, export the knowledge graph and wipe on success, wipe and rethrow on failure.
  * Neo4j is used like the {@link edu.kit.kastel.mcse.ardoco.core.data.DataRepository}: nothing survives a run except
  * the exported JSON file.
@@ -163,7 +163,7 @@ class Neo4jRunLifecycleTest extends AbstractPersistenceTest {
 
         PersistenceHandler realHandler = PersistenceBridge.requireHandler();
         Assertions.assertNotNull(realHandler, "storage=knowledgegraph must have a handler available (registered by the Spring test context)");
-        // Since 1.3a, NounMapping saves are deferred per stage and flushed as one saveNounMappings(Collection) batch at the end of
+        // NounMapping saves are deferred per stage and flushed as one saveNounMappings(Collection) batch at the end of
         // TextExtraction, not one saveNounMapping(NounMapping) call per mapping during the stage.
         PersistenceBridge.setHandler(failingOn(realHandler, "saveNounMappings"));
         try {

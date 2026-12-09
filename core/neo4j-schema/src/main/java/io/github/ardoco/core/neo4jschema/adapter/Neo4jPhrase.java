@@ -83,8 +83,9 @@ public class Neo4jPhrase implements Phrase {
 
     @Override
     public int compareTo(Phrase o) {
-        if (this == o)
+        if (this == o) {
             return 0;
+        }
         // Same order as PhraseImpl (CoreNLP); the start position keeps repeated phrases of one sentence apart.
         return Comparator.comparing(Phrase::getSentenceNumber)
                 .thenComparing(Phrase::getText)

@@ -65,7 +65,7 @@ public class NounMappingMapper {
     }
 
     /**
-     * Scalar properties of the NounMapping node, for {@code NounMappingRepository#upsertAndClearLinks}.
+     * Scalar properties of the NounMapping node, for {@code NounMappingRepository#saveWithLinks} and {@code NounMappingRepository#saveAllWithLinks}.
      * <p>
      * The keys must equal the field names of {@link NounMappingNode}: Spring Data maps those fields 1:1 (no {@code @Property} overrides), and
      * the read path ({@code findAll} + {@link #toDomain}) relies on the same names.

@@ -96,8 +96,9 @@ public class CodeItemNode extends TraceableNode implements Comparable<CodeItemNo
 
     @Override
     public int compareTo(CodeItemNode o) {
-        if (this.ardocoId != null && o.ardocoId != null)
+        if (this.ardocoId != null && o.ardocoId != null) {
             return this.ardocoId.compareTo(o.ardocoId);
+        }
         return this.name.compareTo(o.name);
     }
 }

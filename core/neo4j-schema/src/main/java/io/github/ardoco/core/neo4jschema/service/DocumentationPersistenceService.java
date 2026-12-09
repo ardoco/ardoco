@@ -98,10 +98,10 @@ public class DocumentationPersistenceService {
 
     /**
      * Loads a preprocessed Text from the Neo4j database based on the provided identifier. This method performs a deep fetch of the TextNode and its related
-     * entities to reconstruct the domain Text object. If no TextNode is found for the given identifier, it returns null.
+     * entities to reconstruct the domain Text object. If no TextNode is found for the given identifier, it returns an empty Optional.
      *
      * @param identifier The identifier used to locate the TextNode in the database
-     * @return The domain Text object reconstructed from the TextNode, or null if no matching TextNode is found.
+     * @return The domain Text object reconstructed from the TextNode, or an empty Optional if no matching TextNode is found.
      */
     @Transactional(readOnly = true)
     public Optional<Text> loadPreprocessedText(String identifier) {

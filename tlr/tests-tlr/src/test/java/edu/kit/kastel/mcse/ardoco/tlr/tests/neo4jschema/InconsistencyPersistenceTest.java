@@ -33,7 +33,7 @@ public class InconsistencyPersistenceTest extends AbstractPersistenceTest {
         testRunnerAssertions(runner);
         ArdocoResult result = runner.run();
         Assertions.assertNotNull(result);
-        ImmutableList<Inconsistency> inconsistencies = result.getAllInconsistencies(); // 9
+        ImmutableList<Inconsistency> inconsistencies = result.getAllInconsistencies();
         Assertions.assertEquals(29, inconsistencies.size());
 
         ImmutableList<TextInconsistency> textInconsistencies = result.getAllTextInconsistencies(); // 24 on traceview website

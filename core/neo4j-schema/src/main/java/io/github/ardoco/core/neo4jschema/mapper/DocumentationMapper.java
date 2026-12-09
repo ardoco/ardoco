@@ -184,10 +184,12 @@ public class DocumentationMapper {
         // Link Words (Pre/Next)
         for (int i = 0; i < words.size(); i++) {
             Neo4jWord current = words.get(i);
-            if (i > 0)
+            if (i > 0) {
                 current.setPreWord(words.get(i - 1));
-            if (i < words.size() - 1)
+            }
+            if (i < words.size() - 1) {
                 current.setNextWord(words.get(i + 1));
+            }
         }
 
         List<Phrase> phrases = new ArrayList<>();
@@ -270,8 +272,9 @@ public class DocumentationMapper {
     private void createNodeDependencies(Text domainText, Map<Integer, WordNode> wordMap) {
         for (Word word : domainText.words()) {
             WordNode sourceNode = wordMap.get(word.getPosition());
-            if (sourceNode == null)
+            if (sourceNode == null) {
                 continue;
+            }
 
             for (DependencyTag tag : DependencyTag.values()) {
                 for (Word target : word.getOutgoingDependencyWordsWithType(tag)) {
@@ -299,8 +302,9 @@ public class DocumentationMapper {
         }
 
         for (Phrase subPhrase : domainPhrase.getSubphrases()) {
-            if (subPhrase == domainPhrase)
+            if (subPhrase == domainPhrase) {
                 continue;
+            }
             PhraseNode childNode = mapPhraseToNode(subPhrase, wordMap, phraseCache);
             phraseNode.addChildPhrase(childNode);
         }

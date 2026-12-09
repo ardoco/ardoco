@@ -16,7 +16,7 @@ import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceBridge;
 import io.github.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
 
 /**
- * Round-trip tests for thin SimpleText Neo4j slice (Phase 2) and Project metadata (Phase 4).
+ * Round-trip tests for the SimpleText and Project metadata nodes in Neo4j.
  */
 class SimpleTextPersistenceTest extends AbstractPersistenceTest {
 
@@ -24,7 +24,7 @@ class SimpleTextPersistenceTest extends AbstractPersistenceTest {
     private Neo4jPersistenceHandler persistenceHandler;
 
     @Test
-    @DisplayName("SimpleText save → wipe memory → load preserves line count and content")
+    @DisplayName("SimpleText save, then wipe memory, then load preserves line count and content")
     void testSimpleTextRoundTrip() {
         PersistenceBridge.setHandler(persistenceHandler);
         PersistenceBridge.getInstance()

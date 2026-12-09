@@ -118,7 +118,7 @@ public class TraceLinkPersistenceTest extends AbstractPersistenceTest {
     }
 
     @Test
-    @DisplayName("ARDoCode with storage=knowledgegraph writes RI→Code instance links")
+    @DisplayName("ARDoCode with storage=knowledgegraph writes recommended-instance-to-code links")
     void testArDoCodeWritesRecommendationCodeLinksWithNeo4jStorage() {
         deleteExportedGraph();
         var runner = new Ardocode(projectName);

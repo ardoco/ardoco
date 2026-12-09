@@ -281,8 +281,9 @@ public class CodeModelMapper {
         Deque<CodeItemNode> stack = new ArrayDeque<>(startNodes);
         while (!stack.isEmpty()) {
             CodeItemNode node = stack.pop();
-            if (node == null || !visited.add(node))
+            if (node == null || !visited.add(node)) {
                 continue;
+            }
 
             stack.addAll(node.getContent());
             if (node instanceof DatatypeNode dt) {

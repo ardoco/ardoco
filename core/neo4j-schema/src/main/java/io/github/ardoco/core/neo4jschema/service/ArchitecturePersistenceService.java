@@ -257,10 +257,9 @@ public class ArchitecturePersistenceService {
     /**
      * Loads an architecture model from the database based on the provided metamodel type.
      *
-     * @param metamodel The metamodel type used to locate the ArchitectureModelNode in the database. This method assumes that there is at most one model per
-     *                  metamodel type.
-     * @return If multiple models exist for the same metamodel, it will return the first one found. If no model is found for the given metamodel, it returns
-     *         null.
+     * @param metamodel The metamodel type used to locate the ArchitectureModelNode in the database. A save replaces an earlier model of the same
+     *                  metamodel, so there is at most one.
+     * @return the stored model, or an empty Optional if no model of the given metamodel is stored
      */
     @Transactional(readOnly = true)
     public Optional<ArchitectureModel> loadArchitectureModel(Metamodel metamodel) {

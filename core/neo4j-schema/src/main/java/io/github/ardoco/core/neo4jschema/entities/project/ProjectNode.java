@@ -5,7 +5,7 @@ import org.springframework.data.neo4j.core.schema.Id;
 import org.springframework.data.neo4j.core.schema.Node;
 
 /**
- * Root project metadata: name + raw input text (Phase 4 lightweight slice).
+ * Project metadata of a run: the project name and the raw input text, one node per project name.
  */
 @Node("Project")
 public class ProjectNode {

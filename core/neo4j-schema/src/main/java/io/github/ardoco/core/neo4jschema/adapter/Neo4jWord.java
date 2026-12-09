@@ -130,18 +130,21 @@ public class Neo4jWord implements Word {
 
     @Override
     public int compareTo(Word o) {
-        if (this.equals(o))
+        if (this.equals(o)) {
             return 0;
+        }
         int s = Integer.compare(this.getSentenceNumber(), o.getSentenceNumber());
         return (s != 0) ? s : Integer.compare(this.position, o.getPosition());
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o)
+        if (this == o) {
             return true;
-        if (!(o instanceof Word w))
+        }
+        if (!(o instanceof Word w)) {
             return false;
+        }
         return position == w.getPosition() && getSentenceNumber() == w.getSentenceNumber();
     }
 

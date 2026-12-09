@@ -49,7 +49,7 @@ import edu.kit.kastel.mcse.ardoco.core.common.util.Environment;
  * verified the connection. Closing the context (re-bootstrap or JVM shutdown) clears the handler from the bridge.
  */
 public final class Neo4jPersistenceHandlerProvider implements PersistenceHandlerProvider {
-    private static final Logger LOGGER = LoggerFactory.getLogger(Neo4jPersistenceHandlerProvider.class);
+    private static final Logger logger = LoggerFactory.getLogger(Neo4jPersistenceHandlerProvider.class);
 
     private static final String KEY_URI = "Neo4jPersistenceHandlerProvider::uri";
     private static final String KEY_USERNAME = "Neo4jPersistenceHandlerProvider::username";
@@ -167,8 +167,8 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
         }
         closeContext();
 
-        if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug("Starting the Neo4j persistence context ({})", settings.location());
+        if (logger.isDebugEnabled()) {
+            logger.debug("Starting the Neo4j persistence context ({})", settings.location());
         }
 
         // SpringApplicationBuilder.properties(...) only sets "default properties" (Spring Boot's lowest-precedence
@@ -212,16 +212,16 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
             } catch (RuntimeException ex) {
                 // A freshly started database (e.g. a Testcontainers instance right after its wait strategy passes)
                 // can briefly reject the very first connection while its auth subsystem finishes initializing. A
-                // couple of short retries absorb that without weakening fail-fast: a truly dead database still
-                // aborts within about a second.
+                // few short retries absorb that without weakening fail-fast: a truly dead database still
+                // aborts after about five seconds.
                 sleepBriefly();
             }
         }
         try {
             client.query("RETURN 1").run();
         } catch (RuntimeException lastFailure) {
-            // Neo4jInitializer swallows its own index-creation failures; without this explicit check, a dead database
-            // would otherwise look like a successfully bootstrapped handler.
+            // The last attempt closes the context before it rethrows, so a database that never answers fails the
+            // bootstrap instead of leaving a half-started context behind.
             closeContext();
             throw lastFailure;
         }
@@ -243,7 +243,7 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
                 try {
                     current.context().close();
                 } catch (RuntimeException ex) {
-                    LOGGER.warn("Failed to close the previous Neo4j persistence context cleanly: {}", ex.toString());
+                    logger.warn("Failed to close the previous Neo4j persistence context cleanly: {}", ex.toString());
                 }
                 active = null;
             }

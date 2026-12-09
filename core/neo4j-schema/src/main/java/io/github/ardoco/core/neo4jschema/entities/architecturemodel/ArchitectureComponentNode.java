@@ -60,8 +60,9 @@ public class ArchitectureComponentNode extends ArchitectureItemNode implements C
 
     @Override
     public int compareTo(ArchitectureComponentNode o) {
-        if (this == o)
+        if (this == o) {
             return 0;
+        }
         if (this.ardocoId != null && o.ardocoId != null) {
             return this.ardocoId.compareTo(o.ardocoId);
         }

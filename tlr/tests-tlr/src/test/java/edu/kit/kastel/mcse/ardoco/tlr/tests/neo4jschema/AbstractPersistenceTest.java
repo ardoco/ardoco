@@ -59,7 +59,7 @@ import io.github.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
         "ardoco.persistence.neo4j.enabled=true", "spring.neo4j.pool.metrics-enabled=false" })
 public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
 
-    /** Neo4j Browser (HTTP) — open this in a browser to inspect the graph during a pause. */
+    /** Neo4j Browser (HTTP): open this in a browser to inspect the graph during a pause. */
     protected static final String NEO4J_BROWSER = "http://localhost:7474";
 
     /** Neo4j image of the Testcontainers database. */
@@ -89,7 +89,7 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
 
     /**
      * Used by {@link #clearNeo4jAfterTest()} to wipe the graph after each test.
-     * Data remains available only until that teardown — i.e. through any in-test pause.
+     * Data remains available only until that teardown, i.e. through any in-test pause.
      */
     @Autowired
     private Neo4jPersistenceHandler neo4jPersistenceHandler;
@@ -190,7 +190,7 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
      * interactive console; stdin typically hits EOF immediately, so Enter-to-continue
      * never blocks.
      *
-     * <p><b>Usage (PowerShell — quote each {@code -D} argument):</b>
+     * <p><b>Usage (PowerShell; quote each {@code -D} argument):</b>
      * <pre>{@code
      * mvn -pl tlr/tests-tlr -am test `
      *   "-Dtest=TraceLinkPersistenceTest#testSwattrPipelineWithNeo4j" `

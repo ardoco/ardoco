@@ -32,7 +32,8 @@ public class RecommendedInstanceMapper {
     private static final Logger logger = LoggerFactory.getLogger(RecommendedInstanceMapper.class);
 
     /**
-     * Scalar properties of the RecommendedInstance node, for {@code RecommendedInstanceRepository#upsertAndClearMappings}.
+     * Scalar properties of the RecommendedInstance node, for {@code RecommendedInstanceRepository#saveWithMappings} and
+     * {@code RecommendedInstanceRepository#saveAllWithMappings}.
      * <p>
      * The keys must equal the field names of {@link RecommendedInstanceNode}: Spring Data maps those fields 1:1, and the read path
      * ({@code findAll} + {@link #toDomain}) relies on the same names.

@@ -19,7 +19,8 @@ import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.code.CodeExtr
 import io.github.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
 
 /**
- * Regression for {@link ModelStates} reload policy (Option A): save must not mark models dirty and shrink in-memory graphs on the next {@code getModel}.
+ * Regression for the {@link ModelStates} reload policy: saving a model to the knowledge graph keeps the in-memory instance, and {@code getModel} returns
+ * that instance instead of reloading the model from Neo4j, so a save never shrinks the in-memory graph.
  */
 class ModelStatesPersistenceTest extends AbstractPersistenceTest {
 

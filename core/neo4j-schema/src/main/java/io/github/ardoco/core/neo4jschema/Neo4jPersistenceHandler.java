@@ -210,7 +210,7 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
         traceLinkService.deleteTraceLinksByType(TraceLinkType.SENTENCE_CODE);
         traceLinkService.deleteTraceLinksByType(TraceLinkType.SENTENCE_ARCHITECTURE);
         documentationService.deletePreprocessedText(identifier);
-        logger.debug("Starting cascading deletion for text: {}", identifier);
+        logger.debug("Deleted the preprocessed text {} with its sentence trace links and text inconsistencies", identifier);
     }
 
     @Override
@@ -229,9 +229,9 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
     }
 
     /**
-     * Deletes every node and relationship in the connected database with one {@code DETACH DELETE}, including data that no ArDoCo run wrote. A Neo4j
-     * run calls it at its start, after {@link #inspectDatabase()} has shown that the database is empty, holds data of an earlier ArDoCo run, or that
-     * the wipe is explicitly allowed; and after its export and after a failure. Point a neo4j run at a dedicated database.
+     * Deletes every node and relationship in the connected database with one {@code DETACH DELETE}, including data that no ArDoCo run wrote. A
+     * knowledge-graph run calls it at its start, after {@link #inspectDatabase()} has shown that the database is empty, holds data of an earlier ArDoCo
+     * run, or that the wipe is explicitly allowed; and after its export and after a failure. Point a knowledge-graph run at a dedicated database.
      */
     @Override
     public void deleteAllData() {

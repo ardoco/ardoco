@@ -25,7 +25,7 @@ import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceHandler;
 import edu.kit.kastel.mcse.ardoco.core.common.util.Environment;
 
 /**
- * Verifies the production bootstrap path (B1 of revised Phase 1 step 1): {@link PersistenceBridge} finding and using
+ * Verifies the production bootstrap path: {@link PersistenceBridge} finding and using
  * {@link Neo4jPersistenceHandlerProvider} through {@link java.util.ServiceLoader}, with no test-provided Spring
  * context. Every other test in this module wires its own {@code @SpringBootTest} context and so never exercises this
  * path; here {@link PersistenceBridge} starts (and owns) the context itself, exactly as a runner would.
@@ -68,7 +68,8 @@ class PersistenceBridgeServiceLoaderTest {
         Assertions.assertInstanceOf(Neo4jPersistenceHandler.class, handler);
 
         // A property-precedence bug once caused the provider to silently connect to a live Neo4j Desktop instance
-        // instead of this container (see the session notes). Prove the handler is actually talking to THIS
+        // instead of this container (the module's bundled application.properties won over the programmatic
+        // connection settings). Prove the handler is actually talking to THIS
         // container: write a distinctive marker through the handler, then read it back via a completely separate
         // direct driver connection to the container's own (randomly assigned) port.
         String marker = "service-loader-smoke-test-marker-" + System.nanoTime();

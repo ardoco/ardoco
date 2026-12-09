@@ -15,8 +15,8 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Exports the entire Neo4j graph as a lossless JSON dump (every node and relationship, with labels/type and
- * properties). Used to keep a Neo4j-mode run's knowledge graph on disk after the live database is wiped at the end
- * of the run; interim format until the final knowledge-graph format is researched (see the project notes).
+ * properties). Used to keep a knowledge-graph run's graph on disk after the live database is wiped at the end
+ * of the run; the JSON dump is an interim format until a final format for the knowledge graph is chosen.
  *
  * <p>No APOC dependency: built from plain Cypher via {@link Neo4jClient}, so it works against Neo4j Desktop, Docker
  * and Testcontainers alike. Node/relationship identity in the dump uses {@code elementId()} (Neo4j 5.x), which is

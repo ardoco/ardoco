@@ -28,10 +28,12 @@ public class ModelInconsistencyNode extends InconsistencyNode {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass())
+        if (o == null || getClass() != o.getClass()) {
             return false;
-        if (!super.equals(o))
+        }
+        if (!super.equals(o)) {
             return false;
+        }
         ModelInconsistencyNode that = (ModelInconsistencyNode) o;
         return Objects.equals(modelArdocoId, that.modelArdocoId);
     }
