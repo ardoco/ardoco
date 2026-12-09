@@ -23,6 +23,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.models.CodeModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodeFile;
 import edu.kit.kastel.mcse.ardoco.core.common.JsonHandling;
+import io.github.ardoco.core.neo4jschema.CypherBatches;
 import io.github.ardoco.core.neo4jschema.CypherRows;
 import io.github.ardoco.core.neo4jschema.entities.codemodel.ClassUnitNode;
 import io.github.ardoco.core.neo4jschema.entities.codemodel.CodeAssemblyNode;
@@ -272,8 +273,6 @@ public class CodePersistenceService {
         persistCodeModelBatched(modelNode, model.getCodeFiles());
     }
 
-    private static final int BATCH_CHUNK_SIZE = 2000;
-
     private void persistCodeModelBatched(CodeModelNode modelNode, List<CodeFile> codeFiles) {
         neo4jClient.query("CREATE (m:CodeModel {id: $id, modelId: $modelId, metamodel: $metamodel})")
                 .bind(UUID.randomUUID().toString())
@@ -313,7 +312,7 @@ public class CodePersistenceService {
             CodeFile codeFile = codeFiles.get(index);
             Map<String, Object> props = new LinkedHashMap<>();
             props.put(ARDOCO_ID, codeFile.getId());
-            putIfNotNull(props, "name", codeFile.getName());
+            CypherBatches.putIfNotNull(props, "name", codeFile.getName());
             props.put(PATH_ELEMENTS, codeFile.getPathElements());
             props.put(EXTENSION, codeFile.getExtension());
             codeFile.getCompilationUnitId().ifPresent(compilationUnitId -> {
@@ -322,7 +321,7 @@ public class CodePersistenceService {
             });
             rows.add(Map.of("index", (long) index, PROPS, props));
         }
-        for (List<Map<String, Object>> chunk : chunk(rows, BATCH_CHUNK_SIZE)) {
+        for (List<Map<String, Object>> chunk : CypherBatches.chunk(rows)) {
             neo4jClient.query("""
                     MATCH (m:CodeModel {modelId: $modelId})
                     UNWIND $rows AS row
@@ -331,7 +330,7 @@ public class CodePersistenceService {
                     CREATE (m)-[:HAS_CODE_FILE {index: row.index}]->(f)
                     """).bind(modelId).to(MODEL_ID).bind(chunk).to("rows").run();
         }
-        for (List<Map<String, Object>> chunk : chunk(fileOfEdges, BATCH_CHUNK_SIZE)) {
+        for (List<Map<String, Object>> chunk : CypherBatches.chunk(fileOfEdges)) {
             List<Map<String, Object>> unresolved = new ArrayList<>(neo4jClient.query("""
                     UNWIND range(0, size($edges) - 1) AS index
                     WITH index, $edges[index] AS edge
@@ -366,12 +365,12 @@ public class CodePersistenceService {
         for (CodeItemNode node : items) {
             Map<String, Object> props = baseItemProps(node);
             if (node instanceof CodeCompilationUnitNode c) {
-                putIfNotNull(props, EXTENSION, c.getExtension());
-                putIfNotNull(props, LANGUAGE, c.getLanguage());
-                putIfNotNull(props, PATH_ELEMENTS, c.getPathElements());
+                CypherBatches.putIfNotNull(props, EXTENSION, c.getExtension());
+                CypherBatches.putIfNotNull(props, LANGUAGE, c.getLanguage());
+                CypherBatches.putIfNotNull(props, PATH_ELEMENTS, c.getPathElements());
                 compilationUnits.put(node.getArdocoId(), props);
             } else if (node instanceof CodeAssemblyNode c) {
-                putIfNotNull(props, LANGUAGE, c.getLanguage());
+                CypherBatches.putIfNotNull(props, LANGUAGE, c.getLanguage());
                 codeAssemblies.put(node.getArdocoId(), props);
             } else if (node instanceof ClassUnitNode c) {
                 addDatatypeProps(props, c);
@@ -390,50 +389,31 @@ public class CodePersistenceService {
             }
         }
 
-        createNodesByLabel("CodePackage:CodeItem:Traceable", codePackages.values());
-        createNodesByLabel("CodeModule:CodeItem:Traceable", codeModules.values());
-        createNodesByLabel("CodeAssembly:CodeModule:CodeItem:Traceable", codeAssemblies.values());
-        createNodesByLabel("ControlElement:CodeItem:Traceable", controlElements.values());
-        createNodesByLabel("CodeCompilationUnit:CodeItem:Traceable", compilationUnits.values());
-        createNodesByLabel("ClassUnit:Datatype:CodeItem:Traceable", classUnits.values());
-        createNodesByLabel("InterfaceUnit:Datatype:CodeItem:Traceable", interfaceUnits.values());
+        CypherBatches.createNodesByLabel(neo4jClient, "CodePackage:CodeItem:Traceable", codePackages.values());
+        CypherBatches.createNodesByLabel(neo4jClient, "CodeModule:CodeItem:Traceable", codeModules.values());
+        CypherBatches.createNodesByLabel(neo4jClient, "CodeAssembly:CodeModule:CodeItem:Traceable", codeAssemblies.values());
+        CypherBatches.createNodesByLabel(neo4jClient, "ControlElement:CodeItem:Traceable", controlElements.values());
+        CypherBatches.createNodesByLabel(neo4jClient, "CodeCompilationUnit:CodeItem:Traceable", compilationUnits.values());
+        CypherBatches.createNodesByLabel(neo4jClient, "ClassUnit:Datatype:CodeItem:Traceable", classUnits.values());
+        CypherBatches.createNodesByLabel(neo4jClient, "InterfaceUnit:Datatype:CodeItem:Traceable", interfaceUnits.values());
     }
 
     private Map<String, Object> baseItemProps(CodeItemNode node) {
         Map<String, Object> props = new LinkedHashMap<>();
         props.put(ARDOCO_ID, node.getArdocoId());
-        putIfNotNull(props, "name", node.getName());
-        putIfNotNull(props, "comment", node.getComment());
-        putIfNotNull(props, "parentModuleId", node.getParentModuleId());
-        putIfNotNull(props, "contentIds", node.getContentIds());
+        CypherBatches.putIfNotNull(props, "name", node.getName());
+        CypherBatches.putIfNotNull(props, "comment", node.getComment());
+        CypherBatches.putIfNotNull(props, "parentModuleId", node.getParentModuleId());
+        CypherBatches.putIfNotNull(props, "contentIds", node.getContentIds());
         return props;
     }
 
     private void addDatatypeProps(Map<String, Object> props, DatatypeNode node) {
-        putIfNotNull(props, COMPILATION_UNIT_ID, node.getCompilationUnitId());
-        putIfNotNull(props, "parentDatatypeId", node.getParentDatatypeId());
-        putIfNotNull(props, "extendedDataTypesIds", node.getExtendedDataTypesIds());
-        putIfNotNull(props, "implementedDataTypesIds", node.getImplementedDataTypesIds());
-        putIfNotNull(props, "datatypeReferencesIds", node.getDatatypeReferencesIds());
-    }
-
-    private static void putIfNotNull(Map<String, Object> map, String key, @Nullable Object value) {
-        if (value != null) {
-            map.put(key, value);
-        }
-    }
-
-    private void createNodesByLabel(String labels, Collection<Map<String, Object>> items) {
-        if (items.isEmpty()) {
-            return;
-        }
-        for (List<Map<String, Object>> chunk : chunk(new ArrayList<>(items), BATCH_CHUNK_SIZE)) {
-            neo4jClient.query("""
-                    UNWIND $items AS item
-                    CREATE (n:%s)
-                    SET n += item
-                    """.formatted(labels)).bind(chunk).to("items").run();
-        }
+        CypherBatches.putIfNotNull(props, COMPILATION_UNIT_ID, node.getCompilationUnitId());
+        CypherBatches.putIfNotNull(props, "parentDatatypeId", node.getParentDatatypeId());
+        CypherBatches.putIfNotNull(props, "extendedDataTypesIds", node.getExtendedDataTypesIds());
+        CypherBatches.putIfNotNull(props, "implementedDataTypesIds", node.getImplementedDataTypesIds());
+        CypherBatches.putIfNotNull(props, "datatypeReferencesIds", node.getDatatypeReferencesIds());
     }
 
     /** {@code CONTAINS_CODE_ITEM}: only for children actually resolvable in the model (mirrors the in-memory node graph, not the raw {@code contentIds}). */
@@ -451,7 +431,7 @@ public class CodePersistenceService {
         if (itemIds.isEmpty()) {
             return;
         }
-        for (List<String> idChunk : chunk(itemIds, BATCH_CHUNK_SIZE)) {
+        for (List<String> idChunk : CypherBatches.chunk(itemIds)) {
             List<Map<String, Object>> unresolved = new ArrayList<>(neo4jClient.query("""
                     MATCH (m:CodeModel {modelId: $modelId})
                     UNWIND range(0, size($itemIds) - 1) AS index
@@ -498,7 +478,7 @@ public class CodePersistenceService {
         if (edges.isEmpty()) {
             return;
         }
-        for (List<Map<String, Object>> chunk : chunk(edges, BATCH_CHUNK_SIZE)) {
+        for (List<Map<String, Object>> chunk : CypherBatches.chunk(edges)) {
             List<Map<String, Object>> unresolved = new ArrayList<>(neo4jClient.query("""
                     UNWIND range(0, size($edges) - 1) AS index
                     WITH index, $edges[index] AS edge
@@ -514,14 +494,6 @@ public class CodePersistenceService {
                     """.formatted(relationshipType)).bind(chunk).to("edges").fetch().all());
             errors.recordEdges(relationshipType, unresolved);
         }
-    }
-
-    private static <T> List<List<T>> chunk(List<T> items, int size) {
-        List<List<T>> chunks = new ArrayList<>();
-        for (int i = 0; i < items.size(); i += size) {
-            chunks.add(items.subList(i, Math.min(i + size, items.size())));
-        }
-        return chunks;
     }
 
 }

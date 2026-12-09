@@ -30,6 +30,7 @@ import edu.kit.kastel.mcse.ardoco.core.common.AggregationFunctions;
 import edu.kit.kastel.mcse.ardoco.core.data.Confidence;
 import edu.kit.kastel.mcse.ardoco.core.pipeline.agent.Claimant;
 import edu.kit.kastel.mcse.ardoco.tlr.textextraction.NounMappingImpl;
+import io.github.ardoco.core.neo4jschema.CypherBatches;
 import io.github.ardoco.core.neo4jschema.entities.documentation.WordNode;
 import io.github.ardoco.core.neo4jschema.entities.textextraction.NounMappingNode;
 
@@ -45,8 +46,6 @@ public class NounMappingMapper {
     /** Claimant used only when restoring confidences from stored probability doubles. */
     public static final Claimant RESTORE_CLAIMANT = new Claimant() {
     };
-
-    private static final int LOOKUP_CHUNK_SIZE = 2000;
 
     private static final String PHRASE_LOOKUP_QUERY = """
             UNWIND $phrases AS phrase
@@ -102,7 +101,7 @@ public class NounMappingMapper {
 
     /**
      * Resolves the ids of the existing Phrase nodes (from the preprocessed text graph) that correspond to the phrases of the given noun mappings,
-     * with one batched lookup per {@value #LOOKUP_CHUNK_SIZE} phrases. Phrases are matched by phrase type and exact word positions, starting from
+     * with one batched lookup per {@value CypherBatches#CHUNK_SIZE} phrases. Phrases are matched by phrase type and exact word positions, starting from
      * the indexed position of their first word; only ids are loaded, never {@code PhraseNode} objects.
      *
      * @param mappings   the domain noun mappings
@@ -131,8 +130,7 @@ public class NounMappingMapper {
         }
 
         Map<String, String> phraseIdByKey = new HashMap<>();
-        for (int start = 0; start < lookups.size(); start += LOOKUP_CHUNK_SIZE) {
-            List<Map<String, Object>> chunk = lookups.subList(start, Math.min(start + LOOKUP_CHUNK_SIZE, lookups.size()));
+        for (List<Map<String, Object>> chunk : CypherBatches.chunk(lookups)) {
             for (Map<String, Object> row : neo4jClient.query(PHRASE_LOOKUP_QUERY).bind(chunk).to("phrases").fetch().all()) {
                 phraseIdByKey.put((String) row.get("key"), (String) row.get("phraseId"));
             }

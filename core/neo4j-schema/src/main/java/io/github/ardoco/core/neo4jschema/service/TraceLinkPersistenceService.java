@@ -38,6 +38,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.text.Sentence;
 import edu.kit.kastel.mcse.ardoco.core.api.text.SentenceEntity;
 import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TraceLink;
 import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TransitiveTraceLink;
+import io.github.ardoco.core.neo4jschema.CypherBatches;
 import io.github.ardoco.core.neo4jschema.CypherRows;
 import io.github.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureItemNode;
 import io.github.ardoco.core.neo4jschema.entities.codemodel.CodeItemNode;
@@ -101,8 +102,6 @@ public class TraceLinkPersistenceService {
             WHERE r1.traceLinkType = $type1 AND r2.traceLinkType = $type2
             RETURN DISTINCT s, mid, end
             """;
-
-    private static final int WRITE_CHUNK_SIZE = 2000;
 
     private static final String TRACE_LINK_QUERY_TEMPLATE = """
             UNWIND $rows AS row
@@ -171,7 +170,7 @@ public class TraceLinkPersistenceService {
      * Saves a collection of trace links to the database. It assumes that the elements between which the links exist are already present in the database. Each
      * trace link is resolved into one row per relationship (a transitive link into its two legs), with its TraceLinkType determined from the link's class and
      * the types of its endpoints. Rows are deduplicated by (source, target, type), the last occurrence winning, and written in batched {@code UNWIND} queries
-     * of at most {@value #WRITE_CHUNK_SIZE} rows, one query shape per source label. Rows whose endpoints are not found, links that cannot be mapped to a
+     * of at most {@value CypherBatches#CHUNK_SIZE} rows, one query shape per source label. Rows whose endpoints are not found, links that cannot be mapped to a
      * known type and endpoints without a resolvable id are collected over all chunks and reported as one ERROR after the last chunk.
      *
      * @param traceLinks A collection of trace links to be saved into the database. This collection can contain different types of trace links, such as
@@ -226,7 +225,7 @@ public class TraceLinkPersistenceService {
     private void putRow(Map<RowKey, TraceLinkRow> rows, TraceLink<?, ?> link, TraceLinkType type, TraceLinkWriteErrors errors) {
         String sourceId = getEndpointId(link.getFirstEndpoint(), errors);
         String targetId = getEndpointId(link.getSecondEndpoint(), errors);
-        double confidence = -1.0;
+        double confidence = CypherBatches.NO_CONFIDENCE;
         if (isRecommendationType(type) && link instanceof RecommendationModelTraceLink rmtl) {
             confidence = rmtl.getConfidence();
         } else if (isNerType(type) && link instanceof NamedArchitectureEntityToModelTraceLink nerLink) {
@@ -285,9 +284,9 @@ public class TraceLinkPersistenceService {
 
     private int writeRows(List<TraceLinkRow> rows, String query, TraceLinkWriteErrors errors) {
         int queries = 0;
-        for (int start = 0; start < rows.size(); start += WRITE_CHUNK_SIZE) {
+        for (List<TraceLinkRow> chunk : CypherBatches.chunk(rows)) {
             List<Map<String, Object>> parameters = new ArrayList<>();
-            for (TraceLinkRow row : rows.subList(start, Math.min(start + WRITE_CHUNK_SIZE, rows.size()))) {
+            for (TraceLinkRow row : chunk) {
                 parameters.add(Map.of("sourceId", row.sourceId(), TARGET_ID, row.targetId(), "type", row.type().name(), "confidence", row.confidence()));
             }
             Collection<Map<String, Object>> unresolved = neo4jClient.query(query).bind(parameters).to("rows").fetch().all();
@@ -601,7 +600,7 @@ public class TraceLinkPersistenceService {
                 continue;
             }
             Object confObj = row.get("confidence");
-            double confidence = confObj instanceof Number number ? number.doubleValue() : -1.0;
+            double confidence = confObj instanceof Number number ? number.doubleValue() : CypherBatches.NO_CONFIDENCE;
             if (confidence >= 0) {
                 result.add(new RecommendationModelTraceLink(ri, target, NounMappingMapper.RESTORE_CLAIMANT, confidence));
             } else {

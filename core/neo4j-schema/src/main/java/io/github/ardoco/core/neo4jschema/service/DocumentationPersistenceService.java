@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import edu.kit.kastel.mcse.ardoco.core.api.text.DependencyTag;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Text;
+import io.github.ardoco.core.neo4jschema.CypherBatches;
 import io.github.ardoco.core.neo4jschema.CypherRows;
 import io.github.ardoco.core.neo4jschema.adapter.Neo4jSentence;
 import io.github.ardoco.core.neo4jschema.adapter.Neo4jText;
@@ -174,8 +175,6 @@ public class DocumentationPersistenceService {
         persistTextBatched(textNode);
     }
 
-    private static final int BATCH_CHUNK_SIZE = 2000;
-
     /**
      * Persists the already-built {@link TextNode} graph (see {@link DocumentationMapper#toNode}) via targeted, batched Cypher instead of
      * {@code textRepository.save(TextNode)}: a plain Spring Data cascade walks the whole cyclic Sentence/Word/Phrase/Dependency graph with its own
@@ -226,9 +225,9 @@ public class DocumentationPersistenceService {
                 Map<String, Object> props = new HashMap<>();
                 props.put("id", UUID.randomUUID().toString());
                 props.put(POSITION, w.getPosition());
-                putIfNotNull(props, "text", w.getText());
-                putIfNotNull(props, "lemma", w.getLemma());
-                putIfNotNull(props, "posTag", w.getPosTag());
+                CypherBatches.putIfNotNull(props, "text", w.getText());
+                CypherBatches.putIfNotNull(props, "lemma", w.getLemma());
+                CypherBatches.putIfNotNull(props, "posTag", w.getPosTag());
                 items.add(props);
             }
         }
@@ -264,24 +263,18 @@ public class DocumentationPersistenceService {
             PhraseNode phrase = entry.getKey();
             Map<String, Object> props = new HashMap<>();
             props.put("id", entry.getValue());
-            putIfNotNull(props, "text", phrase.getText());
-            putIfNotNull(props, "phraseType", phrase.getPhraseType());
+            CypherBatches.putIfNotNull(props, "text", phrase.getText());
+            CypherBatches.putIfNotNull(props, "phraseType", phrase.getPhraseType());
             items.add(props);
         }
         runBatchedCreate("CREATE (n:Phrase) SET n += item", items);
-    }
-
-    private static void putIfNotNull(Map<String, Object> map, String key, Object value) {
-        if (value != null) {
-            map.put(key, value);
-        }
     }
 
     private void runBatchedCreate(String createClause, List<Map<String, Object>> items) {
         if (items.isEmpty()) {
             return;
         }
-        for (List<Map<String, Object>> chunk : chunk(items, BATCH_CHUNK_SIZE)) {
+        for (List<Map<String, Object>> chunk : CypherBatches.chunk(items)) {
             neo4jClient.query("UNWIND $items AS item\n" + createClause).bind(chunk).to("items").run();
         }
     }
@@ -337,7 +330,7 @@ public class DocumentationPersistenceService {
         if (edges.isEmpty()) {
             return;
         }
-        for (List<Map<String, Object>> chunk : chunk(edges, BATCH_CHUNK_SIZE)) {
+        for (List<Map<String, Object>> chunk : CypherBatches.chunk(edges)) {
             List<Map<String, Object>> unresolved = new ArrayList<>(neo4jClient.query("""
                     UNWIND $edges AS edge
                     OPTIONAL MATCH (s:Word {position: edge.fromId})
@@ -389,7 +382,7 @@ public class DocumentationPersistenceService {
         if (edges.isEmpty()) {
             return;
         }
-        for (List<Map<String, Object>> chunk : chunk(edges, BATCH_CHUNK_SIZE)) {
+        for (List<Map<String, Object>> chunk : CypherBatches.chunk(edges)) {
             List<Map<String, Object>> unresolved = new ArrayList<>(neo4jClient.query("""
                     UNWIND $edges AS edge
                     OPTIONAL MATCH (s:%s {%s: edge.fromId})
@@ -409,19 +402,11 @@ public class DocumentationPersistenceService {
         if (listParam.isEmpty()) {
             return;
         }
-        for (List<?> chunk : chunk(listParam, BATCH_CHUNK_SIZE)) {
+        for (List<?> chunk : CypherBatches.chunk(listParam)) {
             var spec = neo4jClient.query(cypher);
             var boundSpec = spec.bindAll(scalarParams);
             boundSpec.bind(chunk).to(listParamName).run();
         }
-    }
-
-    private static <T> List<List<T>> chunk(List<T> items, int size) {
-        List<List<T>> chunks = new ArrayList<>();
-        for (int i = 0; i < items.size(); i += size) {
-            chunks.add(items.subList(i, Math.min(i + size, items.size())));
-        }
-        return chunks;
     }
 
     /**

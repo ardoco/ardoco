@@ -22,6 +22,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.artemis.Nam
 import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.artemis.NamedArchitectureEntityOccurrence;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.artemis.NamedArchitectureEntityToModelTraceLink;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceBridge;
+import io.github.ardoco.core.neo4jschema.CypherBatches;
 import io.github.ardoco.core.neo4jschema.entities.ner.NamedArchitectureEntityNode;
 import io.github.ardoco.core.neo4jschema.entities.ner.NamedArchitectureEntityOccurrenceNode;
 import io.github.ardoco.core.neo4jschema.entities.tracelink.TraceLinkType;
@@ -32,8 +33,6 @@ import io.github.ardoco.core.neo4jschema.repository.ner.NamedArchitectureEntityR
 public class NerPersistenceService {
 
     private static final Logger logger = LoggerFactory.getLogger(NerPersistenceService.class);
-
-    private static final int WRITE_CHUNK_SIZE = 2000;
 
     private static final String SAVE_ENTITIES_QUERY = """
             UNWIND $rows AS row
@@ -79,7 +78,7 @@ public class NerPersistenceService {
 
     /**
      * Upserts the nodes of named architecture entities (all for the same target and linked/unlinked bucket) with Cypher in {@code UNWIND} chunks
-     * of at most {@value #WRITE_CHUNK_SIZE} entities. Each entity node is merged by its key ({@link PersistenceBridge#namedArchitectureEntityKey})
+     * of at most {@value CypherBatches#CHUNK_SIZE} entities. Each entity node is merged by its key ({@link PersistenceBridge#namedArchitectureEntityKey})
      * and gets {@code name}, {@code metamodel}, {@code entityType}, {@code unlinked} and {@code alternativeNames} of this save, so the later save
      * wins. Each occurrence is merged as a {@code NamedArchitectureEntityOccurrence:Traceable} node by its id with {@code name} and
      * {@code sentenceNumber}, linked by one {@code HAS_OCCURRENCE}; {@code HAS_OCCURRENCE} relationships to occurrences the entity no longer has are
@@ -116,8 +115,8 @@ public class NerPersistenceService {
             row.put("occurrences", occurrences);
             rows.add(row);
         }
-        for (int start = 0; start < rows.size(); start += WRITE_CHUNK_SIZE) {
-            neo4jClient.query(SAVE_ENTITIES_QUERY).bind(rows.subList(start, Math.min(start + WRITE_CHUNK_SIZE, rows.size()))).to("rows").run();
+        for (List<Map<String, Object>> chunk : CypherBatches.chunk(rows)) {
+            neo4jClient.query(SAVE_ENTITIES_QUERY).bind(chunk).to("rows").run();
         }
         logger.debug("Saved {} NamedArchitectureEntities ({}, unlinked={})", entities.size(), target.getId(), unlinked);
     }
@@ -173,7 +172,7 @@ public class NerPersistenceService {
             NamedArchitectureEntityOccurrence occurrence = occurrencesById.get(occId);
             ModelEntity modelEntity = modelEntitiesById.get(targetId);
             if (occurrence != null && modelEntity != null) {
-                double confidence = row.get("confidence") instanceof Number number ? number.doubleValue() : -1.0;
+                double confidence = row.get("confidence") instanceof Number number ? number.doubleValue() : CypherBatches.NO_CONFIDENCE;
                 links.add(confidence >= 0 ?
                         new NamedArchitectureEntityToModelTraceLink(occurrence, modelEntity, NounMappingMapper.RESTORE_CLAIMANT, confidence) :
                         new NamedArchitectureEntityToModelTraceLink(occurrence, modelEntity));

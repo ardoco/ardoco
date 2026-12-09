@@ -24,6 +24,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.stage.inconsistency.ModelInconsistenc
 import edu.kit.kastel.mcse.ardoco.core.api.stage.inconsistency.TextInconsistency;
 import edu.kit.kastel.mcse.ardoco.id.types.ModelEntityAbsentFromTextInconsistency;
 import edu.kit.kastel.mcse.ardoco.id.types.TextEntityAbsentFromModelInconsistency;
+import io.github.ardoco.core.neo4jschema.CypherBatches;
 import io.github.ardoco.core.neo4jschema.CypherRows;
 import io.github.ardoco.core.neo4jschema.adapter.Neo4jTextInconsistency;
 import io.github.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureItemNode;
@@ -46,8 +47,6 @@ public class InconsistencyPersistenceService implements InconsistencyNodeVisitor
     private static final String SENTENCE_NUMBER = "sentenceNumber";
     private static final String TEXT_CONTEXT = "unresolved text inconsistency";
     private static final String MODEL_CONTEXT = "unresolved model inconsistency";
-
-    private static final int WRITE_CHUNK_SIZE = 2000;
 
     private static final String TEXT_INCONSISTENCY_QUERY = """
             UNWIND $rows AS row
@@ -91,7 +90,7 @@ public class InconsistencyPersistenceService implements InconsistencyNodeVisitor
 
     /**
      * Adds a collection of inconsistencies to the database in one batched {@code UNWIND} query per inconsistency kind (chunks of at most
-     * {@value #WRITE_CHUNK_SIZE} rows); no entity is loaded. A text inconsistency carries the 1-based sentence number of the output file and is attached
+     * {@value CypherBatches#CHUNK_SIZE} rows); no entity is loaded. A text inconsistency carries the 1-based sentence number of the output file and is attached
      * to the {@code Sentence} with {@code sentenceNumber = n - 1} of the run's text ({@code Text {ardocoId: PreprocessingData.ID}}); the inconsistency
      * node keeps the 1-based number. A model inconsistency is attached to the architecture or code item with its uid. {@code MERGE} on (sentence, reason,
      * type, exact confidence) for a text inconsistency and on (parent, reason) for a model inconsistency keeps the write idempotent. A missing or ambiguous
@@ -140,7 +139,7 @@ public class InconsistencyPersistenceService implements InconsistencyNodeVisitor
     private static Map<String, Object> textRow(TextInconsistency ti, String reason) {
         int sentenceNumber = ti.getSentenceNumber();
         String type = ti.getType();
-        double confidence = -1.0;
+        double confidence = CypherBatches.NO_CONFIDENCE;
         String name = "unknown";
         if (ti instanceof TextEntityAbsentFromModelInconsistency team) {
             confidence = team.confidence();
@@ -157,23 +156,15 @@ public class InconsistencyPersistenceService implements InconsistencyNodeVisitor
     }
 
     /**
-     * Runs the query once per chunk of at most {@value #WRITE_CHUNK_SIZE} rows and passes every row it returns to the consumer.
+     * Runs the query once per chunk of at most {@value CypherBatches#CHUNK_SIZE} rows and passes every row it returns to the consumer.
      */
     private static void forEachUnresolvedRow(Collection<Map<String, Object>> rows, Function<List<Map<String, Object>>, Collection<Map<String, Object>>> query,
             Consumer<Map<String, Object>> onUnresolved) {
-        for (List<Map<String, Object>> chunk : chunk(new ArrayList<>(rows))) {
+        for (List<Map<String, Object>> chunk : CypherBatches.chunk(new ArrayList<>(rows))) {
             for (Map<String, Object> unresolved : query.apply(chunk)) {
                 onUnresolved.accept(unresolved);
             }
         }
-    }
-
-    private static List<List<Map<String, Object>>> chunk(List<Map<String, Object>> rows) {
-        List<List<Map<String, Object>>> chunks = new ArrayList<>();
-        for (int start = 0; start < rows.size(); start += WRITE_CHUNK_SIZE) {
-            chunks.add(rows.subList(start, Math.min(start + WRITE_CHUNK_SIZE, rows.size())));
-        }
-        return chunks;
     }
 
     /**

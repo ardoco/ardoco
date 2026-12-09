@@ -12,7 +12,6 @@ import java.util.Optional;
 import java.util.SortedSet;
 import java.util.UUID;
 
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.neo4j.core.Neo4jClient;
@@ -21,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import edu.kit.kastel.mcse.ardoco.core.api.models.ArchitectureModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
+import io.github.ardoco.core.neo4jschema.CypherBatches;
 import io.github.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureComponentNode;
 import io.github.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureInterfaceNode;
 import io.github.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureItemNode;
@@ -87,8 +87,6 @@ public class ArchitecturePersistenceService {
                 .all());
     }
 
-    private static final int BATCH_CHUNK_SIZE = 2000;
-
     /**
      * Persists the already-built {@link ArchitectureModelNode} graph (see {@link ArchitectureModelMapper#toNode}) via targeted, batched Cypher instead of
      * {@code repository.save(ArchitectureModelNode)}, following the code model's pattern ({@link CodePersistenceService#saveCodeModel}). {@code toNode}
@@ -129,9 +127,9 @@ public class ArchitecturePersistenceService {
             }
         }
 
-        createNodesByLabel("ArchitectureComponent:ArchitectureItem:Traceable", componentProps(components));
-        createNodesByLabel("ArchitectureInterface:ArchitectureItem:Traceable", interfaceProps(interfaces.keySet()));
-        createNodesByLabel("ArchitectureMethod:ArchitectureItem:Traceable", methodProps(methods.keySet()));
+        CypherBatches.createNodesByLabel(neo4jClient, "ArchitectureComponent:ArchitectureItem:Traceable", componentProps(components));
+        CypherBatches.createNodesByLabel(neo4jClient, "ArchitectureInterface:ArchitectureItem:Traceable", interfaceProps(interfaces.keySet()));
+        CypherBatches.createNodesByLabel(neo4jClient, "ArchitectureMethod:ArchitectureItem:Traceable", methodProps(methods.keySet()));
 
         LinkTargetErrors errors = new LinkTargetErrors("ArchitectureModel " + modelNode.getModelId());
         createModelToItemEdges("HAS_COMPONENT", modelNode.getModelId(), modelNode.getComponents().stream().map(ArchitectureComponentNode::getArdocoId).toList(),
@@ -178,8 +176,8 @@ public class ArchitecturePersistenceService {
         for (ArchitectureComponentNode c : components) {
             Map<String, Object> item = new java.util.LinkedHashMap<>();
             item.put(ARDOCO_ID, c.getArdocoId());
-            putIfNotNull(item, "name", c.getName());
-            putIfNotNull(item, "type", c.getType());
+            CypherBatches.putIfNotNull(item, "name", c.getName());
+            CypherBatches.putIfNotNull(item, "type", c.getType());
             props.add(item);
         }
         return props;
@@ -190,8 +188,8 @@ public class ArchitecturePersistenceService {
         for (ArchitectureInterfaceNode i : interfaces) {
             Map<String, Object> item = new java.util.LinkedHashMap<>();
             item.put(ARDOCO_ID, i.getArdocoId());
-            putIfNotNull(item, "name", i.getName());
-            putIfNotNull(item, "type", i.getType());
+            CypherBatches.putIfNotNull(item, "name", i.getName());
+            CypherBatches.putIfNotNull(item, "type", i.getType());
             props.add(item);
         }
         return props;
@@ -202,16 +200,10 @@ public class ArchitecturePersistenceService {
         for (ArchitectureMethodNode m : methods) {
             Map<String, Object> item = new java.util.LinkedHashMap<>();
             item.put(ARDOCO_ID, m.getArdocoId());
-            putIfNotNull(item, "name", m.getName());
+            CypherBatches.putIfNotNull(item, "name", m.getName());
             props.add(item);
         }
         return props;
-    }
-
-    private static void putIfNotNull(Map<String, Object> map, String key, @Nullable Object value) {
-        if (value != null) {
-            map.put(key, value);
-        }
     }
 
     private static void addEdges(List<Map<String, Object>> edges, String sourceId, Collection<? extends ArchitectureItemNode> targets) {
@@ -220,24 +212,11 @@ public class ArchitecturePersistenceService {
         }
     }
 
-    private void createNodesByLabel(String labels, Collection<Map<String, Object>> items) {
-        if (items.isEmpty()) {
-            return;
-        }
-        for (List<Map<String, Object>> chunk : chunk(new ArrayList<>(items), BATCH_CHUNK_SIZE)) {
-            neo4jClient.query("""
-                    UNWIND $items AS item
-                    CREATE (n:%s)
-                    SET n += item
-                    """.formatted(labels)).bind(chunk).to("items").run();
-        }
-    }
-
     private void createModelToItemEdges(String relationshipType, String modelId, List<String> itemIds, LinkTargetErrors errors) {
         if (itemIds.isEmpty()) {
             return;
         }
-        for (List<String> idChunk : chunk(itemIds, BATCH_CHUNK_SIZE)) {
+        for (List<String> idChunk : CypherBatches.chunk(itemIds)) {
             List<Map<String, Object>> unresolved = new ArrayList<>(neo4jClient.query("""
                     MATCH (m:ArchitectureModel {modelId: $modelId})
                     UNWIND range(0, size($itemIds) - 1) AS index
@@ -257,7 +236,7 @@ public class ArchitecturePersistenceService {
         if (edges.isEmpty()) {
             return;
         }
-        for (List<Map<String, Object>> chunk : chunk(edges, BATCH_CHUNK_SIZE)) {
+        for (List<Map<String, Object>> chunk : CypherBatches.chunk(edges)) {
             List<Map<String, Object>> unresolved = new ArrayList<>(neo4jClient.query("""
                     UNWIND range(0, size($edges) - 1) AS index
                     WITH index, $edges[index] AS edge
@@ -273,14 +252,6 @@ public class ArchitecturePersistenceService {
                     """.formatted(relationshipType)).bind(chunk).to("edges").fetch().all());
             errors.recordEdges(relationshipType, unresolved);
         }
-    }
-
-    private static <T> List<List<T>> chunk(List<T> items, int size) {
-        List<List<T>> chunks = new ArrayList<>();
-        for (int i = 0; i < items.size(); i += size) {
-            chunks.add(items.subList(i, Math.min(i + size, items.size())));
-        }
-        return chunks;
     }
 
     /**
