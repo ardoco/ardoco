@@ -139,11 +139,6 @@ public class NerPersistenceService {
         return result;
     }
 
-    @Transactional(readOnly = true)
-    public Collection<NamedArchitectureEntity> loadAllNamedArchitectureEntities(Metamodel metamodel) {
-        return entityRepository.findByMetamodel(metamodel.name()).stream().map(this::toDomain).toList();
-    }
-
     /**
      * Loads the named-entity trace links ({@code NER_ARCHITECTURE} and {@code NER_CODE}) whose occurrence belongs to a named entity of the given
      * metamodel. Links whose occurrence or target is not in the given maps are skipped.

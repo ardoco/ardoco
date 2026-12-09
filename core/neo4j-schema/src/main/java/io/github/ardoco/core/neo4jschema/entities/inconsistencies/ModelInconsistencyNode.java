@@ -21,10 +21,6 @@ public class ModelInconsistencyNode extends InconsistencyNode {
     public ModelInconsistencyNode() {
     }
 
-    public String getModelArdocoId() {
-        return modelArdocoId;
-    }
-
     @Override
     public <T> T accept(InconsistencyNodeVisitor<T> visitor) {
         return visitor.visit(this);

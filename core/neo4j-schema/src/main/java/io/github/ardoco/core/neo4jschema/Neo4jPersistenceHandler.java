@@ -20,10 +20,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.models.ArchitectureModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.CodeModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.Model;
-import edu.kit.kastel.mcse.ardoco.core.api.models.architecture.ArchitectureItem;
-import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodeItem;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.codetraceability.ArchitectureCodeTraceLink;
-import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.RecommendationModelTraceLink;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.SentenceModelTraceLink;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.artemis.ArtemisTarget;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.artemis.NamedArchitectureEntity;
@@ -37,7 +34,6 @@ import edu.kit.kastel.mcse.ardoco.core.api.text.SimpleText;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Text;
 import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TraceLink;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceHandler;
-import io.github.ardoco.core.neo4jschema.entities.runmetadata.RunMetadataNode;
 import io.github.ardoco.core.neo4jschema.entities.tracelink.TraceLinkType;
 import io.github.ardoco.core.neo4jschema.service.ArchitecturePersistenceService;
 import io.github.ardoco.core.neo4jschema.service.CodePersistenceService;
@@ -55,6 +51,9 @@ import io.github.ardoco.core.neo4jschema.service.TraceLinkPersistenceService;
 /**
  * Neo4j-based implementation of the PersistenceHandler interface.
  * Delegates the demands to specific services for each model type and trace links.
+ * <p>
+ * The {@code load} and {@code has} methods outside the interface are the read-back API for tests and for inspecting a stored graph; a run never
+ * reads the graph, because memory stays its working store.
  */
 @Service
 public class Neo4jPersistenceHandler implements PersistenceHandler {
@@ -280,29 +279,6 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
         this.recommendationService.saveRecommendedInstances(recommendedInstances, metamodel);
     }
 
-    public boolean hasNounMappings() {
-        return this.textStateService.hasNounMappings();
-    }
-
-    public Collection<NounMapping> loadNounMappings(Text annotatedText) {
-        logger.debug("Loading NounMappings from Neo4j");
-        return this.textStateService.loadAllNounMappings(annotatedText);
-    }
-
-    public boolean hasRecommendedInstances() {
-        return this.recommendationService.hasRecommendedInstances();
-    }
-
-    public Collection<RecommendedInstance> loadRecommendedInstances(Metamodel metamodel, SortedMap<String, NounMapping> nounMappingsById) {
-        logger.debug("Loading RecommendedInstances for {} from Neo4j", metamodel);
-        return this.recommendationService.loadRecommendedInstances(metamodel, nounMappingsById);
-    }
-
-    public boolean hasRecommendationModelTraceLinks() {
-        return countRecommendationModelLinks(TraceLinkType.RECOMMENDATION_ARCHITECTURE) > 0 || countRecommendationModelLinks(
-                TraceLinkType.RECOMMENDATION_CODE) > 0;
-    }
-
     private long countRecommendationModelLinks(TraceLinkType type) {
         return neo4jClient.query("""
                 MATCH (:RecommendedInstance)-[r:TRACES_TO]->(:Traceable)
@@ -315,19 +291,6 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
                 .one()
                 .map(row -> CypherRows.required(row, "c", Number.class, "count of " + type + " links").longValue())
                 .orElse(0L);
-    }
-
-    @Transactional(readOnly = true)
-    public Collection<RecommendationModelTraceLink> loadRecommendationModelTraceLinks(SortedMap<String, RecommendedInstance> recommendedInstancesById,
-            SortedMap<String, ArchitectureItem> architectureItemsById) {
-        logger.debug("Loading RecommendationModelTraceLinks (architecture) from Neo4j");
-        return this.traceLinkService.loadAllRecommendationArchitectureTraceLinks(recommendedInstancesById, architectureItemsById);
-    }
-
-    public Collection<RecommendationModelTraceLink> loadRecommendationCodeTraceLinks(SortedMap<String, RecommendedInstance> recommendedInstancesById,
-            SortedMap<String, CodeItem> codeItemsById) {
-        logger.debug("Loading RecommendationModelTraceLinks (code) from Neo4j");
-        return this.traceLinkService.loadAllRecommendationCodeTraceLinks(recommendedInstancesById, codeItemsById);
     }
 
     @Override
@@ -373,10 +336,6 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
     public void saveRunMetadataFinish(String projectName, String finishTimestamp) {
         logger.debug("Saving run metadata finish for {}", projectName);
         this.runMetadataService.saveRunMetadataFinish(projectName, finishTimestamp);
-    }
-
-    public @Nullable RunMetadataNode loadRunMetadata(String projectName) {
-        return this.runMetadataService.loadRunMetadata(projectName).orElse(null);
     }
 
     @Override

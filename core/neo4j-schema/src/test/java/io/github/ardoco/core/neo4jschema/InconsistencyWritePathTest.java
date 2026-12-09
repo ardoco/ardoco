@@ -30,7 +30,7 @@ import io.github.ardoco.core.neo4jschema.util.FakeArchitectureEntity;
 import io.github.ardoco.core.neo4jschema.util.models.ArchitectureModelFactory;
 import io.github.ardoco.core.neo4jschema.util.models.TextFactory;
 
-@SpringBootTest(classes = Main.class)
+@SpringBootTest(classes = Neo4jPersistenceContext.class)
 class InconsistencyWritePathTest extends AbstractNeo4jTest {
 
     @Autowired

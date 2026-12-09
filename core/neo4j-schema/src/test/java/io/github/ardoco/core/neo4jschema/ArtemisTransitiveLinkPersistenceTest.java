@@ -26,7 +26,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TransitiveTraceLink;
 import io.github.ardoco.core.neo4jschema.util.models.ArchitectureModelFactory;
 import io.github.ardoco.core.neo4jschema.util.models.CodeModelFactory;
 
-@SpringBootTest(classes = Main.class)
+@SpringBootTest(classes = Neo4jPersistenceContext.class)
 class ArtemisTransitiveLinkPersistenceTest extends AbstractNeo4jTest {
 
     @Autowired

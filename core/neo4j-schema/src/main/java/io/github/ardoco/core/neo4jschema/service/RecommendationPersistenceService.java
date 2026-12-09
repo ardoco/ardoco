@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.SortedMap;
-import java.util.stream.StreamSupport;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -118,12 +117,5 @@ public class RecommendationPersistenceService {
         }
         logger.debug("Loaded {} RecommendedInstances for {} from Neo4j", result.size(), metamodelName);
         return result;
-    }
-
-    @Transactional(readOnly = true)
-    public Collection<RecommendedInstance> loadAllRecommendedInstances(SortedMap<String, NounMapping> nounMappingsById) {
-        return StreamSupport.stream(recommendedInstanceRepository.findAll().spliterator(), false)
-                .map(node -> recommendedInstanceMapper.toDomain(node, nounMappingsById))
-                .toList();
     }
 }

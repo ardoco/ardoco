@@ -31,10 +31,6 @@ public abstract class TraceableNode {
         this.ardocoId = ardocoId;
     }
 
-    public void addOutgoingTraceLink(TraceLinkRelationship link) {
-        this.outgoingLinks.add(link);
-    }
-
     public Set<TraceLinkRelationship> getOutgoingLinks() {
         return outgoingLinks;
     }

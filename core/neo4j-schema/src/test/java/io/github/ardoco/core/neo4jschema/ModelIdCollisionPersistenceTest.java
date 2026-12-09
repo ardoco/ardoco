@@ -29,7 +29,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodePackage;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.ProgrammingLanguage;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.codetraceability.ArchitectureCodeTraceLink;
 
-@SpringBootTest(classes = Main.class)
+@SpringBootTest(classes = Neo4jPersistenceContext.class)
 class ModelIdCollisionPersistenceTest extends AbstractNeo4jTest {
 
     private static final String SHARED_ID = "acm000001337jsd";

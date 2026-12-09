@@ -26,7 +26,7 @@ import io.github.ardoco.core.neo4jschema.service.InconsistencyPersistenceService
 import io.github.ardoco.core.neo4jschema.util.FakeArchitectureEntity;
 import io.github.ardoco.core.neo4jschema.util.models.ArchitectureModelFactory;
 
-@SpringBootTest(classes = io.github.ardoco.core.neo4jschema.Main.class, properties = "ardoco.persistence.neo4j.enabled=true")
+@SpringBootTest(classes = io.github.ardoco.core.neo4jschema.Neo4jPersistenceContext.class, properties = "ardoco.persistence.neo4j.enabled=true")
 @Import({ Neo4jBridgeActivator.class, Neo4jInitializer.class })
 class InconsistencyPersistenceTest extends AbstractNeo4jTest {
 

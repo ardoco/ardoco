@@ -45,7 +45,7 @@ import io.github.ardoco.core.neo4jschema.service.MissingLinkTargetException;
 import io.github.ardoco.core.neo4jschema.util.models.ArchitectureModelFactory;
 import io.github.ardoco.core.neo4jschema.util.models.TextFactory;
 
-@SpringBootTest(classes = Main.class)
+@SpringBootTest(classes = Neo4jPersistenceContext.class)
 class MissingLinkTargetTest extends AbstractNeo4jTest {
 
     private static final Claimant TEST_CLAIMANT = new Claimant() {

@@ -256,7 +256,7 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
      * Test-only: force-closes a context started by this provider and forgets the active settings, so a test does
      * not leak a Spring context (or its beans' registration with {@code PersistenceBridge}) into the next one.
      */
-    public static void resetForTesting() {
+    static void resetForTesting() {
         closeContext();
     }
 }

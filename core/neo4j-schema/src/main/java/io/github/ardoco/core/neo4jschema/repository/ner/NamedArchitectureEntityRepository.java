@@ -14,6 +14,4 @@ public interface NamedArchitectureEntityRepository extends Neo4jRepository<Named
     List<NamedArchitectureEntityNode> findByMetamodel(String metamodel);
 
     List<NamedArchitectureEntityNode> findByMetamodelAndUnlinked(String metamodel, boolean unlinked);
-
-    boolean existsByMetamodel(String metamodel);
 }

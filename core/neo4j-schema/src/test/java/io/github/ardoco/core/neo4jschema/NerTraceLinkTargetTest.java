@@ -24,7 +24,7 @@ import io.github.ardoco.core.neo4jschema.util.FakeArchitectureEntity;
  * A named-entity trace link whose target is a model entity that is neither an architecture item, a code item nor a code file cannot be typed: saving
  * it throws an {@link IllegalStateException} that names the target class, and no trace link is written.
  */
-@SpringBootTest(classes = Main.class)
+@SpringBootTest(classes = Neo4jPersistenceContext.class)
 class NerTraceLinkTargetTest extends AbstractNeo4jTest {
 
     @Autowired

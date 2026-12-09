@@ -55,7 +55,7 @@ import io.github.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
  * @see TraceLinkPersistenceTest
  * @see TextStateRecommendationPersistenceTest
  */
-@SpringBootTest(classes = io.github.ardoco.core.neo4jschema.Main.class, properties = { "spring.data.neo4j.repositories.type=imperative",
+@SpringBootTest(classes = io.github.ardoco.core.neo4jschema.Neo4jPersistenceContext.class, properties = { "spring.data.neo4j.repositories.type=imperative",
         "ardoco.persistence.neo4j.enabled=true", "spring.neo4j.pool.metrics-enabled=false" })
 public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
 

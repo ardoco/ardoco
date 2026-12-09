@@ -74,9 +74,4 @@ public class SimpleTextPersistenceService {
     public Optional<SimpleText> loadSimpleText(String identifier) {
         return repository.findByIdentifier(identifier).map(node -> new PlainSimpleText(node.getText(), node.getLines()));
     }
-
-    @Transactional
-    public void deleteSimpleText(String identifier) {
-        repository.deleteByIdentifier(identifier);
-    }
 }

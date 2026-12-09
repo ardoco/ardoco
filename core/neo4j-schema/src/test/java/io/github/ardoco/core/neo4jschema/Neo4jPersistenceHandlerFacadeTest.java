@@ -40,7 +40,7 @@ import io.github.ardoco.core.neo4jschema.util.models.CodeModelFactory;
 import io.github.ardoco.core.neo4jschema.util.models.TextEqualityHelper;
 import io.github.ardoco.core.neo4jschema.util.models.TextFactory;
 
-@SpringBootTest(classes = io.github.ardoco.core.neo4jschema.Main.class)
+@SpringBootTest(classes = io.github.ardoco.core.neo4jschema.Neo4jPersistenceContext.class)
 public class Neo4jPersistenceHandlerFacadeTest extends AbstractNeo4jTest {
 
     @Autowired

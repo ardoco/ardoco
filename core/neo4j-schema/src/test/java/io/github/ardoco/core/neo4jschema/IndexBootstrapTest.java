@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.neo4j.core.Neo4jClient;
 
-@SpringBootTest(classes = Main.class)
+@SpringBootTest(classes = Neo4jPersistenceContext.class)
 class IndexBootstrapTest extends AbstractNeo4jTest {
 
     private static final Set<String> PRODUCTION_INDEXES = Set.of("sentence_num_idx", "word_position_idx", "nounmapping_id_idx", "recommendedinstance_id_idx",
