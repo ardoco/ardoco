@@ -210,8 +210,11 @@ class PersistenceBridgeServiceLoaderTest {
         PersistenceBridge bridge = PersistenceBridge.getInstance();
 
         bridge.applyConfiguration(goodConfig);
+        PersistenceHandler first = PersistenceBridge.requireHandler();
         Assertions.assertThrows(IllegalStateException.class, () -> bridge.applyConfiguration(configWithBadUri));
+        Assertions.assertThrows(IllegalStateException.class, PersistenceBridge::requireHandler, "no handler may be available after the failed bootstrap");
         bridge.applyConfiguration(goodConfig);
+        Assertions.assertNotSame(first, PersistenceBridge.requireHandler(), "the failed bootstrap must drop the old handler, so a new one is bootstrapped");
 
         String marker = "rebootstrap-after-failure-marker-" + System.nanoTime();
         PersistenceBridge.requireHandler().saveProjectMetadata(marker, "x");

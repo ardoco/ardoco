@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -131,6 +132,8 @@ class MemoryVsNeo4jConsistencyTest extends AbstractPersistenceTest {
         }
         Assertions.assertEquals(countCodeFiles(dataRepository), graph.countNodesWithLabel("CodeFile"), testCase
                 .name() + ": one CodeFile node per code file of the run's code models is expected");
+        Assertions.assertEquals(expectedCodeFiles(dataRepository), exportedCodeFiles(graph), testCase
+                .name() + ": every CodeFile node must carry the id, properties, index and FILE_OF target of its code file");
 
         Set<String> expectedKeys = collectExpectedTraceLinks(dataRepository);
         Set<String> actualKeys = graph.traceLinkKeys();
@@ -468,6 +471,91 @@ class MemoryVsNeo4jConsistencyTest extends AbstractPersistenceTest {
             }
         }
         return codeFileIds.size();
+    }
+
+    /**
+     * Describes the code files of all code models of a run, one row per code file id, sorted: id, name, path elements, extension, compilation unit
+     * id, the index of the file in its model's list and the compilation unit its {@code FILE_OF} relationship must point to. A file that two code
+     * models list differently gets both rows joined, so it cannot match the graph.
+     */
+    private static List<String> expectedCodeFiles(DataRepository dataRepository) {
+        Map<String, String> rows = new TreeMap<>();
+        var modelStates = dataRepository.getData(ModelStates.ID, ModelStates.class);
+        if (modelStates.isPresent()) {
+            for (Metamodel metamodel : modelStates.get().getMetamodels()) {
+                if (metamodel.isCodeModel() && modelStates.get().getModel(metamodel) instanceof CodeModel codeModel) {
+                    List<CodeFile> codeFiles = codeModel.getCodeFiles();
+                    for (int index = 0; index < codeFiles.size(); index++) {
+                        CodeFile codeFile = codeFiles.get(index);
+                        List<String> fileOf = codeFile.getCompilationUnitId().map(List::of).orElse(List.of());
+                        String row = codeFileRow(codeFile.getId(), codeFile.getName(), codeFile.getPathElements(), codeFile.getExtension(), codeFile
+                                .getCompilationUnitId()
+                                .orElse(null), List.of((long) index), fileOf);
+                        rows.merge(codeFile.getId(), row, (first, second) -> first.equals(second) ? first : first + " / " + second);
+                    }
+                }
+            }
+        }
+        List<String> sorted = new ArrayList<>(rows.values());
+        sorted.sort(Comparator.naturalOrder());
+        return sorted;
+    }
+
+    /**
+     * Describes the {@code CodeFile} nodes of an exported graph in the form of {@link #expectedCodeFiles(DataRepository)}: the properties of each node,
+     * the {@code index} of every {@code HAS_CODE_FILE} relationship ending at it and the {@code ardocoId} of every {@code FILE_OF} target.
+     */
+    private static List<String> exportedCodeFiles(PersistenceTestSupport.ExportedGraph graph) {
+        Map<String, JsonNode> nodesById = new HashMap<>();
+        for (JsonNode node : graph.nodes()) {
+            nodesById.put(node.get("id").asText(), node);
+        }
+        Map<String, List<Long>> indices = new HashMap<>();
+        Map<String, List<String>> fileOfTargets = new HashMap<>();
+        for (JsonNode relationship : graph.relationships()) {
+            String type = relationship.get("type").asText();
+            if ("HAS_CODE_FILE".equals(type)) {
+                indices.computeIfAbsent(relationship.get("endNodeId").asText(), ignored -> new ArrayList<>())
+                        .add(relationship.get("properties").get("index").asLong());
+            } else if ("FILE_OF".equals(type)) {
+                JsonNode target = nodesById.get(relationship.get("endNodeId").asText());
+                fileOfTargets.computeIfAbsent(relationship.get("startNodeId").asText(), ignored -> new ArrayList<>())
+                        .add(target == null ? null : textOrNull(target.get("properties"), "ardocoId"));
+            }
+        }
+        List<String> rows = new ArrayList<>();
+        for (JsonNode node : graph.nodes()) {
+            if (!node.get("labels").toString().contains("\"CodeFile\"")) {
+                continue;
+            }
+            JsonNode properties = node.get("properties");
+            List<String> pathElements = new ArrayList<>();
+            JsonNode storedPathElements = properties.get("pathElements");
+            if (storedPathElements != null) {
+                for (JsonNode pathElement : storedPathElements) {
+                    pathElements.add(pathElement.asText());
+                }
+            }
+            String nodeId = node.get("id").asText();
+            rows.add(codeFileRow(textOrNull(properties, "ardocoId"), textOrNull(properties, "name"), pathElements, textOrNull(properties, "extension"),
+                    textOrNull(properties, "compilationUnitId"), indices.getOrDefault(nodeId, List.of()), fileOfTargets.getOrDefault(nodeId, List.of())));
+        }
+        rows.sort(Comparator.naturalOrder());
+        return rows;
+    }
+
+    private static String codeFileRow(String id, String name, List<String> pathElements, String extension, String compilationUnitId, List<Long> indices,
+            List<String> fileOf) {
+        List<Long> sortedIndices = new ArrayList<>(indices);
+        sortedIndices.sort(Comparator.naturalOrder());
+        List<String> sortedFileOf = new ArrayList<>(fileOf);
+        sortedFileOf.sort(Comparator.nullsFirst(Comparator.naturalOrder()));
+        return id + " name=" + name + " path=" + pathElements + " extension=" + extension + " compilationUnitId=" + compilationUnitId + " index=" + sortedIndices + " fileOf=" + sortedFileOf;
+    }
+
+    private static String textOrNull(JsonNode properties, String key) {
+        JsonNode value = properties.get(key);
+        return value == null || value.isNull() ? null : value.asText();
     }
 
     private record FixedCensus(long nodeCount, long relationshipCount, long codeItemCount) {

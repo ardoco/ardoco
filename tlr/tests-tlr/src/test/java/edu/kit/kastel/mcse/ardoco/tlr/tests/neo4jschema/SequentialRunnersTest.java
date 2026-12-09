@@ -11,10 +11,13 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
 import edu.kit.kastel.mcse.ardoco.core.api.models.ModelFormat;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceBridge;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceStorage;
+import edu.kit.kastel.mcse.ardoco.core.common.util.Environment;
 import edu.kit.kastel.mcse.ardoco.tlr.execution.Swattr;
 import edu.kit.kastel.mcse.ardoco.tlr.models.agents.ArchitectureConfiguration;
 
@@ -26,6 +29,9 @@ class SequentialRunnersTest extends AbstractPersistenceTest {
 
     private static final String MARKER_KEY = "SequentialRunnersTest::marker";
     private static final String EXPORT_PATH_KEY = "PersistenceBridge::knowledgeGraphExportPath";
+    private static final String USERNAME_KEY = "Neo4jPersistenceHandlerProvider::username";
+    private static final String PASSWORD_KEY = "Neo4jPersistenceHandlerProvider::password";
+    private static final String URI_VARIABLE = "NEO4J_URI";
 
     @Test
     @DisplayName("A neo4j runner set up before a memory runner fails fast at run() instead of running in memory mode")
@@ -112,6 +118,37 @@ class SequentialRunnersTest extends AbstractPersistenceTest {
         Assertions.assertArrayEquals(new String[0], outputFiles(exportA), "the failed run must export nothing into its own export path");
         Assertions.assertArrayEquals(new String[0], outputFiles(exportB), "the failed run must export nothing into the other runner's export path");
         Assertions.assertEquals(0, countNodes(), "the failed run must leave the database empty");
+    }
+
+    @Test
+    @DisplayName("Two neo4j runners with the same configuration but another connection to the same database: the first one fails fast")
+    void interleavedNeo4jSetUpWithOtherConnectionFailsFast(@TempDir File dirA, @TempDir File dirB) {
+        clearNeo4jGraph();
+        String boltUrl = neo4jBoltUrl();
+        String port = boltUrl.substring(boltUrl.lastIndexOf(':') + 1);
+        ImmutableSortedMap<String, String> configs = getConfigsWithNeo4jStorage().newWithKeyValue(USERNAME_KEY, NEO4J_USER)
+                .newWithKeyValue(PASSWORD_KEY, neo4jPassword());
+        Swattr runnerA;
+        Swattr runnerB;
+        PersistenceBridge.clearHandler();
+        try (MockedStatic<Environment> environment = Mockito.mockStatic(Environment.class, Mockito.CALLS_REAL_METHODS)) {
+            environment.when(() -> Environment.getEnv(URI_VARIABLE)).thenReturn("bolt://localhost:" + port);
+            runnerA = setUpRunner(configs, dirA);
+            environment.when(() -> Environment.getEnv(URI_VARIABLE)).thenReturn("bolt://127.0.0.1:" + port);
+            runnerB = setUpRunner(configs, dirB);
+        }
+        try {
+            Assertions.assertTrue(runnerB.isSetUp());
+
+            IllegalStateException failure = Assertions.assertThrows(IllegalStateException.class, runnerA::run);
+
+            assertGuardMessage(failure.getMessage());
+            Assertions.assertArrayEquals(new String[0], outputFiles(dirA), "the failed run must write nothing into its own directory");
+            Assertions.assertArrayEquals(new String[0], outputFiles(dirB), "the failed run must write nothing into the other runner's directory");
+            Assertions.assertEquals(0, countNodes(), "the failed run must leave the database empty");
+        } finally {
+            PersistenceBridge.clearHandler();
+        }
     }
 
     @Test

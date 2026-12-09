@@ -163,6 +163,27 @@ class CodeFilePersistenceTest extends AbstractNeo4jTest {
     }
 
     @Test
+    @DisplayName("A code file at the root without an extension keeps its empty path and empty extension in the graph and in the loaded model")
+    void rootFileWithoutExtensionRoundTrip() {
+        CodeFile makefile = new CodeFile("Makefile", List.of(), "", null);
+        persistenceHandler.saveModel(METAMODEL, createModel(List.of(makefile)));
+
+        Map<String, Object> stored = properties(makefile.getId());
+        Assertions.assertEquals(List.of(), stored.get("pathElements"));
+        Assertions.assertEquals("", stored.get("extension"));
+
+        CodeModel loaded = (CodeModel) persistenceHandler.loadModel(METAMODEL);
+
+        Assertions.assertNotNull(loaded);
+        Assertions.assertEquals(List.of(makefile), loaded.getCodeFiles());
+        CodeFile loadedFile = loaded.getCodeFiles().getFirst();
+        Assertions.assertEquals(makefile.getId(), loadedFile.getId());
+        Assertions.assertEquals(List.of(), loadedFile.getPathElements());
+        Assertions.assertEquals("", loadedFile.getExtension());
+        Assertions.assertEquals("Makefile", loadedFile.getPath());
+    }
+
+    @Test
     @DisplayName("A trace link to a code file ends at the CodeFile node even if a node of another Traceable kind has the same ardocoId")
     void traceLinkToCodeFileWithSharedId() {
         CodeModelWithCompilationUnits model = createModel(true);
