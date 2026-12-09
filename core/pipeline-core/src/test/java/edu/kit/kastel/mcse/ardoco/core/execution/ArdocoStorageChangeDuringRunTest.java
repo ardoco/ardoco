@@ -20,8 +20,8 @@ import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceHandler;
 import edu.kit.kastel.mcse.ardoco.core.pipeline.AbstractPipelineStep;
 
 /**
- * A Neo4j run whose storage mode is switched to memory while the run is in progress (for example by another runner set up in between) has no
- * persistence handler left for its export and its wipe. The run must then fail with a clear {@link IllegalStateException} instead of a
+ * A knowledge-graph run whose storage mode is switched to memory while the run is in progress (for example by another runner set up in
+ * between) has no persistence handler left for its export and its wipe. The run must then fail with a clear {@link IllegalStateException} instead of a
  * {@link NullPointerException}.
  */
 class ArdocoStorageChangeDuringRunTest {
@@ -71,8 +71,8 @@ class ArdocoStorageChangeDuringRunTest {
     }
 
     /**
-     * Sets up a Neo4j run whose only step switches the storage to memory and then throws {@code failure}, if given. The step's lifecycle hooks
-     * are intentionally empty.
+     * Sets up a knowledge-graph run whose only step switches the storage to memory and then throws {@code failure}, if given. The step's
+     * lifecycle hooks are intentionally empty.
      */
     @SuppressWarnings("java:S1186") // the test step needs no lifecycle hooks
     private Ardoco knowledgeGraphRunWithStorageChangingStep(RuntimeException failure) {

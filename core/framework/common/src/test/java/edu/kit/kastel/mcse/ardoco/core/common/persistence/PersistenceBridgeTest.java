@@ -181,7 +181,7 @@ class PersistenceBridgeTest {
         PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph"));
 
         RuntimeException exception = Assertions.assertThrows(RuntimeException.class, () -> PersistenceBridge.saveNounMapping(null));
-        Assertions.assertEquals("simulated Neo4j down", exception.getMessage());
+        Assertions.assertEquals("simulated database down", exception.getMessage());
     }
 
     @Test
@@ -244,7 +244,7 @@ class PersistenceBridgeTest {
 
     private static final class ThrowingPersistenceHandler implements PersistenceHandler {
         private RuntimeException fail() {
-            return new RuntimeException("simulated Neo4j down");
+            return new RuntimeException("simulated database down");
         }
 
         @Override

@@ -52,7 +52,7 @@ import edu.kit.kastel.mcse.ardoco.core.configuration.Configurable;
  * {@link IllegalArgumentException} naming the storage key, and renamed keys ({@link #RENAMED_KEYS}) with one naming the new key.
  */
 public class PersistenceBridge extends AbstractConfigurable {
-    private static final Logger LOGGER = LoggerFactory.getLogger(PersistenceBridge.class);
+    private static final Logger logger = LoggerFactory.getLogger(PersistenceBridge.class);
 
     private static final PersistenceBridge INSTANCE = new PersistenceBridge();
 
@@ -553,7 +553,7 @@ public class PersistenceBridge extends AbstractConfigurable {
             appendCount(counts, "TraceLinks", this.pendingTraceLinks.size());
             appendCount(counts, "Inconsistencies", this.pendingInconsistencies.size());
             appendCount(counts, "NounMapping deletions", this.pendingNounMappingDeletions.size());
-            LOGGER.info("Flushed persistence for stage {}: {}", this.stageName, counts);
+            logger.info("Flushed persistence for stage {}: {}", this.stageName, counts);
         }
 
         private static void appendCount(StringBuilder builder, String label, int count) {
@@ -673,7 +673,7 @@ public class PersistenceBridge extends AbstractConfigurable {
             throw new IllegalStateException("PersistenceHandlerProvider " + provider.getClass().getName() + " returned no handler for " + connection
                     .location());
         }
-        LOGGER.info("Persistence handler bootstrapped via ServiceLoader provider {} at {}", provider.getClass().getName(), connection.location());
+        logger.info("Persistence handler bootstrapped via ServiceLoader provider {} at {}", provider.getClass().getName(), connection.location());
         return created;
     }
 }

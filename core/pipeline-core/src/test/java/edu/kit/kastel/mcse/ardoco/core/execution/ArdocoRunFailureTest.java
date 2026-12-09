@@ -20,8 +20,8 @@ import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceHandler;
 import edu.kit.kastel.mcse.ardoco.core.pipeline.AbstractPipelineStep;
 
 /**
- * Characterization tests for a Neo4j run whose pipeline step fails: the step's failure reaches the caller as the same instance, the database is
- * wiped at the start and again after the failure, and nothing is exported.
+ * Characterization tests for a knowledge-graph run whose pipeline step fails: the step's failure reaches the caller as the same instance, the
+ * database is wiped at the start and again after the failure, and nothing is exported.
  */
 class ArdocoRunFailureTest {
 

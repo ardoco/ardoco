@@ -116,7 +116,7 @@ class PersistenceBridgeDeferredWritesTest {
             PersistenceBridge.saveRecommendedInstance(ri, Metamodel.ARCHITECTURE_WITH_COMPONENTS);
             return null;
         }));
-        Assertions.assertEquals("simulated Neo4j failure", thrown.getMessage());
+        Assertions.assertEquals("simulated database failure", thrown.getMessage());
         Assertions.assertEquals(List.of("saveNounMappings:[first]", "saveRecommendedInstances:[ri-2]"), this.calls,
                 "Nothing after the failed batch may be flushed, in particular not the deletion of 'second'");
     }
@@ -255,13 +255,13 @@ class PersistenceBridgeDeferredWritesTest {
                 case "saveRecommendedInstance":
                     calls.add("saveRecommendedInstance:" + ((RecommendedInstance) args[0]).getId());
                     if (failRecommendedInstanceSaves.getAsBoolean()) {
-                        throw new IllegalStateException("simulated Neo4j failure");
+                        throw new IllegalStateException("simulated database failure");
                     }
                     return null;
                 case "saveRecommendedInstances":
                     calls.add("saveRecommendedInstances:" + idsOf((Collection<?>) args[0], item -> ((RecommendedInstance) item).getId()));
                     if (failRecommendedInstanceSaves.getAsBoolean()) {
-                        throw new IllegalStateException("simulated Neo4j failure");
+                        throw new IllegalStateException("simulated database failure");
                     }
                     return null;
                 case "saveNamedArchitectureEntities":
