@@ -91,18 +91,6 @@ public interface PersistenceHandler {
     void deletePreprocessedText(String identifier);
 
     /**
-     * Deletes the given inconsistencies from persistence.
-     *
-     * @param inconsistencies the inconsistencies to delete
-     */
-    void deleteInconsistencies(Collection<? extends Inconsistency> inconsistencies);
-
-    /**
-     * Removes all stored inconsistencies.
-     */
-    void deleteAllInconsistencies();
-
-    /**
      * Wipes the entire persistence storage: every node and relationship in the database, not only data ArDoCo wrote. A knowledge-graph run calls it at its
      * start (after {@link #inspectDatabase()}), after its export and after a failure.
      */

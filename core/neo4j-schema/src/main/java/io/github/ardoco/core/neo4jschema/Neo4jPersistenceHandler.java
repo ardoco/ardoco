@@ -245,18 +245,6 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
     }
 
     @Override
-    public void deleteInconsistencies(Collection<? extends Inconsistency> inconsistencies) {
-        logger.debug("Deleting {} specific inconsistencies", inconsistencies.size());
-        inconsistencyService.deleteInconsistencies(inconsistencies);
-    }
-
-    @Override
-    public void deleteAllInconsistencies() {
-        logger.debug("Deleting all inconsistencies from persistence");
-        inconsistencyService.deleteAllInconsistencies();
-    }
-
-    @Override
     public void saveNounMapping(NounMapping nounMapping) {
         logger.debug("Saving NounMapping {}", nounMapping.getArdocoId());
         this.textStateService.saveNounMapping(nounMapping);

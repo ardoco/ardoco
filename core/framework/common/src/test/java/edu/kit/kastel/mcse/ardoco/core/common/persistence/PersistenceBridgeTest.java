@@ -278,16 +278,6 @@ class PersistenceBridgeTest {
         }
 
         @Override
-        public void deleteInconsistencies(Collection<? extends Inconsistency> inconsistencies) {
-            throw fail();
-        }
-
-        @Override
-        public void deleteAllInconsistencies() {
-            throw fail();
-        }
-
-        @Override
         public DatabaseContents inspectDatabase() {
             throw fail();
         }

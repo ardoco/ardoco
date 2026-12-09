@@ -155,16 +155,6 @@ class ModelStatesTest {
         }
 
         @Override
-        public void deleteInconsistencies(Collection<? extends Inconsistency> inconsistencies) {
-            // no-op
-        }
-
-        @Override
-        public void deleteAllInconsistencies() {
-            // no-op
-        }
-
-        @Override
         public DatabaseContents inspectDatabase() {
             return new DatabaseContents(0, false);
         }
