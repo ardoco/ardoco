@@ -1,11 +1,11 @@
 ---
 type: Reference
 title: "Constraints - Enforced Code Invariants"
-description: "Catalogue of every machine-enforced invariant in ARDoCo: ArchUnit layering, naming, determinism, Jackson and env-gateway rules, the @Deterministic/@NoHashCodeEquals annotations, the @Configurable contract, Spotless ratchet formatting, JSpecify NullMarked generation, the pinned flatten-maven-plugin, and Renovate dependency updates — with the modules and commands that enforce each."
-tags: [constraints, archunit, code-quality, spotless, jspecify, configuration, determinism, renovate, build]
+description: "Catalogue of every machine-enforced invariant in ARDoCo: ArchUnit layering, naming, determinism, Jackson and env-gateway rules, the @Deterministic/@NoHashCodeEquals annotations, the @Configurable contract, Spotless ratchet formatting, JSpecify NullMarked generation enforced by NullAway at compile time, the pinned flatten-maven-plugin, and Renovate dependency updates — with the modules and commands that enforce each."
+tags: [constraints, archunit, code-quality, spotless, jspecify, nullaway, configuration, determinism, renovate, build]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-23T16:40:38.555Z
+    at: 2026-12-07T17:43:23.884Z
 sources:
   - id: openwiki-source-f721914ec66a43bd2b76a715
     resource: repo://.github/workflows/format.yml
@@ -15,6 +15,8 @@ sources:
     resource: repo://core/.github/dependabot.yml
   - id: openwiki-source-1bd413d592cab977d8fdec4a
     resource: repo://core/.gitignore
+  - id: openwiki-source-64c4c51956e735b4f8b4f2ad
+    resource: repo://core/.mvn/jvm.config
   - id: openwiki-source-f88710d0f735a53f2e741857
     resource: repo://core/framework/common/pom.xml
   - id: openwiki-source-819cc87998e189a8a7c8dd6e
@@ -31,10 +33,16 @@ sources:
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/ChildClassConfigurable.java
   - id: openwiki-source-ee0a4fd0285c8680e3d45a5d
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/Configurable.java
+  - id: openwiki-source-d1ffbeec2ea531ca447d0bb4
+    resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/ConfigurationInstantiatorUtils.java
   - id: openwiki-source-63ac6ed2a796cbeb3fe4b919
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/NoConfiguration.java
+  - id: openwiki-source-dbe93e56eb3dad27ebcdaccf
+    resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/NoDefaultConfiguration.java
   - id: openwiki-source-153a0e532336c5a57e6c9733
     resource: repo://core/framework/common/src/test/java/edu/kit/kastel/mcse/ardoco/core/TraceLinkArchitectureTest.java
+  - id: openwiki-source-84835ec5f1b57afe62a4acf3
+    resource: repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/util/Environment.java
   - id: openwiki-source-be13dbe1ae90eedbb7537aea
     resource: repo://core/pipeline-core/src/main/java/edu/kit/kastel/mcse/ardoco/core/execution/ConfigurationHelper.java
   - id: openwiki-source-4953616e2e42dce9b871023a
@@ -73,7 +81,7 @@ sources:
     resource: repo://tlr/tests-tlr/pom.xml
   - id: openwiki-source-788919b5c692e8b1a37c6c2f
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/ArchitectureTest.java
-generated: { by: "openwiki/0.9.0", at: "2026-11-23T16:40:38.555Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:43:23.884Z" }
 ---
 
 # Constraints - Enforced Code Invariants
@@ -81,10 +89,10 @@ generated: { by: "openwiki/0.9.0", at: "2026-11-23T16:40:38.555Z" }
 This page catalogues the invariants a change to ARDoCo can violate, together with the exact mechanism that catches each violation. The constraints fall into three channels:
 
 1. **Formatting invariants** — [Spotless](#formatting-spotless-with-ratchet) with a shared Eclipse formatter profile, license header, and import order, ratcheted to files changed against `origin/main`.
-<!-- openwiki: broken internal link [#determinism-deterministicardoctest] heading anchor "determinism-deterministicardoctest" does not exist in /openwiki/constraints.md. Fix the href or restore the target, then delete this comment. -->
-<!-- openwiki: broken internal link [#determinism-deterministicardoctest] heading anchor "determinism-deterministicardoctest" does not exist in /openwiki/constraints.md. Fix the href or restore the target, then delete this comment. -->
-2. **Structural and semantic invariants** — [ArchUnit rule suites](#archunit-suites) in `core/tests-base` (layering, naming, stage ordering, the `Environment` env gateway, the tightened Jackson rules) and the annotation-driven contracts [`@Deterministic`](#determinism-deterministicardoctest) and [`@NoHashCodeEquals`](#determinism-deterministicardoctest), plus the [`Configurable`](#the-configurable-configuration-contract) field contract checked by reflection tests.
-3. **Build-pipeline invariants** — [JSpecify](#nullness-jspecify-nullmarked-generation) `NullMarked` generation, the [pinned `flatten-maven-plugin`](#build-pipeline-pinned-flatten-maven-plugin), and [Renovate](#dependency-updates-renovate) as the dependency-update mechanism.
+<!-- openwiki: broken internal link [#determinism-deterministicardoctest-and-the-annotations] heading anchor "determinism-deterministicardoctest-and-the-annotations" does not exist in /openwiki/constraints.md. Fix the href or restore the target, then delete this comment. -->
+<!-- openwiki: broken internal link [#determinism-deterministicardoctest-and-the-annotations] heading anchor "determinism-deterministicardoctest-and-the-annotations" does not exist in /openwiki/constraints.md. Fix the href or restore the target, then delete this comment. -->
+2. **Structural and semantic invariants** — [ArchUnit rule suites](#archunit-suites) in `core/tests-base` (layering, naming, stage ordering, the `Environment` env gateway, the tightened Jackson rules) and the annotation-driven contracts [`@Deterministic`](#determinism-deterministicardoctest-and-the-annotations) and [`@NoHashCodeEquals`](#determinism-deterministicardoctest-and-the-annotations), plus the [`Configurable`](#the-configurable-configuration-contract) field contract checked by reflection tests.
+3. **Build-pipeline invariants** — [JSpecify](#nullness-jspecify-nullmarked-generation) `NullMarked` generation (checked by NullAway at compile time), the [pinned `flatten-maven-plugin`](#build-pipeline-pinned-flatten-maven-plugin), and [Renovate](#dependency-updates-renovate) as the dependency-update mechanism.
 
 ```mermaid
 flowchart TD
@@ -120,13 +128,10 @@ The ArchUnit suites live in `core/tests-base/src/main`, so they compile into the
 
 | Setting | File / value | Effect |
 |---------|--------------|--------|
-<!-- openwiki: broken internal link [../formatter.xml] file "../formatter.xml" does not exist. Fix the href or restore the target, then delete this comment. -->
-| Java formatter | [`formatter.xml`](../formatter.xml) | Eclipse formatter profile; import it into your IDE |
+| Java formatter | [`formatter.xml`](../core/formatter.xml) | Eclipse formatter profile (`Eclipse-ARDoCo-Core`); import it into your IDE |
 | Unused imports | `removeUnusedImports` | Removed on every format |
-<!-- openwiki: broken internal link [../license-header] file "../license-header" does not exist. Fix the href or restore the target, then delete this comment. -->
-| License header | [`license-header`](../license-header) | `/* Licensed under MIT $YEAR. */` enforced on all Java sources (`$YEAR` substituted per file) |
-<!-- openwiki: broken internal link [../spotless.importorder] file "../spotless.importorder" does not exist. Fix the href or restore the target, then delete this comment. -->
-| Import order | [`spotless.importorder`](../spotless.importorder) | `java`, `javax`, `org`, `com`, then all remaining imports |
+| License header | [`license-header`](../core/license-header) | `/* Licensed under MIT $YEAR. */` enforced on all Java sources (`$YEAR` substituted per file) |
+| Import order | [`spotless.importorder`](../core/spotless.importorder) | `java`, `javax`, `org`, `com`, then all remaining imports |
 | POMs | `sortPom` | Dependencies, dependency management, plugins, modules, and executions sorted (`groupId,artifactId`); two-space indent |
 | Markdown + `.gitignore` | `<formats>` | Trailing whitespace trimmed, files end with a newline, tab indentation |
 | Line endings | `UNIX` | Enforced everywhere |
@@ -147,11 +152,11 @@ Nullness is an enforced default, not a per-class decision:
 - `org.jspecify:jspecify` (1.0.1) is a dependency on the root POM, so every module gets the annotations without per-module setup.
 - The generated `package-info.java` files are **git-ignored** (every tree's `.gitignore` lists `package-info.java`). Do not commit them manually and do not hand-write a package-info to "opt out": the plugin regenerates them on the next build.
 
-**Enforcement channel:** build time (`process-sources`) in every module. IDE warnings for unannotated `null` usage rely on the generated markers; there is no separate CI gate for nullness.
+**Enforcement channel:** compile time in every module. Nullness violations are **compile errors**, not just IDE warnings: the inherited `maven-compiler-plugin` configuration forks `javac` with ErrorProne and the [NullAway](https://github.com/uber/NullAway) annotation processor, reporting violations as errors in JSpecify mode restricted to null-marked code (`-Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true`, excluding generated sources and `src/test`). Because the checks reach into `com.sun.tools.javac`, the compiler args carry `jdk.compiler` `--add-exports`/`--add-opens` flags, which each tree's `.mvn/jvm.config` mirrors.
 
 ## Build Pipeline: Pinned flatten-maven-plugin
 
-All POMs use CI-friendly `${revision}` placeholders (currently `2.2.0-SNAPSHOT`). The root POM resolves them with `org.codehaus.mojo:flatten-maven-plugin`, **pinned to exactly 1.9.0** in the `pluginManagement` section — the pin comment records that 1.8.0's CI-friendly interpolator threw an NPE against this POM ([mojohaus/flatten-maven-plugin#523](https://github.com/mojohaus/flatten-maven-plugin/issues/523)), fixed in 1.9.0. The plugin runs with `flattenMode=resolveCiFriendliesOnly` and `updatePomFile=true`, expands `dependencyManagement` and `dependencies`, and executes at the `clean` and `process-resources` phases, so deployed POMs carry fully resolved versions.
+All POMs use CI-friendly `${revision}` placeholders (currently `2.3.0-SNAPSHOT`). The root POM resolves them with `org.codehaus.mojo:flatten-maven-plugin`, **pinned to exactly 1.9.0** in the `pluginManagement` section — the pin comment records that 1.8.0's CI-friendly interpolator threw an NPE against this POM ([mojohaus/flatten-maven-plugin#523](https://github.com/mojohaus/flatten-maven-plugin/issues/523)), fixed in 1.9.0. The plugin runs with `flattenMode=resolveCiFriendliesOnly` and `updatePomFile=true`, expands `dependencyManagement` and `dependencies`, and executes at the `clean` and `process-resources` phases, so deployed POMs carry fully resolved versions.
 
 **Invariant:** do not remove or float this pin; upgrading it requires re-verifying the `${revision}` resolution across all four trees.
 
@@ -213,6 +218,8 @@ The base class of `ArchitectureTest` enforces seven cross-cutting rules.
 - `Environment.getEnv(key)` returns the **`.env` value first** and falls back to the system environment — a `.env` entry beats the system variable. Missing values return `null`.
 - `Environment.getEnvNonNull(key)` logs an error ("use '.env' or your system to set it up") when the variable is missing, but still returns `null` — the strictness is in the log, not an exception.
 
+The standalone naer library (`core/naer`) carries its own equivalent `Environment` copy (`edu.kit.kastel.mcse.ardoco.naer.util.Environment`); it sits outside the suites' analysis scope and is therefore not a `noGetEnv` violation (see [Operations](operations.md)).
+
 All environment variables are documented in [`/sample.env`](../sample.env); the runtime configuration surface is covered in [Operations](operations.md). If you need a new variable, read it via `Environment` — a direct `System.getenv` call will fail the suite.
 
 **Tightened Jackson rules.** ARDoCo standardizes on Jackson 3 (`tools.jackson`); two rules keep serialization uniform:
@@ -250,12 +257,12 @@ Every pipeline component extends [`AbstractConfigurable`](../core/framework/comm
 
 **Field targeting.** Fields annotated [`@Configurable`](../core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/Configurable.java) may only exist in `AbstractConfigurable` subclasses (ArchUnit rule above), and the reflection test [`ConfigurationTestBase.testValidityOfConfigurableFields`](../core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/eval/ConfigurationTestBase.java) (bound to JUnit by a `ConfigurationTest` in each test tree) asserts such fields are **neither `final` nor `static`** — reflection must be able to overwrite them per run.
 
-**Key resolution and application.** `AbstractConfigurable.applyConfiguration(ImmutableSortedMap<String, String>)` is `final`: it reflects over the class hierarchy's declared fields (stopping at `Object`/`AbstractConfigurable`), applies values whose key matches, delegates the same map to internal child components (`delegateApplyConfigurationToInternalObjects`), and stores the map as `lastAppliedConfiguration`. Keys default to `<SimpleClassName>::<fieldName>` (connector `"::"`); a custom key can be set via `@Configurable(key = "...")`; with `@ChildClassConfigurable` the key uses the **concrete** subclass name instead of the declaring class, so inherited fields are configurable per subclass — combining `@ChildClassConfigurable` with an explicit key throws. A class-level `@NoConfiguration` skips that hierarchy level entirely. Supported field types are `Integer`, `Double`, `Boolean`, enums (by constant name), and `List<String>` (values split on `","`); unsupported types are logged as errors instead of failing the run — the field simply keeps its default. The configuration flows top-down through the pipeline composite (see [Architecture](architecture.md)).
+**Key resolution and application.** `AbstractConfigurable.applyConfiguration(ImmutableSortedMap<String, String>)` is `final`: it reflects over the class hierarchy's declared fields (stopping at `Object`/`AbstractConfigurable`), applies values whose key matches, delegates the same map to internal child components (`delegateApplyConfigurationToInternalObjects`), and stores the map as `lastAppliedConfiguration`. Keys default to `<SimpleClassName>::<fieldName>` (connector `"::"`); a custom key can be set via `@Configurable(key = "...")`; with `@ChildClassConfigurable` the key uses the **concrete** subclass name instead of the declaring class, so inherited fields are configurable per subclass — combining `@ChildClassConfigurable` with an explicit key throws. A class-level `@NoConfiguration` skips that hierarchy level entirely. Supported field types are `String`, `Integer`, `Double`, `Boolean`, enums (by constant name), and `List<String>` (values split on `","`). Field application fails loudly rather than silently: a value for an *unsupported* field type throws `IllegalArgumentException` ("Could not find a parse method…"), an unknown enum constant throws `IllegalArgumentException` ("Unknown Enum Constant"), and unparseable numbers throw `NumberFormatException`; only a reflective `field.set` failure is logged as an error instead. Fields whose key is absent from the map keep their default. The configuration flows top-down through the pipeline composite (see [Architecture](architecture.md)).
 
 **Default map extraction.** [`ConfigurationHelper`](../core/pipeline-core/src/main/java/edu/kit/kastel/mcse/ardoco/core/execution/ConfigurationHelper.java) (module `pipeline-core`, annotated `@Deterministic`) provides the two entry points:
 
-- `loadAdditionalConfigs(File)` parses UTF-8 override files with one `KEY=VALUE` per line (blank lines skipped, malformed lines logged), e.g. `ConnectionGenerator::initialFilters=true`.
-- `getDefaultConfigurationOptions()` scans all concrete `AbstractConfigurable` subclasses under `edu.kit.kastel.mcse.ardoco` (non-abstract, outside `tests` packages) with Reflections, instantiates each via [`ConfigurationInstantiatorUtils.createObject`](../core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/ConfigurationInstantiatorUtils.java) (which tries the known constructor signatures in order: no-arg, `(Map)`, `(DataRepository)`, `(String, DataRepository)`, …), and records every `@Configurable` field's default value as a string — `Double` formatted `%f` (English locale), `List<String>` joined with `","`, enums by constant name. A duplicate key or an unsupported default type aborts only that class's extraction (logged at debug, class skipped), keeping the generated map complete for everything else. `ConfigurationTestBase.showCurrentConfiguration` prints the same map as a ready-to-use `key=value` configuration file.
+- `loadAdditionalConfigs(File)` parses UTF-8 override files with one `KEY=VALUE` per line (blank lines skipped, malformed lines logged), e.g. `ConnectionGenerator::initialFilters=true`. A `null` file yields an empty map; an invalid file path throws `IllegalArgumentException`.
+- `getDefaultConfigurationOptions()` scans all concrete `AbstractConfigurable` subclasses under `edu.kit.kastel.mcse.ardoco` (non-abstract, outside `tests` packages, without `@NoDefaultConfiguration`, and only classes that actually declare `@Configurable` fields) with Reflections, instantiates each via [`ConfigurationInstantiatorUtils.createObject`](../core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/ConfigurationInstantiatorUtils.java) (which tries the known constructor signatures in order: no-arg, `(Map)`, `(DataRepository)`, `(String, DataRepository)`, `(DataRepository, List)`, then a constructor taking only `DataRepository` and enum parameters; none matching throws `IllegalArgumentException`), and records every `@Configurable` field's default value as a string — `Double` formatted `%f` (English locale), `List<String>` joined with `","`, enums by constant name. Extraction **fails hard**: a reflective instantiation error becomes `IllegalStateException`, while a duplicate key or an unsupported default type throws `IllegalArgumentException` — neither is logged-and-skipped, so the generated map cannot silently miss classes. `ConfigurationTestBase.showCurrentConfiguration` prints the same map as a ready-to-use `key=value` configuration file.
 
 **Enforcement channel:** the ArchUnit rule and the `ConfigurationTest` validity checks run under Surefire in `tests-tlr` and `tests-inconsistency`; the default-map extraction is exercised whenever those tests run (and implicitly by every run that loads an additional-configs file).
 
@@ -264,7 +271,7 @@ Every pipeline component extends [`AbstractConfigurable`](../core/framework/comm
 | Constraint | Enforced by | Runs where / when | Check with |
 |------------|-------------|-------------------|------------|
 | Formatting, header, import order, POM sorting | Spotless 3.10.4 + `ratchetFrom origin/main` | Format workflow (PR: auto-apply + commit); not lifecycle-bound | `mvn spotless:check` |
-| Null-marked packages | `jspecify-maven-plugin` 0.1.0 | Every module, `process-sources` phase | Build (generated `package-info.java`) |
+| Null-marked packages | `jspecify-maven-plugin` 0.1.0 + NullAway (ErrorProne, JSpecify mode) | Every module, `process-sources` phase + compile time | Build (compile error) |
 | `${revision}` resolution | `flatten-maven-plugin` pinned 1.9.0 | Every module, `clean` + `process-resources` | `mvn clean verify` |
 | Dependency updates | Renovate (`renovate.json` → `local>ArDoCo/actions:renovate-preset`) | Repository automation | Renovate PRs |
 | Layering | `layerRule` (ArchitectureTest) | Surefire in `tests-tlr` (core+tlr) and `tests-inconsistency` (core+tlr+id) | `mvn clean verify` / per-tree verify |

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1ab478c817273876cb0e7c9c364c444c28d1150fdcb42701d8d845da23131575",
+  "pageVersion": "sha256:cacab87ed9427c1173e08ac67413026134cf7a85f6b9810dbab33a83473a89da",
   "claims": [
     {
       "id": "claim_392a2bfc3b24459f8180bbfa1985d063",
@@ -337,11 +337,11 @@
       "statement": "The ArTEMiS connection informants are direct code-model readers: ClassArtemisConnectionInformant matches recognized named architecture entities and their alternative names case-insensitively against codeModel.getClasses() (ClassUnits from the repository), and DatafileArtemisConnectionInformant matches entity names against CodeFile name + \".\" + extension over codeModel.getCodeFiles(), each creating trace links for every textual occurrence and reporting unmatched entities.",
       "evidence": [
         {
-          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ClassArtemisConnectionInformant.java#L35-L79",
+          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ClassArtemisConnectionInformant.java#L37-L81",
           "version": "repo-lines-v1:sha256:ac0657d9f9b3246dc7754a118a07679263523759ad26bcfeae98c4c05b2ae443:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4MTE4ZDllZWM4ZDhiODUzNWZlZDViN2EwZWRkOTYxOTc0NjY3MjRlZWRiMTZjNjNkOGVjYzZkY2MwMWMwNzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2ODliMWFkMjExMzU3MzRjNzIwNGFiYTUwYWRhMTg4ZmZmMWExZWRlOGMwNDk5MmY0Y2NkNWVjOTc5YmI1MzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5ZjYyM2Y5MWVmYzNkZWEyMDQzZGM4NzRmMWI4YjBiMTg4YWFlOTk0MmZhZWJmZjdhYTI5M2M3MjA1N2YyODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTRkMDJhODEyMTk0NGQxNzZkMjY1ZTliYjljYzU5ZjZhYjg5MGJjYWRmOGFlZmRlYmRiYmI0ZjJlYTg0NDQifQ"
         },
         {
-          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/DatafileArtemisConnectionInformant.java#L35-L71",
+          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/DatafileArtemisConnectionInformant.java#L37-L73",
           "version": "repo-lines-v1:sha256:13c8e67c2b1e0887fa98acf974013e926d236a71ed91cc6b9669aaadaca9d78e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4YWU0ZTQ5OTI5ZDJjMWU0Nzc2ZDllMWQ0YTkzNjdiNmE4MjFjMThmNjFiYjU1M2Q4NTAzMDExMjI2ZmE0YzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3ZmE5MGFhZTRlMDkyOGRiMmViYjYyNTZkOGZiNTNjNDM2YWZjYjcyYTAzODQxNzZjNTlkMWIwNDEzNGQ3ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -458,7 +458,7 @@
         },
         {
           "resource": "repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModelTest.java#L22-L63",
-          "version": "repo-lines-v1:sha256:c4b3af4eedcba881dcc40ab6ed2770e0d7e95649f24c832587be76bff549e362:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0MGE2ZTQxYTMxM2Q3MzZkNGExOTMwNWFkM2ZhN2QwYjQ5MDZjMmFjNWEyZDNmNDY5ZDdjOTBjZmRmMGNiZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxN2U0ZmZhMjYzZDFjYzljOTBhYWRjYjhmMTU5YjM1NjM5ZGU1MjVmMmFhMjBlYjE3ODA0MTUxOWY0ODU3ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:af995ead9ce1d37077b2dc6b188b1745a7c3427d178a76b981690646bd73753f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0MGE2ZTQxYTMxM2Q3MzZkNGExOTMwNWFkM2ZhN2QwYjQ5MDZjMmFjNWEyZDNmNDY5ZDdjOTBjZmRmMGNiZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxN2U0ZmZhMjYzZDFjYzljOTBhYWRjYjhmMTU5YjM1NjM5ZGU1MjVmMmFhMjBlYjE3ODA0MTUxOWY0ODU3ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCacheTest.java#L18-L80",
@@ -469,6 +469,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T17:36:17.444Z"
+    "at": "2026-12-07T17:43:23.884Z"
   }
 }

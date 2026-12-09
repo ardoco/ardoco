@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e1be6777b08d9ea146f15cb4d0b8977efd232b15e701c81b27cfbb5d8a4d268d",
+  "pageVersion": "sha256:edcf3fa9d1987232d5e7ce452ee70a18decde9defdb522410a0c22d1337c0b88",
   "claims": [
     {
       "id": "claim_921860c0bba4409f853641cd905c38cc",
@@ -114,15 +114,15 @@
     },
     {
       "id": "claim_1c8b5948b70c462eaa369ac1cb6f1dc0",
-      "statement": "The abstract ArtemisConnectionInformant provides strong name similarity (SimilarityUtils.areWordsSimilar on primary and alternative names, both directions), weak name-part similarity (areWordsOfListsSimilar over getNameParts()/getAllNameParts() vs ModelEntity.getNameParts()), and embedding similarity: per-informant cached embeddings from an EmbeddingCreator configured with EmbeddingPlatform.OPENAI and the fixed model text-embedding-3-large (types from the io.github.ardoco:llm-access 0.3.1 library), matched when langchain4j CosineSimilarity.between reaches EMBEDDING_SIMILARITY_THRESHOLD = 0.6. createTraceLinks emits one NamedArchitectureEntityToModelTraceLink per occurrence carrying the informant as Claimant with DEFAULT_PROBABILITY = 0.92, and after() flushes LlmCache.cacheManager() when embeddings were created.",
+      "statement": "The abstract ArtemisConnectionInformant provides strong name similarity (SimilarityUtils.areWordsSimilar on primary and alternative names, both directions), weak name-part similarity (areWordsOfListsSimilar over getNameParts()/getAllNameParts() vs ModelEntity.getNameParts()), and embedding similarity: embeddings are memoized per informant in LinkedHashMaps and computed through an EmbeddingCreator that is created lazily on first use from an EmbeddingConfiguration built from the @Configurable fields embeddingPlatform (default EmbeddingPlatform.OPENAI) and embeddingModelName (default text-embedding-3-large), resolved via Environment::getEnv (the edu.kit.kastel.mcse.ardoco.llm.embedding types come from the io.github.ardoco:llm-access 0.3.1 library); two embeddings match when langchain4j CosineSimilarity.between reaches EMBEDDING_SIMILARITY_THRESHOLD = 0.6. createTraceLinks emits one NamedArchitectureEntityToModelTraceLink per occurrence carrying the informant as Claimant with DEFAULT_PROBABILITY = 0.92, and after() flushes LlmCache.cacheManager() only when the informant's EmbeddingCreator was actually created, i.e. embeddings were used.",
       "evidence": [
         {
           "resource": "repo://pom.xml#L91-L129",
           "version": "repo-lines-v1:sha256:9fa2ea3b5320779993a8daabf197995acbc0bed678a09c1a52906fe94e9dc3d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5YTM4ODgwNjZiNWU1MGVhNzhiNTE4MmZiYzg0MDJlNTA4MzM2YTVlYmQzNDI2YzIxZWE3ZjZhZDNmYmFlYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1Y2Y2OTI2NjdlZmI0ODUyNjFkYjBmNDNhZjVjNmJhOWJkOTk5YTQzYWFiMGFjM2ViYWM2ODJhNTA3NWRlMDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4OTlhMzUwN2I5NDhhZDhmM2EyNGEzMGZmNjllZWFlMDY4OWE0YTJkOTc5NjYwOWEyMzQxMGM5NDJkNjdkYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzOTg5ODU3MGQzZTlhYmFmNjI0OTM3ZTFlODZkM2Q2NTM1Yzg3MmY3MTcxNzk3NTFlNmE2MDVmMTU1ZGQxNjkifQ"
         },
         {
-          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ArtemisConnectionInformant.java#L41-L155",
-          "version": "repo-lines-v1:sha256:6f899bae63d39c850adb8aaef4f4768bb2b370ba2615d64deb92045ad825c86a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1YzU3MDRmYWViZjQzYjE0NzgzNDkwOWI0NGVhYTU3ZGQ5NjBlZDQ3YTFjYzFiYjJmZTYzMjI2ZDExNzFhMzc0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyOWU5ODYzZjgyYTg5NGJmNTAwYmJiMDAzNjlmMzljM2U2MWZlMjc2MmFmYTY3N2NjZjJmMWE2NDUzOTYzMjJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1OTdjMzRlYjA3ZWUzMjMzMjFhYmM0OGFlNzQ4NTViMzRiNTUzNzg3N2Y5YTI3NjE0MTQ2NTZlYjliNjVjNDAxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MiwiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzNzk0ZDAyYTgxMjE5NDRkMTc2ZDI2NWU5YmI5Y2M1OWY2YWI4OTBiY2FkZjhhZWZkZWJkYmJiNGYyZWE4NDQ0In0"
+          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ArtemisConnectionInformant.java#L43-L164",
+          "version": "repo-lines-v1:sha256:ccd5aae2b2c2625e4ac2c5db344706609c2f7e36cce1581f7565a67ddbb22c97:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlNWNiMzk3YTRiYzFhMjk0N2FmOTU3NmNlMDhjZWZmNTZmZjI5MjA0NWMyNGU4NWJmYzZmODMwYzIwYmFhMzVmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1YWM5NzBiMDQ5ZjFjZTNjNTM4YzI2N2EwOWMxMDg0MjNiNjkzNTc1ZjY4YTQ2ZGFlYWM5MmYwNzIyMWM2NDlhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -131,15 +131,15 @@
       "statement": "ComponentArtemisConnectionInformant matches the architecture model's endpoints in three escalating phases (strong word similarity, weak name-part similarity, embedding similarity), removing matched entities from the unlinked set between phases; ClassArtemisConnectionInformant and DatafileArtemisConnectionInformant instead match by plain case-insensitive equality (class names from CodeModelWithCompilationUnits.getClasses() including alternative names, and datafiles via name + '.' + extension over getCodeFiles()). All three write trace links via addTraceLinks and leftover entities via addUnlinkedNamedEntities.",
       "evidence": [
         {
-          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ClassArtemisConnectionInformant.java#L38-L70",
+          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ClassArtemisConnectionInformant.java#L40-L72",
           "version": "repo-lines-v1:sha256:56ab5c496eb17db9e433eabeecf2df77042b1ebf0c4958f3439ca7e89a53b496:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkYzJiMzExYWJlODc1NzJlOGE3Y2MwZDk5NmE2NTg0NDA3NmU1MjMyZDIxYjdhODU0NzVmOWI0MDU1Yjc0OTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MTY4Nzk2MjNjNzY3N2QwODQ3Y2Y0NGRjZjg1ODgwMWU4ODY0MTUzZWQyMjUwNWMxZWM2NzU2ZTJiNDBmZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjMWM4NWY0Y2VhOGE3ZjM5M2U1ZjAwNTA2YzZlZjczOGEzYjIzNmU1NzA0YzZiNGE5MTFhMjgyMzY5YWJlYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5YzkwZGQ4ODYwZDZiOGI5OGZkMGM3OTU5NDc4Y2UyNWEyOTc2MWUwNDcwNDMzYTAyZTExMTY3OGRiNTA2NWYifQ"
         },
         {
-          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ComponentArtemisConnectionInformant.java#L31-L78",
+          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ComponentArtemisConnectionInformant.java#L33-L80",
           "version": "repo-lines-v1:sha256:9ab8301995601a04e4f7a73200af5f00ebb3303c60253e2d10603b8ac9a6d3b0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4NWY4NjE3YTA2ZDg1ZjE0ZTg2ZDU5Nzc4OTc2Y2EzMDRiMTRiZWNjMjU4NmY4YmExYjc5ZTBiOTkwZmY2NmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjNTE2ZjJkYzEzZjA1ZDY2ZTZkNDkxZGQ4ZTc5OTY2NWM5MDcwOTcxNWZkMzNkZDhlMzA4ZmZlOGU1NmUxZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhZjMxOTI0OWE1ZmNkNzZmODZjZDBmNTgwNmNlMTExZDRhMmZiYTE1ZDI0Zjk2MWJlNzFkZjI1NjFlMDY1NzQifQ"
         },
         {
-          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/DatafileArtemisConnectionInformant.java#L38-L60",
+          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/DatafileArtemisConnectionInformant.java#L40-L62",
           "version": "repo-lines-v1:sha256:4551063824092e77e7a89695d1913008ab54de266c9690d490f033fb486511e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkYzJiMzExYWJlODc1NzJlOGE3Y2MwZDk5NmE2NTg0NDA3NmU1MjMyZDIxYjdhODU0NzVmOWI0MDU1Yjc0OTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxZmI0NjAwMzVjYmQ4NmRjNjc2YzQ0ZjYyODMxZjkxMzI0NDY4MjgzNmU3MzUwZDYwOTQzZjNkZWE4MWNkMGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0NTFlM2E2MDNlMWE0MDgxMGUzZWQwMDM2MjE4OGI5MjE5NDY2MTBjYjgyZTRiMjBhOTZjYjc3NTVmNzUyOTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhOWY4NmQyOGU3ODRmOWZkMzFmYjcyZDE1ZjYwY2JjZWFhZmRkNjY5Y2JkNWI2ZGE3ODg4YTAyMzMyMWViYjkifQ"
         }
       ]
@@ -373,10 +373,24 @@
           "version": "repo-lines-v1:sha256:1245933730cda9e31a3d11ab0c1abf05c32d810ecbff8434fd24ea01a779bc36:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NmE5MWQyOGY3MmFiMDhhMmVmYmMyNzJmZjdjNDAwOTJmZDc4NzliYzNiNWE4NTU5OGU4MTExNDliZjg2ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllZDQ5OGU1YjhiNmY3ODM2ZjYzMDI1NzMyYzIyMjhmN2VkODA2NGE1ODA2ZGVkNzA4ODc1ZDQ0MWFhOGFmNGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjNWUwNDhhMjNmMTk1NzViOTk2ZWM0MDM1ZWQ0Nzk1NmI0ODg4YTYwMDc4N2NkMGY1YTE5MDA0MDg0ZGU0ZDkifQ"
         }
       ]
+    },
+    {
+      "id": "claim_15aefc8dbbee4cfa83a6939f2f969518",
+      "statement": "ArtemisConnectionInformantTest verifies the configurable embedding setup of the ArTEMiS connection informants: the defaults are EmbeddingPlatform.OPENAI with model text-embedding-3-large, and applyConfiguration over the keys ArtemisConnectionInformant::embeddingPlatform and ArtemisConnectionInformant::embeddingModelName switches the informant to another platform/model (e.g. BIFROST with openai/text-embedding-3-small), which also proves the EmbeddingPlatform enum enumerates BIFROST and OLLAMA besides OPENAI. The live Bifrost test requires BIFROST_URL and BIFROST_API_KEY and the live Ollama test requires OLLAMA_EMBEDDING_HOST (both skip otherwise); each asserts that a calculated embedding is persisted to the expected cache file (Embedding_text-embedding-3-small.json / Embedding_nomic-embed-text.json) after cacheManager.flush(), and sample.env lists OLLAMA_EMBEDDING_HOST/USER/PASSWORD as an Ollama host read separate from the chat-model OLLAMA_HOST plus BIFROST_URL/BIFROST_API_KEY.",
+      "evidence": [
+        {
+          "resource": "repo://sample.env#L1-L12",
+          "version": "repo-lines-v1:sha256:961577e43652dad0bf4ffbe6dc318b0e655819311b0138a98673b7b583db0bcc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViNzY3MjU5MjJjOGIwN2VmYTBlNTViMjQwZDA0MWM2ODgxZjI3MDczZDZhMWYzYmIxYWQwZGUzMzg0MmU3ZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5YTg1MGFmN2U5MDAyYzcxYzVkYzY1YzQ1MDQyM2RjNjNhMjIyZGI4NDU2YWE4MDEzMjI3N2ZiODk4NjU2N2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdjNDBkYjRkYjMzMTA4MWZkYjI5NWY4OTVkZjcwNGYyZjQwMDFjNDliZTA5Njg3OGUxZDM0ZmUwMTJiM2U2NDcifQ"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/artemis/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ArtemisConnectionInformantTest.java#L33-L106",
+          "version": "repo-lines-v1:sha256:e5bde267aa48f7331293621863d26a90683b5148fb82f39c79e51a679d42c761:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMDJhMDdlZjFmOTRjNzljMTY0ZjM1NjMyNTdmZjBhNzBlYTc1ZmUyMWNiYjU4NWFkNDliNzI0NTk4OGRhZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3Y2M4ZmNkMzY5YmU5ZTFmN2JiOWNhNTFiODVlYTNmYmZhNDQ2ODZiYTNmZTg4MmQ2ODRjNzgzYmE0Zjg2OWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T17:36:17.444Z"
+    "at": "2026-12-07T17:43:23.884Z"
   }
 }

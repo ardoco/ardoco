@@ -5,7 +5,7 @@ description: "The sealed CodeModel/CodeItem family in core/framework/common with
 tags: [code-model, data-model, serialization, extraction, jackson, antlr, jdt, model-provider, arcotl]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T17:36:17.444Z
+    at: 2026-12-07T17:43:23.884Z
 sources:
   - id: openwiki-source-d31e57dcfe3c53d43f23f2f7
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/models/code/CodeFile.java
@@ -103,7 +103,7 @@ sources:
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/evaluation/ArcotlEvaluation.java
   - id: openwiki-source-e3abc023028be0e9c3e57ae7
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/evaluation/ArdocodeEvaluation.java
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T17:36:17.444Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:43:23.884Z" }
 ---
 
 The **code model** is ARDoCo's normalized representation of source code, inspired by the OMG Knowledge Discovery Model (KDM). It lives in `core/framework/common` (`.../api/models/` and `.../api/models/code/`), is produced either by extracting a code directory or by deserializing a shipped `codeModel.acm` fixture, and is consumed by the code-traceability and ArTEMiS stages in `tlr` as well as by the LLM read-only tools used for inconsistency detection. [Architecture](architecture.md) describes the model API in pipeline context; this page owns the data model itself, the `.acm` serialization contract, and the extraction backends in `tlr/stages-tlr/model-provider`. Linking strategy details stay on [TLR Approaches](tlr-approaches.md), LLM tool mechanics on [LLM Integration](llm-integration.md).
@@ -341,7 +341,7 @@ Focused entry points for this page's subject matter:
 | `JavaExtractorTest` (`.../generators/java/`, JDT) | JDT model: same endpoint/import/callee assertions against the wired backend, plus `externalSupertypesAreSkipped` (supertypes outside the parsed sources are dropped) |
 | `JavaExtractorTest` (`.../generators/antlr/extraction/java/`, ANTLR) | per-type registry counts (4 vars, 4 funcs, 8 classes, 4 interfaces, 8 CUs, 3 packages) |
 | `Python3ExtractorTest` / `CppExtractorTest` (plus `CppModelMapperTest`) | per-language registry counts (Python3: 14 vars, 20 funcs, 11 classes, 9 modules; C++: 9 vars, 10 funcs, 2 namespaces, 5 classes) |
-| `LlmCacheTest` / `LargeLanguageModelTest` (`.../models/informants/`) | LLM cache configuration (directory fallback, self-configuration, offline creation) and stable cache-file identity of every non-generic model constant, run offline via the surefire env |
+| `LlmCacheTest` / `LargeLanguageModelTest` (`.../models/informants/`) | LLM cache configuration (directory fallback, explicit-configuration retention, self-configuration on first use, offline model creation) and stable cache-file identity of the seven dated OpenAI constants, run offline via the surefire env; `OPENAI_GENERIC`, `OLLAMA_GENERIC`, and `BIFROST_GENERIC` are excluded because env-driven model names have no stable cache identity |
 | `DeterministicArdocoTest`, `BasicArchitectureTest` (core/tests-base) | `@NoHashCodeEquals`/`@Deterministic` contract and the two Jackson rules |
 
 Round-trip behavior is exercised implicitly by every ACM-based evaluation (`ArdocodeEvaluation`, `CodeRunnerBaseTest`); the ArchUnit suites are shared across trees as described in [Testing and Evaluation](testing.md), and the invariant catalogue they encode is on [Constraints](constraints.md).
