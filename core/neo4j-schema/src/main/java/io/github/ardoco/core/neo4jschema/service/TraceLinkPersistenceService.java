@@ -84,6 +84,12 @@ import io.github.ardoco.core.neo4jschema.repository.tracelink.TraceLinkRepositor
  * {@code Ardocode} pipeline has no architecture model; there the final result consists of direct links from a sentence to a {@code CodeCompilationUnit}
  * and is stored as {@code SENTENCE_CODE} relationships as well, next to the connection state's {@code SENTENCE_CODE} relationships and with no property
  * that tells the two apart.
+ *
+ * <p><b>Index hints.</b> The statement that writes trace links finds both endpoints by {@code ardocoId} and tells Neo4j with {@code USING INDEX SEEK}
+ * to use the index on {@code Traceable(ardocoId)}, or on {@code RecommendedInstance(ardocoId)} for a recommended instance. The hints keep the planner on
+ * the index lookup; when all hints of this module were removed for a measurement, some runs became much slower. A hint is only valid if the node
+ * pattern carries the hinted label, otherwise Neo4j rejects the statement. Every endpoint label set therefore contains {@code Traceable} or
+ * {@code RecommendedInstance}, and the label of the hint is checked when the statement is built.
  */
 @Service
 public class TraceLinkPersistenceService {
@@ -230,11 +236,28 @@ public class TraceLinkPersistenceService {
                 .getSecondEndpoint()), type, confidence));
     }
 
-    private static String indexLabel(String labels) {
-        return RECOMMENDED_INSTANCE_LABELS.equals(labels) ? RECOMMENDED_INSTANCE_LABELS : TRACEABLE_LABELS;
+    /**
+     * Returns the label whose {@code ardocoId} index the hinted lookup of an endpoint uses: {@code RecommendedInstance} for a label set that contains
+     * it, else {@code Traceable}. Neo4j rejects a hint whose label the node pattern does not carry, so a label set with neither label is refused here,
+     * before a statement is built.
+     *
+     * @param labels the endpoint labels, separated by {@code :}
+     * @return the label of the index to use
+     * @throws IllegalStateException if the label set contains neither {@code RecommendedInstance} nor {@code Traceable}
+     */
+    static String indexLabel(String labels) {
+        List<String> labelList = List.of(labels.split(":"));
+        if (labelList.contains(RECOMMENDED_INSTANCE_LABELS)) {
+            return RECOMMENDED_INSTANCE_LABELS;
+        }
+        if (labelList.contains(TRACEABLE_LABELS)) {
+            return TRACEABLE_LABELS;
+        }
+        throw new IllegalStateException(
+                "The trace-link endpoint labels " + labels + " contain neither " + RECOMMENDED_INSTANCE_LABELS + " nor " + TRACEABLE_LABELS + ", so no index covers the hinted lookup");
     }
 
-    private static String getEndpointLabels(Object endpoint) {
+    static String getEndpointLabels(Object endpoint) {
         if (endpoint instanceof SentenceEntity) {
             return SENTENCE_LABELS;
         }
