@@ -152,10 +152,7 @@ class MemoryVsNeo4jConsistencyTest extends AbstractPersistenceTest {
             Assertions.assertTrue(graph.countNodesWithLabel(requiredLabel) > 0, testCase
                     .name() + ": label " + requiredLabel + " must appear for this pipeline");
         }
-        Assertions.assertEquals(countCodeFiles(dataRepository), graph.countNodesWithLabel("CodeFile"), testCase
-                .name() + ": one CodeFile node per code file of the run's code models is expected");
-        Assertions.assertEquals(expectedCodeFiles(dataRepository), exportedCodeFiles(graph), testCase
-                .name() + ": every CodeFile node must carry the id, properties, index and FILE_OF target of its code file");
+        compareCodeFiles(testCase, dataRepository, graph);
 
         Set<String> expectedKeys = collectExpectedTraceLinks(dataRepository);
         Set<String> actualKeys = graph.traceLinkKeys();
@@ -475,6 +472,17 @@ class MemoryVsNeo4jConsistencyTest extends AbstractPersistenceTest {
     @FunctionalInterface
     private interface PipelineFactory {
         ArdocoRunner build(String projectName, File text, File architecture, File code, ImmutableSortedMap<String, String> configs, File outputDir);
+    }
+
+    /**
+     * Checks that the exported graph has one {@code CodeFile} node per code file of the run's code models and that each node carries the id,
+     * properties, index and {@code FILE_OF} target of its code file.
+     */
+    private static void compareCodeFiles(Case testCase, DataRepository dataRepository, PersistenceTestSupport.ExportedGraph graph) {
+        Assertions.assertEquals(countCodeFiles(dataRepository), graph.countNodesWithLabel("CodeFile"), testCase
+                .name() + ": one CodeFile node per code file of the run's code models is expected");
+        Assertions.assertEquals(expectedCodeFiles(dataRepository), exportedCodeFiles(graph), testCase
+                .name() + ": every CodeFile node must carry the id, properties, index and FILE_OF target of its code file");
     }
 
     /**
