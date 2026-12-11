@@ -3,7 +3,6 @@ package io.github.ardoco.core.neo4jschema.service;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -49,7 +48,6 @@ import io.github.ardoco.core.neo4jschema.entities.tracelink.TransitiveChainQuery
 import io.github.ardoco.core.neo4jschema.mapper.ArchitectureModelMapper;
 import io.github.ardoco.core.neo4jschema.mapper.CodeModelMapper;
 import io.github.ardoco.core.neo4jschema.mapper.DocumentationMapper;
-import io.github.ardoco.core.neo4jschema.mapper.NounMappingMapper;
 import io.github.ardoco.core.neo4jschema.repository.tracelink.TraceLinkRepository;
 
 /**
@@ -563,61 +561,6 @@ public class TraceLinkPersistenceService {
     public Set<SentenceModelTraceLink> loadAllSentenceCodeModelTraceLinks() {
         return loadSentenceLinks(TraceLinkType.SENTENCE_CODE, CodeItemNode.class, (sEntity, target) -> new SentenceModelTraceLink(sEntity, codeMapper.toDomain(
                 (CodeItemNode) target)));
-    }
-
-    /**
-     * Loads RecommendationModelTraceLinks (recommended instance to architecture item or to code item). Endpoints are resolved from the provided maps
-     * of recommended instances and architecture or code items.
-     */
-    @Transactional(readOnly = true)
-    public List<RecommendationModelTraceLink> loadAllRecommendationArchitectureTraceLinks(SortedMap<String, RecommendedInstance> recommendedInstancesById,
-            SortedMap<String, ArchitectureItem> architectureItemsById) {
-        return loadRecommendationModelLinks(recommendedInstancesById, architectureItemsById, Collections.emptySortedMap(),
-                TraceLinkType.RECOMMENDATION_ARCHITECTURE);
-    }
-
-    /**
-     * Loads RecommendationModelTraceLinks of type {@link TraceLinkType#RECOMMENDATION_CODE}.
-     */
-    @Transactional(readOnly = true)
-    public List<RecommendationModelTraceLink> loadAllRecommendationCodeTraceLinks(SortedMap<String, RecommendedInstance> recommendedInstancesById,
-            SortedMap<String, CodeItem> codeItemsById) {
-        return loadRecommendationModelLinks(recommendedInstancesById, Collections.emptySortedMap(), codeItemsById, TraceLinkType.RECOMMENDATION_CODE);
-    }
-
-    private List<RecommendationModelTraceLink> loadRecommendationModelLinks(SortedMap<String, RecommendedInstance> recommendedInstancesById,
-            SortedMap<String, ArchitectureItem> architectureItemsById, SortedMap<String, CodeItem> codeItemsById, TraceLinkType type) {
-        List<RecommendationModelTraceLink> result = new ArrayList<>();
-        for (Map<String, Object> row : findRecommendationModelLinkRows(type.name())) {
-            String riId = String.valueOf(row.get("riId"));
-            String targetId = String.valueOf(row.get(TARGET_ID));
-            RecommendedInstance ri = recommendedInstancesById.get(riId);
-            ModelEntity target = architectureItemsById.get(targetId);
-            if (target == null) {
-                target = codeItemsById.get(targetId);
-            }
-            if (ri == null || target == null) {
-                logger.warn("Skipping recommended-instance-to-model link ({}): missing endpoint ri={} target={}", type, riId, targetId);
-                continue;
-            }
-            Object confObj = row.get("confidence");
-            double confidence = confObj instanceof Number number ? number.doubleValue() : CypherBatches.NO_CONFIDENCE;
-            if (confidence >= 0) {
-                result.add(new RecommendationModelTraceLink(ri, target, NounMappingMapper.RESTORE_CLAIMANT, confidence));
-            } else {
-                result.add(new RecommendationModelTraceLink(ri, target));
-            }
-        }
-        logger.debug("Loaded {} RecommendationModelTraceLinks ({}) from Neo4j", result.size(), type);
-        return result;
-    }
-
-    private Collection<Map<String, Object>> findRecommendationModelLinkRows(String traceLinkType) {
-        return neo4jClient.query("""
-                MATCH (ri:RecommendedInstance)-[r:TRACES_TO]->(t:Traceable)
-                WHERE r.traceLinkType = $type
-                RETURN ri.ardocoId AS riId, t.ardocoId AS targetId, coalesce(r.confidence, -1.0) AS confidence
-                """).bind(traceLinkType).to("type").fetch().all();
     }
 
     /**

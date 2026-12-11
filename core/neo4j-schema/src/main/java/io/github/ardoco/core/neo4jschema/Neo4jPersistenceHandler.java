@@ -279,20 +279,6 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
         this.recommendationService.saveRecommendedInstances(recommendedInstances, metamodel);
     }
 
-    private long countRecommendationModelLinks(TraceLinkType type) {
-        return neo4jClient.query("""
-                MATCH (:RecommendedInstance)-[r:TRACES_TO]->(:Traceable)
-                WHERE r.traceLinkType = $type
-                RETURN count(r) AS c
-                """)
-                .bind(type.name())
-                .to("type")
-                .fetch()
-                .one()
-                .map(row -> CypherRows.required(row, "c", Number.class, "count of " + type + " links").longValue())
-                .orElse(0L);
-    }
-
     @Override
     public void saveSimpleText(SimpleText simpleText, String identifier) {
         logger.debug("Saving SimpleText for {}", identifier);

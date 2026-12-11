@@ -11,7 +11,5 @@ import io.github.ardoco.core.neo4jschema.entities.ner.NamedArchitectureEntityNod
 @Repository
 public interface NamedArchitectureEntityRepository extends Neo4jRepository<NamedArchitectureEntityNode, String> {
 
-    List<NamedArchitectureEntityNode> findByMetamodel(String metamodel);
-
     List<NamedArchitectureEntityNode> findByMetamodelAndUnlinked(String metamodel, boolean unlinked);
 }

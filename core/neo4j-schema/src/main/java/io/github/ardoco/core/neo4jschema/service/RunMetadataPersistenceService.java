@@ -1,8 +1,6 @@
 /* Licensed under MIT 2026. */
 package io.github.ardoco.core.neo4jschema.service;
 
-import java.util.Optional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -36,10 +34,5 @@ public class RunMetadataPersistenceService {
             repository.save(node);
         });
         logger.debug("Saved run metadata finish for {}", projectName);
-    }
-
-    @Transactional(readOnly = true)
-    public Optional<RunMetadataNode> loadRunMetadata(String projectName) {
-        return repository.findById(projectName);
     }
 }

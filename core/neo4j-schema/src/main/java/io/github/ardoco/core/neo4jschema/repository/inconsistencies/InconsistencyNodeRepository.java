@@ -5,7 +5,6 @@ import java.util.List;
 
 import org.springframework.data.neo4j.repository.Neo4jRepository;
 import org.springframework.data.neo4j.repository.query.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import io.github.ardoco.core.neo4jschema.entities.inconsistencies.InconsistencyNode;
@@ -19,12 +18,6 @@ public interface InconsistencyNodeRepository extends Neo4jRepository<Inconsisten
                 RETURN i, collect(r), collect(t)
             """)
     List<InconsistencyNode> findAllWithRelationships();
-
-    @Query("MATCH (i:ModelInconsistency)<-[:HAS_INCONSISTENCY]-(t:Traceable) WHERE t.ardocoId IN $ids DETACH DELETE i")
-    void deleteByModelUids(@Param("ids") List<String> ids);
-
-    @Query("MATCH (i:TextInconsistency)<-[:HAS_INCONSISTENCY]-(s:Sentence) WHERE s.sentenceNumber IN $sentenceNumbers DETACH DELETE i")
-    void deleteBySentenceNumbers(@Param("sentenceNumbers") List<Integer> sentenceNumbers);
 
     @Query("MATCH (i:Inconsistency)<-[:HAS_INCONSISTENCY]-(:ArchitectureItem) DETACH DELETE i")
     void deleteInconsistenciesForArchitectureItems();

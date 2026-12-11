@@ -182,34 +182,6 @@ public class InconsistencyPersistenceService implements InconsistencyNodeVisitor
     }
 
     /**
-     * Deletes a collection of inconsistencies from the database.
-     *
-     * @param inconsistencies The collection of inconsistencies to be deleted from the database. This collection can contain both model-based and text-based
-     *                        inconsistencies.
-     */
-    @Transactional
-    public void deleteInconsistencies(Collection<? extends Inconsistency> inconsistencies) {
-        List<String> modelIds = new ArrayList<>();
-        List<Integer> sentenceNumbers = new ArrayList<>();
-
-        for (Inconsistency inc : inconsistencies) {
-            if (inc instanceof ModelInconsistency mi) {
-                modelIds.add(mi.getModelInstanceUid());
-            } else if (inc instanceof TextInconsistency ti) {
-                sentenceNumbers.add(ti.getSentenceNumber() - 1);
-            }
-        }
-
-        if (!modelIds.isEmpty()) {
-            inconsistencyRepository.deleteByModelUids(modelIds);
-        }
-        if (!sentenceNumbers.isEmpty()) {
-            inconsistencyRepository.deleteBySentenceNumbers(sentenceNumbers);
-        }
-        logger.debug("Deleted {} inconsistencies ({} model-based, {} text-based).", inconsistencies.size(), modelIds.size(), sentenceNumbers.size());
-    }
-
-    /**
      * Deletes all inconsistencies that are associated with architecture items.
      */
     @Transactional
@@ -231,14 +203,6 @@ public class InconsistencyPersistenceService implements InconsistencyNodeVisitor
     @Transactional
     public void deleteTextInconsistencies() {
         inconsistencyRepository.deleteTextInconsistencies();
-    }
-
-    /**
-     * Deletes all inconsistencies from the database, regardless of their type or association. Use with caution, as this will remove all inconsistency data.
-     */
-    @Transactional
-    public void deleteAllInconsistencies() {
-        inconsistencyRepository.deleteAll();
     }
 
     @Override
