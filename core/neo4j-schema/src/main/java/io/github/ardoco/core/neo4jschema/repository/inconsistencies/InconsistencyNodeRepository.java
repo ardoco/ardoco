@@ -1,0 +1,31 @@
+/* Licensed under MIT 2026. */
+package io.github.ardoco.core.neo4jschema.repository.inconsistencies;
+
+import java.util.List;
+
+import org.springframework.data.neo4j.repository.Neo4jRepository;
+import org.springframework.data.neo4j.repository.query.Query;
+import org.springframework.stereotype.Repository;
+
+import io.github.ardoco.core.neo4jschema.entities.inconsistencies.InconsistencyNode;
+
+@Repository
+public interface InconsistencyNodeRepository extends Neo4jRepository<InconsistencyNode, String> {
+
+    @Query("""
+                MATCH (i:Inconsistency)
+                OPTIONAL MATCH (t:Traceable)-[r:HAS_INCONSISTENCY]->(i)
+                RETURN i, collect(r), collect(t)
+            """)
+    List<InconsistencyNode> findAllWithRelationships();
+
+    @Query("MATCH (i:Inconsistency)<-[:HAS_INCONSISTENCY]-(:ArchitectureItem) DETACH DELETE i")
+    void deleteInconsistenciesForArchitectureItems();
+
+    @Query("MATCH (i:Inconsistency)<-[:HAS_INCONSISTENCY]-(:CodeItem) DETACH DELETE i")
+    void deleteInconsistenciesForCodeItems();
+
+    @Query("MATCH (n:TextInconsistency) DETACH DELETE n")
+    void deleteTextInconsistencies();
+
+}

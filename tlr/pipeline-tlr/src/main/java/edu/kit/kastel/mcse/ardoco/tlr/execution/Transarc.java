@@ -37,6 +37,7 @@ public class Transarc extends ArdocoRunner {
         if (architectureConfiguration.metamodel() != null || codeConfiguration.metamodel() != null) {
             throw new IllegalArgumentException("Metamodel shall not be set in configurations. The runner defines the metamodels.");
         }
+        applyPersistenceConfiguration(additionalConfigs);
         definePipeline(inputText, architectureConfiguration, codeConfiguration, additionalConfigs);
         setOutputDirectory(outputDir);
         isSetUp = true;

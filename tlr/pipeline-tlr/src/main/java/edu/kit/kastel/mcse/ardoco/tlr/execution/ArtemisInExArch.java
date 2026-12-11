@@ -45,6 +45,7 @@ public class ArtemisInExArch extends ArdocoRunner {
             throw new IllegalArgumentException("Metamodel shall not be set in configurations. The runner defines the metamodels.");
         }
         LlmCache.ensureConfigured();
+        applyPersistenceConfiguration(additionalConfigs);
         definePipeline(inputText, codeConfiguration, additionalConfigs, llmForExArch, documentationExtractionPrompt, codeExtractionPrompt, codeFeatures,
                 aggregationPrompt, llmForNer);
         setOutputDirectory(outputDir);
