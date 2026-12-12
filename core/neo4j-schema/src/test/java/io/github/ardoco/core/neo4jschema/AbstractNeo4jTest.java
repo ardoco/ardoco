@@ -12,6 +12,7 @@ public abstract class AbstractNeo4jTest {
     static final Neo4jContainer<?> neo4jContainer = new Neo4jContainer<>(NEO4J_IMAGE).withReuse(true);
 
     static {
+        DockerCheck.requireDocker();
         neo4jContainer.start();
     }
 

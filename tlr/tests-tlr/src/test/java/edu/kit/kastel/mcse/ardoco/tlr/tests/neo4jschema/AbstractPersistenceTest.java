@@ -115,6 +115,7 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
     }
 
     private static Neo4jContainer<?> startContainer() {
+        DockerCheck.requireDocker();
         Neo4jContainer<?> container = new Neo4jContainer<>(NEO4J_IMAGE).withReuse(true);
         container.start();
         return container;

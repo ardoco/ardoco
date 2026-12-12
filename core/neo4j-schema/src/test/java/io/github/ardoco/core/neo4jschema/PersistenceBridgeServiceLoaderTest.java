@@ -37,6 +37,7 @@ class PersistenceBridgeServiceLoaderTest {
 
     @BeforeAll
     static void startContainer() {
+        DockerCheck.requireDocker();
         container = new Neo4jContainer<>(AbstractNeo4jTest.NEO4J_IMAGE).withReuse(true);
         container.start();
         containerWithoutAuthentication = new Neo4jContainer<>(AbstractNeo4jTest.NEO4J_IMAGE).withoutAuthentication();
@@ -46,7 +47,9 @@ class PersistenceBridgeServiceLoaderTest {
     @AfterAll
     static void resetProvider() {
         Neo4jPersistenceHandlerProvider.resetForTesting();
-        containerWithoutAuthentication.stop();
+        if (containerWithoutAuthentication != null) {
+            containerWithoutAuthentication.stop();
+        }
     }
 
     @AfterEach
@@ -176,6 +179,7 @@ class PersistenceBridgeServiceLoaderTest {
     @Test
     @DisplayName("A run configured for a second database after a first one writes to the second database")
     void changedConnectionSettingsRebootstrapTheHandler() {
+        DockerCheck.requireDocker();
         try (Neo4jContainer<?> second = new Neo4jContainer<>(AbstractNeo4jTest.NEO4J_IMAGE)) {
             second.start();
             PersistenceBridge.clearHandler();
