@@ -30,9 +30,6 @@ public class NamedArchitectureEntityNode {
     @Relationship(type = "HAS_OCCURRENCE", direction = Relationship.Direction.OUTGOING)
     private List<NamedArchitectureEntityOccurrenceNode> occurrences = new ArrayList<>();
 
-    public NamedArchitectureEntityNode() {
-    }
-
     public String getArdocoId() {
         return ardocoId;
     }

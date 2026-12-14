@@ -12,9 +12,6 @@ public class TextInconsistencyNode extends InconsistencyNode {
     @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String name;
 
-    public TextInconsistencyNode() {
-    }
-
     @Override
     public <T> T accept(InconsistencyNodeVisitor<T> visitor) {
         return visitor.visit(this);

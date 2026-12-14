@@ -41,9 +41,6 @@ public class NounMappingNode {
     @Relationship(type = "IN_PHRASE", direction = Relationship.Direction.OUTGOING)
     private List<PhraseNode> phrases = new ArrayList<>();
 
-    public NounMappingNode() {
-    }
-
     public String getArdocoId() {
         return ardocoId;
     }

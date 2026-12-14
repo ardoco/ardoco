@@ -35,9 +35,6 @@ public class RecommendedInstanceNode {
     @Relationship(type = "HAS_TYPE_MAPPING", direction = Relationship.Direction.OUTGOING)
     private List<NounMappingNode> typeMappings = new ArrayList<>();
 
-    public RecommendedInstanceNode() {
-    }
-
     public String getArdocoId() {
         return ardocoId;
     }

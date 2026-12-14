@@ -17,9 +17,6 @@ public class NamedArchitectureEntityOccurrenceNode extends TraceableNode {
     private String name;
     private int sentenceNumber;
 
-    public NamedArchitectureEntityOccurrenceNode() {
-    }
-
     @Override
     public ArchitectureType getModelType() {
         return ArchitectureType.DOCUMENTATION;

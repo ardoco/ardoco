@@ -22,9 +22,6 @@ public class TraceLinkRelationship {
     @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the relationship
     private TraceableNode targetNode;
 
-    public TraceLinkRelationship() {
-    }
-
     public TraceableNode getTargetNode() {
         return this.targetNode;
     }

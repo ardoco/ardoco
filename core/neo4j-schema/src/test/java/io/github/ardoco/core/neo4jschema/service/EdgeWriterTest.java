@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.neo4j.core.Neo4jClient;
 
@@ -227,8 +228,8 @@ class EdgeWriterTest {
         EdgeWriter.writeItemToItemEdges(recorder.client(), "ArchitectureItem:Traceable", "ArchitectureItem:Traceable", "HAS_METHOD", List.of(Map.of("sourceId",
                 "id_i_auth", "targetId", "id_m_missing")), errors);
 
-        MissingLinkTargetException failure = Assertions.assertThrows(MissingLinkTargetException.class, () -> errors.throwIfAny(LoggerFactory.getLogger(
-                EdgeWriterTest.class)));
+        Logger logger = LoggerFactory.getLogger(EdgeWriterTest.class);
+        MissingLinkTargetException failure = Assertions.assertThrows(MissingLinkTargetException.class, () -> errors.throwIfAny(logger));
         Assertions.assertEquals(
                 "ArchitectureModel arch_model: 1 link target(s) not resolved - HAS_METHOD: 1 missing, 0 ambiguous; examples: " + "[HAS_METHOD: id_i_auth -> id_m_missing (source found, target missing)]",
                 failure.getMessage());
@@ -330,8 +331,6 @@ class EdgeWriterTest {
                 case "to" -> {
                     statements.getLast().parameters().put((String) args[0], pendingValue);
                     return Objects.requireNonNull(bindOwner);
-                }
-                default -> {
                 }
             }
             Class<?> type = method.getReturnType();

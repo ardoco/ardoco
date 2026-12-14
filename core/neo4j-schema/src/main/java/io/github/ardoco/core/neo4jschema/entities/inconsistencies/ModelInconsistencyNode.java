@@ -11,9 +11,6 @@ public class ModelInconsistencyNode extends InconsistencyNode {
     @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String modelArdocoId;
 
-    public ModelInconsistencyNode() {
-    }
-
     @Override
     public <T> T accept(InconsistencyNodeVisitor<T> visitor) {
         return visitor.visit(this);
