@@ -3,7 +3,6 @@ package io.github.ardoco.core.neo4jschema.mapper;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -60,7 +59,7 @@ public class NounMappingMapper {
      * @return property map (mutable, may contain {@code null} values)
      */
     public Map<String, Object> toProperties(NounMapping mapping) {
-        Map<String, Object> props = new HashMap<>();
+        Map<String, Object> props = new LinkedHashMap<>();
         props.put("reference", mapping.getReference());
         props.put("kind", mapping.getKind().name());
         props.put("probability", mapping.getProbability());
@@ -97,8 +96,8 @@ public class NounMappingMapper {
     public Map<String, List<String>> resolvePhraseIds(Collection<NounMapping> mappings, List<String> unresolved) {
         Map<String, List<String>> phraseIdsByMapping = new LinkedHashMap<>();
         List<Map<String, Object>> lookups = new ArrayList<>();
-        Map<String, String> mappingByKey = new HashMap<>();
-        Map<String, String> descriptionByKey = new HashMap<>();
+        Map<String, String> mappingByKey = new LinkedHashMap<>();
+        Map<String, String> descriptionByKey = new LinkedHashMap<>();
         for (NounMapping mapping : mappings) {
             phraseIdsByMapping.putIfAbsent(mapping.getArdocoId(), new ArrayList<>());
             int index = 0;
@@ -115,7 +114,7 @@ public class NounMappingMapper {
             }
         }
 
-        Map<String, String> phraseIdByKey = new HashMap<>();
+        Map<String, String> phraseIdByKey = new LinkedHashMap<>();
         for (List<Map<String, Object>> chunk : CypherBatches.chunk(lookups)) {
             for (Map<String, Object> row : neo4jClient.query(PHRASE_LOOKUP_QUERY).bind(chunk).to("phrases").fetch().all()) {
                 phraseIdByKey.put((String) row.get("key"), (String) row.get("phraseId"));

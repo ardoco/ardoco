@@ -2,7 +2,7 @@
 package io.github.ardoco.core.neo4jschema.entities.codemodel;
 
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -29,7 +29,7 @@ public class CodeModelNode {
     private List<CodeItemNode> content = new ArrayList<>();
 
     @Relationship(type = "HAS_REPOSITORY_ITEM", direction = Relationship.Direction.OUTGOING)
-    private Set<CodeItemNode> allRepositoryItems = new HashSet<>();
+    private Set<CodeItemNode> allRepositoryItems = new LinkedHashSet<>();
 
     public CodeModelNode(String modelId, String metamodel) {
         this.modelId = modelId;

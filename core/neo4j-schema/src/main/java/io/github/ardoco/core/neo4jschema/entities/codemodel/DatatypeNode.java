@@ -2,7 +2,7 @@
 package io.github.ardoco.core.neo4jschema.entities.codemodel;
 
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -39,13 +39,13 @@ public abstract class DatatypeNode extends CodeItemNode {
     private List<String> datatypeReferencesIds = new ArrayList<>();
 
     @Relationship(type = "EXTENDS", direction = Relationship.Direction.OUTGOING)
-    private Set<DatatypeNode> extendedTypes = new HashSet<>();
+    private Set<DatatypeNode> extendedTypes = new LinkedHashSet<>();
 
     @Relationship(type = "IMPLEMENTS", direction = Relationship.Direction.OUTGOING)
-    private Set<DatatypeNode> implementedTypes = new HashSet<>();
+    private Set<DatatypeNode> implementedTypes = new LinkedHashSet<>();
 
     @Relationship(type = "REFERENCES_DATATYPE", direction = Relationship.Direction.OUTGOING)
-    private Set<DatatypeNode> referencedDatatypes = new HashSet<>();
+    private Set<DatatypeNode> referencedDatatypes = new LinkedHashSet<>();
 
     protected DatatypeNode(String name, String ardocoId) {
         super(name, ardocoId);

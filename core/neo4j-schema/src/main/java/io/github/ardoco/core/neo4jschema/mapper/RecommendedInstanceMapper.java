@@ -2,7 +2,7 @@
 package io.github.ardoco.core.neo4jschema.mapper;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +36,7 @@ public class RecommendedInstanceMapper {
      * @return property map (mutable, may contain {@code null} values)
      */
     public Map<String, Object> toProperties(RecommendedInstance recommendedInstance, Metamodel metamodel) {
-        Map<String, Object> props = new HashMap<>();
+        Map<String, Object> props = new LinkedHashMap<>();
         props.put("name", recommendedInstance.getName());
         props.put("type", recommendedInstance.getType());
         props.put("probability", recommendedInstance.getProbability());

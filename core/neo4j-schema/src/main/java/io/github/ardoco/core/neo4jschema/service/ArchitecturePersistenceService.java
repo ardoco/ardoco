@@ -5,7 +5,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Deque;
-import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -105,10 +105,11 @@ public class ArchitecturePersistenceService {
 
         // Components are only reachable from the model as top-level content; interfaces and methods can additionally be reachable only
         // transitively (e.g. an interface that is merely provided/required by a component, not a top-level model item) - collect both by walking
-        // the graph, de-duplicated by Java identity (toNode's caches are keyed by ardocoId, so no two distinct nodes share one here).
+        // the graph. Each node is kept once, in the order in which the walk first reaches it, so every run writes the rows in the same order
+        // (toNode's caches are keyed by ardocoId, so no two distinct nodes share one here).
         Collection<ArchitectureComponentNode> components = collectReachable(modelNode.getComponents(), ArchitectureComponentNode::getSubcomponents);
 
-        Map<ArchitectureInterfaceNode, Boolean> interfaces = new IdentityHashMap<>();
+        Map<ArchitectureInterfaceNode, Boolean> interfaces = new LinkedHashMap<>();
         for (ArchitectureInterfaceNode iface : modelNode.getInterfaces()) {
             interfaces.put(iface, Boolean.TRUE);
         }
@@ -121,7 +122,7 @@ public class ArchitecturePersistenceService {
             }
         }
 
-        Map<ArchitectureMethodNode, Boolean> methods = new IdentityHashMap<>();
+        Map<ArchitectureMethodNode, Boolean> methods = new LinkedHashMap<>();
         for (ArchitectureInterfaceNode iface : interfaces.keySet()) {
             for (ArchitectureMethodNode method : iface.getMethodSignatures()) {
                 methods.put(method, Boolean.TRUE);
@@ -158,9 +159,9 @@ public class ArchitecturePersistenceService {
         errors.throwIfAny(logger);
     }
 
-    /** Breadth-first walk from {@code roots}, following {@code children}, de-duplicated by Java identity. */
+    /** Breadth-first walk from {@code roots}, following {@code children}; returns each reached node once, in the order it is first reached. */
     private static <T> Collection<T> collectReachable(Collection<T> roots, java.util.function.Function<T, Collection<T>> children) {
-        Map<T, Boolean> visited = new IdentityHashMap<>();
+        Map<T, Boolean> visited = new LinkedHashMap<>();
         Deque<T> stack = new ArrayDeque<>(roots);
         while (!stack.isEmpty()) {
             T node = stack.pop();

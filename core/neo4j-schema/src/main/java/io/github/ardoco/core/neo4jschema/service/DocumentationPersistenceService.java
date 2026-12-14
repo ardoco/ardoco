@@ -4,8 +4,7 @@ package io.github.ardoco.core.neo4jschema.service;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.HashMap;
-import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -112,7 +111,7 @@ public class DocumentationPersistenceService {
             return Optional.empty();
         }
 
-        Map<Integer, Neo4jWord> globalWordMap = new HashMap<>();
+        Map<Integer, Neo4jWord> globalWordMap = new LinkedHashMap<>();
         List<Neo4jSentence> allDomainSentences = new ArrayList<>();
 
         // Use manual pagination for sentences to avoid many individual queries when using the repositorys findByArdocoId() method and then mapping.
@@ -179,9 +178,9 @@ public class DocumentationPersistenceService {
      * Persists the already-built {@link TextNode} graph (see {@link DocumentationMapper#toNode}) via targeted, batched Cypher instead of
      * {@code textRepository.save(TextNode)}: a plain Spring Data cascade walks the whole cyclic Sentence/Word/Phrase/Dependency graph with its own
      * per-node id resolution. {@code toNode} already assigns every id exactly as before (deterministic {@code Sentence.ardocoId}, matching what
-     * {@code TraceLinkPersistenceService} independently recomputes for SENTENCE_* trace links) and already de-duplicates shared {@link PhraseNode}s by
-     * Java object identity (a phrase reachable from multiple ancestors - {@code getSubphrases()} returns the full transitive descendant set, not just
-     * direct children - stays one physical node); this method only replaces the final persistence step.
+     * {@code TraceLinkPersistenceService} independently recomputes for SENTENCE_* trace links) and already creates one {@link PhraseNode} per domain
+     * phrase (a phrase reachable from multiple ancestors - {@code getSubphrases()} returns the full transitive descendant set, not just direct
+     * children - stays one physical node); this method only replaces the final persistence step.
      */
     private void persistTextBatched(TextNode textNode) {
         neo4jClient.query("CREATE (t:Text {id: $id, ardocoId: $ardocoId})")
@@ -222,7 +221,7 @@ public class DocumentationPersistenceService {
         List<Map<String, Object>> items = new ArrayList<>();
         for (SentenceNode s : sentences) {
             for (var w : s.getWords()) {
-                Map<String, Object> props = new HashMap<>();
+                Map<String, Object> props = new LinkedHashMap<>();
                 props.put("id", UUID.randomUUID().toString());
                 props.put(POSITION, w.getPosition());
                 CypherBatches.putIfNotNull(props, "text", w.getText());
@@ -235,13 +234,14 @@ public class DocumentationPersistenceService {
     }
 
     /**
-     * Collects every unique {@link PhraseNode} reachable from the sentences' root phrases, de-duplicated by Java object identity (matching
-     * {@code toNode}'s {@code phraseCache}), and assigns each a fresh id. {@code getChildPhrases()} already holds the full transitive descendant set
-     * (not just direct children), so a plain reachability walk with an identity-based visited set discovers every phrase exactly once regardless of
-     * how many ancestors point to it.
+     * Collects every {@link PhraseNode} reachable from the sentences' root phrases once, in the order in which the walk first reaches it, and assigns
+     * each a fresh id, so that every run writes the phrases in the same order. {@link PhraseNode} does not override {@code equals}, so the map
+     * compares the node objects, of which {@code toNode} creates one per domain phrase. {@code getChildPhrases()} already holds the full transitive
+     * descendant set (not just direct children), so a plain reachability walk discovers every phrase exactly once regardless of how many ancestors
+     * point to it.
      */
     private Map<PhraseNode, String> collectPhrases(List<SentenceNode> sentences) {
-        Map<PhraseNode, String> phraseIds = new IdentityHashMap<>();
+        Map<PhraseNode, String> phraseIds = new LinkedHashMap<>();
         Deque<PhraseNode> stack = new ArrayDeque<>();
         for (SentenceNode s : sentences) {
             stack.addAll(s.getRootPhrases());
@@ -261,7 +261,7 @@ public class DocumentationPersistenceService {
         List<Map<String, Object>> items = new ArrayList<>(phraseIds.size());
         for (Map.Entry<PhraseNode, String> entry : phraseIds.entrySet()) {
             PhraseNode phrase = entry.getKey();
-            Map<String, Object> props = new HashMap<>();
+            Map<String, Object> props = new LinkedHashMap<>();
             props.put("id", entry.getValue());
             CypherBatches.putIfNotNull(props, "text", phrase.getText());
             CypherBatches.putIfNotNull(props, "phraseType", phrase.getPhraseType());

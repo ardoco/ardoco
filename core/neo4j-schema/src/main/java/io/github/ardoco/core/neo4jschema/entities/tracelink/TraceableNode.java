@@ -1,7 +1,7 @@
 /* Licensed under MIT 2026. */
 package io.github.ardoco.core.neo4jschema.entities.tracelink;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 import org.springframework.data.annotation.Id;
@@ -19,10 +19,10 @@ public abstract class TraceableNode {
     protected String ardocoId;
 
     @Relationship(type = "TRACES_TO", direction = Relationship.Direction.OUTGOING)
-    protected Set<TraceLinkRelationship> outgoingLinks = new HashSet<>();
+    protected Set<TraceLinkRelationship> outgoingLinks = new LinkedHashSet<>();
 
     @Relationship(type = "HAS_INCONSISTENCY", direction = Relationship.Direction.OUTGOING)
-    protected Set<InconsistencyNode> inconsistencies = new HashSet<>();
+    protected Set<InconsistencyNode> inconsistencies = new LinkedHashSet<>();
 
     protected TraceableNode() {
     }

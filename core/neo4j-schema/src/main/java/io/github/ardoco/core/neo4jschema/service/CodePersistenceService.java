@@ -4,7 +4,6 @@ package io.github.ardoco.core.neo4jschema.service;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -127,7 +126,7 @@ public class CodePersistenceService {
                 RETURN n.ardocoId AS id, labels(n) AS labels, properties(n) AS props
                 """).bind(modelId).to(MODEL_ID).fetch().all();
 
-        Map<String, CodeItemNode> nodeMap = new HashMap<>();
+        Map<String, CodeItemNode> nodeMap = new LinkedHashMap<>();
         String itemContext = "code item of model " + modelId;
         for (Map<String, Object> row : itemRows) {
             String id = CypherRows.required(row, "id", String.class, itemContext);

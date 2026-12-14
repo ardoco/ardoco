@@ -2,7 +2,7 @@
 package io.github.ardoco.core.neo4jschema.mapper;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.SortedSet;
@@ -35,9 +35,9 @@ public class ArchitectureModelMapper {
      */
     public ArchitectureItem mapItem(ArchitectureItemNode node) {
         if (node instanceof ArchitectureComponentNode componentNode) {
-            return mapComponentToDomain(componentNode, new HashMap<>(), new HashMap<>());
+            return mapComponentToDomain(componentNode, new LinkedHashMap<>(), new LinkedHashMap<>());
         } else if (node instanceof ArchitectureInterfaceNode interfaceNode) {
-            return mapInterfaceToDomain(interfaceNode, new HashMap<>());
+            return mapInterfaceToDomain(interfaceNode, new LinkedHashMap<>());
         } else if (node instanceof ArchitectureMethodNode methodNode) {
             return new ArchitectureMethod(methodNode.getName(), methodNode.getArdocoId());
         }
@@ -48,8 +48,8 @@ public class ArchitectureModelMapper {
      * Reconstructs the domain model from the Neo4j graph nodes.
      */
     public ArchitectureModel toDomain(ArchitectureModelNode modelNode) {
-        Map<String, ArchitectureInterface> interfaceCache = new HashMap<>();
-        Map<String, ArchitectureComponent> componentCache = new HashMap<>();
+        Map<String, ArchitectureInterface> interfaceCache = new LinkedHashMap<>();
+        Map<String, ArchitectureComponent> componentCache = new LinkedHashMap<>();
 
         // Restore all Interfaces
         List<ArchitectureInterface> interfaces = new ArrayList<>();
@@ -84,8 +84,8 @@ public class ArchitectureModelMapper {
                 Metamodel.ARCHITECTURE_WITH_COMPONENTS.name() :
                 Metamodel.ARCHITECTURE_WITH_COMPONENTS_AND_INTERFACES.name());
 
-        Map<String, ArchitectureComponentNode> componentCache = new HashMap<>();
-        Map<String, ArchitectureInterfaceNode> interfaceCache = new HashMap<>();
+        Map<String, ArchitectureComponentNode> componentCache = new LinkedHashMap<>();
+        Map<String, ArchitectureInterfaceNode> interfaceCache = new LinkedHashMap<>();
 
         for (ArchitectureItem item : model.getContent()) {
             if (item instanceof ArchitectureComponent comp) {

@@ -3,7 +3,7 @@ package io.github.ardoco.core.neo4jschema.service;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -74,7 +74,7 @@ public class RecommendationPersistenceService {
         }
         List<Map<String, Object>> items = new ArrayList<>(recommendedInstances.size());
         for (RecommendedInstance recommendedInstance : recommendedInstances) {
-            Map<String, Object> item = new HashMap<>();
+            Map<String, Object> item = new LinkedHashMap<>();
             item.put("ardocoId", recommendedInstance.getId());
             item.put("props", recommendedInstanceMapper.toProperties(recommendedInstance, metamodel));
             item.put("nameMappingIds", RecommendedInstanceMapper.ardocoIdsOf(recommendedInstance.getNameMappings()));

@@ -1,24 +1,15 @@
 /* Licensed under MIT 2026. */
 package io.github.ardoco.core.neo4jschema.service;
 
-import java.lang.reflect.InvocationHandler;
-import java.lang.reflect.Method;
-import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.function.Function;
 import java.util.stream.IntStream;
 
-import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -44,6 +35,7 @@ import io.github.ardoco.core.neo4jschema.mapper.ArchitectureModelMapper;
 import io.github.ardoco.core.neo4jschema.mapper.CodeModelMapper;
 import io.github.ardoco.core.neo4jschema.repository.architecturemodel.ArchitectureModelRepository;
 import io.github.ardoco.core.neo4jschema.repository.codemodel.CodeModelRepository;
+import io.github.ardoco.core.neo4jschema.service.RecordingClient.Statement;
 
 /**
  * The architecture and code services write the relationships between their stored nodes with one shared edge writer. The constants below are the
@@ -277,73 +269,9 @@ class EdgeWriterTest {
     }
 
     /**
-     * A sent statement with its parameters in binding order; list parameters are sorted, because some edge lists follow the iteration order of an
-     * identity map.
+     * A sent statement with its parameters in binding order; list parameters are sorted, so that these tests compare which rows were sent and not
+     * their order, which {@link PersistenceWriteOrderTest} checks.
      */
     private record Sent(String cypher, List<String> parameters) {
-    }
-
-    private record Statement(String cypher, Map<String, Object> parameters) {
-    }
-
-    /**
-     * A {@link Neo4jClient} that records every statement with the values bound to its parameters and answers {@code all()} with the rows of the given
-     * function. Every call of the fluent API returns a proxy of the interface the method declares, except {@code to(...)}, which returns the spec on
-     * which {@code bind(...)} was called.
-     */
-    private static final class RecordingClient implements InvocationHandler {
-
-        private final List<Statement> statements = new ArrayList<>();
-        private final Function<Statement, List<Map<String, Object>>> rows;
-        private final Map<Class<?>, Object> proxies = new HashMap<>();
-        private Object pendingValue = "";
-        private @Nullable Object bindOwner;
-
-        RecordingClient(Function<Statement, List<Map<String, Object>>> rows) {
-            this.rows = rows;
-        }
-
-        Neo4jClient client() {
-            return (Neo4jClient) proxyOf(Neo4jClient.class);
-        }
-
-        private Object proxyOf(Class<?> type) {
-            return proxies.computeIfAbsent(type, key -> Proxy.newProxyInstance(Neo4jClient.class.getClassLoader(), new Class<?>[] { key }, this));
-        }
-
-        @Override
-        public Object invoke(Object self, Method method, Object[] args) {
-            switch (method.getName()) {
-                case "toString" -> {
-                    return "RecordingClient";
-                }
-                case "hashCode" -> {
-                    return System.identityHashCode(self);
-                }
-                case "equals" -> {
-                    return self == args[0];
-                }
-                case "query" -> statements.add(new Statement((String) args[0], new LinkedHashMap<>()));
-                case "bind" -> {
-                    pendingValue = Objects.requireNonNull(args[0]);
-                    bindOwner = self;
-                }
-                case "to" -> {
-                    statements.getLast().parameters().put((String) args[0], pendingValue);
-                    return Objects.requireNonNull(bindOwner);
-                }
-            }
-            Class<?> type = method.getReturnType();
-            if (Collection.class.isAssignableFrom(type)) {
-                return rows.apply(statements.getLast());
-            }
-            if (type == Optional.class) {
-                return Optional.empty();
-            }
-            if (type.isInterface()) {
-                return proxyOf(type);
-            }
-            return null;
-        }
     }
 }

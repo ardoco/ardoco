@@ -3,8 +3,8 @@ package io.github.ardoco.core.neo4jschema.service;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -492,7 +492,7 @@ public class TraceLinkPersistenceService {
                         .filter(rel -> rel.getTraceLinkType() == type)
                         .map(rel -> mapper.apply(sourceNode, rel.getTargetNode()))
                         .filter(Objects::nonNull))
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     /**
@@ -503,7 +503,7 @@ public class TraceLinkPersistenceService {
 
         return loadLinks(type, SentenceNode.class, (sNode, targetNode) -> {
             if (targetClass.isInstance(targetNode)) {
-                Sentence domainSentence = documentationMapper.mapSentenceToDomain(sNode, new HashMap<>());
+                Sentence domainSentence = documentationMapper.mapSentenceToDomain(sNode, new LinkedHashMap<>());
                 if (domainSentence != null) {
                     return mapper.apply(new SentenceEntity(domainSentence), targetNode);
                 }
@@ -579,11 +579,11 @@ public class TraceLinkPersistenceService {
                 .stream()
                 .map(this::createTransitiveLink)
                 .flatMap(Optional::stream)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     private Optional<TransitiveTraceLink<SentenceEntity, ? extends ModelEntity>> createTransitiveLink(TransitiveChainQueryResult chain) {
-        Sentence domainSentence = documentationMapper.mapSentenceToDomain(chain.sentence(), new HashMap<>());
+        Sentence domainSentence = documentationMapper.mapSentenceToDomain(chain.sentence(), new LinkedHashMap<>());
 
         SentenceEntity sentenceEntity = new SentenceEntity(domainSentence);
         ArchitectureItem archMid = mapToArchitectureItem(chain.architecture());

@@ -3,7 +3,7 @@ package io.github.ardoco.core.neo4jschema.mapper;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -36,8 +36,8 @@ public class DocumentationMapper {
     public TextNode toNode(Text domainText, String documentId) {
         TextNode textNode = new TextNode(documentId);
         int estimatedWordCount = domainText.getSentences().size() * 25;
-        Map<Integer, WordNode> wordIndexMap = HashMap.newHashMap(estimatedWordCount);
-        Map<Phrase, PhraseNode> phraseCache = HashMap.newHashMap(estimatedWordCount / 2);
+        Map<Integer, WordNode> wordIndexMap = LinkedHashMap.newLinkedHashMap(estimatedWordCount);
+        Map<Phrase, PhraseNode> phraseCache = LinkedHashMap.newLinkedHashMap(estimatedWordCount / 2);
 
         SentenceNode prevSentenceNode = null;
 
@@ -77,7 +77,7 @@ public class DocumentationMapper {
 
     public Text toDomain(TextNode textNode) {
         logger.debug("Mapping TextNode (ID: {}) to Domain Model.", textNode.getArdocoId());
-        Map<Integer, Neo4jWord> globalWordMap = new HashMap<>();
+        Map<Integer, Neo4jWord> globalWordMap = new LinkedHashMap<>();
 
         var sentenceNodes = new ArrayList<>(textNode.getSentences());
         sentenceNodes.sort(Comparator.comparingInt(SentenceNode::getSentenceNumber));
@@ -106,8 +106,8 @@ public class DocumentationMapper {
         List<Map<String, Object>> phrasesData = CypherRows.required(data, "phrases", List.class, sentenceContext);
         String phraseContext = "phrase of sentence " + sentenceNumber;
 
-        Map<String, PhraseNode> phraseLookup = new HashMap<>();
-        Map<String, List<String>> hierarchyMap = new HashMap<>();
+        Map<String, PhraseNode> phraseLookup = new LinkedHashMap<>();
+        Map<String, List<String>> hierarchyMap = new LinkedHashMap<>();
         readPhrases(phrasesData, phraseContext, wordLookup, phraseLookup, hierarchyMap);
         linkPhraseHierarchy(phraseLookup, hierarchyMap);
 
@@ -118,7 +118,7 @@ public class DocumentationMapper {
     }
 
     private static Map<Integer, WordNode> readWords(List<Map<String, Object>> wordsData, String wordContext) {
-        Map<Integer, WordNode> wordLookup = new HashMap<>();
+        Map<Integer, WordNode> wordLookup = new LinkedHashMap<>();
         for (Map<String, Object> w : wordsData) {
             WordNode wn = new WordNode(CypherRows.required(w, "position", Number.class, wordContext).intValue(), CypherRows.required(w, "text", String.class,
                     wordContext), CypherRows.required(w, "lemma", String.class, wordContext), CypherRows.required(w, "posTag", String.class, wordContext));
@@ -172,7 +172,7 @@ public class DocumentationMapper {
         wordNodes.sort(Comparator.comparingInt(WordNode::getPosition));
 
         List<Neo4jWord> words = new ArrayList<>();
-        Map<Integer, Neo4jWord> sentenceWordMap = new HashMap<>(); // Local map for phrase resolution
+        Map<Integer, Neo4jWord> sentenceWordMap = new LinkedHashMap<>(); // Local map for phrase resolution
 
         for (WordNode wNode : wordNodes) {
             Neo4jWord word = new Neo4jWord(wNode.getPosition(), wNode.getText(), wNode.getLemma(), wNode.getPosTag(), sentence);

@@ -3,7 +3,7 @@ package io.github.ardoco.core.neo4jschema.service;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -76,7 +76,7 @@ public class TextStatePersistenceService {
         List<String> unresolvedPhrases = new ArrayList<>();
         Map<String, List<String>> phraseIdsByMapping = nounMappingMapper.resolvePhraseIds(mappings, unresolvedPhrases);
         for (NounMapping mapping : mappings) {
-            Map<String, Object> item = new HashMap<>();
+            Map<String, Object> item = new LinkedHashMap<>();
             item.put("ardocoId", mapping.getArdocoId());
             item.put("props", nounMappingMapper.toProperties(mapping));
             item.put("wordPositions", NounMappingMapper.positionsOf(mapping.getWords()));

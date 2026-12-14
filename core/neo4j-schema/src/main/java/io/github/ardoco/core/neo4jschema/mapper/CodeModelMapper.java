@@ -27,7 +27,7 @@ public class CodeModelMapper {
 
     public CodeModelNode toNode(CodeModel model) {
         CodeModelNode modelNode = new CodeModelNode(model.getId(), model.getMetamodel().name());
-        Map<String, CodeItemNode> cache = new HashMap<>();
+        Map<String, CodeItemNode> cache = new LinkedHashMap<>();
 
         CodeItemRepository itemRepo = model.createCodeModelDto().codeItemRepository();
         Map<String, CodeItem> allItems = itemRepo.getRepository();
@@ -116,7 +116,7 @@ public class CodeModelMapper {
      * Pass 2: Roots (CONTAINS_CODE_ROOT) come from the model's declared content.
      */
     private void addRoots(CodeModel model, CodeItemRepository itemRepo, Map<String, CodeItemNode> cache, CodeModelNode modelNode) {
-        Set<String> modelContentIds = new HashSet<>(model.createCodeModelDto().content());
+        Set<String> modelContentIds = new LinkedHashSet<>(model.createCodeModelDto().content());
         for (String id : modelContentIds) {
             CodeItem item = itemRepo.getCodeItem(id);
             if (item != null && isRootInModel(item, modelContentIds)) {
@@ -183,7 +183,7 @@ public class CodeModelMapper {
      */
     public CodeModel toDomain(CodeModelNode node, List<CodeFile> codeFiles) {
         CodeItemRepository repository = new CodeItemRepository();
-        Set<CodeItemNode> allNodes = new HashSet<>();
+        Set<CodeItemNode> allNodes = new LinkedHashSet<>();
 
         // Iterative collection to prevent StackOverflow. Seed from both the roots (CONTAINS_CODE_ROOT) and the full repository set (HAS_REPOSITORY_ITEM) so that
         // items which are not reachable from a root through the containment hierarchy are still restored.
