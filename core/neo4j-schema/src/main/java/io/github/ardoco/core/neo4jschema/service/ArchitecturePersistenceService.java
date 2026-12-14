@@ -34,6 +34,7 @@ public class ArchitecturePersistenceService {
 
     private static final Logger logger = LoggerFactory.getLogger(ArchitecturePersistenceService.class);
     private static final String ARDOCO_ID = "ardocoId";
+    private static final String ITEM_LABELS = "ArchitectureItem:Traceable";
 
     private final ArchitectureModelRepository repository;
     private final ArchitectureModelMapper mapper;
@@ -213,45 +214,11 @@ public class ArchitecturePersistenceService {
     }
 
     private void createModelToItemEdges(String relationshipType, String modelId, List<String> itemIds, LinkTargetErrors errors) {
-        if (itemIds.isEmpty()) {
-            return;
-        }
-        for (List<String> idChunk : CypherBatches.chunk(itemIds)) {
-            List<Map<String, Object>> unresolved = new ArrayList<>(neo4jClient.query("""
-                    MATCH (m:ArchitectureModel {modelId: $modelId})
-                    UNWIND range(0, size($itemIds) - 1) AS index
-                    WITH m, index, $itemIds[index] AS itemId
-                    OPTIONAL MATCH (n:ArchitectureItem:Traceable {ardocoId: itemId}) USING INDEX SEEK n:Traceable(ardocoId)
-                    WITH m, index, itemId, collect(n) AS targets
-                    FOREACH (target IN CASE WHEN size(targets) = 1 THEN targets ELSE [] END | CREATE (m)-[:%s]->(target))
-                    WITH itemId, size(targets) AS targetMatches
-                    WHERE targetMatches <> 1
-                    RETURN $modelId AS sourceId, itemId AS targetId, 1 AS sourceMatches, targetMatches
-                    """.formatted(relationshipType)).bind(modelId).to("modelId").bind(idChunk).to("itemIds").fetch().all());
-            errors.recordEdges(relationshipType, unresolved);
-        }
+        EdgeWriter.writeModelToItemEdges(neo4jClient, "ArchitectureModel", ITEM_LABELS, relationshipType, modelId, itemIds, errors);
     }
 
     private void createTraceableToTraceableEdges(String relationshipType, List<Map<String, Object>> edges, LinkTargetErrors errors) {
-        if (edges.isEmpty()) {
-            return;
-        }
-        for (List<Map<String, Object>> chunk : CypherBatches.chunk(edges)) {
-            List<Map<String, Object>> unresolved = new ArrayList<>(neo4jClient.query("""
-                    UNWIND range(0, size($edges) - 1) AS index
-                    WITH index, $edges[index] AS edge
-                    OPTIONAL MATCH (s:ArchitectureItem:Traceable {ardocoId: edge.sourceId}) USING INDEX SEEK s:Traceable(ardocoId)
-                    WITH index, edge, collect(s) AS sources
-                    OPTIONAL MATCH (t:ArchitectureItem:Traceable {ardocoId: edge.targetId}) USING INDEX SEEK t:Traceable(ardocoId)
-                    WITH index, edge, sources, collect(t) AS targets
-                    FOREACH (s IN CASE WHEN size(sources) = 1 AND size(targets) = 1 THEN sources ELSE [] END |
-                        FOREACH (t IN targets | CREATE (s)-[:%s]->(t)))
-                    WITH edge, size(sources) AS sourceMatches, size(targets) AS targetMatches
-                    WHERE sourceMatches <> 1 OR targetMatches <> 1
-                    RETURN edge.sourceId AS sourceId, edge.targetId AS targetId, sourceMatches, targetMatches
-                    """.formatted(relationshipType)).bind(chunk).to("edges").fetch().all());
-            errors.recordEdges(relationshipType, unresolved);
-        }
+        EdgeWriter.writeItemToItemEdges(neo4jClient, ITEM_LABELS, ITEM_LABELS, relationshipType, edges, errors);
     }
 
     /**
