@@ -1,7 +1,7 @@
 /* Licensed under MIT 2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema;
 
-import static edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema.util.CodeModelEqualityHelper.assertCodeModelsEqual;
+import static io.github.ardoco.core.neo4jschema.util.models.CodeModelEqualityHelper.assertCodeModelsEqual;
 
 import java.io.File;
 

@@ -1,7 +1,7 @@
 /* Licensed under MIT 2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema;
 
-import static edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema.util.ArchitectureModelEqualityHelper.assertArchitectureModelsEqual;
+import static io.github.ardoco.core.neo4jschema.util.models.ArchitectureModelEqualityHelper.assertArchitectureModelsEqual;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;

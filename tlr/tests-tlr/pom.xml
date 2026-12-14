@@ -20,6 +20,13 @@
     </dependency>
     <dependency>
       <groupId>io.github.ardoco.core</groupId>
+      <artifactId>neo4j-schema</artifactId>
+      <version>${revision}</version>
+      <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.github.ardoco.core</groupId>
       <artifactId>pipeline-core</artifactId>
       <version>${revision}</version>
       <scope>test</scope>

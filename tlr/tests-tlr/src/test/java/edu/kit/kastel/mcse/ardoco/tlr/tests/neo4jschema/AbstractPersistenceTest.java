@@ -23,6 +23,7 @@ import edu.kit.kastel.mcse.ardoco.core.execution.CodeRunnerBaseTest;
 import edu.kit.kastel.mcse.ardoco.core.execution.ConfigurationHelper;
 import edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema.util.PersistenceTestSupport;
 import edu.stanford.nlp.pipeline.StanfordCoreNLP;
+import io.github.ardoco.core.neo4jschema.DockerCheck;
 import io.github.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
 
 /**
@@ -82,6 +83,9 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
     /** System property that allows tests to clear a non-empty local database. */
     protected static final String ALLOW_WIPE_PROPERTY = "ardoco.neo4j.allowWipe";
 
+    /** What the message of the Docker check offers instead of starting Docker: the local database. */
+    static final String LOCAL_DATABASE_ALTERNATIVE = "run the tests against a local Neo4j at bolt://127.0.0.1:7687 with -D" + TEST_DATABASE_PROPERTY + "=local";
+
     private static final boolean USE_LOCAL_NEO4J = "local".equalsIgnoreCase(System.getProperty(TEST_DATABASE_PROPERTY, "container"));
 
     /** Isolated Neo4j for the default mode; {@code null} when the local database is used. Same image as the neo4j-schema tests. */
@@ -115,7 +119,7 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
     }
 
     private static Neo4jContainer<?> startContainer() {
-        DockerCheck.requireDocker();
+        DockerCheck.requireDocker(LOCAL_DATABASE_ALTERNATIVE);
         Neo4jContainer<?> container = new Neo4jContainer<>(NEO4J_IMAGE).withReuse(true);
         container.start();
         return container;

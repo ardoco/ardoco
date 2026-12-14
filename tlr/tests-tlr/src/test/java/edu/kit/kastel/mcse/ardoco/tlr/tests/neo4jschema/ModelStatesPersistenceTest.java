@@ -1,8 +1,8 @@
 /* Licensed under MIT 2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema;
 
-import static edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema.util.ArchitectureModelEqualityHelper.assertArchitectureModelsEqual;
-import static edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema.util.CodeModelEqualityHelper.assertCodeModelsEqual;
+import static io.github.ardoco.core.neo4jschema.util.models.ArchitectureModelEqualityHelper.assertArchitectureModelsEqual;
+import static io.github.ardoco.core.neo4jschema.util.models.CodeModelEqualityHelper.assertCodeModelsEqual;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
