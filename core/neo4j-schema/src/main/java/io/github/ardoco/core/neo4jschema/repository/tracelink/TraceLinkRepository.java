@@ -25,9 +25,6 @@ public interface TraceLinkRepository extends Neo4jRepository<TraceableNode, Stri
             """)
     List<TraceableNode> findAllByRelationshipType(@Param("type") TraceLinkType type);
 
-    @Query("MATCH ()-[r:TRACES_TO]->()  DETACH DELETE r")
-    void deleteAllTraceLinks();
-
     @Query("MATCH ()-[r:TRACES_TO]->() WHERE r.traceLinkType = $type DELETE r")
     void deleteLinksByType(@Param("type") TraceLinkType type);
 }

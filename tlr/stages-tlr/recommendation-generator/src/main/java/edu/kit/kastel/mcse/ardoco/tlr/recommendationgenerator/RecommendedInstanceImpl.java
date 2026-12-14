@@ -28,9 +28,9 @@ import edu.kit.kastel.mcse.ardoco.core.pipeline.agent.Claimant;
  * This class represents recommended instances. These instances should be contained by the model. The likelihood is measured by the probability. Every
  * recommended instance has a unique name.
  *
- * <p>Entity {@code id} is a UUID for new instances. A predefined id can be supplied when mapping a persisted instance back via
- * {@link #RecommendedInstanceImpl(String, String, String)}. {@code equals}/{@code hashCode}/{@code compareTo} use
- * name and type only, so restoring an id does not change collection semantics.
+ * <p>Entity {@code id} is a UUID for new instances. {@link #RecommendedInstanceImpl(String, String, String)} takes a predefined id
+ * instead. {@code equals}/{@code hashCode}/{@code compareTo} use name and type only, so a predefined id does not change
+ * collection semantics.
  */
 public final class RecommendedInstanceImpl extends RecommendedInstance implements Claimant {
 
@@ -51,7 +51,7 @@ public final class RecommendedInstanceImpl extends RecommendedInstance implement
     private @Nullable Metamodel metamodel;
 
     /**
-     * Creates a recommended instance with a predefined entity id (e.g. mapper {@code toDomain}).
+     * Creates a recommended instance with a predefined entity id.
      * Collection equality remains based on {@code name} and {@code type} only.
      *
      * @param name the name of the instance
@@ -106,25 +106,6 @@ public final class RecommendedInstanceImpl extends RecommendedInstance implement
         this(name, type);
         this.internalConfidence.addAgentConfidence(claimant, probability);
 
-        this.nameMappings.addAll(nameNodes.castToCollection());
-        this.typeMappings.addAll(typeNodes.castToCollection());
-    }
-
-    /**
-     * Restores a recommended instance with a predefined id and mappings.
-     *
-     * @param name        the name of the instance
-     * @param type        the type of the instance
-     * @param id          stable entity id from persistence
-     * @param claimant    claimant for the restored probability
-     * @param probability the stored probability
-     * @param nameNodes   the involved name mappings
-     * @param typeNodes   the involved type mappings
-     */
-    public RecommendedInstanceImpl(String name, String type, String id, Claimant claimant, double probability, ImmutableList<NounMapping> nameNodes,
-            ImmutableList<NounMapping> typeNodes) {
-        this(name, type, id);
-        this.internalConfidence.addAgentConfidence(claimant, probability);
         this.nameMappings.addAll(nameNodes.castToCollection());
         this.typeMappings.addAll(typeNodes.castToCollection());
     }

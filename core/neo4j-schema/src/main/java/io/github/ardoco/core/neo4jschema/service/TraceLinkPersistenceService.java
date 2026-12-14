@@ -157,14 +157,6 @@ public class TraceLinkPersistenceService {
     }
 
     /**
-     * Deletes all trace links from the database, regardless of their type.
-     */
-    @Transactional
-    public void deleteAllTraceLinks() {
-        traceLinkRepo.deleteAllTraceLinks();
-    }
-
-    /**
      * Saves a collection of trace links to the database. It assumes that the elements between which the links exist are already present in the database. Each
      * trace link is resolved into one row per relationship (a transitive link into its two legs), with its TraceLinkType determined from the link's class and
      * the types of its endpoints. Rows are deduplicated by (source, target, type), the last occurrence winning, and written in batched {@code UNWIND} queries

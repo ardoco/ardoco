@@ -299,15 +299,6 @@ public class NounMappingImpl implements NounMapping {
         return this.earliestCreationTime;
     }
 
-    /**
-     * Advances the in-process creation-time counter (e.g. when stored mappings are mapped back to the domain).
-     *
-     * @return the next creation time
-     */
-    public static long nextEarliestCreationTime() {
-        return CREATION_TIME_COUNTER.incrementAndGet();
-    }
-
     public ImmutableSortedSet<Word> words() {
         return this.words.toImmutable();
     }

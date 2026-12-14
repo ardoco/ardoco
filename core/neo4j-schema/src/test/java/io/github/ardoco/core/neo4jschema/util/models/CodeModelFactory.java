@@ -46,12 +46,6 @@ public class CodeModelFactory {
         return new CodeModelWithCompilationUnitsAndPackages(modelId, repo, roots);
     }
 
-    public static CodeModelWithCompilationUnitsAndPackages createSimpleCodeModel() {
-        String modelId = "test_code_model";
-        return createSimpleCodeModel(modelId);
-
-    }
-
     public static CodeModelWithCompilationUnitsAndPackages createSimpleCodeModel(String modelId) {
         CodeItemRepository repository = new CodeItemRepository();
 
