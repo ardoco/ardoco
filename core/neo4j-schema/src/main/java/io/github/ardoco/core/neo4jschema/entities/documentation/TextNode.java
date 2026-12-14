@@ -43,10 +43,6 @@ public class TextNode {
         return ardocoId;
     }
 
-    public void setArdocoId(String id) {
-        this.ardocoId = id;
-    }
-
     public List<SentenceNode> getSentences() {
         return sentences;
     }

@@ -54,10 +54,6 @@ public class SentenceNode extends TraceableNode {
         return rootPhrases;
     }
 
-    public void setSentenceNumber(int sentenceNumber) {
-        this.sentenceNumber = sentenceNumber;
-    }
-
     public void setText(String text) {
         this.text = text;
     }

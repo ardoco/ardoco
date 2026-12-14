@@ -33,16 +33,8 @@ public class NamedArchitectureEntityNode {
     public NamedArchitectureEntityNode() {
     }
 
-    public NamedArchitectureEntityNode(String ardocoId) {
-        this.ardocoId = ardocoId;
-    }
-
     public String getArdocoId() {
         return ardocoId;
-    }
-
-    public void setArdocoId(String ardocoId) {
-        this.ardocoId = ardocoId;
     }
 
     public String getName() {
@@ -65,31 +57,15 @@ public class NamedArchitectureEntityNode {
         return entityType;
     }
 
-    public void setEntityType(String entityType) {
-        this.entityType = entityType;
-    }
-
     public boolean isUnlinked() {
         return unlinked;
-    }
-
-    public void setUnlinked(boolean unlinked) {
-        this.unlinked = unlinked;
     }
 
     public List<String> getAlternativeNames() {
         return alternativeNames;
     }
 
-    public void setAlternativeNames(List<String> alternativeNames) {
-        this.alternativeNames = alternativeNames != null ? alternativeNames : new ArrayList<>();
-    }
-
     public List<NamedArchitectureEntityOccurrenceNode> getOccurrences() {
         return occurrences;
-    }
-
-    public void setOccurrences(List<NamedArchitectureEntityOccurrenceNode> occurrences) {
-        this.occurrences = occurrences != null ? occurrences : new ArrayList<>();
     }
 }

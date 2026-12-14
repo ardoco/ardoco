@@ -8,15 +8,8 @@ import org.springframework.data.neo4j.core.schema.Node;
 @Node("ModelInconsistency")
 public class ModelInconsistencyNode extends InconsistencyNode {
 
-    private static final String INCONSISTENCY_TYPE_NAME = "ModelEntityAbsentFromText";
-
     @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String modelArdocoId;
-
-    public ModelInconsistencyNode(String modelArdocoId, String reason) {
-        super(reason, INCONSISTENCY_TYPE_NAME);
-        this.modelArdocoId = modelArdocoId;
-    }
 
     public ModelInconsistencyNode() {
     }

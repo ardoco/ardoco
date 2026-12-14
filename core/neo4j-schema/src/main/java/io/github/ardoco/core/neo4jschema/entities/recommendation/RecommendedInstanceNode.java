@@ -38,16 +38,8 @@ public class RecommendedInstanceNode {
     public RecommendedInstanceNode() {
     }
 
-    public RecommendedInstanceNode(String ardocoId) {
-        this.ardocoId = ardocoId;
-    }
-
     public String getArdocoId() {
         return ardocoId;
-    }
-
-    public void setArdocoId(String ardocoId) {
-        this.ardocoId = ardocoId;
     }
 
     public String getName() {
@@ -62,16 +54,8 @@ public class RecommendedInstanceNode {
         return type;
     }
 
-    public void setType(String type) {
-        this.type = type;
-    }
-
     public double getProbability() {
         return probability;
-    }
-
-    public void setProbability(double probability) {
-        this.probability = probability;
     }
 
     public String getMetamodel() {
@@ -86,15 +70,7 @@ public class RecommendedInstanceNode {
         return nameMappings;
     }
 
-    public void setNameMappings(List<NounMappingNode> nameMappings) {
-        this.nameMappings = nameMappings != null ? nameMappings : new ArrayList<>();
-    }
-
     public List<NounMappingNode> getTypeMappings() {
         return typeMappings;
-    }
-
-    public void setTypeMappings(List<NounMappingNode> typeMappings) {
-        this.typeMappings = typeMappings != null ? typeMappings : new ArrayList<>();
     }
 }

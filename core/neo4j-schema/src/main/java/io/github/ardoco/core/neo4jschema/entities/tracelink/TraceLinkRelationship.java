@@ -25,31 +25,6 @@ public class TraceLinkRelationship {
     public TraceLinkRelationship() {
     }
 
-    /**
-     * Creates a TraceLinkRelationship with the specified target node, confidence value, and trace link type.
-     *
-     * @param targetNode    the target node of the trace link relationship
-     * @param confidence    the confidence value associated with the trace link relationship
-     * @param traceLinkType the type of the trace link relationship
-     */
-    public TraceLinkRelationship(TraceableNode targetNode, @Nullable Double confidence, TraceLinkType traceLinkType) {
-        this.targetNode = targetNode;
-        this.confidence = confidence;
-        this.traceLinkType = traceLinkType;
-    }
-
-    /**
-     * Creates a TraceLinkRelationship with the specified target node and trace link type, without setting a confidence value.
-     * The confidence will be set to null, indicating that it is not defined.
-     *
-     * @param targetNode    the target node of the trace link relationship
-     * @param traceLinkType the type of the trace link relationship
-     */
-    public TraceLinkRelationship(TraceableNode targetNode, TraceLinkType traceLinkType) {
-        this.targetNode = targetNode;
-        this.traceLinkType = traceLinkType;
-    }
-
     public TraceableNode getTargetNode() {
         return this.targetNode;
     }

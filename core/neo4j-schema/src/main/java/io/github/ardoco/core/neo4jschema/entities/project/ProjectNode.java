@@ -29,10 +29,6 @@ public class ProjectNode {
         return projectName;
     }
 
-    public void setProjectName(String projectName) {
-        this.projectName = projectName;
-    }
-
     public String getInputText() {
         return inputText;
     }

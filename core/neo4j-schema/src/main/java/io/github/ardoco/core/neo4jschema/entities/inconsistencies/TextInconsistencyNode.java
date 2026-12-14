@@ -12,13 +12,6 @@ public class TextInconsistencyNode extends InconsistencyNode {
     @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String name;
 
-    public TextInconsistencyNode(String name, int sentenceNumber, double confidence, String reason, String type) {
-        super(reason, type);
-        this.sentenceNumber = sentenceNumber;
-        this.name = name;
-        this.confidence = confidence;
-    }
-
     public TextInconsistencyNode() {
     }
 
@@ -31,16 +24,8 @@ public class TextInconsistencyNode extends InconsistencyNode {
         return sentenceNumber;
     }
 
-    public void setSentenceNumber(int sentenceNumber) {
-        this.sentenceNumber = sentenceNumber;
-    }
-
     public double getConfidence() {
         return confidence;
-    }
-
-    public void setConfidence(double confidence) {
-        this.confidence = confidence;
     }
 
     public String getName() {

@@ -20,10 +20,6 @@ public class NamedArchitectureEntityOccurrenceNode extends TraceableNode {
     public NamedArchitectureEntityOccurrenceNode() {
     }
 
-    public NamedArchitectureEntityOccurrenceNode(String ardocoId) {
-        super(ardocoId);
-    }
-
     @Override
     public ArchitectureType getModelType() {
         return ArchitectureType.DOCUMENTATION;
@@ -39,9 +35,5 @@ public class NamedArchitectureEntityOccurrenceNode extends TraceableNode {
 
     public int getSentenceNumber() {
         return sentenceNumber;
-    }
-
-    public void setSentenceNumber(int sentenceNumber) {
-        this.sentenceNumber = sentenceNumber;
     }
 }

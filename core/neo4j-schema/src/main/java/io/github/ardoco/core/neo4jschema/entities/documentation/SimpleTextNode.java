@@ -35,10 +35,6 @@ public class SimpleTextNode {
         return identifier;
     }
 
-    public void setIdentifier(String identifier) {
-        this.identifier = identifier;
-    }
-
     public String getText() {
         return text;
     }
@@ -49,9 +45,5 @@ public class SimpleTextNode {
 
     public List<String> getLines() {
         return lines;
-    }
-
-    public void setLines(List<String> lines) {
-        this.lines = lines != null ? lines : new ArrayList<>();
     }
 }

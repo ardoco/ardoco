@@ -28,19 +28,10 @@ public abstract class InconsistencyNode {
     @Relationship(type = "HAS_INCONSISTENCY", direction = Relationship.Direction.INCOMING)
     protected @Nullable TraceableNode traceableNode;
 
-    protected InconsistencyNode(String reason, String type) {
-        this.reason = reason;
-        this.type = type;
-    }
-
     protected InconsistencyNode() {
     }
 
     public abstract <T> T accept(InconsistencyNodeVisitor<T> visitor);
-
-    public void setTraceableNode(@Nullable TraceableNode traceableNode) {
-        this.traceableNode = traceableNode;
-    }
 
     public @Nullable TraceableNode getTraceableNode() {
         return traceableNode;
@@ -54,16 +45,8 @@ public abstract class InconsistencyNode {
         return reason;
     }
 
-    public void setReason(String reason) {
-        this.reason = reason;
-    }
-
     public String getType() {
         return type;
-    }
-
-    public void setType(String type) {
-        this.type = type;
     }
 
     @Override

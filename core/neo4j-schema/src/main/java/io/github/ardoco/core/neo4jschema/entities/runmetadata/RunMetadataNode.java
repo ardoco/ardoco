@@ -33,16 +33,8 @@ public class RunMetadataNode {
         return projectName;
     }
 
-    public void setProjectName(String projectName) {
-        this.projectName = projectName;
-    }
-
     public String getStartTimestamp() {
         return startTimestamp;
-    }
-
-    public void setStartTimestamp(String startTimestamp) {
-        this.startTimestamp = startTimestamp;
     }
 
     public @Nullable String getFinishTimestamp() {
@@ -55,9 +47,5 @@ public class RunMetadataNode {
 
     public String getConfigurationJson() {
         return configurationJson;
-    }
-
-    public void setConfigurationJson(String configurationJson) {
-        this.configurationJson = configurationJson;
     }
 }
