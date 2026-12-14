@@ -9,15 +9,12 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.neo4j.core.Neo4jClient;
 
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
-import ch.qos.logback.core.read.ListAppender;
 import edu.kit.kastel.mcse.ardoco.core.api.PreprocessingData;
 import edu.kit.kastel.mcse.ardoco.core.api.models.ArchitectureModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
@@ -79,7 +76,7 @@ class InconsistencyWritePathTest extends AbstractNeo4jTest {
                 new ModelEntityAbsentFromTextInconsistency(architectureModel.getEndpoints().get(0)), new ModelEntityAbsentFromTextInconsistency(
                         architectureModel.getEndpoints().get(1)));
 
-        List<String> statements = captureCypherStatements(() -> persistenceHandler.addInconsistencies(inconsistencies));
+        List<String> statements = LogCapture.cypherStatements(() -> persistenceHandler.addInconsistencies(inconsistencies));
 
         Assertions.assertFalse(statements.isEmpty(), "the Cypher statement log must be captured");
         Assertions.assertTrue(statements.stream().noneMatch(statement -> statement.contains("RETURN n{")), statements.toString());
@@ -149,33 +146,8 @@ class InconsistencyWritePathTest extends AbstractNeo4jTest {
         Assertions.assertTrue(errors.getFirst().contains("99"), errors.getFirst());
     }
 
-    private static List<String> captureCypherStatements(Runnable action) {
-        Logger logger = (Logger) LoggerFactory.getLogger("org.springframework.data.neo4j.cypher");
-        Level previousLevel = logger.getLevel();
-        ListAppender<ILoggingEvent> appender = new ListAppender<>();
-        appender.start();
-        logger.addAppender(appender);
-        logger.setLevel(Level.DEBUG);
-        try {
-            action.run();
-        } finally {
-            logger.setLevel(previousLevel);
-            logger.detachAppender(appender);
-        }
-        return appender.list.stream().filter(event -> event.getLevel() == Level.DEBUG).map(ILoggingEvent::getFormattedMessage).toList();
-    }
-
     private static List<ILoggingEvent> captureErrors(Runnable action) {
-        Logger logger = (Logger) LoggerFactory.getLogger("io.github.ardoco.core.neo4jschema");
-        ListAppender<ILoggingEvent> appender = new ListAppender<>();
-        appender.start();
-        logger.addAppender(appender);
-        try {
-            action.run();
-        } finally {
-            logger.detachAppender(appender);
-        }
-        return appender.list;
+        return LogCapture.events("io.github.ardoco.core.neo4jschema", action);
     }
 
     private static List<String> errorMessages(List<ILoggingEvent> events) {

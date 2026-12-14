@@ -10,15 +10,12 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.neo4j.core.Neo4jClient;
 
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
-import ch.qos.logback.core.read.ListAppender;
 import edu.kit.kastel.mcse.ardoco.core.api.models.ArchitectureModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.CodeModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
@@ -202,19 +199,7 @@ class TraceLinkBatchWritePersistenceTest extends AbstractNeo4jTest {
     }
 
     private static List<ILoggingEvent> captureTraceLinkServiceLog(Runnable action) {
-        Logger logger = (Logger) LoggerFactory.getLogger(TraceLinkPersistenceService.class);
-        Level previousLevel = logger.getLevel();
-        ListAppender<ILoggingEvent> appender = new ListAppender<>();
-        appender.start();
-        logger.addAppender(appender);
-        logger.setLevel(Level.DEBUG);
-        try {
-            action.run();
-        } finally {
-            logger.setLevel(previousLevel);
-            logger.detachAppender(appender);
-        }
-        return appender.list;
+        return LogCapture.debugEvents(TraceLinkPersistenceService.class.getName(), action);
     }
 
     private static List<String> debugSummaries(List<ILoggingEvent> events) {

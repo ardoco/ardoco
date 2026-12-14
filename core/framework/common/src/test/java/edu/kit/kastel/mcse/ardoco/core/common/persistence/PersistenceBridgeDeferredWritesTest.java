@@ -1,9 +1,10 @@
 /* Licensed under MIT 2026. */
 package edu.kit.kastel.mcse.ardoco.core.common.persistence;
 
-import java.lang.reflect.Proxy;
+import static edu.kit.kastel.mcse.ardoco.core.common.persistence.DeferredWriteTestDoubles.nounMapping;
+import static edu.kit.kastel.mcse.ardoco.core.common.persistence.DeferredWriteTestDoubles.recordingHandler;
+
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.TreeSet;
 
@@ -188,23 +189,6 @@ class PersistenceBridgeDeferredWritesTest {
         PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", storage));
     }
 
-    private static NounMapping nounMapping(String ardocoId) {
-        return (NounMapping) Proxy.newProxyInstance(NounMapping.class.getClassLoader(), new Class<?>[] { NounMapping.class }, (proxy, method, args) -> {
-            switch (method.getName()) {
-                case "getArdocoId":
-                    return ardocoId;
-                case "toString":
-                    return "NounMapping[" + ardocoId + "]";
-                case "hashCode":
-                    return System.identityHashCode(proxy);
-                case "equals":
-                    return proxy == args[0];
-                default:
-                    return defaultValue(method.getReturnType());
-            }
-        });
-    }
-
     private static TraceLink<?, ?> stubTraceLink(String id) {
         RecommendedInstance ri = new StubRecommendedInstance("ri-" + id);
         ArchitectureComponent target = new ArchitectureComponent("Target-" + id, "target-" + id, new TreeSet<>(), new TreeSet<>(), new TreeSet<>(), "Service");
@@ -228,92 +212,6 @@ class PersistenceBridgeDeferredWritesTest {
                 return Lists.immutable.empty();
             }
         };
-    }
-
-    private static PersistenceHandler recordingHandler(List<String> calls, java.util.function.BooleanSupplier failRecommendedInstanceSaves) {
-        return (PersistenceHandler) Proxy.newProxyInstance(PersistenceHandler.class.getClassLoader(), new Class<?>[] { PersistenceHandler.class }, (proxy,
-                method, args) -> {
-            switch (method.getName()) {
-                case "toString":
-                    return "RecordingPersistenceHandler";
-                case "hashCode":
-                    return System.identityHashCode(proxy);
-                case "equals":
-                    return proxy == args[0];
-                case "saveNounMapping":
-                    calls.add("saveNounMapping:" + ((NounMapping) args[0]).getArdocoId());
-                    return null;
-                case "saveNounMappings":
-                    calls.add("saveNounMappings:" + idsOf((Collection<?>) args[0], item -> ((NounMapping) item).getArdocoId()));
-                    return null;
-                case "deleteNounMapping":
-                    calls.add("deleteNounMapping:" + args[0]);
-                    return null;
-                case "deleteNounMappings":
-                    calls.add("deleteNounMappings:" + idsOf((Collection<?>) args[0], String.class::cast));
-                    return null;
-                case "saveRecommendedInstance":
-                    calls.add("saveRecommendedInstance:" + ((RecommendedInstance) args[0]).getId());
-                    if (failRecommendedInstanceSaves.getAsBoolean()) {
-                        throw new IllegalStateException("simulated database failure");
-                    }
-                    return null;
-                case "saveRecommendedInstances":
-                    calls.add("saveRecommendedInstances:" + idsOf((Collection<?>) args[0], item -> ((RecommendedInstance) item).getId()));
-                    if (failRecommendedInstanceSaves.getAsBoolean()) {
-                        throw new IllegalStateException("simulated database failure");
-                    }
-                    return null;
-                case "saveNamedArchitectureEntities":
-                    calls.add("saveNamedArchitectureEntities:" + ((Collection<?>) args[0]).size());
-                    return null;
-                case "saveTraceLinks":
-                    calls.add("saveTraceLinks:" + ((Collection<?>) args[0]).size());
-                    return true;
-                case "addInconsistencies":
-                    calls.add("addInconsistencies:" + ((Collection<?>) args[0]).size());
-                    return true;
-                default:
-                    calls.add(method.getName());
-                    return defaultValue(method.getReturnType());
-            }
-        });
-    }
-
-    private static String idsOf(Collection<?> items, java.util.function.Function<Object, String> idExtractor) {
-        List<String> ids = new ArrayList<>();
-        for (Object item : items) {
-            ids.add(idExtractor.apply(item));
-        }
-        return ids.toString();
-    }
-
-    private static Object defaultValue(Class<?> type) {
-        if (type == boolean.class) {
-            return false;
-        }
-        if (type == int.class) {
-            return 0;
-        }
-        if (type == long.class) {
-            return 0L;
-        }
-        if (type == double.class) {
-            return 0.0d;
-        }
-        if (type == float.class) {
-            return 0.0f;
-        }
-        if (type == short.class) {
-            return (short) 0;
-        }
-        if (type == byte.class) {
-            return (byte) 0;
-        }
-        if (type == char.class) {
-            return '\0';
-        }
-        return null;
     }
 
     /** Minimal {@link RecommendedInstance} for the bridge tests; only the id is used. */

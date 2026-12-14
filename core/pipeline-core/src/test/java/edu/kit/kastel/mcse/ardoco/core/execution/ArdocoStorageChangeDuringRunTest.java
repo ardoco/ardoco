@@ -3,7 +3,6 @@ package edu.kit.kastel.mcse.ardoco.core.execution;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
-import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -76,7 +75,7 @@ class ArdocoStorageChangeDuringRunTest {
      */
     @SuppressWarnings("java:S1186") // the test step needs no lifecycle hooks
     private Ardoco knowledgeGraphRunWithStorageChangingStep(RuntimeException failure) {
-        PersistenceBridge.setHandler(recordingHandler());
+        PersistenceBridge.setHandler(RecordingPersistenceHandler.create(this.handlerCalls, new PersistenceHandler.DatabaseContents(0, false)));
         PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph"));
         Ardoco ardoco = new Ardoco("storage-change");
         ardoco.addPipelineStep(new AbstractPipelineStep("SwitchStorageToMemory", ardoco.getDataRepository()) {
@@ -101,22 +100,5 @@ class ArdocoStorageChangeDuringRunTest {
             }
         });
         return ardoco;
-    }
-
-    private PersistenceHandler recordingHandler() {
-        return (PersistenceHandler) Proxy.newProxyInstance(PersistenceHandler.class.getClassLoader(), new Class<?>[] { PersistenceHandler.class }, (proxy,
-                method, args) -> {
-            this.handlerCalls.add(method.getName());
-            if (method.getReturnType() == String.class) {
-                return "{}";
-            }
-            if (method.getReturnType() == boolean.class) {
-                return false;
-            }
-            if (method.getReturnType() == PersistenceHandler.DatabaseContents.class) {
-                return new PersistenceHandler.DatabaseContents(0, false);
-            }
-            return null;
-        });
     }
 }

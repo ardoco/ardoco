@@ -17,15 +17,10 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.neo4j.core.Neo4jClient;
 
-import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.Logger;
-import ch.qos.logback.classic.spi.ILoggingEvent;
-import ch.qos.logback.core.read.ListAppender;
 import edu.kit.kastel.mcse.ardoco.core.api.PreprocessingData;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.textextraction.MappingKind;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.textextraction.NounMapping;
@@ -81,7 +76,7 @@ class NounMappingBatchWriteTest extends AbstractNeo4jTest {
         createFixture();
         PersistenceBridge.setHandler(persistenceHandler);
         PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with("PersistenceBridge::storage", "knowledgegraph"));
-        List<String> statements = captureCypherStatements(() -> PersistenceBridge.withDeferredWrites("stage-delete", () -> {
+        List<String> statements = LogCapture.cypherStatements(() -> PersistenceBridge.withDeferredWrites("stage-delete", () -> {
             deletedIds.forEach(PersistenceBridge::deleteNounMapping);
             return null;
         }));
@@ -102,8 +97,8 @@ class NounMappingBatchWriteTest extends AbstractNeo4jTest {
         List<NounMapping> four = List.of(nounMapping(words.get(1)), nounMapping(words.get(2)), nounMapping(words.get(0)), nounMapping(words.get(1), words.get(
                 2)));
 
-        long lookupsForOne = phraseLookups(captureCypherStatements(() -> persistenceHandler.saveNounMappings(one)));
-        long lookupsForFour = phraseLookups(captureCypherStatements(() -> persistenceHandler.saveNounMappings(four)));
+        long lookupsForOne = phraseLookups(LogCapture.cypherStatements(() -> persistenceHandler.saveNounMappings(one)));
+        long lookupsForFour = phraseLookups(LogCapture.cypherStatements(() -> persistenceHandler.saveNounMappings(four)));
 
         Assertions.assertTrue(lookupsForOne > 0, "the phrase lookup must be captured");
         Assertions.assertEquals(lookupsForOne, lookupsForFour, "phrase lookups for 1 vs 4 noun mappings");
@@ -232,22 +227,6 @@ class NounMappingBatchWriteTest extends AbstractNeo4jTest {
         return statements.stream()
                 .filter(statement -> statement.contains("Phrase") && statement.contains("CONTAINS_WORD") && !statement.contains("MERGE (nm"))
                 .count();
-    }
-
-    private static List<String> captureCypherStatements(Runnable action) {
-        Logger logger = (Logger) LoggerFactory.getLogger("org.springframework.data.neo4j.cypher");
-        Level previousLevel = logger.getLevel();
-        ListAppender<ILoggingEvent> appender = new ListAppender<>();
-        appender.start();
-        logger.addAppender(appender);
-        logger.setLevel(Level.DEBUG);
-        try {
-            action.run();
-        } finally {
-            logger.setLevel(previousLevel);
-            logger.detachAppender(appender);
-        }
-        return appender.list.stream().filter(event -> event.getLevel() == Level.DEBUG).map(ILoggingEvent::getFormattedMessage).toList();
     }
 
     private record Snapshot(Set<String> nounMappings, long relationships, long nodes) {
