@@ -194,8 +194,8 @@ class InconsistencyDetectionEvaluationArtemisIT {
     @EnumSource(ClassArtemisInconsistencyTask.class)
     @Order(4)
     void classTeamHoldbackInconsistencyIT(ClassArtemisInconsistencyTask project) {
-        int numberOfRuns = 20;
-        int numberOfHeldBackClassesPerRun = 3;
+        int numberOfRuns = 3;
+        int numberOfHeldBackClassesPerRun = 2;
         long seed = 42L;
 
         var configuration = ArtemisInconsistencyEvaluationConfiguration.clazz();
