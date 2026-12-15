@@ -66,30 +66,32 @@ final class RecordingClient implements InvocationHandler {
 
     @Override
     public Object invoke(Object self, Method method, Object[] args) {
-        switch (method.getName()) {
-            case "toString" -> {
-                return "RecordingClient";
+        return switch (method.getName()) {
+            case "toString" -> "RecordingClient";
+            case "hashCode" -> System.identityHashCode(self);
+            case "equals" -> self == args[0];
+            case "query" -> {
+                statements.add(new Statement((String) args[0], new LinkedHashMap<>()));
+                yield answerByReturnType(method);
             }
-            case "hashCode" -> {
-                return System.identityHashCode(self);
-            }
-            case "equals" -> {
-                return self == args[0];
-            }
-            case "query" -> statements.add(new Statement((String) args[0], new LinkedHashMap<>()));
             case "bind" -> {
                 pendingValue = Objects.requireNonNull(args[0]);
                 bindOwner = self;
+                yield answerByReturnType(method);
             }
             case "to" -> {
                 statements.getLast().parameters().put((String) args[0], pendingValue);
-                return Objects.requireNonNull(bindOwner);
+                yield Objects.requireNonNull(bindOwner);
             }
             case "bindAll" -> {
                 ((Map<?, ?>) args[0]).forEach((name, value) -> statements.getLast().parameters().put((String) name, value));
-                return self;
+                yield self;
             }
-        }
+            default -> answerByReturnType(method);
+        };
+    }
+
+    private Object answerByReturnType(Method method) {
         Class<?> type = method.getReturnType();
         if (Collection.class.isAssignableFrom(type)) {
             return rows.apply(statements.getLast());
