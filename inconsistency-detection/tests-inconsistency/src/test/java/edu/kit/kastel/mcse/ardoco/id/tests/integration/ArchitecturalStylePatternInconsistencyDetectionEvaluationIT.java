@@ -8,10 +8,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.stream.Stream;
 
-import edu.kit.kastel.mcse.ardoco.core.common.util.Environment;
-import edu.kit.kastel.mcse.ardoco.llm.embedding.EmbeddingConfiguration;
-import edu.kit.kastel.mcse.ardoco.llm.embedding.EmbeddingPlatform;
-
 import org.eclipse.collections.api.factory.Lists;
 import org.eclipse.collections.api.list.MutableList;
 import org.junit.jupiter.api.Assertions;
@@ -26,8 +22,11 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import edu.kit.kastel.mcse.ardoco.core.common.util.Environment;
 import edu.kit.kastel.mcse.ardoco.id.tests.integration.inconsistencyhelper.ArchitecturalStylePatternInconsistencyDetectionEvaluation;
 import edu.kit.kastel.mcse.ardoco.id.tests.tasks.ArchitecturalStylePatternInconsistencyDetectionTask;
+import edu.kit.kastel.mcse.ardoco.llm.embedding.EmbeddingConfiguration;
+import edu.kit.kastel.mcse.ardoco.llm.embedding.EmbeddingPlatform;
 import edu.kit.kastel.mcse.ardoco.metrics.ClassificationMetricsCalculator;
 import edu.kit.kastel.mcse.ardoco.metrics.result.AggregationType;
 import edu.kit.kastel.mcse.ardoco.metrics.result.SingleClassificationResult;
@@ -133,8 +132,8 @@ class ArchitecturalStylePatternInconsistencyDetectionEvaluationIT {
                 .filter(it -> it.getType() == AggregationType.MACRO_AVERAGE)
                 .findFirst()
                 .orElseThrow();
-        logExtendedResultsWithExpected(logger, this, task.getEvaluationProject().name() + " architectural style/pattern NER Multi", macroAveragedResults,
-                task.getExpectedResults());
+        logExtendedResultsWithExpected(logger, this, task.getEvaluationProject().name() + " architectural style/pattern NER Multi", macroAveragedResults, task
+                .getExpectedResults());
     }
 
     @DisabledIfEnvironmentVariable(named = "mutipleRuns", matches = ".*")

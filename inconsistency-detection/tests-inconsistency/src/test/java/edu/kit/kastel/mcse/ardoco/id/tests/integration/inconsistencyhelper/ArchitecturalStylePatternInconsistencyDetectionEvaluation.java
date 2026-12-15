@@ -21,9 +21,6 @@ import org.eclipse.collections.api.list.MutableList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import edu.kit.kastel.mcse.ardoco.llm.embedding.EmbeddingConfiguration;
-import edu.kit.kastel.mcse.ardoco.llm.embedding.EmbeddingCreator;
-import edu.kit.kastel.mcse.ardoco.tlr.models.informants.LlmCache;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.store.embedding.CosineSimilarity;
 import edu.kit.kastel.mcse.ardoco.core.api.output.ArdocoResult;
@@ -33,10 +30,13 @@ import edu.kit.kastel.mcse.ardoco.id.states.ArchitecturalStylePatternInconsisten
 import edu.kit.kastel.mcse.ardoco.id.states.ArchitecturalStylePatternInconsistencyState;
 import edu.kit.kastel.mcse.ardoco.id.states.ArchitecturalStylePatternInconsistencyStateImpl;
 import edu.kit.kastel.mcse.ardoco.id.tests.tasks.ArchitecturalStylePatternInconsistencyDetectionTask;
+import edu.kit.kastel.mcse.ardoco.llm.embedding.EmbeddingConfiguration;
+import edu.kit.kastel.mcse.ardoco.llm.embedding.EmbeddingCreator;
 import edu.kit.kastel.mcse.ardoco.metrics.ClassificationMetricsCalculator;
 import edu.kit.kastel.mcse.ardoco.metrics.result.SingleClassificationResult;
 import edu.kit.kastel.mcse.ardoco.tlr.models.agents.CodeConfiguration;
 import edu.kit.kastel.mcse.ardoco.tlr.models.informants.LargeLanguageModel;
+import edu.kit.kastel.mcse.ardoco.tlr.models.informants.LlmCache;
 
 public class ArchitecturalStylePatternInconsistencyDetectionEvaluation {
 
@@ -360,9 +360,7 @@ public class ArchitecturalStylePatternInconsistencyDetectionEvaluation {
 
     private EmbeddingCreator getEmbeddingCreator() {
         if (embeddingCreator == null) {
-            embeddingCreator = EmbeddingCreator.create(
-                    embeddingConfiguration,
-                    LlmCache.cacheManager());
+            embeddingCreator = EmbeddingCreator.create(embeddingConfiguration, LlmCache.cacheManager());
         }
         return embeddingCreator;
     }

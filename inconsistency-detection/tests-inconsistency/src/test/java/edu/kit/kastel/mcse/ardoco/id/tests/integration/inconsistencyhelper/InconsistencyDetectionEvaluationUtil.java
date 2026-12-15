@@ -5,8 +5,6 @@ import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
 
-import edu.kit.kastel.mcse.ardoco.metrics.result.ClassificationResult;
-
 import org.eclipse.collections.api.collection.ImmutableCollection;
 import org.slf4j.Logger;
 
@@ -14,6 +12,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.output.ArdocoResult;
 import edu.kit.kastel.mcse.ardoco.core.tests.eval.ExpectedResults;
 import edu.kit.kastel.mcse.ardoco.metrics.ClassificationMetricsCalculator;
 import edu.kit.kastel.mcse.ardoco.metrics.result.AggregatedClassificationResult;
+import edu.kit.kastel.mcse.ardoco.metrics.result.ClassificationResult;
 import edu.kit.kastel.mcse.ardoco.metrics.result.SingleClassificationResult;
 
 public final class InconsistencyDetectionEvaluationUtil {
@@ -167,7 +166,7 @@ public final class InconsistencyDetectionEvaluationUtil {
      */
     public static void logExtendedResults(Logger logger, String name, ClassificationResult results) {
         var infoString = String.format(Locale.ENGLISH, """
-                
+
                 %s:
                 %s""", name, getExtendedResultString(results));
         logger.info(infoString);
@@ -176,21 +175,21 @@ public final class InconsistencyDetectionEvaluationUtil {
     private static String getExtendedResultString(ClassificationResult result) {
         return "" +//
                 String.format(Locale.ENGLISH, """
-                                \tPrecision:%8.2f
-                                \tRecall:%11.2f
-                                \tF1:%15.2f""", //
+                        \tPrecision:%8.2f
+                        \tRecall:%11.2f
+                        \tF1:%15.2f""", //
                         result.getPrecision(), result.getRecall(), result.getF1()) //
                 + String.format(Locale.ENGLISH, """
-                        
+
                         \tAccuracy:%9.2f
                         \tSpecificity:%6.2f""",//
-                result.getAccuracy(), result.getSpecificity())//
+                        result.getAccuracy(), result.getSpecificity())//
                 + String.format(Locale.ENGLISH, """
-                        
+
                         \tPhi Coef.:%8.2f
                         \tPhi/PhiMax:%7.2f (Phi Max: %.2f)
                         %s""",//
-                result.getPhiCoefficient(), result.getPhiOverPhiMax(), result.getPhiCoefficientMax(), toRow(result));
+                        result.getPhiCoefficient(), result.getPhiOverPhiMax(), result.getPhiCoefficientMax(), toRow(result));
     }
 
     private static String getExtendedResultStringWithExpected(SingleClassificationResult<?> result, ExpectedResults expectedResults) {

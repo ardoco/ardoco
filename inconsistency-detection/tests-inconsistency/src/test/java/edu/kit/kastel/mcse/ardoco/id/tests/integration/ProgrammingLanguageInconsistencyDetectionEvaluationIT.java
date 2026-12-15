@@ -151,8 +151,8 @@ class ProgrammingLanguageInconsistencyDetectionEvaluationIT {
                 .filter(it -> it.getType() == AggregationType.MACRO_AVERAGE)
                 .findFirst()
                 .orElseThrow();
-        logExtendedResultsWithExpected(logger, this, task.getEvaluationProject().name() + " programming language NER Multi", macroAveragedResults,
-                task.getExpectedResults());
+        logExtendedResultsWithExpected(logger, this, task.getEvaluationProject().name() + " programming language NER Multi", macroAveragedResults, task
+                .getExpectedResults());
     }
 
 }
