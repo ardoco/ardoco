@@ -142,6 +142,17 @@ class ProgrammingLanguageInconsistencyDetectionEvaluationIT {
             logExtendedResultsWithExpected(logger, name + " (run " + (i + 1) + ")", result, task.getExpectedResults());
             results.add(result);
         }
+
+        Assertions.assertNotNull(results);
+        var metrics = ClassificationMetricsCalculator.getInstance();
+        var macroAveragedResults = metrics.calculateAverages(results, null)
+                .asList()
+                .stream()
+                .filter(it -> it.getType() == AggregationType.MACRO_AVERAGE)
+                .findFirst()
+                .orElseThrow();
+        logExtendedResultsWithExpected(logger, this, task.getEvaluationProject().name() + " programming language NER Multi", macroAveragedResults,
+                task.getExpectedResults());
     }
 
 }
