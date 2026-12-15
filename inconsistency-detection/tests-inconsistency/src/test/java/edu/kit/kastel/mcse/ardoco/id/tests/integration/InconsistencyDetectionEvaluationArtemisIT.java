@@ -12,6 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.slf4j.Logger;
@@ -62,6 +63,7 @@ class InconsistencyDetectionEvaluationArtemisIT {
         runMeatEvaluation(project, configuration, producer, new ComponentArtemisInconsistencyEvaluator());
     }
 
+    @EnabledIfEnvironmentVariable(named = "mutipleRuns", matches = ".*")
     @DisplayName("Evaluate ArTEMiS Component MEAT inconsistency detection Multi")
     @ParameterizedTest(name = "Evaluating ArTEMiS Component MEAT Multi for {0}")
     @EnumSource(ComponentArtemisInconsistencyTask.class)
@@ -107,6 +109,7 @@ class InconsistencyDetectionEvaluationArtemisIT {
         runTeamEvaluation(project, configuration, producer, new ComponentArtemisInconsistencyEvaluator(), "_TEAM");
     }
 
+    @EnabledIfEnvironmentVariable(named = "mutipleRuns", matches = ".*")
     @DisplayName("Evaluate ArTEMiS Component TEAM inconsistency detection WITHOUT HOLDBACK MULT")
     @ParameterizedTest(name = "Evaluating ArTEMiS Component TEAM for {0} WITHOUT HOLDBACK MULT")
     @EnumSource(ComponentArtemisInconsistencyTask.class)
@@ -156,6 +159,7 @@ class InconsistencyDetectionEvaluationArtemisIT {
         runTeamEvaluation(project, configuration, producer, new ClassArtemisInconsistencyEvaluator(), "_TEAM");
     }
 
+    @EnabledIfEnvironmentVariable(named = "mutipleRuns", matches = ".*")
     @DisplayName("Evaluate ArTEMiS Class TEAM inconsistency detection Multi")
     @ParameterizedTest(name = "Evaluating ArTEMiS Class TEAM Multi for {0}")
     @EnumSource(value = ClassArtemisInconsistencyTask.class, names = { "TEAMMATES" })
@@ -170,6 +174,7 @@ class InconsistencyDetectionEvaluationArtemisIT {
         }
     }
 
+    @EnabledIfEnvironmentVariable(named = "mutipleRuns", matches = ".*")
     @DisplayName("Evaluate ArTEMiS Datafile TEAM inconsistency detection Multi")
     @ParameterizedTest(name = "Evaluating ArTEMiS Datafile TEAM Multi for {0}")
     @EnumSource(DatafileArtemisInconsistencyTask.class)
