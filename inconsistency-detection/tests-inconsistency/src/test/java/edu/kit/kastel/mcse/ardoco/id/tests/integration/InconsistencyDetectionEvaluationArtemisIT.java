@@ -110,10 +110,10 @@ class InconsistencyDetectionEvaluationArtemisIT {
     }
 
     @EnabledIfEnvironmentVariable(named = "mutipleRuns", matches = ".*")
-    @DisplayName("Evaluate ArTEMiS Component TEAM inconsistency detection WITHOUT HOLDBACK MULT")
-    @ParameterizedTest(name = "Evaluating ArTEMiS Component TEAM for {0} WITHOUT HOLDBACK MULT")
+    @DisplayName("Evaluate ArTEMiS Component TEAM inconsistency detection WITHOUT HOLDBACK MULTI")
+    @ParameterizedTest(name = "Evaluating ArTEMiS Component TEAM for {0} WITHOUT HOLDBACK MULTI")
     @EnumSource(ComponentArtemisInconsistencyTask.class)
-    @Order(2)
+    @Order(10)
     void componentTeamWoHoldbackMultiInconsistencyIT(ComponentArtemisInconsistencyTask project) {
         logger.warn("Multiple-runs evaluation is not meaningful if the LLM is cached.");
         var configuration = ArtemisInconsistencyEvaluationConfiguration.component();
