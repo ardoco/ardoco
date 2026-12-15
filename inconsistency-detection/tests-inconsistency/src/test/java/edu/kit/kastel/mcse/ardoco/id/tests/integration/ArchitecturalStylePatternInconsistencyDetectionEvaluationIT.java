@@ -8,6 +8,10 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.stream.Stream;
 
+import edu.kit.kastel.mcse.ardoco.core.common.util.Environment;
+import edu.kit.kastel.mcse.ardoco.llm.embedding.EmbeddingConfiguration;
+import edu.kit.kastel.mcse.ardoco.llm.embedding.EmbeddingPlatform;
+
 import org.eclipse.collections.api.factory.Lists;
 import org.eclipse.collections.api.list.MutableList;
 import org.junit.jupiter.api.Assertions;
@@ -51,7 +55,7 @@ class ArchitecturalStylePatternInconsistencyDetectionEvaluationIT {
     @MethodSource("projectsXCodeConfigurationTypes")
     void architecturalStylePatternInconsistencyDetectionIT(ArchitecturalStylePatternInconsistencyDetectionTask task,
             CodeConfiguration.CodeConfigurationType configurationType) {
-        var evaluation = new ArchitecturalStylePatternInconsistencyDetectionEvaluation(task, LLM, VALIDATION_AGENT_LLM);
+        var evaluation = new ArchitecturalStylePatternInconsistencyDetectionEvaluation(task, LLM, VALIDATION_AGENT_LLM, createEmbeddingConfiguration());
 
         SingleClassificationResult<String> result = evaluation.runInconsistencyDetectionEvaluation(configurationType);
 
@@ -67,7 +71,7 @@ class ArchitecturalStylePatternInconsistencyDetectionEvaluationIT {
             CodeConfiguration.CodeConfigurationType configurationType) {
         logger.warn("Currently, multiple-runs evaluation is not meaningful if the LLM is cached.");
 
-        var evaluation = new ArchitecturalStylePatternInconsistencyDetectionEvaluation(task, LLM, VALIDATION_AGENT_LLM);
+        var evaluation = new ArchitecturalStylePatternInconsistencyDetectionEvaluation(task, LLM, VALIDATION_AGENT_LLM, createEmbeddingConfiguration());
         String name = task.getEvaluationProject().name() + " " + configurationType + " architectural style/pattern ID";
 
         MutableList<SingleClassificationResult<String>> results = Lists.mutable.empty();
@@ -94,7 +98,7 @@ class ArchitecturalStylePatternInconsistencyDetectionEvaluationIT {
     @ParameterizedTest(name = "Evaluating architectural style/pattern NER for {0}")
     @EnumSource(ArchitecturalStylePatternInconsistencyDetectionTask.class)
     void architecturalStylePatternNerIT(ArchitecturalStylePatternInconsistencyDetectionTask task) {
-        var evaluation = new ArchitecturalStylePatternInconsistencyDetectionEvaluation(task, LLM, VALIDATION_AGENT_LLM);
+        var evaluation = new ArchitecturalStylePatternInconsistencyDetectionEvaluation(task, LLM, VALIDATION_AGENT_LLM, createEmbeddingConfiguration());
 
         SingleClassificationResult<String> result = evaluation.runNerEvaluation();
 
@@ -109,7 +113,7 @@ class ArchitecturalStylePatternInconsistencyDetectionEvaluationIT {
     void architecturalStylePatternNerMultiIT(ArchitecturalStylePatternInconsistencyDetectionTask task) {
         logger.warn("Currently, multiple-runs evaluation is not meaningful if the LLM is cached.");
 
-        var evaluation = new ArchitecturalStylePatternInconsistencyDetectionEvaluation(task, LLM, VALIDATION_AGENT_LLM);
+        var evaluation = new ArchitecturalStylePatternInconsistencyDetectionEvaluation(task, LLM, VALIDATION_AGENT_LLM, createEmbeddingConfiguration());
         String name = task.getEvaluationProject().name() + " architectural style/pattern NER";
 
         MutableList<SingleClassificationResult<String>> results = Lists.mutable.empty();
@@ -139,7 +143,7 @@ class ArchitecturalStylePatternInconsistencyDetectionEvaluationIT {
     @MethodSource("projectsXCodeConfigurationTypes")
     void architecturalStylePatternInconsistencyDetectionExtendedIT(ArchitecturalStylePatternInconsistencyDetectionTask task,
             CodeConfiguration.CodeConfigurationType configurationType) {
-        var evaluation = new ArchitecturalStylePatternInconsistencyDetectionEvaluation(task, LLM, VALIDATION_AGENT_LLM);
+        var evaluation = new ArchitecturalStylePatternInconsistencyDetectionEvaluation(task, LLM, VALIDATION_AGENT_LLM, createEmbeddingConfiguration());
 
         var results = evaluation.runInconsistencyDetectionExtendedEvaluation(configurationType);
 
@@ -155,4 +159,7 @@ class ArchitecturalStylePatternInconsistencyDetectionEvaluationIT {
                 task.getExpectedResults());
     }
 
+    private static EmbeddingConfiguration createEmbeddingConfiguration() {
+        return EmbeddingConfiguration.builder(EmbeddingPlatform.OPENAI).modelName("text-embedding-3-large").environment(Environment::getEnv).build();
+    }
 }

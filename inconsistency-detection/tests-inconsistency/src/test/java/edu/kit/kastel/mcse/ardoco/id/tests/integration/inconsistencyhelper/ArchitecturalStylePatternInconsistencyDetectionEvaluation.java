@@ -21,13 +21,12 @@ import org.eclipse.collections.api.list.MutableList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import edu.kit.kastel.mcse.ardoco.llm.embedding.EmbeddingConfiguration;
+import edu.kit.kastel.mcse.ardoco.llm.embedding.EmbeddingCreator;
+import edu.kit.kastel.mcse.ardoco.tlr.models.informants.LlmCache;
 import dev.langchain4j.data.embedding.Embedding;
-import dev.langchain4j.data.segment.TextSegment;
-import dev.langchain4j.model.embedding.EmbeddingModel;
-import dev.langchain4j.model.openai.OpenAiEmbeddingModel;
 import dev.langchain4j.store.embedding.CosineSimilarity;
 import edu.kit.kastel.mcse.ardoco.core.api.output.ArdocoResult;
-import edu.kit.kastel.mcse.ardoco.core.common.util.Environment;
 import edu.kit.kastel.mcse.ardoco.core.tests.eval.EvaluationHelper;
 import edu.kit.kastel.mcse.ardoco.id.execution.runner.ArchitecturalStylePatternInconsistencyDetection;
 import edu.kit.kastel.mcse.ardoco.id.states.ArchitecturalStylePatternInconsistency;
@@ -42,8 +41,7 @@ import edu.kit.kastel.mcse.ardoco.tlr.models.informants.LargeLanguageModel;
 public class ArchitecturalStylePatternInconsistencyDetectionEvaluation {
 
     private static final Logger logger = LoggerFactory.getLogger(ArchitecturalStylePatternInconsistencyDetectionEvaluation.class);
-    private static final String EMBEDDING_MODEL_NAME = "text-embedding-3-large";
-    private static final double EMBEDDING_SIMILARITY_THRESHOLD = 0.4;
+    private static final double EMBEDDING_SIMILARITY_THRESHOLD = 0.6;
     // currently, we use these as normalizations for results for our evaluation. In the future we should implement a better generalizable way of dealing with the problem of correct findings that are not recognized as such.
     private static final Map<String, String> KNOWN_ABBREVIATIONS = Map.ofEntries(//
             Map.entry("rest", "representational state transfer"),//
@@ -89,17 +87,18 @@ public class ArchitecturalStylePatternInconsistencyDetectionEvaluation {
             Map.entry("transactional outbox", "outbox"));//
     private static final Set<String> ACRONYM_FILLER_WORDS = Set.of("of", "and", "the", "for", "to", "in", "on");
     private final Map<String, Embedding> embeddingCache = new LinkedHashMap<>();
-    private EmbeddingModel embeddingModel;
-
     private final ArchitecturalStylePatternInconsistencyDetectionTask task;
     private final LargeLanguageModel llmForNer;
     private final LargeLanguageModel validationAgentLlm;
+    private final EmbeddingConfiguration embeddingConfiguration;
+    private EmbeddingCreator embeddingCreator;
 
     public ArchitecturalStylePatternInconsistencyDetectionEvaluation(ArchitecturalStylePatternInconsistencyDetectionTask task, LargeLanguageModel llmForNer,
-            LargeLanguageModel validationAgentLlm) {
+            LargeLanguageModel validationAgentLlm, EmbeddingConfiguration embeddingConfiguration) {
         this.task = task;
         this.llmForNer = llmForNer;
         this.validationAgentLlm = validationAgentLlm;
+        this.embeddingConfiguration = embeddingConfiguration;
     }
 
     public SingleClassificationResult<String> runInconsistencyDetectionEvaluation(CodeConfiguration.CodeConfigurationType configurationType) {
@@ -328,7 +327,7 @@ public class ArchitecturalStylePatternInconsistencyDetectionEvaluation {
 
         for (String goldStandardName : goldStandardNames) {
             if (areAbbreviationEquivalent(normalizedDetectedName, goldStandardName)) {
-                logger.info("Abbreviation match: '{}' -> '{}'", detectedName, goldStandardName);
+                logger.info("Merged name (abbreviation): '{}' -> '{}'", detectedName, goldStandardName);
                 return goldStandardName;
             }
         }
@@ -338,7 +337,6 @@ public class ArchitecturalStylePatternInconsistencyDetectionEvaluation {
         double bestSimilarity = EMBEDDING_SIMILARITY_THRESHOLD;
         for (String goldStandardName : goldStandardNames) {
             double similarity = CosineSimilarity.between(detectedEmbedding, getEmbedding(goldStandardName));
-            System.out.println("similarity: " + similarity + "for " + goldStandardName + "and " + normalizedDetectedName);
             if (similarity >= bestSimilarity) {
                 bestSimilarity = similarity;
                 bestMatch = goldStandardName;
@@ -346,25 +344,27 @@ public class ArchitecturalStylePatternInconsistencyDetectionEvaluation {
         }
 
         if (bestMatch != null) {
-            logger.info("Embedding match: '{}' -> '{}' (similarity {})", detectedName, bestMatch, bestSimilarity);
+            logger.info("Merged name (embedding, similarity={}): '{}' -> '{}'", bestSimilarity, detectedName, bestMatch);
             return bestMatch;
         }
+        logger.info("Unmatched name: '{}' (normalized: '{}')", detectedName, normalizedDetectedName);
         return normalizedDetectedName;
     }
 
     private Embedding getEmbedding(String text) {
-        return embeddingCache.computeIfAbsent(text, key -> getEmbeddingModel().embed(TextSegment.from(key)).content());
+        return embeddingCache.computeIfAbsent(text, key -> {
+            var embeddings = getEmbeddingCreator().calculateEmbeddings(List.of(key));
+            return Embedding.from(embeddings.getFirst());
+        });
     }
 
-    private EmbeddingModel getEmbeddingModel() {
-        if (embeddingModel == null) {
-            String openaiApiKey = Environment.getEnv("OPENAI_API_KEY");
-            if (openaiApiKey == null) {
-                throw new IllegalStateException("OPENAI_API_KEY environment variable is not set. Please set it to use the OpenAI embedding model.");
-            }
-            embeddingModel = new OpenAiEmbeddingModel.OpenAiEmbeddingModelBuilder().modelName(EMBEDDING_MODEL_NAME).apiKey(openaiApiKey).build();
+    private EmbeddingCreator getEmbeddingCreator() {
+        if (embeddingCreator == null) {
+            embeddingCreator = EmbeddingCreator.create(
+                    embeddingConfiguration,
+                    LlmCache.cacheManager());
         }
-        return embeddingModel;
+        return embeddingCreator;
     }
 
     private ArchitecturalStylePatternInconsistencyState getArchitecturalStylePatternInconsistencyState(ArdocoResult result) {
