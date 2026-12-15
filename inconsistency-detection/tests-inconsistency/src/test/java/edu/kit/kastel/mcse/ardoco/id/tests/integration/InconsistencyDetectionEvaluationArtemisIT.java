@@ -19,7 +19,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import edu.kit.kastel.mcse.ardoco.core.api.output.ArdocoResult;
-import edu.kit.kastel.mcse.ardoco.core.tests.eval.ExpectedResults;
 import edu.kit.kastel.mcse.ardoco.id.tests.integration.inconsistencyhelper.artemis.ArtemisInconsistencyEvaluationConfiguration;
 import edu.kit.kastel.mcse.ardoco.id.tests.integration.inconsistencyhelper.artemis.ArtemisInconsistencyEvaluationWriter;
 import edu.kit.kastel.mcse.ardoco.id.tests.integration.inconsistencyhelper.artemis.evalruns.ArtemisEvaluationRun;
@@ -134,7 +133,7 @@ class InconsistencyDetectionEvaluationArtemisIT {
             logger.info("False positives: {}", result.getFalsePositives());
             Assertions.assertNotNull(result);
 
-            logExtendedResultsWithExpected(logger, name + " (run " + (i + 1) + ")", result, new ExpectedResults(0.1, 0.1, 0.1, 0.1, 0.1, 0.1));
+            logExtendedResults(logger, name + " (run " + (i + 1) + ")", result);
             results.add(result);
         }
 

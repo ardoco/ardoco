@@ -133,8 +133,7 @@ class InconsistencyDetectionEvaluationIT {
 
         if (InconsistencyDetectionEvaluationIT.logger.isInfoEnabled()) {
             String name = project.name() + " missing model inconsistency";
-            logExtendedResultsWithExpected(InconsistencyDetectionEvaluationIT.logger, this.getClass(), name, weightedResults, new ExpectedResults(0.1, 0.1, 0.1,
-                    0.1, 0.1, 0.1));
+            logExtendedResults(InconsistencyDetectionEvaluationIT.logger, name, weightedResults);
         }
     }
 
@@ -169,7 +168,7 @@ class InconsistencyDetectionEvaluationIT {
         ImmutableList<String> expectedLines = Lists.immutable.empty();
         var result = InconsistencyDetectionEvaluationIT.calculateEvaluationResults(arDoCoResult, expectedLines, actualSentences);
         if (InconsistencyDetectionEvaluationIT.logger.isInfoEnabled()) {
-            logExtendedResultsWithExpected(logger, "TEAM-WO-HOLDBACK-" + project, result, new ExpectedResults(0.1, 0.1, 0.1, 0.1, 0.1, 0.1));
+            logExtendedResults(logger, "TEAM-WO-HOLDBACK-" + project, result);
         }
     }
 
@@ -200,7 +199,7 @@ class InconsistencyDetectionEvaluationIT {
                 expectedInconsistentModelElements));
 
         String name = project.name() + " missing text inconsistency";
-        logExtendedResultsWithExpected(InconsistencyDetectionEvaluationIT.logger, name, results, new ExpectedResults(0.1, 0.1, 0.1, 0.1, 0.1, 0.1));
+        logExtendedResults(InconsistencyDetectionEvaluationIT.logger, name, results);
         this.writeOutResults(project, results);
     }
 
