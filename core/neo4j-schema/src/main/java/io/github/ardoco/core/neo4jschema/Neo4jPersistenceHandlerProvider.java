@@ -6,7 +6,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
 
 import org.eclipse.collections.api.map.sorted.ImmutableSortedMap;
@@ -177,7 +176,7 @@ public final class Neo4jPersistenceHandlerProvider implements PersistenceHandler
         // before bean creation and outranks every other source, so these properties reliably reach the Neo4j driver
         // regardless of what application.properties says.
         String password = settings.password();
-        Map<String, Object> connectionProperties = new LinkedHashMap<>();
+        LinkedHashMap<String, Object> connectionProperties = new LinkedHashMap<>();
         connectionProperties.put("spring.neo4j.uri", settings.uri());
         connectionProperties.put("spring.neo4j.authentication.username", settings.username());
         connectionProperties.put("spring.neo4j.authentication.password", password == null ? "" : password);

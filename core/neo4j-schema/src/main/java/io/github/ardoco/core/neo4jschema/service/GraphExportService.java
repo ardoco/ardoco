@@ -54,7 +54,7 @@ public class GraphExportService {
         List<Map<String, Object>> nodes = new ArrayList<>(this.neo4jClient.query(NODES_QUERY).fetch().all());
         List<Map<String, Object>> relationships = new ArrayList<>(this.neo4jClient.query(RELATIONSHIPS_QUERY).fetch().all());
 
-        Map<String, Object> dump = new LinkedHashMap<>();
+        LinkedHashMap<String, Object> dump = new LinkedHashMap<>();
         dump.put("nodeCount", nodes.size());
         dump.put("relationshipCount", relationships.size());
         dump.put("nodes", nodes);

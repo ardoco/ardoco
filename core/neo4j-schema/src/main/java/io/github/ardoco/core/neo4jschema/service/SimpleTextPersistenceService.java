@@ -14,9 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import edu.kit.kastel.mcse.ardoco.core.api.text.PlainSimpleText;
 import edu.kit.kastel.mcse.ardoco.core.api.text.SimpleText;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import io.github.ardoco.core.neo4jschema.entities.documentation.SimpleTextNode;
 import io.github.ardoco.core.neo4jschema.repository.documentation.SimpleTextRepository;
 
+@Deterministic
 @Service
 public class SimpleTextPersistenceService {
 

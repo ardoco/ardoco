@@ -12,18 +12,31 @@ import edu.kit.kastel.mcse.ardoco.core.api.models.CodeModelWithCompilationUnits;
 import edu.kit.kastel.mcse.ardoco.core.api.models.CodeModelWithCompilationUnitsAndPackages;
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.*;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import io.github.ardoco.core.neo4jschema.entities.codemodel.*;
 
+@Deterministic
 @Component
 public class CodeModelMapper {
 
-    private static final Map<Class<? extends CodeItem>, BiFunction<CodeItem, String, CodeItemNode>> NODE_FACTORIES = Map.of(CodePackage.class, (item,
-            id) -> new CodePackageNode(item.getName(), id), CodeCompilationUnit.class, (item, id) -> {
-                var c = (CodeCompilationUnit) item;
-                return new CodeCompilationUnitNode(c.getName(), id, c.getExtension(), c.getLanguage().name(), c.getPathElements());
-            }, ClassUnit.class, (item, id) -> new ClassUnitNode(item.getName(), id), InterfaceUnit.class, (item, id) -> new InterfaceUnitNode(item.getName(),
-                    id), CodeAssembly.class, (item, id) -> new CodeAssemblyNode(item.getName(), id, ((CodeAssembly) item).getLanguage()), ControlElement.class,
-            (item, id) -> new ControlElementNode(item.getName(), id));
+    /**
+     * One node factory per code item class, in a fixed order, so that the lookup in {@code createNode} checks the classes in the same order in every run.
+     */
+    private static final SequencedMap<Class<? extends CodeItem>, BiFunction<CodeItem, String, CodeItemNode>> NODE_FACTORIES = nodeFactories();
+
+    private static SequencedMap<Class<? extends CodeItem>, BiFunction<CodeItem, String, CodeItemNode>> nodeFactories() {
+        LinkedHashMap<Class<? extends CodeItem>, BiFunction<CodeItem, String, CodeItemNode>> factories = new LinkedHashMap<>();
+        factories.put(CodePackage.class, (item, id) -> new CodePackageNode(item.getName(), id));
+        factories.put(CodeCompilationUnit.class, (item, id) -> {
+            var c = (CodeCompilationUnit) item;
+            return new CodeCompilationUnitNode(c.getName(), id, c.getExtension(), c.getLanguage().name(), c.getPathElements());
+        });
+        factories.put(ClassUnit.class, (item, id) -> new ClassUnitNode(item.getName(), id));
+        factories.put(InterfaceUnit.class, (item, id) -> new InterfaceUnitNode(item.getName(), id));
+        factories.put(CodeAssembly.class, (item, id) -> new CodeAssemblyNode(item.getName(), id, ((CodeAssembly) item).getLanguage()));
+        factories.put(ControlElement.class, (item, id) -> new ControlElementNode(item.getName(), id));
+        return Collections.unmodifiableSequencedMap(factories);
+    }
 
     public CodeModelNode toNode(CodeModel model) {
         CodeModelNode modelNode = new CodeModelNode(model.getId(), model.getMetamodel().name());

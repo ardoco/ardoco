@@ -8,9 +8,11 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.neo4j.core.schema.Node;
 import org.springframework.data.neo4j.core.schema.Relationship;
 
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import io.github.ardoco.core.neo4jschema.entities.inconsistencies.ArchitectureType;
 import io.github.ardoco.core.neo4jschema.entities.inconsistencies.InconsistencyNode;
 
+@Deterministic
 @Node("Traceable")
 public abstract class TraceableNode {
 

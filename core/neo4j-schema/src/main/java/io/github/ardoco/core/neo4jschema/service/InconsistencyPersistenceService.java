@@ -21,6 +21,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.entity.ModelEntity;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.inconsistency.Inconsistency;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.inconsistency.ModelInconsistency;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.inconsistency.TextInconsistency;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import edu.kit.kastel.mcse.ardoco.id.types.ModelEntityAbsentFromTextInconsistency;
 import edu.kit.kastel.mcse.ardoco.id.types.TextEntityAbsentFromModelInconsistency;
 import io.github.ardoco.core.neo4jschema.CypherBatches;
@@ -37,6 +38,7 @@ import io.github.ardoco.core.neo4jschema.mapper.ArchitectureModelMapper;
 import io.github.ardoco.core.neo4jschema.mapper.CodeModelMapper;
 import io.github.ardoco.core.neo4jschema.repository.inconsistencies.InconsistencyNodeRepository;
 
+@Deterministic
 @Service
 public class InconsistencyPersistenceService implements InconsistencyNodeVisitor<Optional<Inconsistency>> {
 

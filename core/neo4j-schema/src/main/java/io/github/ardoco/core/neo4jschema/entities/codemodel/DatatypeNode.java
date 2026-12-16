@@ -10,6 +10,9 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.data.neo4j.core.schema.Node;
 import org.springframework.data.neo4j.core.schema.Relationship;
 
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
+
+@Deterministic
 @Node("Datatype")
 public abstract class DatatypeNode extends CodeItemNode {
 

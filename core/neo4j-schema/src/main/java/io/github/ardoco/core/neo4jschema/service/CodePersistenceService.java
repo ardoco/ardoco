@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import edu.kit.kastel.mcse.ardoco.core.api.models.CodeModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodeFile;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import edu.kit.kastel.mcse.ardoco.core.common.JsonHandling;
 import io.github.ardoco.core.neo4jschema.CypherBatches;
 import io.github.ardoco.core.neo4jschema.CypherRows;
@@ -38,6 +39,7 @@ import io.github.ardoco.core.neo4jschema.mapper.CodeModelMapper;
 import io.github.ardoco.core.neo4jschema.repository.codemodel.CodeModelRepository;
 import tools.jackson.databind.ObjectMapper;
 
+@Deterministic
 @Service
 public class CodePersistenceService {
 

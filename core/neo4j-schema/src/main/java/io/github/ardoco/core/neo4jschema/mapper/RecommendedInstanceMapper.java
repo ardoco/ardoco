@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.recommendationgenerator.RecommendedInstance;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.textextraction.NounMapping;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import io.github.ardoco.core.neo4jschema.entities.recommendation.RecommendedInstanceNode;
 import io.github.ardoco.core.neo4jschema.entities.textextraction.NounMappingNode;
 
@@ -21,6 +22,7 @@ import io.github.ardoco.core.neo4jschema.entities.textextraction.NounMappingNode
  * Maps a domain {@link RecommendedInstance} to the properties and link targets of a Neo4j {@link RecommendedInstanceNode}.
  * Name/type mappings are linked to existing {@link NounMappingNode}s by {@code ardocoId} (see {@code RecommendedInstanceRepository}).
  */
+@Deterministic
 @Component
 public class RecommendedInstanceMapper {
 

@@ -13,6 +13,9 @@ import org.springframework.data.neo4j.core.schema.Node;
 import org.springframework.data.neo4j.core.schema.Relationship;
 import org.springframework.data.neo4j.core.support.UUIDStringGenerator;
 
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
+
+@Deterministic
 @Node("CodeModel")
 public class CodeModelNode {
 

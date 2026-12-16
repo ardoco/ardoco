@@ -33,6 +33,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.text.SentenceEntity;
 import edu.kit.kastel.mcse.ardoco.core.api.text.SimpleText;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Text;
 import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TraceLink;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceHandler;
 import io.github.ardoco.core.neo4jschema.entities.tracelink.TraceLinkType;
 import io.github.ardoco.core.neo4jschema.service.ArchitecturePersistenceService;
@@ -55,6 +56,7 @@ import io.github.ardoco.core.neo4jschema.service.TraceLinkPersistenceService;
  * The {@code load} and {@code has} methods outside the interface are the read-back API for tests and for inspecting a stored graph; a run never
  * reads the graph, because memory stays its working store.
  */
+@Deterministic
 @Service
 public class Neo4jPersistenceHandler implements PersistenceHandler {
 

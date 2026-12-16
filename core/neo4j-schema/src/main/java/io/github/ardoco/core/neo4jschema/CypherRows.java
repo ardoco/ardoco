@@ -4,10 +4,13 @@ package io.github.ardoco.core.neo4jschema;
 import java.util.Map;
 import java.util.Objects;
 
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
+
 /**
  * Reads values from Cypher result rows that the query always returns. A missing value means the query or the graph is broken, so the read fails early with
  * the key and the context in the message instead of passing {@code null} on.
  */
+@Deterministic
 public final class CypherRows {
 
     private CypherRows() {

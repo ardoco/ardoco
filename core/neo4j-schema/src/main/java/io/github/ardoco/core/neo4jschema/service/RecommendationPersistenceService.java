@@ -14,12 +14,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.recommendationgenerator.RecommendedInstance;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import io.github.ardoco.core.neo4jschema.mapper.RecommendedInstanceMapper;
 import io.github.ardoco.core.neo4jschema.repository.recommendation.RecommendedInstanceRepository;
 
 /**
  * Persists RecommendationStates with Spring Data Neo4j, alongside the in-memory state. A run never reads them back.
  */
+@Deterministic
 @Service
 public class RecommendationPersistenceService {
 

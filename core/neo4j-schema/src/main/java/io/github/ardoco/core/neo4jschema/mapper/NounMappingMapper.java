@@ -17,6 +17,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.stage.textextraction.MappingKind;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.textextraction.NounMapping;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Phrase;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Word;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import edu.kit.kastel.mcse.ardoco.core.pipeline.agent.Claimant;
 import io.github.ardoco.core.neo4jschema.CypherBatches;
 import io.github.ardoco.core.neo4jschema.entities.textextraction.NounMappingNode;
@@ -25,6 +26,7 @@ import io.github.ardoco.core.neo4jschema.entities.textextraction.NounMappingNode
  * Maps a domain {@link NounMapping} to the properties and link targets of a Neo4j {@link NounMappingNode}.
  * Words/phrases are linked to existing documentation nodes (never recreated).
  */
+@Deterministic
 @Component
 public class NounMappingMapper {
 

@@ -18,12 +18,14 @@ import edu.kit.kastel.mcse.ardoco.core.api.models.architecture.ArchitectureCompo
 import edu.kit.kastel.mcse.ardoco.core.api.models.architecture.ArchitectureInterface;
 import edu.kit.kastel.mcse.ardoco.core.api.models.architecture.ArchitectureItem;
 import edu.kit.kastel.mcse.ardoco.core.api.models.architecture.ArchitectureMethod;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import io.github.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureComponentNode;
 import io.github.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureInterfaceNode;
 import io.github.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureItemNode;
 import io.github.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureMethodNode;
 import io.github.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureModelNode;
 
+@Deterministic
 @Component
 public class ArchitectureModelMapper {
 

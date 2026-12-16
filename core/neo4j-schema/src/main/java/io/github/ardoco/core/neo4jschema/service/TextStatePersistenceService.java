@@ -14,12 +14,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import edu.kit.kastel.mcse.ardoco.core.api.stage.textextraction.NounMapping;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import io.github.ardoco.core.neo4jschema.mapper.NounMappingMapper;
 import io.github.ardoco.core.neo4jschema.repository.textextraction.NounMappingRepository;
 
 /**
  * Persists TextState noun mappings with Spring Data Neo4j, alongside the in-memory state. A run never reads them back.
  */
+@Deterministic
 @Service
 public class TextStatePersistenceService {
 

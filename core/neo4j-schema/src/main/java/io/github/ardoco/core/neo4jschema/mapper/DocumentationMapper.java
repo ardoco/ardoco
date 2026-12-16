@@ -17,6 +17,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.text.Phrase;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Sentence;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Text;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Word;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import io.github.ardoco.core.neo4jschema.CypherRows;
 import io.github.ardoco.core.neo4jschema.adapter.Neo4jPhrase;
 import io.github.ardoco.core.neo4jschema.adapter.Neo4jSentence;
@@ -28,6 +29,7 @@ import io.github.ardoco.core.neo4jschema.entities.documentation.SentenceNode;
 import io.github.ardoco.core.neo4jschema.entities.documentation.TextNode;
 import io.github.ardoco.core.neo4jschema.entities.documentation.WordNode;
 
+@Deterministic
 @Component
 public class DocumentationMapper {
 

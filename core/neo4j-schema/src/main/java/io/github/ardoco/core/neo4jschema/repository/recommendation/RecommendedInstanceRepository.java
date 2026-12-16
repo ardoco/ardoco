@@ -10,6 +10,7 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import io.github.ardoco.core.neo4jschema.entities.recommendation.RecommendedInstanceNode;
 
 /**
@@ -19,6 +20,7 @@ import io.github.ardoco.core.neo4jschema.entities.recommendation.RecommendedInst
  * loaded NounMapping nodes and then cascades through their (cyclic) Word/Phrase subgraphs. The queries below only write the RecommendedInstance node
  * and its own outgoing edges; NounMapping nodes are matched by their indexed {@code ardocoId}, never loaded or written.
  */
+@Deterministic
 @Repository
 public interface RecommendedInstanceRepository extends Neo4jRepository<RecommendedInstanceNode, String> {
 

@@ -9,8 +9,10 @@ import java.util.TreeMap;
 
 import org.slf4j.Logger;
 
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import io.github.ardoco.core.neo4jschema.CypherRows;
 
+@Deterministic
 final class LinkTargetErrors {
 
     private static final int MAX_EXAMPLES = 5;

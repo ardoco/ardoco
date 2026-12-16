@@ -37,6 +37,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.text.Sentence;
 import edu.kit.kastel.mcse.ardoco.core.api.text.SentenceEntity;
 import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TraceLink;
 import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TransitiveTraceLink;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import io.github.ardoco.core.neo4jschema.CypherBatches;
 import io.github.ardoco.core.neo4jschema.CypherRows;
 import io.github.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureItemNode;
@@ -90,6 +91,7 @@ import io.github.ardoco.core.neo4jschema.repository.tracelink.TraceLinkRepositor
  * pattern carries the hinted label, otherwise Neo4j rejects the statement. Every endpoint label set therefore contains {@code Traceable} or
  * {@code RecommendedInstance}, and the label of the hint is checked when the statement is built.
  */
+@Deterministic
 @Service
 public class TraceLinkPersistenceService {
 

@@ -9,10 +9,13 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.neo4j.core.Neo4jClient;
 
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
+
 /**
  * Helpers shared by the services and mappers that write the graph with {@code UNWIND} queries: the number of rows sent in one query, splitting a list
  * into such chunks, optional node properties, node creation by label, and the confidence value stored for a trace link without a confidence.
  */
+@Deterministic
 public final class CypherBatches {
 
     /**

@@ -10,6 +10,7 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import io.github.ardoco.core.neo4jschema.entities.textextraction.NounMappingNode;
 
 /**
@@ -20,6 +21,7 @@ import io.github.ardoco.core.neo4jschema.entities.textextraction.NounMappingNode
  * edges and creates orphan Phrase copies. The queries below only write the NounMapping node and its own outgoing edges; Word and Phrase nodes are
  * matched, never written.
  */
+@Deterministic
 @Repository
 public interface NounMappingRepository extends Neo4jRepository<NounMappingNode, String> {
 

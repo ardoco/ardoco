@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import edu.kit.kastel.mcse.ardoco.core.api.text.DependencyTag;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Text;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import io.github.ardoco.core.neo4jschema.CypherBatches;
 import io.github.ardoco.core.neo4jschema.CypherRows;
 import io.github.ardoco.core.neo4jschema.adapter.Neo4jSentence;
@@ -29,6 +30,7 @@ import io.github.ardoco.core.neo4jschema.entities.documentation.TextNode;
 import io.github.ardoco.core.neo4jschema.mapper.DocumentationMapper;
 import io.github.ardoco.core.neo4jschema.repository.documentation.TextNodeRepository;
 
+@Deterministic
 @Service
 public class DocumentationPersistenceService {
 

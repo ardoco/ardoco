@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.springframework.data.neo4j.core.Neo4jClient;
 
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import io.github.ardoco.core.neo4jschema.CypherBatches;
 
 /**
@@ -16,6 +17,7 @@ import io.github.ardoco.core.neo4jschema.CypherBatches;
  * returns every other row, and the rows are recorded in the given {@link LinkTargetErrors} under the relationship type. Cypher cannot take a label
  * or a relationship type as a parameter, so both are part of the statement text.
  */
+@Deterministic
 final class EdgeWriter {
 
     private EdgeWriter() {

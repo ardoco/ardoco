@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import edu.kit.kastel.mcse.ardoco.core.api.models.ArchitectureModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import io.github.ardoco.core.neo4jschema.CypherBatches;
 import io.github.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureComponentNode;
 import io.github.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureInterfaceNode;
@@ -29,6 +30,7 @@ import io.github.ardoco.core.neo4jschema.entities.architecturemodel.Architecture
 import io.github.ardoco.core.neo4jschema.mapper.ArchitectureModelMapper;
 import io.github.ardoco.core.neo4jschema.repository.architecturemodel.ArchitectureModelRepository;
 
+@Deterministic
 @Service
 public class ArchitecturePersistenceService {
 
