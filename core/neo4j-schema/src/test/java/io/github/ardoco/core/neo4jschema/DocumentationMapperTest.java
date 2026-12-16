@@ -1,7 +1,7 @@
 /* Licensed under MIT 2026. */
 package io.github.ardoco.core.neo4jschema;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import io.github.ardoco.core.neo4jschema.entities.documentation.PhraseNode;
 import io.github.ardoco.core.neo4jschema.entities.documentation.SentenceNode;
 import io.github.ardoco.core.neo4jschema.entities.documentation.WordNode;
@@ -20,6 +21,7 @@ import io.github.ardoco.core.neo4jschema.mapper.DocumentationMapper;
  * Pins how {@link DocumentationMapper#convertMapToSentenceNode(Map)} turns a sentence row of the read query into a {@link SentenceNode}: words by
  * position, phrases with their words, the phrase hierarchy and the root phrases in the given order. Positions are {@code Long}, as the driver returns them.
  */
+@Deterministic
 class DocumentationMapperTest {
 
     private final DocumentationMapper mapper = new DocumentationMapper();
@@ -77,7 +79,7 @@ class DocumentationMapperTest {
     @Test
     @DisplayName("A phrase without a containedWords or childIds list has no words and no children")
     void missingContainedWordsAndChildIdsAreEmpty() {
-        Map<String, Object> phrase = new HashMap<>();
+        Map<String, Object> phrase = new LinkedHashMap<>();
         phrase.put("id", "p1");
         phrase.put("text", "a");
         phrase.put("phraseType", "NP");

@@ -3,15 +3,18 @@ package io.github.ardoco.core.neo4jschema.util.models;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.Map;
 import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 import edu.kit.kastel.mcse.ardoco.core.api.models.CodeModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodeAssembly;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodeItem;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodeItemRepository;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 
+@Deterministic
 public class CodeModelEqualityHelper {
 
     /**
@@ -30,16 +33,16 @@ public class CodeModelEqualityHelper {
         assertEquals(expected.getMetamodel(), actual.getMetamodel(), "Metamodel mismatch");
         assertEquals(expected.getId(), actual.getId(), "Model ID mismatch");
 
-        Set<String> rootsExpected = expected.getContent().stream().map(CodeItem::getId).collect(Collectors.toSet());
-        Set<String> rootsActual = actual.getContent().stream().map(CodeItem::getId).collect(Collectors.toSet());
+        Set<String> rootsExpected = expected.getContent().stream().map(CodeItem::getId).collect(Collectors.toCollection(TreeSet::new));
+        Set<String> rootsActual = actual.getContent().stream().map(CodeItem::getId).collect(Collectors.toCollection(TreeSet::new));
 
         assertEquals(rootsExpected, rootsActual, "Root content IDs mismatch");
 
         CodeItemRepository repoExpected = expected.createCodeModelDto().codeItemRepository();
         CodeItemRepository repoActual = actual.createCodeModelDto().codeItemRepository();
 
-        Map<String, CodeItem> itemsExpected = repoExpected.getRepository();
-        Map<String, CodeItem> itemsActual = repoActual.getRepository();
+        SortedMap<String, CodeItem> itemsExpected = repoExpected.getRepository();
+        SortedMap<String, CodeItem> itemsActual = repoActual.getRepository();
 
         assertEquals(itemsExpected.size(), itemsActual.size(), "Repository size mismatch (Total items count)");
 

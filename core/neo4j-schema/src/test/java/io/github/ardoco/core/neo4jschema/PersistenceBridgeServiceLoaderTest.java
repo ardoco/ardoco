@@ -20,6 +20,7 @@ import org.neo4j.driver.GraphDatabase;
 import org.neo4j.driver.Session;
 import org.testcontainers.containers.Neo4jContainer;
 
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceBridge;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceHandler;
 import edu.kit.kastel.mcse.ardoco.core.common.util.Environment;
@@ -30,6 +31,7 @@ import edu.kit.kastel.mcse.ardoco.core.common.util.Environment;
  * context. Every other test in this module wires its own {@code @SpringBootTest} context and so never exercises this
  * path; here {@link PersistenceBridge} starts (and owns) the context itself, exactly as a runner would.
  */
+@Deterministic
 class PersistenceBridgeServiceLoaderTest {
 
     private static Neo4jContainer<?> container;

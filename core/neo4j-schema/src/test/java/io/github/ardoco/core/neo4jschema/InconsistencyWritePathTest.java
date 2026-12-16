@@ -20,6 +20,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.models.ArchitectureModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.inconsistency.Inconsistency;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Text;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import edu.kit.kastel.mcse.ardoco.id.types.ModelEntityAbsentFromTextInconsistency;
 import edu.kit.kastel.mcse.ardoco.id.types.TextEntityAbsentFromModelInconsistency;
 import io.github.ardoco.core.neo4jschema.service.MissingLinkTargetException;
@@ -27,6 +28,7 @@ import io.github.ardoco.core.neo4jschema.util.FakeArchitectureEntity;
 import io.github.ardoco.core.neo4jschema.util.models.ArchitectureModelFactory;
 import io.github.ardoco.core.neo4jschema.util.models.TextFactory;
 
+@Deterministic
 @SpringBootTest(classes = Neo4jPersistenceContext.class)
 class InconsistencyWritePathTest extends AbstractNeo4jTest {
 

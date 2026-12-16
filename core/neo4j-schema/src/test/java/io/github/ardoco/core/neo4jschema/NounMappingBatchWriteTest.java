@@ -2,7 +2,7 @@
 package io.github.ardoco.core.neo4jschema;
 
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -27,11 +27,13 @@ import edu.kit.kastel.mcse.ardoco.core.api.stage.textextraction.NounMapping;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Phrase;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Text;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Word;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceBridge;
 import edu.kit.kastel.mcse.ardoco.core.pipeline.agent.Claimant;
 import edu.kit.kastel.mcse.ardoco.tlr.textextraction.NounMappingImpl;
 import io.github.ardoco.core.neo4jschema.util.models.TextFactory;
 
+@Deterministic
 @SpringBootTest(classes = Neo4jPersistenceContext.class)
 class NounMappingBatchWriteTest extends AbstractNeo4jTest {
 
@@ -136,7 +138,7 @@ class NounMappingBatchWriteTest extends AbstractNeo4jTest {
                 .one()
                 .orElseThrow();
         Map<String, Object> properties = new TreeMap<>();
-        ((Map<?, ?>) row.get("p")).forEach((key, value) -> properties.put((String) key, value));
+        new TreeMap<>((Map<?, ?>) row.get("p")).forEach((key, value) -> properties.put((String) key, value));
         return properties;
     }
 
@@ -201,7 +203,7 @@ class NounMappingBatchWriteTest extends AbstractNeo4jTest {
     }
 
     private static Set<String> expectedPhrases(NounMapping mapping) {
-        Set<String> expected = new HashSet<>();
+        Set<String> expected = new LinkedHashSet<>();
         for (Phrase phrase : mapping.getPhrases()) {
             expected.add(phrase.getPhraseType().name() + new TreeSet<>(phrase.getContainedWords().collect(Word::getPosition).toList()));
         }
@@ -209,7 +211,7 @@ class NounMappingBatchWriteTest extends AbstractNeo4jTest {
     }
 
     private Set<String> storedPhrases(String ardocoId) {
-        Set<String> stored = new HashSet<>();
+        Set<String> stored = new LinkedHashSet<>();
         for (Map<String, Object> row : neo4jClient.query("""
                 MATCH (:NounMapping {ardocoId: $id})-[:IN_PHRASE]->(p:Phrase)-[:CONTAINS_WORD]->(w:Word)
                 RETURN p.id AS id, p.phraseType AS type, collect(w.position) AS positions
@@ -229,6 +231,7 @@ class NounMappingBatchWriteTest extends AbstractNeo4jTest {
                 .count();
     }
 
+    @Deterministic
     private record Snapshot(Set<String> nounMappings, long relationships, long nodes) {
     }
 }

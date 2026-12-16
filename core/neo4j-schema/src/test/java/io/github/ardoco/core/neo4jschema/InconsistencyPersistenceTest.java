@@ -17,6 +17,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.PreprocessingData;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.inconsistency.Inconsistency;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.inconsistency.ModelInconsistency;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.inconsistency.TextInconsistency;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import edu.kit.kastel.mcse.ardoco.id.types.ModelEntityAbsentFromTextInconsistency;
 import edu.kit.kastel.mcse.ardoco.id.types.TextEntityAbsentFromModelInconsistency;
 import io.github.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureComponentNode;
@@ -26,6 +27,7 @@ import io.github.ardoco.core.neo4jschema.service.InconsistencyPersistenceService
 import io.github.ardoco.core.neo4jschema.util.FakeArchitectureEntity;
 import io.github.ardoco.core.neo4jschema.util.models.ArchitectureModelFactory;
 
+@Deterministic
 @SpringBootTest(classes = io.github.ardoco.core.neo4jschema.Neo4jPersistenceContext.class, properties = "ardoco.persistence.neo4j.enabled=true")
 @Import({ Neo4jBridgeActivator.class, Neo4jInitializer.class })
 class InconsistencyPersistenceTest extends AbstractNeo4jTest {

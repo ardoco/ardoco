@@ -30,6 +30,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodeFile;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodeItemRepository;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.InterfaceUnit;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.ProgrammingLanguage;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import io.github.ardoco.core.neo4jschema.CypherBatches;
 import io.github.ardoco.core.neo4jschema.mapper.ArchitectureModelMapper;
 import io.github.ardoco.core.neo4jschema.mapper.CodeModelMapper;
@@ -43,6 +44,7 @@ import io.github.ardoco.core.neo4jschema.service.RecordingClient.Statement;
  * every statement and its parameters; the tests check that the services still send exactly these statements with the same parameters for every label
  * pair, and that {@link EdgeWriter} builds the same text, splits rows into the same chunks and reports the same unresolved rows.
  */
+@Deterministic
 class EdgeWriterTest {
 
     private static final String ARCHITECTURE_MODEL_TO_ITEM = """

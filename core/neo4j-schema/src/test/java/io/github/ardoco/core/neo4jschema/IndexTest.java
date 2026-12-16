@@ -9,6 +9,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.neo4j.core.Neo4jClient;
 
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
+
+@Deterministic
 @SpringBootTest(classes = io.github.ardoco.core.neo4jschema.Neo4jPersistenceContext.class, properties = "ardoco.persistence.neo4j.enabled=true")
 @Import({ Neo4jBridgeActivator.class, Neo4jInitializer.class })
 public class IndexTest extends AbstractNeo4jTest {

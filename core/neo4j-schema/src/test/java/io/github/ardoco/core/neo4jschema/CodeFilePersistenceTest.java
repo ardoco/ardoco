@@ -26,12 +26,14 @@ import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.artemis.Art
 import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.artemis.NamedArchitectureEntity;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.artemis.NamedArchitectureEntityOccurrence;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.artemis.NamedArchitectureEntityToModelTraceLink;
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import edu.kit.kastel.mcse.ardoco.naer.model.NamedEntityType;
 
 /**
  * Stores the code files of a code model as {@code CodeFile:Traceable} nodes: properties, the {@code HAS_CODE_FILE} and {@code FILE_OF} relationships,
  * re-saving and deleting the model, the restore with the original ids, and a trace link whose target is a code file.
  */
+@Deterministic
 @SpringBootTest(classes = io.github.ardoco.core.neo4jschema.Neo4jPersistenceContext.class)
 class CodeFilePersistenceTest extends AbstractNeo4jTest {
 

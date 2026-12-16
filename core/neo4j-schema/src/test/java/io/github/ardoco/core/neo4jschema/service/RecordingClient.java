@@ -6,27 +6,30 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.neo4j.core.Neo4jClient;
+
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 
 /**
  * A {@link Neo4jClient} that records every statement with the values bound to its parameters and answers {@code all()} with the rows of the given
  * function. Every call of the fluent API returns a proxy of the interface the method declares, except {@code to(...)}, which returns the spec on
  * which {@code bind(...)} was called, and {@code bindAll(...)}, which returns the spec it was called on.
  */
+@Deterministic
 final class RecordingClient implements InvocationHandler {
 
     final List<Statement> statements = new ArrayList<>();
     private final Function<Statement, List<Map<String, Object>>> rows;
-    private final Map<Class<?>, Object> proxies = new HashMap<>();
+    private final Map<Class<?>, Object> proxies = new LinkedHashMap<>();
     private Object pendingValue = "";
     private @Nullable Object bindOwner;
 
@@ -84,7 +87,7 @@ final class RecordingClient implements InvocationHandler {
                 yield Objects.requireNonNull(bindOwner);
             }
             case "bindAll" -> {
-                ((Map<?, ?>) args[0]).forEach((name, value) -> statements.getLast().parameters().put((String) name, value));
+                new TreeMap<>((Map<?, ?>) args[0]).forEach((name, value) -> statements.getLast().parameters().put((String) name, value));
                 yield self;
             }
             default -> answerByReturnType(method);
@@ -105,7 +108,11 @@ final class RecordingClient implements InvocationHandler {
         return null;
     }
 
-    /** A sent statement with the values bound to its parameters, in binding order. */
+    /**
+     * A sent statement with the values bound to its parameters, in binding order. The parameters of one {@code bindAll(...)} call are recorded in the
+     * order of their names, because the map passed to it may have no order of its own.
+     */
+    @Deterministic
     record Statement(String cypher, Map<String, Object> parameters) {
     }
 }

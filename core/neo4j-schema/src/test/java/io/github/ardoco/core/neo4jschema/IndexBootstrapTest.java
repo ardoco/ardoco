@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -16,10 +17,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.neo4j.core.Neo4jClient;
 
+import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
+
+@Deterministic
 @SpringBootTest(classes = Neo4jPersistenceContext.class)
 class IndexBootstrapTest extends AbstractNeo4jTest {
 
-    private static final Set<String> PRODUCTION_INDEXES = Set.of("sentence_num_idx", "word_position_idx", "nounmapping_id_idx", "recommendedinstance_id_idx",
+    private static final List<String> PRODUCTION_INDEXES = List.of("sentence_num_idx", "word_position_idx", "nounmapping_id_idx", "recommendedinstance_id_idx",
             "phrase_id_idx", "traceable_id_idx", "inconsistency_reason_idx", "inconsistency_id_idx");
 
     @Autowired
