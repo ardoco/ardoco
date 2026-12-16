@@ -9,7 +9,7 @@ import org.springframework.data.neo4j.core.schema.Node;
 import org.springframework.data.neo4j.core.schema.Relationship;
 
 @Node("ArchitectureInterface")
-public class ArchitectureInterfaceNode extends ArchitectureItemNode implements Comparable<ArchitectureInterfaceNode> {
+public class ArchitectureInterfaceNode extends ArchitectureItemNode {
 
     private @Nullable String type;
 
@@ -34,21 +34,5 @@ public class ArchitectureInterfaceNode extends ArchitectureItemNode implements C
 
     public SortedSet<ArchitectureMethodNode> getMethodSignatures() {
         return methodSignatures;
-    }
-
-    @Override
-    public int compareTo(ArchitectureInterfaceNode o) {
-        if (this == o) {
-            return 0;
-        }
-
-        if (this.ardocoId != null && o.ardocoId != null) {
-            return this.ardocoId.compareTo(o.ardocoId);
-        }
-
-        if (this.name != null && o.name != null) {
-            return this.name.compareTo(o.name);
-        }
-        return 0;
     }
 }

@@ -8,7 +8,7 @@ import org.springframework.data.neo4j.core.schema.Node;
 import org.springframework.data.neo4j.core.schema.Relationship;
 
 @Node("ArchitectureComponent")
-public class ArchitectureComponentNode extends ArchitectureItemNode implements Comparable<ArchitectureComponentNode> {
+public class ArchitectureComponentNode extends ArchitectureItemNode {
 
     @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String type;
@@ -56,19 +56,5 @@ public class ArchitectureComponentNode extends ArchitectureItemNode implements C
 
     public SortedSet<ArchitectureInterfaceNode> getRequiredInterfaces() {
         return requiredInterfaces;
-    }
-
-    @Override
-    public int compareTo(ArchitectureComponentNode o) {
-        if (this == o) {
-            return 0;
-        }
-        if (this.ardocoId != null && o.ardocoId != null) {
-            return this.ardocoId.compareTo(o.ardocoId);
-        }
-        if (this.name != null && o.name != null) {
-            return this.name.compareTo(o.name);
-        }
-        return 0;
     }
 }

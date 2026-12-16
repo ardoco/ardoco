@@ -94,11 +94,39 @@ public class CodeItemNode extends TraceableNode implements Comparable<CodeItemNo
         return content;
     }
 
+    /**
+     * Orders code item nodes by their id, and nodes of different classes with the same id by class name. The id is the database id, set by every
+     * constructor and by Spring Data when it loads the node, so comparing by it alone keeps equals, hashCode and compareTo consistent with each other, which
+     * the earlier fallback to the name could not.
+     */
     @Override
-    public int compareTo(CodeItemNode o) {
-        if (this.ardocoId != null && o.ardocoId != null) {
-            return this.ardocoId.compareTo(o.ardocoId);
+    public int compareTo(CodeItemNode other) {
+        int byId = ardocoId.compareTo(other.ardocoId);
+        if (byId != 0) {
+            return byId;
         }
-        return this.name.compareTo(o.name);
+        return getClass().getName().compareTo(other.getClass().getName());
+    }
+
+    /**
+     * Two code item nodes are equal if they have the same class and the same id, which matches {@link #compareTo(CodeItemNode)}.
+     */
+    @Override
+    public boolean equals(@Nullable Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (other == null || getClass() != other.getClass()) {
+            return false;
+        }
+        return ardocoId.equals(((CodeItemNode) other).ardocoId);
+    }
+
+    /**
+     * Derived from the id only, as {@link #equals(Object)} is.
+     */
+    @Override
+    public int hashCode() {
+        return ardocoId.hashCode();
     }
 }
