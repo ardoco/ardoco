@@ -6,6 +6,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -102,7 +103,10 @@ public final class Confidence implements Comparable<Confidence>, Serializable {
     }
 
     /**
-     * Returns the (aggregated) confidence value
+     * Returns the (aggregated) confidence value. Except for the rolling average, the confidences of each claimant are first reduced to their maximum, and
+     * the aggregation function gets these maxima in the order in which the claimants added their first confidence. The order is fixed because floating-point
+     * sums depend on the order of their terms: claimants do not define their own hash codes, so an order taken from a hash map would change from run to run,
+     * and with it the last bits of the result. The same sequence of additions therefore always gives the same value.
      *
      * @return the (aggregated) confidence value
      */
@@ -115,7 +119,7 @@ public final class Confidence implements Comparable<Confidence>, Serializable {
             return this.confidenceAggregator.applyAsDouble(this.agentConfidences.stream().map(Triple::second).toList());
         }
         var groupAggregator = AggregationFunctions.MAX;
-        var claimantGroupings = this.agentConfidences.stream().collect(Collectors.groupingBy(Triple::first)).values();
+        var claimantGroupings = this.agentConfidences.stream().collect(Collectors.groupingBy(Triple::first, LinkedHashMap::new, Collectors.toList())).values();
         var claimantConfidences = claimantGroupings.stream().map(l -> l.stream().map(Triple::second).toList()).map(groupAggregator::applyAsDouble).toList();
         return this.confidenceAggregator.applyAsDouble(claimantConfidences);
     }
