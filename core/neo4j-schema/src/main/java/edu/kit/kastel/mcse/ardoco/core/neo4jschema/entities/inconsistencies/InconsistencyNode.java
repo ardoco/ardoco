@@ -12,6 +12,10 @@ import org.springframework.data.neo4j.core.support.UUIDStringGenerator;
 
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.tracelink.TraceableNode;
 
+/**
+ * Base class of the graph nodes for inconsistencies, with the label {@code Inconsistency}. It keeps the reason and the type; the traceable node the
+ * inconsistency belongs to links to it with {@code HAS_INCONSISTENCY}.
+ */
 @Node("Inconsistency")
 public abstract class InconsistencyNode {
 

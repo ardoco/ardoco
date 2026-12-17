@@ -12,6 +12,10 @@ import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.inconsistencies.ArchitectureType;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.inconsistencies.InconsistencyNode;
 
+/**
+ * Base class of the graph nodes that can be the source or target of a trace link, with the label {@code Traceable} and keyed by their ArDoCo id. They link
+ * to their trace links with {@code TRACES_TO} and to their inconsistencies with {@code HAS_INCONSISTENCY}.
+ */
 @Deterministic
 @Node("Traceable")
 public abstract class TraceableNode {

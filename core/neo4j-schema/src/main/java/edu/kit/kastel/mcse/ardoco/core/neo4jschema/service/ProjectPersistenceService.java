@@ -11,6 +11,9 @@ import org.springframework.transaction.annotation.Transactional;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.project.ProjectNode;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.repository.project.ProjectRepository;
 
+/**
+ * Writes the project node with the project name and its input text, and reads the input text or the name of the only stored project back.
+ */
 @Service
 public class ProjectPersistenceService {
 

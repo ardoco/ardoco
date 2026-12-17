@@ -7,6 +7,10 @@ import java.util.TreeSet;
 import org.springframework.data.neo4j.core.schema.Node;
 import org.springframework.data.neo4j.core.schema.Relationship;
 
+/**
+ * Graph node with the label {@code ArchitectureComponent} for a component of an architecture model. It keeps the component type and links to its
+ * subcomponents ({@code HAS_SUBCOMPONENT}) and to its provided and required interfaces ({@code PROVIDES_INTERFACE}, {@code REQUIRES_INTERFACE}).
+ */
 @Node("ArchitectureComponent")
 public class ArchitectureComponentNode extends ArchitectureItemNode {
 

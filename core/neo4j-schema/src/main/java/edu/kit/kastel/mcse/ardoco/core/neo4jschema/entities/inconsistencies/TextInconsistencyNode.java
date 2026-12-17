@@ -3,6 +3,10 @@ package edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.inconsistencies;
 
 import org.springframework.data.neo4j.core.schema.Node;
 
+/**
+ * Graph node with the label {@code TextInconsistency} for an inconsistency found in a sentence of the documentation. It keeps the sentence number, the
+ * confidence and the name the inconsistency is about.
+ */
 @Node("TextInconsistency")
 public class TextInconsistencyNode extends InconsistencyNode {
     private int sentenceNumber;

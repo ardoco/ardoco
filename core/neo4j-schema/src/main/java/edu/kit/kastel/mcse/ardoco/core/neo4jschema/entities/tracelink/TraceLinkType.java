@@ -1,6 +1,9 @@
 /* Licensed under MIT 2026. */
 package edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.tracelink;
 
+/**
+ * The kinds of trace links, stored as the {@code traceLinkType} property of a {@code TRACES_TO} relationship.
+ */
 public enum TraceLinkType {
     /**
      * Represents a direct link between an Architecture Model Item and a Code Model Item. In the {@code Transarc} pipeline it is also the second of the two

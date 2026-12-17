@@ -30,6 +30,10 @@ import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.tracelink.TraceLinkT
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.mapper.NounMappingMapper;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.repository.ner.NamedArchitectureEntityRepository;
 
+/**
+ * Writes the named architecture entities found in the text, with their occurrences, into the graph, and reads the entities and their trace links to model
+ * elements back.
+ */
 @Deterministic
 @Service
 public class NerPersistenceService {

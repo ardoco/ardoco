@@ -11,6 +11,10 @@ import org.springframework.stereotype.Repository;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.tracelink.TraceLinkType;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.tracelink.TraceableNode;
 
+/**
+ * Spring Data repository for trace links: loads the traceable nodes with their {@code TRACES_TO} relationships of one trace-link kind, and deletes all
+ * relationships of one kind.
+ */
 @Repository
 public interface TraceLinkRepository extends Neo4jRepository<TraceableNode, String> {
 

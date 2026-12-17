@@ -11,6 +11,11 @@ import org.springframework.data.neo4j.core.schema.Relationship;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.inconsistencies.ArchitectureType;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.tracelink.TraceableNode;
 
+/**
+ * Graph node with the label {@code CodeItem} for an item of a code model and base class of the more specific code item nodes. It keeps the name, the
+ * comment, the parent module id and the ordered content ids, and links to its content with {@code CONTAINS_CODE_ITEM}; as a traceable node it can be the
+ * end of a trace link and carry inconsistencies.
+ */
 @Node("CodeItem")
 public class CodeItemNode extends TraceableNode implements Comparable<CodeItemNode> {
 

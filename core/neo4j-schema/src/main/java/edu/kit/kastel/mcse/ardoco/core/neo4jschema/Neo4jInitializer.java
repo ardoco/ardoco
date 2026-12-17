@@ -9,6 +9,11 @@ import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
 
+/**
+ * Creates the database indexes the persistence services rely on (sentences, words, noun mappings, recommended instances, phrases, traceable nodes and
+ * inconsistencies) when the Spring context starts, and waits until they are online. Each statement is tried several times; if it still fails, the start
+ * fails with an {@link IllegalStateException}. Active only when {@code ardoco.persistence.neo4j.enabled} is {@code true}.
+ */
 @Component
 @ConditionalOnProperty(name = "ardoco.persistence.neo4j.enabled", havingValue = "true")
 public class Neo4jInitializer {

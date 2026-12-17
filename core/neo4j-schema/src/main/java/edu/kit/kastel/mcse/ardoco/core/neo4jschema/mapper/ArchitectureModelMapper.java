@@ -25,6 +25,10 @@ import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.architecturemodel.Ar
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureMethodNode;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureModelNode;
 
+/**
+ * Converts an architecture model of ArDoCo into its graph nodes (the model node with its components, interfaces and methods) for saving, and graph nodes
+ * back into an architecture model or architecture items when loading.
+ */
 @Deterministic
 @Component
 public class ArchitectureModelMapper {

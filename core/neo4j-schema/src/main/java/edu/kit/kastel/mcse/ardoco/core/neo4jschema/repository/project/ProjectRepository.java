@@ -8,6 +8,9 @@ import org.springframework.stereotype.Repository;
 
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.project.ProjectNode;
 
+/**
+ * Spring Data repository for project nodes; finds a project by its name and checks whether one exists.
+ */
 @Repository
 public interface ProjectRepository extends Neo4jRepository<ProjectNode, String> {
 

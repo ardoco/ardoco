@@ -18,6 +18,10 @@ import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.documentation.SimpleTextNode;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.repository.documentation.SimpleTextRepository;
 
+/**
+ * Writes a simple text (its full text and its lines) into the graph, with one sentence node per line, and reads it back; it also checks whether a simple
+ * text is stored.
+ */
 @Deterministic
 @Service
 public class SimpleTextPersistenceService {

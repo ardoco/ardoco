@@ -11,6 +11,10 @@ import org.springframework.data.neo4j.core.schema.Node;
 import org.springframework.data.neo4j.core.schema.Relationship;
 import org.springframework.data.neo4j.core.support.UUIDStringGenerator;
 
+/**
+ * Graph node with the label {@code Phrase} for a phrase of a sentence of the preprocessed text. It keeps the phrase text and type and links to its child
+ * phrases ({@code HAS_CHILD_PHRASE}) and to the words it contains ({@code CONTAINS_WORD}).
+ */
 @Node("Phrase")
 public class PhraseNode {
 

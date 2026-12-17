@@ -11,6 +11,10 @@ import org.springframework.data.neo4j.core.schema.Node;
 import org.springframework.data.neo4j.core.schema.Relationship;
 import org.springframework.data.neo4j.core.support.UUIDStringGenerator;
 
+/**
+ * Graph node with the label {@code Word} for a word of the preprocessed text. It keeps the position, text, lemma and part-of-speech tag and links to the
+ * next word ({@code NEXT_WORD}) and to the words it depends on ({@code DEPENDENCY}, with the dependency type).
+ */
 @Node("Word")
 public class WordNode {
 

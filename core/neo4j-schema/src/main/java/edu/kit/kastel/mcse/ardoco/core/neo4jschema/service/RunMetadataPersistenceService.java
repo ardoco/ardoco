@@ -9,6 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.runmetadata.RunMetadataNode;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.repository.runmetadata.RunMetadataRepository;
 
+/**
+ * Writes the run metadata of a project: the start timestamp and the run configuration when the run starts, and the finish timestamp when it ends.
+ */
 @Service
 public class RunMetadataPersistenceService {
 

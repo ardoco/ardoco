@@ -8,6 +8,10 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.data.neo4j.core.schema.Node;
 import org.springframework.data.neo4j.core.schema.Relationship;
 
+/**
+ * Graph node with the label {@code ArchitectureInterface} for an interface of an architecture model. It keeps the optional interface type and links to its
+ * method signatures with {@code HAS_METHOD}.
+ */
 @Node("ArchitectureInterface")
 public class ArchitectureInterfaceNode extends ArchitectureItemNode {
 

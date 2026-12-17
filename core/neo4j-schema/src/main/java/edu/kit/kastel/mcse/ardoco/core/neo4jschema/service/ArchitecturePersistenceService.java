@@ -30,6 +30,10 @@ import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.architecturemodel.Ar
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.mapper.ArchitectureModelMapper;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.repository.architecturemodel.ArchitectureModelRepository;
 
+/**
+ * Writes architecture models into the graph and reads them back. A save replaces any stored model of the same metamodel and writes the model's nodes and
+ * relationships with batched Cypher; the service also loads a model, lists the stored metamodels and deletes a model.
+ */
 @Deterministic
 @Service
 public class ArchitecturePersistenceService {

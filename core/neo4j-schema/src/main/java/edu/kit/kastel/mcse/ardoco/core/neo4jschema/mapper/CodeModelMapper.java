@@ -15,6 +15,10 @@ import edu.kit.kastel.mcse.ardoco.core.api.models.code.*;
 import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.codemodel.*;
 
+/**
+ * Converts a code model of ArDoCo into its graph nodes (the model node with its code items) for saving, and graph nodes back into a code model or code
+ * items when loading, optionally together with the model's code files.
+ */
 @Deterministic
 @Component
 public class CodeModelMapper {

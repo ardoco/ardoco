@@ -29,6 +29,10 @@ import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.documentation.Senten
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.documentation.TextNode;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.documentation.WordNode;
 
+/**
+ * Converts the preprocessed documentation text of ArDoCo into its graph nodes (the text node with its sentences, words and phrases) for saving, and graph
+ * nodes or query rows back into the text and its sentences when loading.
+ */
 @Deterministic
 @Component
 public class DocumentationMapper {

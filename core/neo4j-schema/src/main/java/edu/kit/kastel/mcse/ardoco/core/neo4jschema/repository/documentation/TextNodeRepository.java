@@ -10,6 +10,10 @@ import org.springframework.stereotype.Repository;
 
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.documentation.TextNode;
 
+/**
+ * Spring Data repository for the text node of the preprocessed documentation. It loads a text with its sentences, words and phrases by its ArDoCo id,
+ * checks whether one exists, and deletes one together with them.
+ */
 @Repository
 public interface TextNodeRepository extends Neo4jRepository<TextNode, String> {
 

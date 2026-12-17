@@ -10,6 +10,10 @@ import org.springframework.stereotype.Repository;
 
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.documentation.SimpleTextNode;
 
+/**
+ * Spring Data repository for simple text nodes. It finds a simple text by its identifier, checks whether one exists, and deletes one together with its
+ * sentences.
+ */
 @Repository
 public interface SimpleTextRepository extends Neo4jRepository<SimpleTextNode, String> {
 

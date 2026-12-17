@@ -39,6 +39,11 @@ import edu.kit.kastel.mcse.ardoco.core.neo4jschema.mapper.CodeModelMapper;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.repository.codemodel.CodeModelRepository;
 import tools.jackson.databind.ObjectMapper;
 
+/**
+ * Writes code models into the graph and reads them back. A save replaces any stored model of the same metamodel and writes the model's items, their
+ * relationships and the model's code files with batched Cypher; the service also loads a model with its code files, lists the stored metamodels and deletes
+ * a model.
+ */
 @Deterministic
 @Service
 public class CodePersistenceService {

@@ -9,6 +9,10 @@ import org.springframework.stereotype.Repository;
 
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.inconsistencies.InconsistencyNode;
 
+/**
+ * Spring Data repository for inconsistency nodes. It loads all inconsistencies with the traceable nodes they belong to, and deletes the inconsistencies of
+ * architecture items, of code items, or all text inconsistencies.
+ */
 @Repository
 public interface InconsistencyNodeRepository extends Neo4jRepository<InconsistencyNode, String> {
 

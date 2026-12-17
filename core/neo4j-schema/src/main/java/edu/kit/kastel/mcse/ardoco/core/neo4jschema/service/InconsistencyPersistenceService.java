@@ -38,6 +38,10 @@ import edu.kit.kastel.mcse.ardoco.core.neo4jschema.repository.inconsistencies.In
 import edu.kit.kastel.mcse.ardoco.id.types.ModelEntityAbsentFromTextInconsistency;
 import edu.kit.kastel.mcse.ardoco.id.types.TextEntityAbsentFromModelInconsistency;
 
+/**
+ * Writes inconsistencies into the graph, each attached to the sentence or to the architecture or code item it is about, and reads them back as ArDoCo
+ * inconsistencies; it also deletes the inconsistencies of architecture items, of code items or of the text.
+ */
 @Deterministic
 @Service
 public class InconsistencyPersistenceService implements InconsistencyNodeVisitor<Optional<Inconsistency>> {

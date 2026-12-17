@@ -5,6 +5,10 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.data.neo4j.core.schema.Id;
 import org.springframework.data.neo4j.core.schema.Node;
 
+/**
+ * Graph node with the label {@code RunMetadata} for one run of a project, keyed by the project name. It keeps the start and finish timestamps and the run
+ * configuration as JSON.
+ */
 @Node("RunMetadata")
 public class RunMetadataNode {
 

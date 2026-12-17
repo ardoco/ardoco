@@ -11,6 +11,10 @@ import org.springframework.data.neo4j.core.schema.Node;
 import org.springframework.data.neo4j.core.schema.Relationship;
 import org.springframework.data.neo4j.core.support.UUIDStringGenerator;
 
+/**
+ * Graph node with the label {@code ArchitectureModel} for one architecture model. It keeps the model id and the metamodel and links to the model's components
+ * ({@code HAS_COMPONENT}) and interfaces ({@code HAS_INTERFACE}).
+ */
 @Node("ArchitectureModel")
 public class ArchitectureModelNode {
 

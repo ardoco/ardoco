@@ -11,6 +11,11 @@ import org.springframework.data.neo4j.core.schema.Relationship;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.inconsistencies.ArchitectureType;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.tracelink.TraceableNode;
 
+/**
+ * Graph node with the label {@code Sentence} for a sentence of the documentation text. It keeps the sentence number and text and links to the next sentence
+ * ({@code NEXT_SENTENCE}), to its words ({@code CONTAINS_WORD}) and to its root phrases ({@code HAS_ROOT_PHRASE}); as a traceable node it can be the end of
+ * a trace link and carry inconsistencies.
+ */
 @Node("Sentence")
 public class SentenceNode extends TraceableNode {
 

@@ -15,6 +15,10 @@ import org.springframework.data.neo4j.core.support.UUIDStringGenerator;
 
 import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 
+/**
+ * Graph node with the label {@code CodeModel} for one code model. It keeps the model id and the metamodel and links to the root items of the model
+ * ({@code CONTAINS_CODE_ROOT}) and to every item of the code repository ({@code HAS_REPOSITORY_ITEM}).
+ */
 @Deterministic
 @Node("CodeModel")
 public class CodeModelNode {

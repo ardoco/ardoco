@@ -5,6 +5,9 @@ import java.util.Objects;
 
 import org.springframework.data.neo4j.core.schema.Node;
 
+/**
+ * Graph node with the label {@code ModelInconsistency} for an inconsistency of an architecture or code model item. It keeps the id of that item.
+ */
 @Node("ModelInconsistency")
 public class ModelInconsistencyNode extends InconsistencyNode {
 

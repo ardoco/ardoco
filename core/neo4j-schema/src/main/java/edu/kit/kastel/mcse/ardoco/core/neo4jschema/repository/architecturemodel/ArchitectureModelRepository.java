@@ -10,6 +10,10 @@ import org.springframework.stereotype.Repository;
 
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureModelNode;
 
+/**
+ * Spring Data repository for architecture model nodes. It loads all stored architecture models and deletes one model by its id together with its items and
+ * their inconsistencies.
+ */
 @Repository
 public interface ArchitectureModelRepository extends Neo4jRepository<ArchitectureModelNode, String> {
 

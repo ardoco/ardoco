@@ -7,6 +7,10 @@ import org.springframework.data.neo4j.core.schema.Node;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.inconsistencies.ArchitectureType;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.tracelink.TraceableNode;
 
+/**
+ * Base class of the graph nodes for the items of an architecture model (components, interfaces and methods), with the label {@code ArchitectureItem}. It
+ * keeps the item's name; as a traceable node it can be the end of a trace link and carry inconsistencies.
+ */
 @Node("ArchitectureItem")
 public abstract class ArchitectureItemNode extends TraceableNode implements Comparable<ArchitectureItemNode> {
 

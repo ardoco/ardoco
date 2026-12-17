@@ -30,6 +30,10 @@ import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.documentation.TextNo
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.mapper.DocumentationMapper;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.repository.documentation.TextNodeRepository;
 
+/**
+ * Writes the preprocessed documentation text (the text with its sentences, words, phrases and dependencies) into the graph and reads it back; it also
+ * checks whether a text is stored and deletes one.
+ */
 @Deterministic
 @Service
 public class DocumentationPersistenceService {

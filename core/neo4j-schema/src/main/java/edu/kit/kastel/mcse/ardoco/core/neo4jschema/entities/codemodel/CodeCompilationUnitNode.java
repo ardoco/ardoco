@@ -5,6 +5,10 @@ import java.util.List;
 
 import org.springframework.data.neo4j.core.schema.Node;
 
+/**
+ * Graph node with the label {@code CodeCompilationUnit} for a compilation unit (a source file) of a code model. It keeps the file extension, the
+ * programming language and the path elements.
+ */
 @Node("CodeCompilationUnit")
 public class CodeCompilationUnitNode extends CodeItemNode {
 

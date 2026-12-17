@@ -7,6 +7,9 @@ import org.springframework.data.neo4j.core.schema.Id;
 import org.springframework.data.neo4j.core.schema.RelationshipProperties;
 import org.springframework.data.neo4j.core.schema.TargetNode;
 
+/**
+ * A trace link stored as a {@code TRACES_TO} relationship from one traceable node to another. It keeps the kind of the link and its optional confidence.
+ */
 @RelationshipProperties
 public class TraceLinkRelationship {
 

@@ -8,6 +8,10 @@ import org.springframework.stereotype.Repository;
 
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.codemodel.CodeModelNode;
 
+/**
+ * Spring Data repository for code model nodes. It deletes one code model by its id, or all code models of a metamodel, together with their items, code
+ * files and the inconsistencies of those items.
+ */
 @Repository
 public interface CodeModelRepository extends Neo4jRepository<CodeModelNode, String> {
 

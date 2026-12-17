@@ -4,6 +4,9 @@ package edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.codemodel;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.neo4j.core.schema.Node;
 
+/**
+ * Graph node with the label {@code CodeAssembly} for an assembly of a code model, with its optional programming language.
+ */
 @Node("CodeAssembly")
 public class CodeAssemblyNode extends CodeModuleNode {
     private @Nullable String language;

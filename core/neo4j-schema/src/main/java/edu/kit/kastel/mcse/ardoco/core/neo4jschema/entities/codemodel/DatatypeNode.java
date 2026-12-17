@@ -12,6 +12,11 @@ import org.springframework.data.neo4j.core.schema.Relationship;
 
 import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 
+/**
+ * Base class of the graph nodes for datatypes of a code model (classes and interfaces), with the label {@code Datatype}. It keeps the ids of the owning
+ * compilation unit, of the parent datatype and of the extended, implemented and referenced datatypes, and links to the stored ones with {@code EXTENDS},
+ * {@code IMPLEMENTS} and {@code REFERENCES_DATATYPE}.
+ */
 @Deterministic
 @Node("Datatype")
 public abstract class DatatypeNode extends CodeItemNode {
