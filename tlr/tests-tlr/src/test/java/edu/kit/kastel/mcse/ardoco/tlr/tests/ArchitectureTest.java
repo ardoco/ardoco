@@ -11,7 +11,8 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
  * <p>
  * Two groups of classes are deliberately excluded from the analysis:
  * <ul>
- * <li>The Neo4j persistence module ({@code io.github.ardoco.core.neo4jschema}). It is a cross-cutting persistence/adapter layer that intentionally depends on
+ * <li>The Neo4j persistence module ({@code edu.kit.kastel.mcse.ardoco.core.neo4jschema}). It is a cross-cutting persistence/adapter layer that intentionally
+ * depends on
  * domain types from every stage (models, trace links, inconsistencies, recommendations), so it does not fit the layered-architecture rules that apply to the
  * pipeline stages.</li>
  * <li>The shared execution test base classes ({@code RunnerBaseTest} / {@code CodeRunnerBaseTest}). They are pulled in via the {@code pipeline-core} test-jar

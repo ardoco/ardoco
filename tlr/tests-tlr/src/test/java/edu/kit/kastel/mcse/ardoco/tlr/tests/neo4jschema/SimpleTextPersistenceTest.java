@@ -13,7 +13,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.SimplePreprocessingData;
 import edu.kit.kastel.mcse.ardoco.core.api.text.PlainSimpleText;
 import edu.kit.kastel.mcse.ardoco.core.api.text.SimpleText;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceBridge;
-import io.github.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
 
 /**
  * Round-trip tests for the SimpleText and Project metadata nodes in Neo4j.

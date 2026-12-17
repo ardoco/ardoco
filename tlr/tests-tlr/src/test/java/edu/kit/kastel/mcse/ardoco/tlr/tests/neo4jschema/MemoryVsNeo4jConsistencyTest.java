@@ -106,7 +106,7 @@ class MemoryVsNeo4jConsistencyTest extends AbstractPersistenceTest {
         Assertions.assertNotNull(memoryResult, testCase.name() + ": memory run must produce a result");
         Map<String, String> memoryFiles = readOutputFiles(memoryDir);
 
-        Logger persistenceLogger = (Logger) LoggerFactory.getLogger("io.github.ardoco.core.neo4jschema");
+        Logger persistenceLogger = (Logger) LoggerFactory.getLogger("edu.kit.kastel.mcse.ardoco.core.neo4jschema");
         ListAppender<ILoggingEvent> appender = new ListAppender<>();
         appender.start();
         persistenceLogger.addAppender(appender);

@@ -25,18 +25,18 @@ import edu.kit.kastel.mcse.ardoco.core.api.text.Text;
 import edu.kit.kastel.mcse.ardoco.core.common.util.CommonUtilities;
 import edu.kit.kastel.mcse.ardoco.core.common.util.DataRepositoryHelper;
 import edu.kit.kastel.mcse.ardoco.core.data.DataRepository;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.documentation.DependencyRelationship;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.documentation.PhraseNode;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.documentation.SentenceNode;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.documentation.TextNode;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.documentation.WordNode;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.mapper.DocumentationMapper;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.repository.documentation.TextNodeRepository;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.service.DocumentationPersistenceService;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.util.models.TextEqualityHelper;
 import edu.kit.kastel.mcse.ardoco.tlr.text.providers.informants.corenlp.CoreNLPProvider;
 import edu.kit.kastel.mcse.ardoco.tlr.text.providers.informants.corenlp.TextImpl;
 import edu.stanford.nlp.pipeline.CoreDocument;
-import io.github.ardoco.core.neo4jschema.entities.documentation.DependencyRelationship;
-import io.github.ardoco.core.neo4jschema.entities.documentation.PhraseNode;
-import io.github.ardoco.core.neo4jschema.entities.documentation.SentenceNode;
-import io.github.ardoco.core.neo4jschema.entities.documentation.TextNode;
-import io.github.ardoco.core.neo4jschema.entities.documentation.WordNode;
-import io.github.ardoco.core.neo4jschema.mapper.DocumentationMapper;
-import io.github.ardoco.core.neo4jschema.repository.documentation.TextNodeRepository;
-import io.github.ardoco.core.neo4jschema.service.DocumentationPersistenceService;
-import io.github.ardoco.core.neo4jschema.util.models.TextEqualityHelper;
 
 class DocumentationPersistenceTest extends AbstractPersistenceTest {
 

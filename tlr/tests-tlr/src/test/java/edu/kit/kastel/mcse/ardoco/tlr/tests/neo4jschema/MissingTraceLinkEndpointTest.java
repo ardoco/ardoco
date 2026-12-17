@@ -18,9 +18,9 @@ import edu.kit.kastel.mcse.ardoco.core.api.models.ModelFormat;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.RecommendationModelTraceLink;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceBridge;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceHandler;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.service.MissingTraceLinkEndpointException;
 import edu.kit.kastel.mcse.ardoco.tlr.execution.Transarc;
 import edu.kit.kastel.mcse.ardoco.tlr.models.agents.ArchitectureConfiguration;
-import io.github.ardoco.core.neo4jschema.service.MissingTraceLinkEndpointException;
 
 class MissingTraceLinkEndpointTest extends AbstractPersistenceTest {
 

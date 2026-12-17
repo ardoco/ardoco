@@ -1,7 +1,7 @@
 /* Licensed under MIT 2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema;
 
-import static io.github.ardoco.core.neo4jschema.util.models.ArchitectureModelEqualityHelper.assertArchitectureModelsEqual;
+import static edu.kit.kastel.mcse.ardoco.core.neo4jschema.util.models.ArchitectureModelEqualityHelper.assertArchitectureModelsEqual;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
@@ -21,8 +21,8 @@ import edu.kit.kastel.mcse.ardoco.core.api.models.architecture.ArchitectureCompo
 import edu.kit.kastel.mcse.ardoco.core.api.models.architecture.ArchitectureInterface;
 import edu.kit.kastel.mcse.ardoco.core.api.models.architecture.ArchitectureItem;
 import edu.kit.kastel.mcse.ardoco.core.api.models.architecture.ArchitectureMethod;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.service.ArchitecturePersistenceService;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.architecture.uml.UmlExtractor;
-import io.github.ardoco.core.neo4jschema.service.ArchitecturePersistenceService;
 
 @Transactional
 class ArchitecturePersistenceTest extends AbstractPersistenceTest {

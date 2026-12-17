@@ -31,10 +31,10 @@ import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.artemis.Nam
 import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.artemis.NamedArchitectureEntityToModelTraceLink;
 import edu.kit.kastel.mcse.ardoco.core.api.text.PlainSimpleText;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceBridge;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.mapper.NounMappingMapper;
 import edu.kit.kastel.mcse.ardoco.naer.model.NamedEntityType;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.architecture.uml.UmlExtractor;
-import io.github.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
-import io.github.ardoco.core.neo4jschema.mapper.NounMappingMapper;
 
 /**
  * Unit-style tests for the NER save and load APIs of the Neo4j persistence.

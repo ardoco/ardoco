@@ -21,10 +21,10 @@ import org.testcontainers.containers.Neo4jContainer;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceBridge;
 import edu.kit.kastel.mcse.ardoco.core.execution.CodeRunnerBaseTest;
 import edu.kit.kastel.mcse.ardoco.core.execution.ConfigurationHelper;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.DockerCheck;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
 import edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema.util.PersistenceTestSupport;
 import edu.stanford.nlp.pipeline.StanfordCoreNLP;
-import io.github.ardoco.core.neo4jschema.DockerCheck;
-import io.github.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
 
 /**
  * Base class for TLR persistence integration tests.
@@ -56,8 +56,8 @@ import io.github.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
  * @see TraceLinkPersistenceTest
  * @see TextStateRecommendationPersistenceTest
  */
-@SpringBootTest(classes = io.github.ardoco.core.neo4jschema.Neo4jPersistenceContext.class, properties = { "spring.data.neo4j.repositories.type=imperative",
-        "ardoco.persistence.neo4j.enabled=true", "spring.neo4j.pool.metrics-enabled=false" })
+@SpringBootTest(classes = edu.kit.kastel.mcse.ardoco.core.neo4jschema.Neo4jPersistenceContext.class, properties = {
+        "spring.data.neo4j.repositories.type=imperative", "ardoco.persistence.neo4j.enabled=true", "spring.neo4j.pool.metrics-enabled=false" })
 public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
 
     /** Neo4j Browser (HTTP): open this in a browser to inspect the graph during a pause. */

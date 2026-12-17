@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceBridge;
-import io.github.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
 
 /**
  * Merge in TextState removes the loser mapping in memory and calls {@code deleteNounMapping}.

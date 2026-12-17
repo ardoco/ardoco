@@ -1,8 +1,8 @@
 /* Licensed under MIT 2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema;
 
-import static io.github.ardoco.core.neo4jschema.util.models.ArchitectureModelEqualityHelper.assertArchitectureModelsEqual;
-import static io.github.ardoco.core.neo4jschema.util.models.CodeModelEqualityHelper.assertCodeModelsEqual;
+import static edu.kit.kastel.mcse.ardoco.core.neo4jschema.util.models.ArchitectureModelEqualityHelper.assertArchitectureModelsEqual;
+import static edu.kit.kastel.mcse.ardoco.core.neo4jschema.util.models.CodeModelEqualityHelper.assertCodeModelsEqual;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -14,9 +14,9 @@ import edu.kit.kastel.mcse.ardoco.core.api.models.CodeModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.ModelStates;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceBridge;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.architecture.uml.UmlExtractor;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.code.CodeExtractor;
-import io.github.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
 
 /**
  * Regression for the {@link ModelStates} reload policy: saving a model to the knowledge graph keeps the in-memory instance, and {@code getModel} returns

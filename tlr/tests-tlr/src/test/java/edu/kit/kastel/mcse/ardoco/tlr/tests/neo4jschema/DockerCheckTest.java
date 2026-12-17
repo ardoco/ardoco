@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import io.github.ardoco.core.neo4jschema.DockerCheck;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.DockerCheck;
 
 class DockerCheckTest {
 

@@ -1,7 +1,7 @@
 /* Licensed under MIT 2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema;
 
-import static io.github.ardoco.core.neo4jschema.util.models.CodeModelEqualityHelper.assertCodeModelsEqual;
+import static edu.kit.kastel.mcse.ardoco.core.neo4jschema.util.models.CodeModelEqualityHelper.assertCodeModelsEqual;
 
 import java.io.File;
 
@@ -12,8 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import edu.kit.kastel.mcse.ardoco.core.api.models.CodeModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.service.CodePersistenceService;
 import edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.code.CodeExtractor;
-import io.github.ardoco.core.neo4jschema.service.CodePersistenceService;
 
 @Transactional
 public class CodePersistenceTest extends AbstractPersistenceTest {
