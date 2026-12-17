@@ -77,8 +77,8 @@ public class Neo4jPhrase implements Phrase {
     public ImmutableSortedMap<Word, Integer> getPhraseVector() {
         var map = SortedMaps.mutable.<Word, Integer>empty();
         var grouped = getContainedWords().groupBy(Word::getText);
-        grouped.keysView().toSortedList().forEach(text -> {
-            var words = grouped.get(text);
+        grouped.keysView().toSortedList().forEach(wordText -> {
+            var words = grouped.get(wordText);
             map.put(words.getAny(), words.size());
         });
         return map.toImmutable();
