@@ -26,6 +26,7 @@ public class InconsistencyDetection extends ArdocoRunner {
 
     public void setUp(File inputText, File inputModelArchitecture, ModelFormat inputModelFormat, ImmutableSortedMap<String, String> additionalConfigs,
             File outputDir) {
+        applyPersistenceConfiguration(additionalConfigs);
         definePipeline(inputText, inputModelArchitecture, inputModelFormat, additionalConfigs);
         setOutputDirectory(outputDir);
         isSetUp = true;

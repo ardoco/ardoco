@@ -44,6 +44,7 @@ public class ExArch extends ArdocoRunner {
             throw new IllegalArgumentException("Metamodel shall not be set in configurations. The runner defines the metamodels.");
         }
         LlmCache.ensureConfigured();
+        applyPersistenceConfiguration(additionalConfigs);
         definePipeline(inputText, codeConfiguration, additionalConfigs, largeLanguageModel, documentationExtractionPrompt, codeExtractionPrompt, codeFeatures,
                 aggregationPrompt);
         setOutputDirectory(outputDir);
