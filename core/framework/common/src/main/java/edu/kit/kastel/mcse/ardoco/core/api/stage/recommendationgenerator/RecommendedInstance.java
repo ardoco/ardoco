@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 import edu.kit.kastel.mcse.ardoco.core.api.entity.TextEntity;
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.textextraction.NounMapping;
+import edu.kit.kastel.mcse.ardoco.core.data.Confidence;
 import edu.kit.kastel.mcse.ardoco.core.pipeline.agent.Claimant;
 
 /**
@@ -109,6 +110,15 @@ public abstract class RecommendedInstance extends TextEntity {
      * @return the metamodel, or {@code null} if unknown
      */
     public @Nullable Metamodel getMetamodel() {
+        return null;
+    }
+
+    /**
+     * Returns a copy of the confidence this instance collected from its claimants, without the part derived from its mappings.
+     *
+     * @return a copy of the confidence, or {@code null} if this instance keeps none
+     */
+    public @Nullable Confidence getConfidenceCopy() {
         return null;
     }
 

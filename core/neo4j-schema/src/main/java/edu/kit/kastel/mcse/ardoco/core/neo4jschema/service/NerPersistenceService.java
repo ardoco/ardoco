@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeSet;
 
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.neo4j.core.Neo4jClient;
@@ -164,7 +165,7 @@ public class NerPersistenceService {
                     MATCH (e:NamedArchitectureEntity)-[:HAS_OCCURRENCE]->(o)
                     WHERE e.metamodel = $metamodel
                   }
-                RETURN o.ardocoId AS occId, t.ardocoId AS targetId, coalesce(r.confidence, -1.0) AS confidence
+                RETURN o.ardocoId AS occId, t.ardocoId AS targetId, coalesce(r.confidence, -1.0) AS confidence, r.claimValues AS claimValues
                 """)
                 .bind(List.of(TraceLinkType.NER_ARCHITECTURE.name(), TraceLinkType.NER_CODE.name()))
                 .to("types")
@@ -179,13 +180,31 @@ public class NerPersistenceService {
             ModelEntity modelEntity = modelEntitiesById.get(targetId);
             if (occurrence != null && modelEntity != null) {
                 double confidence = row.get("confidence") instanceof Number number ? number.doubleValue() : CypherBatches.NO_CONFIDENCE;
-                links.add(confidence >= 0 ?
-                        new NamedArchitectureEntityToModelTraceLink(occurrence, modelEntity, NounMappingMapper.RESTORE_CLAIMANT, confidence) :
-                        new NamedArchitectureEntityToModelTraceLink(occurrence, modelEntity));
+                links.add(restoreLink(occurrence, modelEntity, confidence, row.get("claimValues")));
             }
         }
         logger.debug("Loaded {} NER trace links for {}", links.size(), metamodel);
         return links;
+    }
+
+    /**
+     * Builds a read named-entity link. Main's link takes at most one claim, through its constructor, and adds no others, so the stored claims come back
+     * where they fit: none as a link without claims, one as that value claimed by the stand-in claimant. More than one claim, or a link stored
+     * without claims, comes back as before, as the stored confidence claimed once by the stand-in claimant (or no claim for the -1.0 of no confidence).
+     */
+    private static NamedArchitectureEntityToModelTraceLink restoreLink(NamedArchitectureEntityOccurrence occurrence, ModelEntity modelEntity, double confidence,
+            @Nullable Object storedClaimValues) {
+        if (storedClaimValues instanceof List<?> claimValues && claimValues.size() <= 1) {
+            if (claimValues.isEmpty()) {
+                return new NamedArchitectureEntityToModelTraceLink(occurrence, modelEntity);
+            }
+            if (claimValues.getFirst() instanceof Number value) {
+                return new NamedArchitectureEntityToModelTraceLink(occurrence, modelEntity, NounMappingMapper.RESTORE_CLAIMANT, value.doubleValue());
+            }
+        }
+        return confidence >= 0 ?
+                new NamedArchitectureEntityToModelTraceLink(occurrence, modelEntity, NounMappingMapper.RESTORE_CLAIMANT, confidence) :
+                new NamedArchitectureEntityToModelTraceLink(occurrence, modelEntity);
     }
 
     private NamedArchitectureEntity toDomain(NamedArchitectureEntityNode node) {

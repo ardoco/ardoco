@@ -28,7 +28,8 @@ public class RecommendedInstanceMapper {
 
     /**
      * Scalar properties of the RecommendedInstance node, for {@code RecommendedInstanceRepository#saveWithMappings} and
-     * {@code RecommendedInstanceRepository#saveAllWithMappings}.
+     * {@code RecommendedInstanceRepository#saveAllWithMappings}, including the aggregation function and claims of the confidence the instance
+     * collected from its claimants ({@link ConfidenceProperties}).
      * <p>
      * The keys must equal the field names of {@link RecommendedInstanceNode}: Spring Data maps those fields 1:1, so a node read through
      * {@code RecommendedInstanceRepository} carries these values.
@@ -43,6 +44,7 @@ public class RecommendedInstanceMapper {
         props.put("type", recommendedInstance.getType());
         props.put("probability", recommendedInstance.getProbability());
         props.put("metamodel", metamodel.name());
+        ConfidenceProperties.put(props, recommendedInstance.getConfidenceCopy());
         return props;
     }
 

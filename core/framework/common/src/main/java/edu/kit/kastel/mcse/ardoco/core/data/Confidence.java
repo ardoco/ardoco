@@ -140,4 +140,23 @@ public final class Confidence implements Comparable<Confidence>, Serializable {
     public void addAllConfidences(Confidence other) {
         this.agentConfidences.addAll(other.agentConfidences);
     }
+
+    /**
+     * Returns the function that aggregates the claims of this confidence.
+     *
+     * @return the aggregation function
+     */
+    public AggregationFunctions getAggregationFunction() {
+        return this.confidenceAggregator;
+    }
+
+    /**
+     * Returns the claims of this confidence in the order they were added: the claimant, the claimed value and the method of the claimant that
+     * added it.
+     *
+     * @return an unmodifiable copy of the claims
+     */
+    public List<Triple<Claimant, Double, String>> getClaims() {
+        return List.copyOf(this.agentConfidences);
+    }
 }

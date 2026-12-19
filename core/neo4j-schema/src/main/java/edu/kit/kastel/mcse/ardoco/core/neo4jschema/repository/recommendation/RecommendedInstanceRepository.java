@@ -31,7 +31,8 @@ public interface RecommendedInstanceRepository extends Neo4jRepository<Recommend
 
     /**
      * Creates or updates the RecommendedInstance node and replaces its outgoing HAS_NAME_MAPPING and HAS_TYPE_MAPPING edges in one round trip.
-     * NounMapping nodes are matched by their indexed {@code ardocoId}; they are not written.
+     * NounMapping nodes are matched by their indexed {@code ardocoId}; they are not written. Each edge gets an {@code index} property, the position of
+     * its noun mapping in the given id list, because the edges themselves have no order and the recommended instance keeps its mappings in a list.
      *
      * @param ardocoId       the ardocoId of the recommended instance
      * @param props          scalar properties; keys must equal the field names of {@link RecommendedInstanceNode}
@@ -48,11 +49,13 @@ public interface RecommendedInstanceRepository extends Neo4jRepository<Recommend
             WITH DISTINCT ri
             OPTIONAL MATCH (n:NounMapping) WHERE n.ardocoId IN $nameMappingIds
             WITH ri, collect(DISTINCT n) AS names
-            FOREACH (nameMapping IN names | MERGE (ri)-[:HAS_NAME_MAPPING]->(nameMapping))
+            FOREACH (nameMapping IN names | MERGE (ri)-[r:HAS_NAME_MAPPING]->(nameMapping)
+                SET r.index = [i IN range(0, size($nameMappingIds) - 1) WHERE $nameMappingIds[i] = nameMapping.ardocoId][0])
             WITH ri, names
             OPTIONAL MATCH (t:NounMapping) WHERE t.ardocoId IN $typeMappingIds
             WITH ri, names, collect(DISTINCT t) AS types
-            FOREACH (typeMapping IN types | MERGE (ri)-[:HAS_TYPE_MAPPING]->(typeMapping))
+            FOREACH (typeMapping IN types | MERGE (ri)-[r:HAS_TYPE_MAPPING]->(typeMapping)
+                SET r.index = [i IN range(0, size($typeMappingIds) - 1) WHERE $typeMappingIds[i] = typeMapping.ardocoId][0])
             RETURN (size($nameMappingIds) - size(names)) + (size($typeMappingIds) - size(types))
             """)
     Long saveWithMappings(@Param("ardocoId") String ardocoId, @Param("props") Map<String, Object> props, @Param("nameMappingIds") List<String> nameMappingIds,
@@ -77,11 +80,13 @@ public interface RecommendedInstanceRepository extends Neo4jRepository<Recommend
             WITH DISTINCT ri, item
             OPTIONAL MATCH (n:NounMapping) WHERE n.ardocoId IN item.nameMappingIds
             WITH ri, item, collect(DISTINCT n) AS names
-            FOREACH (nameMapping IN names | MERGE (ri)-[:HAS_NAME_MAPPING]->(nameMapping))
+            FOREACH (nameMapping IN names | MERGE (ri)-[r:HAS_NAME_MAPPING]->(nameMapping)
+                SET r.index = [i IN range(0, size(item.nameMappingIds) - 1) WHERE item.nameMappingIds[i] = nameMapping.ardocoId][0])
             WITH ri, item, names
             OPTIONAL MATCH (t:NounMapping) WHERE t.ardocoId IN item.typeMappingIds
             WITH item, names, collect(DISTINCT t) AS types, ri
-            FOREACH (typeMapping IN types | MERGE (ri)-[:HAS_TYPE_MAPPING]->(typeMapping))
+            FOREACH (typeMapping IN types | MERGE (ri)-[r:HAS_TYPE_MAPPING]->(typeMapping)
+                SET r.index = [i IN range(0, size(item.typeMappingIds) - 1) WHERE item.typeMappingIds[i] = typeMapping.ardocoId][0])
             WITH item, (size(item.nameMappingIds) - size(names)) + (size(item.typeMappingIds) - size(types)) AS missing
             WHERE missing > 0
             RETURN item.ardocoId + ': ' + toString(missing) + ' NounMapping target(s) missing' AS unresolved

@@ -1,8 +1,10 @@
 /* Licensed under MIT 2026. */
 package edu.kit.kastel.mcse.ardoco.core.neo4jschema.service;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -35,9 +37,11 @@ import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.artemis.Nam
 import edu.kit.kastel.mcse.ardoco.core.api.stage.recommendationgenerator.RecommendedInstance;
 import edu.kit.kastel.mcse.ardoco.core.api.text.Sentence;
 import edu.kit.kastel.mcse.ardoco.core.api.text.SentenceEntity;
+import edu.kit.kastel.mcse.ardoco.core.api.tracelink.MultiHopTransitiveTraceLink;
 import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TraceLink;
 import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TransitiveTraceLink;
 import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
+import edu.kit.kastel.mcse.ardoco.core.data.Confidence;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.CypherBatches;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.CypherRows;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.architecturemodel.ArchitectureItemNode;
@@ -48,14 +52,16 @@ import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.tracelink.TraceableN
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.tracelink.TransitiveChainQueryResult;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.mapper.ArchitectureModelMapper;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.mapper.CodeModelMapper;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.mapper.ConfidenceProperties;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.mapper.DocumentationMapper;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.repository.tracelink.TraceLinkRepository;
 
 /**
  * Writes the trace links of a run to the knowledge graph and reads them back.
  *
- * <p>Every stored trace link is one {@code TRACES_TO} relationship between two nodes. The relationship has two properties: {@code traceLinkType}, the
- * name of a {@link TraceLinkType}, and {@code confidence}, the confidence of a recommendation or NER link and -1.0 for every other link. Links with the
+ * <p>Every stored trace link is one {@code TRACES_TO} relationship between two nodes. The relationship has the properties {@code traceLinkType}, the
+ * name of a {@link TraceLinkType}, and {@code confidence}, the confidence of a recommendation or NER link and -1.0 for every other link; a
+ * recommendation or NER link also keeps the aggregation function and the claims behind its confidence ({@link ConfidenceProperties}). Links with the
  * same source, target and {@code traceLinkType} become one relationship. No property names the state or stage that produced a relationship, so two
  * relationships of the same {@code traceLinkType} written by different states cannot be told apart.
  *
@@ -113,7 +119,11 @@ public class TraceLinkPersistenceService {
                 FOREACH (t IN targets |
                     MERGE (s)-[r:TRACES_TO {traceLinkType: row.type}]->(t)
                     SET r.confidence = COALESCE(row.confidence, -1.0),
-                        r.traceLinkType = row.type))
+                        r.traceLinkType = row.type,
+                        r.aggregationFunction = row.aggregationFunction,
+                        r.claimants = row.claimants,
+                        r.claimValues = row.claimValues,
+                        r.claimMethods = row.claimMethods))
             WITH row, size(sources) AS sourceMatches, size(targets) AS targetMatches
             WHERE sourceMatches <> 1 OR targetMatches <> 1
             RETURN row.sourceId AS sourceId, row.targetId AS targetId, row.type AS type, sourceMatches, targetMatches
@@ -160,7 +170,8 @@ public class TraceLinkPersistenceService {
 
     /**
      * Saves a collection of trace links to the database. It assumes that the elements between which the links exist are already present in the database. Each
-     * trace link is resolved into one row per relationship (a transitive link into its two legs), with its TraceLinkType determined from the link's class and
+     * trace link is resolved into one row per relationship (a transitive link into its two legs, a multi-hop transitive link into its hops), with its
+     * TraceLinkType determined from the link's class and
      * the types of its endpoints. Rows are deduplicated by (source, target, type), the last occurrence winning, and written in batched {@code UNWIND} queries
      * of at most {@value CypherBatches#CHUNK_SIZE} rows, one query shape per source label. Rows whose endpoints are not found, links that cannot be mapped to a
      * known type and endpoints without a resolvable id are collected over all chunks and reported as one ERROR after the last chunk.
@@ -175,11 +186,19 @@ public class TraceLinkPersistenceService {
         TraceLinkWriteErrors errors = new TraceLinkWriteErrors();
         int rowsBeforeDedup = 0;
         int skippedLinks = 0;
-        for (TraceLink<?, ?> link : traceLinks) {
+        Deque<TraceLink<?, ?>> pending = new ArrayDeque<>(traceLinks);
+        while (!pending.isEmpty()) {
+            TraceLink<?, ?> link = pending.removeFirst();
             if (link instanceof TransitiveTraceLink<?, ?> transitive) {
                 putRow(rows, transitive.getFirstTraceLink(), TraceLinkType.SENTENCE_ARCHITECTURE, errors);
                 putRow(rows, transitive.getSecondTraceLink(), TraceLinkType.ARCHITECTURE_CODE, errors);
                 rowsBeforeDedup += 2;
+            } else if (link instanceof MultiHopTransitiveTraceLink<?, ?> multiHop) {
+                // A multi-hop link has no relationship of its own, like a transitive link: its hops are stored, in their order, each as the link it is.
+                List<? extends TraceLink<?, ?>> hops = multiHop.getAllLinks();
+                for (int i = hops.size() - 1; i >= 0; i--) {
+                    pending.addFirst(hops.get(i));
+                }
             } else {
                 TraceLinkType type = determineType(link);
                 if (type == null) {
@@ -218,13 +237,16 @@ public class TraceLinkPersistenceService {
         String sourceId = getEndpointId(link.getFirstEndpoint(), errors);
         String targetId = getEndpointId(link.getSecondEndpoint(), errors);
         double confidence = CypherBatches.NO_CONFIDENCE;
+        Confidence confidenceDetails = null;
         if (isRecommendationType(type) && link instanceof RecommendationModelTraceLink rmtl) {
             confidence = rmtl.getConfidence();
+            confidenceDetails = rmtl.getConfidenceCopy();
         } else if (isNerType(type) && link instanceof NamedArchitectureEntityToModelTraceLink nerLink) {
             confidence = nerLink.getConfidence();
+            confidenceDetails = nerLink.getConfidenceCopy();
         }
         rows.put(new RowKey(sourceId, targetId, type), new TraceLinkRow(sourceId, getEndpointLabels(link.getFirstEndpoint()), targetId, getEndpointLabels(link
-                .getSecondEndpoint()), type, confidence));
+                .getSecondEndpoint()), type, confidence, confidenceDetails));
     }
 
     /**
@@ -279,7 +301,13 @@ public class TraceLinkPersistenceService {
         for (List<TraceLinkRow> chunk : CypherBatches.chunk(rows)) {
             List<Map<String, Object>> parameters = new ArrayList<>();
             for (TraceLinkRow row : chunk) {
-                parameters.add(Map.of("sourceId", row.sourceId(), TARGET_ID, row.targetId(), "type", row.type().name(), "confidence", row.confidence()));
+                Map<String, Object> parameter = new LinkedHashMap<>();
+                parameter.put("sourceId", row.sourceId());
+                parameter.put(TARGET_ID, row.targetId());
+                parameter.put("type", row.type().name());
+                parameter.put("confidence", row.confidence());
+                ConfidenceProperties.put(parameter, row.confidenceDetails());
+                parameters.add(parameter);
             }
             Collection<Map<String, Object>> unresolved = neo4jClient.query(query).bind(parameters).to("rows").fetch().all();
             queries++;
@@ -365,7 +393,8 @@ public class TraceLinkPersistenceService {
     private record RowKey(String sourceId, String targetId, TraceLinkType type) {
     }
 
-    private record TraceLinkRow(String sourceId, String sourceLabels, String targetId, String targetLabels, TraceLinkType type, double confidence) {
+    private record TraceLinkRow(String sourceId, String sourceLabels, String targetId, String targetLabels, TraceLinkType type, double confidence,
+                                @Nullable Confidence confidenceDetails) {
     }
 
     private static final class TraceLinkWriteErrors {

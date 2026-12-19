@@ -230,6 +230,11 @@ public final class RecommendedInstanceImpl extends RecommendedInstance implement
     }
 
     @Override
+    public Confidence getConfidenceCopy() {
+        return this.internalConfidence.createCopy();
+    }
+
+    @Override
     public void addProbability(Claimant claimant, double probability) {
         this.internalConfidence.addAgentConfidence(claimant, probability);
         persistIfEnabled();
