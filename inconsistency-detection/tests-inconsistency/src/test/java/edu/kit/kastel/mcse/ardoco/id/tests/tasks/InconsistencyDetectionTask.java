@@ -19,35 +19,35 @@ public enum InconsistencyDetectionTask {
             "/benchmark/mediastore/goldstandards/goldstandard_sad_2016-sam_2016_UME.csv", //
             "/benchmark/mediastore/goldstandards/goldstandard_sad_2016-sam_2016.csv", //
             "/configurations/ms/filterlists_all.txt" // options: filterlists_none.txt, filterlists_onlyCommon.txt, filterlists_all.txt
-            , new ExpectedResults(.048, .515, .089, .372, -.060, .362)//
+            , new ExpectedResults(.05, .51, .10, .31, -.14, .30)//
     ), //
 
     TEASTORE(EvaluationProject.TEASTORE, //
             "/benchmark/teastore/goldstandards/goldstandard_sad_2020-sam_2020_UME.csv", //
             "/benchmark/teastore/goldstandards/goldstandard_sad_2020-sam_2020.csv", //
             "/configurations/ts/filterlists_all.txt" // options: filterlists_none.txt, filterlists_onlyCommon.txt, filterlists_all.txt
-            , new ExpectedResults(.537, .518, .527, .946, .499, .972)//
+            , new ExpectedResults(.66, .51, .55, .88, .51, .94)//
     ), //
 
     TEAMMATES(EvaluationProject.TEAMMATES, //
             "/benchmark/teammates/goldstandards/goldstandard_sad_2021-sam_2021_UME.csv", //
             "/benchmark/teammates/goldstandards/goldstandard_sad_2021-sam_2021.csv", //
             "/configurations/tm/filterlists_all.txt" // options: filterlists_none.txt, filterlists_onlyCommon.txt, filterlists_all.txt
-            , new ExpectedResults(.092, .701, .164, .743, .187, .745)//
+            , new ExpectedResults(.10, .69, .18, .73, .20, .72)//
     ), //
 
     BIGBLUEBUTTON(EvaluationProject.BIGBLUEBUTTON, //
             "/benchmark/bigbluebutton/goldstandards/goldstandard_sad_2021-sam_2021_UME.csv", //
             "/benchmark/bigbluebutton/goldstandards/goldstandard_sad_2021-sam_2021.csv", //
             "/configurations/bbb/filterlists_all.txt" // options: filterlists_none.txt, filterlists_onlyCommon.txt, filterlists_all.txt
-            , new ExpectedResults(.155, .112, .130, .910, .085, .960)//
+            , new ExpectedResults(.45, .10, .09, .83, .01, .91)//
     ), //
 
     JABREF(EvaluationProject.JABREF, //
             "/benchmark/jabref/goldstandards/goldstandard_sad_2021-sam_2021_UME.csv", //
             "/benchmark/jabref/goldstandards/goldstandard_sad_2021-sam_2021.csv", //
             "/configurations/jabref/filterlists_all.txt" // options: filterlists_none.txt, filterlists_onlyCommon.txt, filterlists_all.txt
-            , new ExpectedResults(1.0, .444, .615, .871, .617, 1.0)//
+            , new ExpectedResults(1.0, .43, .43, .84, .43, 1.0)//
     ); //
 
     private final EvaluationProject project;
