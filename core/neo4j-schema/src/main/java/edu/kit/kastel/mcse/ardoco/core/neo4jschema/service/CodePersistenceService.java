@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.SortedSet;
 import java.util.UUID;
@@ -32,6 +33,7 @@ import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.codemodel.CodeItemNo
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.codemodel.CodeModelNode;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.codemodel.CodeModuleNode;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.codemodel.CodePackageNode;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.codemodel.ComputationalObjectNode;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.codemodel.ControlElementNode;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.codemodel.DatatypeNode;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.codemodel.InterfaceUnitNode;
@@ -59,6 +61,10 @@ public class CodePersistenceService {
     private static final String SOURCE_ID = "sourceId";
     private static final String TARGET_ID = "targetId";
     private static final String ITEM_LABELS = "CodeItem:Traceable";
+    private static final String CONTENT_IDS = "contentIds";
+    private static final String START_LINE = "startLine";
+    private static final String END_LINE = "endLine";
+    private static final String IMPORTED_MODULE_NAMES = "importedModuleNames";
     private static final ObjectMapper OBJECT_MAPPER = JsonHandling.createObjectMapper();
 
     private final CodeModelRepository repository;
@@ -112,17 +118,16 @@ public class CodePersistenceService {
         // datatype ids, datatype-reference lists) from the verbatim node properties, then reuse CodeModelMapper#toDomain(CodeModelNode). Because
         // CodeItemNode#ardocoId is the @Id, nodes are rewired purely by id. The CONTAINS_CODE_ITEM / EXTENDS / ... relationships still exist in the graph for
         // querying, but they are not needed here because the ordered/nullable state lives in the properties.
-        List<String> modelIds = new ArrayList<>(neo4jClient.query("MATCH (m:CodeModel {metamodel: $mt}) RETURN m.modelId AS modelId ORDER BY modelId")
-                .bind(metamodel.name())
-                .to("mt")
-                .fetchAs(String.class)
-                .mappedBy((typeSystem, neo4jRecord) -> neo4jRecord.get(MODEL_ID).asString(null))
-                .all());
-        modelIds.removeIf(java.util.Objects::isNull);
-        if (modelIds.isEmpty()) {
+        List<Map<String, Object>> modelRows = new ArrayList<>(neo4jClient.query("""
+                MATCH (m:CodeModel {metamodel: $mt}) WHERE m.modelId IS NOT NULL
+                RETURN m.modelId AS modelId, m.contentIds AS contentIds ORDER BY modelId
+                """).bind(metamodel.name()).to("mt").fetch().all());
+        if (modelRows.isEmpty()) {
             return Optional.empty();
         }
+        List<String> modelIds = modelRows.stream().map(row -> CypherRows.required(row, MODEL_ID, String.class, "code model of " + metamodel)).toList();
         String modelId = modelIds.get(0);
+        Object storedContentIds = modelRows.get(0).get(CONTENT_IDS);
         if (modelIds.size() > 1) {
             logger.warn("{} code models stored for metamodel {} ({}); loading only {}", modelIds.size(), metamodel, modelIds, modelId);
         }
@@ -153,6 +158,7 @@ public class CodePersistenceService {
                 .all();
 
         CodeModelNode modelNode = new CodeModelNode(modelId, metamodel.name());
+        modelNode.setContentIds(storedContentIds == null ? null : toStringList(storedContentIds));
         for (Map<String, Object> row : rootRows) {
             CodeItemNode root = nodeMap.get(row.get("rootId"));
             if (root != null) {
@@ -204,18 +210,30 @@ public class CodePersistenceService {
         if (labels.contains("CodePackage")) {
             node = new CodePackageNode(name, id);
         } else if (labels.contains("CodeCompilationUnit")) {
-            node = new CodeCompilationUnitNode(name, id, CypherRows.required(props, EXTENSION, String.class, context), CypherRows.required(props, LANGUAGE,
-                    String.class, context), toStringList(props.get(PATH_ELEMENTS)));
+            CodeCompilationUnitNode compilationUnit = new CodeCompilationUnitNode(name, id, CypherRows.required(props, EXTENSION, String.class, context),
+                    CypherRows.required(props, LANGUAGE, String.class, context), toStringList(props.get(PATH_ELEMENTS)));
+            compilationUnit.setImportedModuleNames(toStringListOrNull(props.get(IMPORTED_MODULE_NAMES)));
+            node = compilationUnit;
         } else if (labels.contains("CodeAssembly")) {
-            node = new CodeAssemblyNode(name, id, (String) props.get(LANGUAGE));
+            CodeAssemblyNode assembly = new CodeAssemblyNode(name, id, (String) props.get(LANGUAGE));
+            assembly.setImportedModuleNames(toStringListOrNull(props.get(IMPORTED_MODULE_NAMES)));
+            node = assembly;
         } else if (labels.contains("ClassUnit")) {
             node = new ClassUnitNode(name, id);
         } else if (labels.contains("InterfaceUnit")) {
             node = new InterfaceUnitNode(name, id);
         } else if (labels.contains("ControlElement")) {
-            node = new ControlElementNode(name, id);
+            ControlElementNode controlElement = new ControlElementNode(name, id);
+            controlElement.setStartLine(intOrUnknown(props.get(START_LINE)));
+            controlElement.setEndLine(intOrUnknown(props.get(END_LINE)));
+            controlElement.setCalleeNames(toStringListOrNull(props.get("calleeNames")));
+            node = controlElement;
         } else if (labels.contains("CodeModule")) {
             node = new CodeModuleNode(name, id);
+        } else if (labels.contains("Datatype")) {
+            node = new DatatypeNode(name, id);
+        } else if (labels.contains("ComputationalObject")) {
+            node = new ComputationalObjectNode(name, id);
         } else {
             throw new IllegalStateException("Unknown code item labels for node " + id + ": " + labels);
         }
@@ -230,8 +248,20 @@ public class CodePersistenceService {
             datatypeNode.setExtendedDataTypesIds(toStringList(props.get("extendedDataTypesIds")));
             datatypeNode.setImplementedDataTypesIds(toStringList(props.get("implementedDataTypesIds")));
             datatypeNode.setDatatypeReferencesIds(toStringList(props.get("datatypeReferencesIds")));
+            datatypeNode.setStartLine(intOrUnknown(props.get(START_LINE)));
+            datatypeNode.setEndLine(intOrUnknown(props.get(END_LINE)));
         }
         return node;
+    }
+
+    /** A line number that is not stored is unknown, which main's code items write as {@code -1}. */
+    private static int intOrUnknown(@Nullable Object value) {
+        return value instanceof Number number ? number.intValue() : -1;
+    }
+
+    /** A list that is not stored stays missing; an empty list is stored and stays empty. */
+    private static @Nullable List<String> toStringListOrNull(@Nullable Object value) {
+        return value == null ? null : toStringList(value);
     }
 
     private static List<String> toStringList(@Nullable Object value) {
@@ -281,13 +311,15 @@ public class CodePersistenceService {
     }
 
     private void persistCodeModelBatched(CodeModelNode modelNode, List<CodeFile> codeFiles) {
-        neo4jClient.query("CREATE (m:CodeModel {id: $id, modelId: $modelId, metamodel: $metamodel})")
+        neo4jClient.query("CREATE (m:CodeModel {id: $id, modelId: $modelId, metamodel: $metamodel, contentIds: $contentIds})")
                 .bind(UUID.randomUUID().toString())
                 .to("id")
                 .bind(modelNode.getModelId())
                 .to(MODEL_ID)
                 .bind(modelNode.getMetamodel())
                 .to("metamodel")
+                .bind(Objects.requireNonNull(modelNode.getContentIds(), "the mapper sets the content list of every model it maps"))
+                .to(CONTENT_IDS)
                 .run();
 
         Collection<CodeItemNode> items = modelNode.getAllRepositoryItems();
@@ -353,6 +385,8 @@ public class CodePersistenceService {
         Map<String, Map<String, Object>> compilationUnits = new LinkedHashMap<>();
         Map<String, Map<String, Object>> classUnits = new LinkedHashMap<>();
         Map<String, Map<String, Object>> interfaceUnits = new LinkedHashMap<>();
+        Map<String, Map<String, Object>> datatypes = new LinkedHashMap<>();
+        Map<String, Map<String, Object>> computationalObjects = new LinkedHashMap<>();
 
         for (CodeItemNode node : items) {
             Map<String, Object> props = baseItemProps(node);
@@ -360,9 +394,11 @@ public class CodePersistenceService {
                 CypherBatches.putIfNotNull(props, EXTENSION, c.getExtension());
                 CypherBatches.putIfNotNull(props, LANGUAGE, c.getLanguage());
                 CypherBatches.putIfNotNull(props, PATH_ELEMENTS, c.getPathElements());
+                CypherBatches.putIfNotNull(props, IMPORTED_MODULE_NAMES, c.getImportedModuleNames());
                 compilationUnits.put(node.getArdocoId(), props);
             } else if (node instanceof CodeAssemblyNode c) {
                 CypherBatches.putIfNotNull(props, LANGUAGE, c.getLanguage());
+                CypherBatches.putIfNotNull(props, IMPORTED_MODULE_NAMES, c.getImportedModuleNames());
                 codeAssemblies.put(node.getArdocoId(), props);
             } else if (node instanceof ClassUnitNode c) {
                 addDatatypeProps(props, c);
@@ -370,12 +406,20 @@ public class CodePersistenceService {
             } else if (node instanceof InterfaceUnitNode c) {
                 addDatatypeProps(props, c);
                 interfaceUnits.put(node.getArdocoId(), props);
+            } else if (node instanceof DatatypeNode c) {
+                addDatatypeProps(props, c);
+                datatypes.put(node.getArdocoId(), props);
             } else if (node instanceof CodeModuleNode) {
                 codeModules.put(node.getArdocoId(), props);
             } else if (node instanceof CodePackageNode) {
                 codePackages.put(node.getArdocoId(), props);
-            } else if (node instanceof ControlElementNode) {
+            } else if (node instanceof ControlElementNode c) {
+                props.put(START_LINE, c.getStartLine());
+                props.put(END_LINE, c.getEndLine());
+                CypherBatches.putIfNotNull(props, "calleeNames", c.getCalleeNames());
                 controlElements.put(node.getArdocoId(), props);
+            } else if (node instanceof ComputationalObjectNode) {
+                computationalObjects.put(node.getArdocoId(), props);
             } else {
                 throw new IllegalStateException("Unknown CodeItemNode subtype: " + node.getClass().getName());
             }
@@ -388,6 +432,8 @@ public class CodePersistenceService {
         CypherBatches.createNodesByLabel(neo4jClient, "CodeCompilationUnit:CodeItem:Traceable", compilationUnits.values());
         CypherBatches.createNodesByLabel(neo4jClient, "ClassUnit:Datatype:CodeItem:Traceable", classUnits.values());
         CypherBatches.createNodesByLabel(neo4jClient, "InterfaceUnit:Datatype:CodeItem:Traceable", interfaceUnits.values());
+        CypherBatches.createNodesByLabel(neo4jClient, "Datatype:CodeItem:Traceable", datatypes.values());
+        CypherBatches.createNodesByLabel(neo4jClient, "ComputationalObject:CodeItem:Traceable", computationalObjects.values());
     }
 
     private Map<String, Object> baseItemProps(CodeItemNode node) {
@@ -406,6 +452,8 @@ public class CodePersistenceService {
         CypherBatches.putIfNotNull(props, "extendedDataTypesIds", node.getExtendedDataTypesIds());
         CypherBatches.putIfNotNull(props, "implementedDataTypesIds", node.getImplementedDataTypesIds());
         CypherBatches.putIfNotNull(props, "datatypeReferencesIds", node.getDatatypeReferencesIds());
+        props.put(START_LINE, node.getStartLine());
+        props.put(END_LINE, node.getEndLine());
     }
 
     /** {@code CONTAINS_CODE_ITEM}: only for children actually resolvable in the model (mirrors the in-memory node graph, not the raw {@code contentIds}). */

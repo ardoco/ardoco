@@ -13,13 +13,17 @@ import org.springframework.data.neo4j.core.schema.Relationship;
 import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 
 /**
- * Base class of the graph nodes for datatypes of a code model (classes and interfaces), with the label {@code Datatype}. It keeps the ids of the owning
- * compilation unit, of the parent datatype and of the extended, implemented and referenced datatypes, and links to the stored ones with {@code EXTENDS},
- * {@code IMPLEMENTS} and {@code REFERENCES_DATATYPE}.
+ * Graph node with the label {@code Datatype} for a datatype of a code model that is neither a class nor an interface, and base class of the nodes for
+ * classes and interfaces. It keeps the ids of the owning compilation unit, of the parent datatype and of the extended, implemented and referenced
+ * datatypes, the first and last source line ({@code -1} when unknown), and links to the stored datatypes with {@code EXTENDS}, {@code IMPLEMENTS} and
+ * {@code REFERENCES_DATATYPE}.
  */
 @Deterministic
 @Node("Datatype")
-public abstract class DatatypeNode extends CodeItemNode {
+public class DatatypeNode extends CodeItemNode {
+
+    private int startLine = -1;
+    private int endLine = -1;
 
     /**
      * The id of the compilation unit that owns this datatype, if any. Stored explicitly (see the rationale on {@link CodeItemNode#getParentModuleId()}) so it
@@ -55,11 +59,27 @@ public abstract class DatatypeNode extends CodeItemNode {
     @Relationship(type = "REFERENCES_DATATYPE", direction = Relationship.Direction.OUTGOING)
     private Set<DatatypeNode> referencedDatatypes = new LinkedHashSet<>();
 
-    protected DatatypeNode(String name, String ardocoId) {
+    public DatatypeNode(String name, String ardocoId) {
         super(name, ardocoId);
     }
 
     protected DatatypeNode() {
+    }
+
+    public int getStartLine() {
+        return startLine;
+    }
+
+    public void setStartLine(int startLine) {
+        this.startLine = startLine;
+    }
+
+    public int getEndLine() {
+        return endLine;
+    }
+
+    public void setEndLine(int endLine) {
+        this.endLine = endLine;
     }
 
     public void addExtendedType(DatatypeNode type) {

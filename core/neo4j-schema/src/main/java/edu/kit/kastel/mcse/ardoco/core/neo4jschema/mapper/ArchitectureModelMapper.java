@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 import edu.kit.kastel.mcse.ardoco.core.api.models.ArchitectureComponentModel;
@@ -71,9 +72,7 @@ public class ArchitectureModelMapper {
             components.add(domainComponent);
         }
 
-        List<ArchitectureItem> content = new ArrayList<>();
-        content.addAll(components);
-        content.addAll(interfaces);
+        List<ArchitectureItem> content = inStoredOrder(modelNode.getContentIds(), components, interfaces);
 
         ArchitectureModelWithComponentsAndInterfaces baseModel = new ArchitectureModelWithComponentsAndInterfaces(modelNode.getModelId(), content);
 
@@ -85,10 +84,33 @@ public class ArchitectureModelMapper {
         return baseModel;
     }
 
+    /**
+     * Orders the content as the stored content list does. Items the list does not name follow in their earlier order, components first: a model with
+     * only components lists no interfaces, and a model stored before the list was kept has no list.
+     */
+    private static List<ArchitectureItem> inStoredOrder(@Nullable List<String> contentIds, List<ArchitectureComponent> components,
+            List<ArchitectureInterface> interfaces) {
+        Map<String, ArchitectureItem> remaining = new LinkedHashMap<>();
+        components.forEach(component -> remaining.putIfAbsent(component.getId(), component));
+        interfaces.forEach(iface -> remaining.putIfAbsent(iface.getId(), iface));
+        List<ArchitectureItem> content = new ArrayList<>();
+        if (contentIds != null) {
+            for (String id : contentIds) {
+                ArchitectureItem item = remaining.remove(id);
+                if (item != null) {
+                    content.add(item);
+                }
+            }
+        }
+        content.addAll(remaining.values());
+        return content;
+    }
+
     public ArchitectureModelNode toNode(ArchitectureModel model) {
         ArchitectureModelNode node = new ArchitectureModelNode(model.getId(), model instanceof ArchitectureComponentModel ?
                 Metamodel.ARCHITECTURE_WITH_COMPONENTS.name() :
                 Metamodel.ARCHITECTURE_WITH_COMPONENTS_AND_INTERFACES.name());
+        node.setContentIds(new ArrayList<>(model.getContent().stream().map(ArchitectureItem::getId).toList()));
 
         Map<String, ArchitectureComponentNode> componentCache = new LinkedHashMap<>();
         Map<String, ArchitectureInterfaceNode> interfaceCache = new LinkedHashMap<>();

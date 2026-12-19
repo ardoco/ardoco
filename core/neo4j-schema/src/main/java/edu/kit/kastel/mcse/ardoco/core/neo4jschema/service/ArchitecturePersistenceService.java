@@ -8,6 +8,7 @@ import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.SortedSet;
 import java.util.UUID;
@@ -100,13 +101,15 @@ public class ArchitecturePersistenceService {
      * already de-duplicates components/interfaces by {@code ardocoId}; this method only replaces the final persistence step.
      */
     private void persistArchitectureModelBatched(ArchitectureModelNode modelNode) {
-        neo4jClient.query("CREATE (m:ArchitectureModel {id: $id, modelId: $modelId, metamodel: $metamodel})")
+        neo4jClient.query("CREATE (m:ArchitectureModel {id: $id, modelId: $modelId, metamodel: $metamodel, contentIds: $contentIds})")
                 .bind(UUID.randomUUID().toString())
                 .to("id")
                 .bind(modelNode.getModelId())
                 .to("modelId")
                 .bind(modelNode.getMetamodel())
                 .to("metamodel")
+                .bind(Objects.requireNonNull(modelNode.getContentIds(), "the mapper sets the content list of every model it maps"))
+                .to("contentIds")
                 .run();
 
         // Components are only reachable from the model as top-level content; interfaces and methods can additionally be reachable only

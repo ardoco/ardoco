@@ -13,7 +13,10 @@ import edu.kit.kastel.mcse.ardoco.core.api.models.CodeModelWithCompilationUnitsA
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.*;
 import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
+import edu.kit.kastel.mcse.ardoco.core.common.JsonHandling;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.codemodel.*;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Converts a code model of ArDoCo into its graph nodes (the model node with its code items) for saving, and graph nodes back into a code model or code
@@ -39,19 +42,51 @@ public class CodeModelMapper {
         factories.put(InterfaceUnit.class, (item, id) -> new InterfaceUnitNode(item.getName(), id));
         factories.put(CodeAssembly.class, (item, id) -> new CodeAssemblyNode(item.getName(), id, ((CodeAssembly) item).getLanguage()));
         factories.put(ControlElement.class, (item, id) -> new ControlElementNode(item.getName(), id));
+        // The plain types come after their subtypes, so that only an item of exactly this type gets the plain node.
+        factories.put(CodeModule.class, (item, id) -> new CodeModuleNode(item.getName(), id));
+        factories.put(Datatype.class, (item, id) -> new DatatypeNode(item.getName(), id));
+        factories.put(ComputationalObject.class, (item, id) -> new ComputationalObjectNode(item.getName(), id));
         return Collections.unmodifiableSequencedMap(factories);
     }
+
+    /**
+     * The type name of each node class in a code model file, subtypes before their base types, so that the first matching class names the node.
+     */
+    private static final SequencedMap<Class<? extends CodeItemNode>, String> TYPE_NAMES = typeNames();
+
+    private static SequencedMap<Class<? extends CodeItemNode>, String> typeNames() {
+        LinkedHashMap<Class<? extends CodeItemNode>, String> names = new LinkedHashMap<>();
+        names.put(CodePackageNode.class, "CodePackage");
+        names.put(CodeCompilationUnitNode.class, "CodeCompilationUnit");
+        names.put(CodeAssemblyNode.class, "CodeAssembly");
+        names.put(CodeModuleNode.class, "CodeModule");
+        names.put(ClassUnitNode.class, "ClassUnit");
+        names.put(InterfaceUnitNode.class, "InterfaceUnit");
+        names.put(DatatypeNode.class, "Datatype");
+        names.put(ControlElementNode.class, "ControlElement");
+        names.put(ComputationalObjectNode.class, "ComputationalObject");
+        return Collections.unmodifiableSequencedMap(names);
+    }
+
+    private static final ObjectMapper OBJECT_MAPPER = JsonHandling.createObjectMapper();
+    private static final String START_LINE = "startLine";
+    private static final String END_LINE = "endLine";
+    private static final String CALLEE_NAMES = "calleeNames";
+    private static final String IMPORTED_MODULE_NAMES = "importedModuleNames";
+    private static final String CONTENT = "content";
 
     public CodeModelNode toNode(CodeModel model) {
         CodeModelNode modelNode = new CodeModelNode(model.getId(), model.getMetamodel().name());
         Map<String, CodeItemNode> cache = new LinkedHashMap<>();
 
-        CodeItemRepository itemRepo = model.createCodeModelDto().codeItemRepository();
+        CodeModel.CodeModelDto dto = model.createCodeModelDto();
+        CodeItemRepository itemRepo = dto.codeItemRepository();
         Map<String, CodeItem> allItems = itemRepo.getRepository();
 
         createNodes(allItems, cache);
         wireItems(allItems, cache);
-        addRoots(model, itemRepo, cache, modelNode);
+        addRoots(dto.content(), itemRepo, cache, modelNode);
+        modelNode.setContentIds(new ArrayList<>(dto.content()));
         linkAllTypeReferences(itemRepo, cache);
         addRepositoryItems(cache, modelNode);
 
@@ -80,16 +115,54 @@ public class CodeModelMapper {
             addContentNodes(item, itemNode, cache);
             itemNode.setContentIds(rawContentIdsOf(item));
             itemNode.setComment(item.getComment());
-            if (item instanceof CodeModule module) {
-                CodeModule parentModule = module.getParent();
-                if (parentModule != null) {
-                    itemNode.setParentModuleId(parentModule.getId());
-                }
+            // The item's own serialization keeps a missing list apart from an empty one; the getters of main's classes return an empty list for both.
+            JsonNode json = OBJECT_MAPPER.valueToTree(item);
+            if (item instanceof CodeModule) {
+                itemNode.setParentModuleId(stringOrNull(json.get("parentId")));
             }
             if (item instanceof Datatype datatype && itemNode instanceof DatatypeNode datatypeNode) {
                 copyDatatypeReferences(datatype, datatypeNode);
             }
+            copyLinesAndNames(json, itemNode);
         }
+    }
+
+    /**
+     * Copies the source lines, the callee names and the imported module names of an item into its node. The lists are taken as the item serializes
+     * them, so a list that is missing stays missing and an empty list stays empty.
+     */
+    private static void copyLinesAndNames(JsonNode json, CodeItemNode itemNode) {
+        switch (itemNode) {
+            case ControlElementNode controlElement -> {
+                controlElement.setStartLine(json.path(START_LINE).asInt(-1));
+                controlElement.setEndLine(json.path(END_LINE).asInt(-1));
+                controlElement.setCalleeNames(stringListOrNull(json.get(CALLEE_NAMES)));
+            }
+            case CodeCompilationUnitNode compilationUnit -> compilationUnit.setImportedModuleNames(stringListOrNull(json.get(IMPORTED_MODULE_NAMES)));
+            case CodeAssemblyNode assembly -> assembly.setImportedModuleNames(stringListOrNull(json.get(IMPORTED_MODULE_NAMES)));
+            case DatatypeNode datatype -> {
+                datatype.setStartLine(json.path(START_LINE).asInt(-1));
+                datatype.setEndLine(json.path(END_LINE).asInt(-1));
+            }
+            default -> {
+                // Packages, plain modules and plain computational objects have no such fields.
+            }
+        }
+    }
+
+    private static @Nullable String stringOrNull(@Nullable JsonNode value) {
+        return value == null || value.isNull() ? null : value.asString();
+    }
+
+    private static @Nullable List<String> stringListOrNull(@Nullable JsonNode value) {
+        if (value == null || value.isNull()) {
+            return null;
+        }
+        List<String> strings = new ArrayList<>();
+        for (JsonNode element : value) {
+            strings.add(element.asString());
+        }
+        return strings;
     }
 
     private static void addContentNodes(CodeItem item, CodeItemNode itemNode, Map<String, CodeItemNode> cache) {
@@ -132,8 +205,8 @@ public class CodeModelMapper {
     /**
      * Pass 2: Roots (CONTAINS_CODE_ROOT) come from the model's declared content.
      */
-    private void addRoots(CodeModel model, CodeItemRepository itemRepo, Map<String, CodeItemNode> cache, CodeModelNode modelNode) {
-        Set<String> modelContentIds = new LinkedHashSet<>(model.createCodeModelDto().content());
+    private void addRoots(List<String> modelContent, CodeItemRepository itemRepo, Map<String, CodeItemNode> cache, CodeModelNode modelNode) {
+        Set<String> modelContentIds = new LinkedHashSet<>(modelContent);
         for (String id : modelContentIds) {
             CodeItem item = itemRepo.getCodeItem(id);
             if (item != null && isRootInModel(item, modelContentIds)) {
@@ -208,90 +281,75 @@ public class CodeModelMapper {
         seeds.addAll(node.getAllRepositoryItems());
         collectAllNodesIteratively(seeds, allNodes);
 
-        // Pass 1: Flat instantiation
         allNodes.forEach(n -> instantiateDomainObject(n, repository));
-
-        // Pass 2: Linking
-        for (CodeItemNode itemNode : allNodes) {
-            CodeItem currentItem = repository.getCodeItem(itemNode.getArdocoId());
-            if (currentItem == null) {
-                continue;
-            }
-            restoreContentIds(currentItem, itemNode.getContentIds());
-            if (currentItem instanceof CodeModule module) {
-                restoreParentModule(module, itemNode.getParentModuleId(), repository);
-            }
-            if (itemNode instanceof DatatypeNode dtNode && currentItem instanceof Datatype dtItem) {
-                restoreDatatypeLinks(dtItem, dtNode, repository);
-            }
-        }
 
         repository.init();
         return finalizeCodeModel(node, repository, codeFiles);
     }
 
     /**
-     * Restores the raw content-id list of a code module, class unit or interface unit; a missing list becomes an empty list. ClassUnit never uses a null
-     * content list in the domain (Jackson + constructors always initialize it to []).
+     * Builds the code item of a node the way a code model file is read: the node's properties are put under the names of main's JSON format and read
+     * with ArDoCo's own mapper. Main's classes have no constructor that takes an id together with fields such as the source lines, so this keeps every
+     * field without changes to them, and a field that was missing in the original stays missing. The item is added to the given repository; the
+     * repository registers itself with its items when it is initialized.
      */
-    private static void restoreContentIds(CodeItem item, @Nullable List<String> contentIds) {
-        if (item instanceof CodeModule module) {
-            module.setRawContentIds(copyOrEmpty(contentIds));
-        } else if (item instanceof ClassUnit classUnit) {
-            classUnit.setRawContentIds(copyOrEmpty(contentIds));
-        } else if (item instanceof InterfaceUnit interfaceUnit) {
-            interfaceUnit.setRawContentIds(copyOrEmpty(contentIds));
-        }
-    }
-
-    private static List<String> copyOrEmpty(@Nullable List<String> ids) {
-        return ids == null ? new ArrayList<>() : new ArrayList<>(ids);
-    }
-
-    /**
-     * Explicit parent link (only if it was set in the original model).
-     */
-    private static void restoreParentModule(CodeModule module, @Nullable String parentModuleId, CodeItemRepository repository) {
-        if (parentModuleId != null && repository.getCodeItem(parentModuleId) instanceof CodeModule parentModule) {
-            module.setParent(parentModule);
-        }
-    }
-
-    /**
-     * Explicit datatype links + cross-references.
-     */
-    private static void restoreDatatypeLinks(Datatype dtItem, DatatypeNode dtNode, CodeItemRepository repository) {
-        String compilationUnitId = dtNode.getCompilationUnitId();
-        if (compilationUnitId != null && repository.getCodeItem(compilationUnitId) instanceof CodeCompilationUnit codeCompilationUnit) {
-            dtItem.setCompilationUnit(codeCompilationUnit);
-        }
-        String parentDatatypeId = dtNode.getParentDatatypeId();
-        if (parentDatatypeId != null && repository.getCodeItem(parentDatatypeId) instanceof Datatype parentDt) {
-            dtItem.setParentDatatype(parentDt);
-        }
-        dtItem.setExtendedDataTypesIds(new ArrayList<>(dtNode.getExtendedDataTypesIds()));
-        dtItem.setImplementedDataTypesIds(new ArrayList<>(dtNode.getImplementedDataTypesIds()));
-        dtItem.setDatatypeReferencesIds(new ArrayList<>(dtNode.getDatatypeReferencesIds()));
-    }
-
     private CodeItem instantiateDomainObject(CodeItemNode node, CodeItemRepository repo) {
-        String id = node.getArdocoId();
-        CodeItem item = switch (node) {
-            case CodePackageNode p -> new CodePackage(id, repo, p.getName());
-            case CodeCompilationUnitNode c -> new CodeCompilationUnit(id, repo, c.getName(), new TreeSet<>(), c.getPathElements(), c.getExtension(),
-                    ProgrammingLanguage.valueOf(c.getLanguage()));
-            case ClassUnitNode c -> new ClassUnit(id, repo, c.getName(), new TreeSet<>());
-            case InterfaceUnitNode i -> new InterfaceUnit(id, repo, i.getName(), new TreeSet<>());
-            case CodeAssemblyNode a -> new CodeAssembly(id, repo, a.getName(), new TreeSet<>(), Objects.requireNonNull(a.getLanguage(),
-                    () -> "CodeAssembly " + id + " has no language; a code assembly can only be restored with its language"));
-            case ControlElementNode c -> new ControlElement(id, repo, c.getName());
-            default -> throw new IllegalArgumentException("Unknown node type: " + node.getClass().getSimpleName());
-        };
-        String comment = node.getComment();
-        if (comment != null) {
-            item.setComment(comment);
+        Map<String, @Nullable Object> json = new LinkedHashMap<>();
+        json.put("type", typeName(node));
+        json.put("id", node.getArdocoId());
+        json.put("name", node.getName());
+        json.put("comment", node.getComment());
+        switch (node) {
+            case CodeCompilationUnitNode compilationUnit -> {
+                putModuleFields(json, node);
+                json.put("pathElements", compilationUnit.getPathElements());
+                json.put("extension", compilationUnit.getExtension());
+                json.put("language", compilationUnit.getLanguage());
+                json.put(IMPORTED_MODULE_NAMES, compilationUnit.getImportedModuleNames());
+            }
+            case CodeAssemblyNode assembly -> {
+                putModuleFields(json, node);
+                json.put("language", assembly.getLanguage());
+                json.put(IMPORTED_MODULE_NAMES, assembly.getImportedModuleNames());
+            }
+            case CodePackageNode ignored -> putModuleFields(json, node);
+            case CodeModuleNode ignored -> putModuleFields(json, node);
+            case DatatypeNode datatype -> {
+                json.put("compilationUnitId", datatype.getCompilationUnitId());
+                json.put("parentDatatypeId", datatype.getParentDatatypeId());
+                json.put(START_LINE, datatype.getStartLine());
+                json.put(END_LINE, datatype.getEndLine());
+                json.put("extendedDataTypesIds", datatype.getExtendedDataTypesIds());
+                json.put("implementedDataTypesIds", datatype.getImplementedDataTypesIds());
+                json.put("datatypeReferencesIds", datatype.getDatatypeReferencesIds());
+                json.put(CONTENT, node.getContentIds());
+            }
+            case ControlElementNode controlElement -> {
+                json.put(START_LINE, controlElement.getStartLine());
+                json.put(END_LINE, controlElement.getEndLine());
+                json.put(CALLEE_NAMES, controlElement.getCalleeNames());
+            }
+            default -> {
+                // A plain computational object has no further fields.
+            }
         }
+        CodeItem item = OBJECT_MAPPER.convertValue(json, CodeItem.class);
+        repo.addCodeItem(item);
         return item;
+    }
+
+    private static void putModuleFields(Map<String, @Nullable Object> json, CodeItemNode node) {
+        json.put("parentId", node.getParentModuleId());
+        json.put(CONTENT, node.getContentIds());
+    }
+
+    private static String typeName(CodeItemNode node) {
+        return TYPE_NAMES.entrySet()
+                .stream()
+                .filter(entry -> entry.getKey().isInstance(node))
+                .map(Map.Entry::getValue)
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Unknown node type: " + node.getClass().getSimpleName()));
     }
 
     private void collectAllNodesIteratively(List<CodeItemNode> startNodes, Set<CodeItemNode> visited) {
@@ -333,16 +391,25 @@ public class CodeModelMapper {
         return true;
     }
 
+    /**
+     * Builds the model with its stored content list. A model node without that list gets its roots in sorted order, as the code models of ArDoCo's
+     * extractors have them.
+     */
     private CodeModel finalizeCodeModel(CodeModelNode node, CodeItemRepository repository, List<CodeFile> codeFiles) {
-        SortedSet<CodeItem> roots = new TreeSet<>();
-        for (CodeItemNode rootNode : node.getContent()) {
-            roots.add(repository.getCodeItem(rootNode.getArdocoId()));
+        List<String> storedContentIds = node.getContentIds();
+        List<String> contentIds = new ArrayList<>();
+        if (storedContentIds != null) {
+            contentIds.addAll(storedContentIds);
+        } else {
+            SortedSet<CodeItem> roots = new TreeSet<>();
+            for (CodeItemNode rootNode : node.getContent()) {
+                roots.add(repository.getCodeItem(rootNode.getArdocoId()));
+            }
+            for (CodeItem root : roots) {
+                contentIds.add(root.getId());
+            }
         }
-        List<String> rootIds = new ArrayList<>();
-        for (CodeItem root : roots) {
-            rootIds.add(root.getId());
-        }
-        CodeModel.CodeModelDto dto = new CodeModel.CodeModelDto(node.getModelId(), repository, rootIds, new ArrayList<>(codeFiles));
+        CodeModel.CodeModelDto dto = new CodeModel.CodeModelDto(node.getModelId(), repository, contentIds, new ArrayList<>(codeFiles));
         Metamodel mm = Metamodel.valueOf(node.getMetamodel());
         return (mm == Metamodel.CODE_WITH_COMPILATION_UNITS_AND_PACKAGES) ?
                 new CodeModelWithCompilationUnitsAndPackages(dto) :

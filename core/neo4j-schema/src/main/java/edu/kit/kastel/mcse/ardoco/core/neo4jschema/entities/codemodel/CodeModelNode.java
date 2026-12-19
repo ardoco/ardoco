@@ -32,6 +32,12 @@ public class CodeModelNode {
     @SuppressWarnings("NullAway.Init") // set by Spring Data Neo4j when it loads the node
     private String metamodel; //(e.g., "CODE_WITH_COMPILATION_UNITS")
 
+    /**
+     * The model's content list as the model keeps it: its order and also items whose parent is in the list too. The {@code CONTAINS_CODE_ROOT}
+     * relationships hold only the roots and no order. {@code null} for a model stored before the list was kept.
+     */
+    private @Nullable List<String> contentIds;
+
     @Relationship(type = "CONTAINS_CODE_ROOT", direction = Relationship.Direction.OUTGOING)
     private List<CodeItemNode> content = new ArrayList<>();
 
@@ -68,5 +74,13 @@ public class CodeModelNode {
 
     public List<CodeItemNode> getContent() {
         return content;
+    }
+
+    public @Nullable List<String> getContentIds() {
+        return contentIds;
+    }
+
+    public void setContentIds(@Nullable List<String> contentIds) {
+        this.contentIds = contentIds;
     }
 }
