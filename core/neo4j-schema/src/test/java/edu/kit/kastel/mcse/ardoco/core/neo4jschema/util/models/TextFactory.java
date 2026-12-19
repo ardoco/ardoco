@@ -51,6 +51,9 @@ public class TextFactory {
         Neo4jWord w7 = new Neo4jWord(7, "a", "a", "DT", s1);
         Neo4jWord w8 = new Neo4jWord(8, "database", "database", "NN", s1);
 
+        // As in the texts of the text preprocessing, neighbour words continue across the end of a sentence.
+        w4.setNextWord(w5);
+        w5.setPreWord(w4);
         w5.setNextWord(w6);
         w6.setPreWord(w5);
         w6.setNextWord(w7);

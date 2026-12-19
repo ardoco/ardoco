@@ -21,13 +21,13 @@ public class Neo4jSentence implements Sentence {
     private final String text;
 
     private List<Neo4jWord> words;
-    private List<Phrase> phrases;
+    private ImmutableList<Phrase> phrases;
 
     public Neo4jSentence(int sentenceNumber, String text) {
         this.sentenceNumber = sentenceNumber;
         this.text = text;
         this.words = List.of();
-        this.phrases = List.of();
+        this.phrases = Lists.immutable.empty();
     }
 
     @Override
@@ -49,13 +49,23 @@ public class Neo4jSentence implements Sentence {
         return text;
     }
 
+    /**
+     * Returns every phrase of the sentence once, in pre-order, as the parse tree of the text preprocessing lists them.
+     *
+     * @return the phrases of the sentence
+     */
     @Override
     public ImmutableList<Phrase> getPhrases() {
-        return Lists.immutable.withAll(phrases);
+        return phrases;
     }
 
+    /**
+     * Sets the phrases of the sentence, given as the top phrases or as all phrases, in pre-order. The phrases below them are added.
+     *
+     * @param phrases the phrases, in pre-order
+     */
     public void setPhrases(List<Phrase> phrases) {
-        this.phrases = phrases;
+        this.phrases = Neo4jPhrase.withPhrasesBelow(phrases);
     }
 
     @Override

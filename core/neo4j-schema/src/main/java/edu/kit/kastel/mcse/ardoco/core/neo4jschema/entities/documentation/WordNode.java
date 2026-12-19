@@ -46,8 +46,8 @@ public class WordNode {
     public WordNode() {
     }
 
-    public void addDependency(String type, WordNode target) {
-        this.dependencies.add(new DependencyRelationship(type, target));
+    public void addDependency(String type, WordNode target, int outgoingIndex, int incomingIndex) {
+        this.dependencies.add(new DependencyRelationship(type, target, outgoingIndex, incomingIndex));
     }
 
     public void setNextWord(@Nullable WordNode nextWord) {

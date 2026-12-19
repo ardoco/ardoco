@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.eclipse.collections.api.list.ImmutableList;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -92,6 +93,7 @@ public class DocumentationMapper {
         for (SentenceNode sNode : sentenceNodes) {
             sentences.add(mapSentenceToDomain(sNode, globalWordMap));
         }
+        linkNeighboursAcrossSentences(globalWordMap);
 
         createDomainDependencies(textNode, globalWordMap);
 
@@ -171,6 +173,21 @@ public class DocumentationMapper {
         }
     }
 
+    /**
+     * Links every word of a whole text to the words one position before and after it, across sentence ends: the text preprocessing gives the last word
+     * of a sentence the first word of the next sentence as its next word, and the stored graph links only words within a sentence. The first word of the
+     * text has no previous word and the last word no next word. Call this after all sentences of the text are mapped.
+     *
+     * @param wordsByPosition every word of the text by its position in the text
+     */
+    public void linkNeighboursAcrossSentences(Map<Integer, Neo4jWord> wordsByPosition) {
+        for (Map.Entry<Integer, Neo4jWord> entry : wordsByPosition.entrySet()) {
+            int position = entry.getKey();
+            entry.getValue().setPreWord(wordsByPosition.get(position - 1));
+            entry.getValue().setNextWord(wordsByPosition.get(position + 1));
+        }
+    }
+
     public Neo4jSentence mapSentenceToDomain(SentenceNode sNode, Map<Integer, Neo4jWord> globalWordMap) {
         Neo4jSentence sentence = new Neo4jSentence(sNode.getSentenceNumber(), sNode.getText());
 
@@ -199,8 +216,11 @@ public class DocumentationMapper {
         }
 
         List<Phrase> phrases = new ArrayList<>();
+        // One adapter per stored phrase: a phrase reached from the sentence and from its parent phrases must be the same object, because the
+        // sub- and superphrase checks and Word.getPhrase() compare phrases by identity.
+        Map<PhraseNode, Neo4jPhrase> phraseInstances = new LinkedHashMap<>();
         for (PhraseNode pNode : sortedByConstituencyPreOrder(sNode.getRootPhrases())) {
-            phrases.add(mapPhraseToDomain(pNode, sentence, sentenceWordMap));
+            phrases.add(mapPhraseToDomain(pNode, sentence, sentenceWordMap, phraseInstances));
         }
 
         sentence.setWords(words);
@@ -209,17 +229,24 @@ public class DocumentationMapper {
         return sentence;
     }
 
-    private Neo4jPhrase mapPhraseToDomain(PhraseNode pNode, Neo4jSentence parentSentence, Map<Integer, Neo4jWord> wordMap) {
+    private Neo4jPhrase mapPhraseToDomain(PhraseNode pNode, Neo4jSentence parentSentence, Map<Integer, Neo4jWord> wordMap,
+            Map<PhraseNode, Neo4jPhrase> phraseInstances) {
+        Neo4jPhrase existing = phraseInstances.get(pNode);
+        if (existing != null) {
+            return existing;
+        }
         List<Phrase> childPhrases = new ArrayList<>();
         for (PhraseNode childNode : sortedByConstituencyPreOrder(pNode.getChildPhrases())) {
-            childPhrases.add(mapPhraseToDomain(childNode, parentSentence, wordMap));
+            childPhrases.add(mapPhraseToDomain(childNode, parentSentence, wordMap, phraseInstances));
         }
 
         List<WordNode> sortedWords = new ArrayList<>(pNode.getContainedWords());
         sortedWords.sort(Comparator.comparingInt(WordNode::getPosition));
         List<Neo4jWord> containedWords = sortedWords.stream().map(wn -> wordMap.get(wn.getPosition())).toList();
 
-        return new Neo4jPhrase(pNode.getText(), pNode.getPhraseType(), parentSentence, containedWords, childPhrases);
+        Neo4jPhrase phrase = new Neo4jPhrase(pNode.getText(), pNode.getPhraseType(), parentSentence, containedWords, childPhrases);
+        phraseInstances.put(pNode, phrase);
+        return phrase;
     }
 
     // Neo4j returns CONTAINS_WORD/HAS_CHILD_PHRASE relationships in no defined order, so words are sorted by
@@ -238,17 +265,20 @@ public class DocumentationMapper {
     }
 
     private void createDomainDependencies(TextNode textNode, Map<Integer, Neo4jWord> globalWordMap) {
+        List<WordDependency> dependencies = new ArrayList<>();
         for (SentenceNode sNode : textNode.getSentences()) {
             for (WordNode wNode : sNode.getWords()) {
                 Neo4jWord source = globalWordMap.get(wNode.getPosition());
                 if (source != null) {
-                    addDependencies(source, wNode.getDependencies(), globalWordMap);
+                    collectDependencies(source, wNode.getDependencies(), globalWordMap, dependencies);
                 }
             }
         }
+        addDependenciesInStoredOrder(dependencies);
     }
 
-    private static void addDependencies(Neo4jWord source, @Nullable List<DependencyRelationship> deps, Map<Integer, Neo4jWord> globalWordMap) {
+    private static void collectDependencies(Neo4jWord source, @Nullable List<DependencyRelationship> deps, Map<Integer, Neo4jWord> globalWordMap,
+            List<WordDependency> dependencies) {
         if (deps == null) {
             return;
         }
@@ -260,10 +290,40 @@ public class DocumentationMapper {
             Neo4jWord target = globalWordMap.get(targetNode.getPosition());
             DependencyTag tag = parseDependencyTag(rel.getDependencyType());
             if (tag != null && target != null) {
-                source.addOutgoingDependency(tag, target);
-                target.addIncomingDependency(tag, source);
+                dependencies.add(new WordDependency(source, target, tag, rel.getOutgoingIndex(), rel.getIncomingIndex()));
             }
         }
+    }
+
+    /**
+     * Adds read dependencies to their words: each word's outgoing words in the stored outgoing order and its incoming words in the stored incoming
+     * order, so the lists per dependency type come back as the parser gave them. Dependencies without a stored order (-1) come first.
+     *
+     * @param dependencies the dependencies read from the graph, in any order
+     */
+    public static void addDependenciesInStoredOrder(List<WordDependency> dependencies) {
+        List<WordDependency> byOutgoing = new ArrayList<>(dependencies);
+        byOutgoing.sort(Comparator.comparingInt((WordDependency d) -> d.source().getPosition()).thenComparingInt(WordDependency::outgoingIndex));
+        for (WordDependency dependency : byOutgoing) {
+            dependency.source().addOutgoingDependency(dependency.tag(), dependency.target());
+        }
+        List<WordDependency> byIncoming = new ArrayList<>(dependencies);
+        byIncoming.sort(Comparator.comparingInt((WordDependency d) -> d.target().getPosition()).thenComparingInt(WordDependency::incomingIndex));
+        for (WordDependency dependency : byIncoming) {
+            dependency.target().addIncomingDependency(dependency.tag(), dependency.source());
+        }
+    }
+
+    /**
+     * A dependency read from the graph with its place among the source word's outgoing and the target word's incoming words of its type.
+     *
+     * @param source        the governing word
+     * @param target        the dependent word
+     * @param tag           the dependency type
+     * @param outgoingIndex the place of the target among the source's outgoing words of the type, -1 if unknown
+     * @param incomingIndex the place of the source among the target's incoming words of the type, -1 if unknown
+     */
+    public record WordDependency(Neo4jWord source, Neo4jWord target, DependencyTag tag, int outgoingIndex, int incomingIndex) {
     }
 
     private static @Nullable DependencyTag parseDependencyTag(String dependencyType) {
@@ -283,14 +343,42 @@ public class DocumentationMapper {
             }
 
             for (DependencyTag tag : DependencyTag.values()) {
-                for (Word target : word.getOutgoingDependencyWordsWithType(tag)) {
+                ImmutableList<Word> targets = word.getOutgoingDependencyWordsWithType(tag);
+                for (int outgoingIndex = 0; outgoingIndex < targets.size(); outgoingIndex++) {
+                    Word target = targets.get(outgoingIndex);
                     WordNode targetNode = wordMap.get(target.getPosition());
                     if (targetNode != null) {
-                        sourceNode.addDependency(tag.name(), targetNode);
+                        int earlierSameTarget = countPositionBefore(targets, target.getPosition(), outgoingIndex);
+                        int incomingIndex = nthIndexOfPosition(target.getIncomingDependencyWordsWithType(tag), word.getPosition(), earlierSameTarget);
+                        sourceNode.addDependency(tag.name(), targetNode, outgoingIndex, incomingIndex);
                     }
                 }
             }
         }
+    }
+
+    private static int countPositionBefore(ImmutableList<Word> words, int position, int end) {
+        int count = 0;
+        for (int i = 0; i < end; i++) {
+            if (words.get(i).getPosition() == position) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    // The index of the n-th (from 0) word at the given position in the list, or -1: a source that depends on the same target twice keeps both places.
+    private static int nthIndexOfPosition(ImmutableList<Word> words, int position, int n) {
+        int seen = 0;
+        for (int i = 0; i < words.size(); i++) {
+            if (words.get(i).getPosition() == position) {
+                if (seen == n) {
+                    return i;
+                }
+                seen++;
+            }
+        }
+        return -1;
     }
 
     private PhraseNode mapPhraseToNode(Phrase domainPhrase, Map<Integer, WordNode> wordMap, Map<Phrase, PhraseNode> phraseCache) {

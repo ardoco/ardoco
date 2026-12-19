@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.neo4j.core.Neo4jClient;
@@ -76,7 +77,8 @@ public class DocumentationPersistenceService {
     private static final String DEPENDENCY_QUERY = """
             MATCH (t:Text {ardocoId: $id})-[:HAS_SENTENCE]->(:Sentence)-[:CONTAINS_WORD]->(source:Word)
             MATCH (source)-[rel:DEPENDENCY]->(target:Word)
-            RETURN source.position AS sourcePos, target.position AS targetPos, rel.dependencyType AS type
+            RETURN source.position AS sourcePos, target.position AS targetPos, rel.dependencyType AS type, rel.outgoingIndex AS outgoingIndex,
+                rel.incomingIndex AS incomingIndex
             """;
 
     private final TextNodeRepository textRepository;
@@ -139,8 +141,10 @@ public class DocumentationPersistenceService {
                 currentSkip += pageSize;
             }
         }
+        documentationMapper.linkNeighboursAcrossSentences(globalWordMap);
 
-        // Fetch dependencies between words
+        // Fetch dependencies between words; the graph returns them in no defined order, the stored indexes give the parser's order back
+        List<DocumentationMapper.WordDependency> dependencies = new ArrayList<>();
         neo4jClient.query(DEPENDENCY_QUERY).bind(identifier).to("id").fetch().all().forEach(row -> {
             String dependencyContext = "dependency of text " + identifier;
             Integer sPos = CypherRows.required(row, "sourcePos", Long.class, dependencyContext).intValue();
@@ -153,13 +157,14 @@ public class DocumentationPersistenceService {
             if (sourceWord != null && targetWord != null) {
                 try {
                     DependencyTag tag = DependencyTag.valueOf(type);
-                    sourceWord.addOutgoingDependency(tag, targetWord);
-                    targetWord.addIncomingDependency(tag, sourceWord);
+                    dependencies.add(new DocumentationMapper.WordDependency(sourceWord, targetWord, tag, indexOrUnknown(row.get("outgoingIndex")),
+                            indexOrUnknown(row.get("incomingIndex"))));
                 } catch (IllegalArgumentException e) {
                     logger.warn("Unknown Dependency Tag encountered: {}", type);
                 }
             }
         });
+        DocumentationMapper.addDependenciesInStoredOrder(dependencies);
 
         return Optional.of(new Neo4jText(allDomainSentences));
     }
@@ -329,7 +334,8 @@ public class DocumentationPersistenceService {
         for (SentenceNode s : sentences) {
             for (var w : s.getWords()) {
                 for (var dependency : w.getDependencies()) {
-                    edges.add(Map.of(FROM_ID, w.getPosition(), "toId", dependency.getTargetWord().getPosition(), "type", dependency.getDependencyType()));
+                    edges.add(Map.of(FROM_ID, w.getPosition(), "toId", dependency.getTargetWord().getPosition(), "type", dependency.getDependencyType(),
+                            "outgoingIndex", dependency.getOutgoingIndex(), "incomingIndex", dependency.getIncomingIndex()));
                 }
             }
         }
@@ -343,7 +349,7 @@ public class DocumentationPersistenceService {
                     OPTIONAL MATCH (t:Word {position: edge.toId})
                     WITH s, t, edge
                     FOREACH (ignore IN CASE WHEN s IS NOT NULL AND t IS NOT NULL THEN [1] ELSE [] END |
-                        CREATE (s)-[:DEPENDENCY {dependencyType: edge.type}]->(t))
+                        CREATE (s)-[:DEPENDENCY {dependencyType: edge.type, outgoingIndex: edge.outgoingIndex, incomingIndex: edge.incomingIndex}]->(t))
                     WITH s, t, edge
                     WHERE s IS NULL OR t IS NULL
                     RETURN edge.fromId AS sourceId, edge.toId AS targetId, CASE WHEN s IS NULL THEN 0 ELSE 1 END AS sourceMatches,
@@ -424,6 +430,10 @@ public class DocumentationPersistenceService {
     @Transactional
     public void deletePreprocessedText(String identifier) {
         textRepository.deleteByArdocoId(identifier);
+    }
+
+    private static int indexOrUnknown(@Nullable Object value) {
+        return value instanceof Number number ? number.intValue() : -1;
     }
 
 }

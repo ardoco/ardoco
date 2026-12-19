@@ -108,11 +108,11 @@ class PersistenceWriteOrderTest {
     }
 
     @Test
-    @DisplayName("The documentation service writes phrases in sentence order, the root phrases of all sentences before their child phrases")
+    @DisplayName("The documentation service writes phrases in sentence order, each phrase before the phrases below it")
     void documentationServiceWritesPhrasesInTextOrder() {
         List<Neo4jSentence> sentences = new ArrayList<>();
         List<String> rootTexts = new ArrayList<>();
-        List<String> childTexts = new ArrayList<>();
+        List<String> phraseTextsInOrder = new ArrayList<>();
         for (int index = 0; index < COUNT; index++) {
             Neo4jSentence sentence = new Neo4jSentence(index, "Sentence " + index + ".");
             Neo4jWord first = new Neo4jWord(2 * index, "first" + index, "first", "NN", sentence);
@@ -125,7 +125,8 @@ class PersistenceWriteOrderTest {
             sentence.setPhrases(List.of(root));
             sentences.add(sentence);
             rootTexts.add(root.getText());
-            childTexts.add(child.getText());
+            phraseTextsInOrder.add(root.getText());
+            phraseTextsInOrder.add(child.getText());
         }
         RecordingClient recorder = new RecordingClient(statement -> List.of());
 
@@ -134,7 +135,7 @@ class PersistenceWriteOrderTest {
 
         List<Object> phraseIds = recorder.boundRowValues("CREATE (n:Phrase)", "items", "id");
         List<Object> phraseTexts = recorder.boundRowValues("CREATE (n:Phrase)", "items", "text");
-        Assertions.assertEquals(Stream.concat(rootTexts.stream(), childTexts.stream()).toList(), phraseTexts);
+        Assertions.assertEquals(phraseTextsInOrder, phraseTexts);
         Assertions.assertEquals(rootTexts, recorder.boundRowValues("[:HAS_CHILD_PHRASE]", "edges", "fromId")
                 .stream()
                 .map(id -> phraseTexts.get(phraseIds.indexOf(id)))
