@@ -13,6 +13,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -21,6 +22,7 @@ import java.util.function.BiFunction;
 import java.util.stream.Stream;
 
 import org.eclipse.collections.api.map.sorted.ImmutableSortedMap;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -33,20 +35,29 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import edu.kit.kastel.mcse.ardoco.core.api.entity.ArchitectureEntity;
 import edu.kit.kastel.mcse.ardoco.core.api.entity.ModelEntity;
+import edu.kit.kastel.mcse.ardoco.core.api.models.ArchitectureModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.CodeModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.ModelFormat;
 import edu.kit.kastel.mcse.ardoco.core.api.models.ModelStates;
+import edu.kit.kastel.mcse.ardoco.core.api.models.architecture.ArchitectureItem;
 import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodeFile;
 import edu.kit.kastel.mcse.ardoco.core.api.output.ArdocoResult;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.codetraceability.CodeTraceabilityState;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.ConnectionStates;
+import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.RecommendationModelTraceLink;
+import edu.kit.kastel.mcse.ardoco.core.api.stage.recommendationgenerator.RecommendationStates;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.recommendationgenerator.RecommendedInstance;
+import edu.kit.kastel.mcse.ardoco.core.api.stage.textextraction.NounMapping;
 import edu.kit.kastel.mcse.ardoco.core.api.text.SentenceEntity;
 import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TraceLink;
 import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TransitiveTraceLink;
+import edu.kit.kastel.mcse.ardoco.core.common.JsonHandling;
+import edu.kit.kastel.mcse.ardoco.core.common.tuple.Triple;
+import edu.kit.kastel.mcse.ardoco.core.data.Confidence;
 import edu.kit.kastel.mcse.ardoco.core.data.DataRepository;
 import edu.kit.kastel.mcse.ardoco.core.execution.runner.ArdocoRunner;
+import edu.kit.kastel.mcse.ardoco.core.pipeline.agent.Claimant;
 import edu.kit.kastel.mcse.ardoco.core.tests.eval.EvaluationProject;
 import edu.kit.kastel.mcse.ardoco.tlr.execution.Arcotl;
 import edu.kit.kastel.mcse.ardoco.tlr.execution.Ardocode;
@@ -61,7 +72,10 @@ import tools.jackson.databind.JsonNode;
  * Runs each case twice, once with {@code PersistenceBridge::storage=memory} and once with {@code PersistenceBridge::storage=knowledgegraph}, and
  * compares the two runs: both must write the same output files, and the knowledge graph exported by the second run must match the memory state of
  * that run. Every in-memory trace link must be a {@code TRACES_TO} relationship and the other way round, every code file of the run's code models
- * must be a {@code CodeFile} node with the same properties, index and {@code FILE_OF} relationship, no relationship may be dangling, no node or
+ * must be a {@code CodeFile} node with the same properties, index and {@code FILE_OF} relationship, every code item must carry its source lines,
+ * callee names and imported module names, every model node the content list of its model, the mapping relationships of every recommended
+ * instance the order of its name and type mappings, every recommended instance and recommendation trace link the aggregation function and claims of
+ * its confidence, no relationship may be dangling, no node or
  * trace link may be duplicated, the graph must have the labels the pipeline writes and none of those it does not, the row counts of the trace-link output
  * files must equal the relationship counts, fixed reference counts must hold for TeaStore and JabRef with TransArC, the persistence code must log
  * no WARN or ERROR, and the database must be empty after the run. The cases are TeaStore and JabRef with TransArC, SWATTR, ArDoCode and ArCoTL,
@@ -153,6 +167,14 @@ class MemoryVsNeo4jConsistencyTest extends AbstractPersistenceTest {
                     .name() + ": label " + requiredLabel + " must appear for this pipeline");
         }
         compareCodeFiles(testCase, dataRepository, graph);
+        Assertions.assertEquals(expectedCodeItemFields(dataRepository), exportedCodeItemFields(graph), testCase
+                .name() + ": every code item must carry its source lines, callee names and imported module names");
+        Assertions.assertEquals(expectedModelContent(dataRepository), exportedModelContent(graph), testCase
+                .name() + ": every model node must carry the content list of its model in order");
+        Assertions.assertEquals(expectedMappingOrder(dataRepository), exportedMappingOrder(graph), testCase
+                .name() + ": the mapping relationships of every recommended instance must carry the order of its name and type mappings");
+        Assertions.assertEquals(expectedClaims(dataRepository), exportedClaims(graph), testCase
+                .name() + ": every recommended instance and recommendation trace link must carry the aggregation function and claims of its confidence");
 
         Set<String> expectedKeys = collectExpectedTraceLinks(dataRepository);
         Set<String> actualKeys = graph.traceLinkKeys();
@@ -581,6 +603,281 @@ class MemoryVsNeo4jConsistencyTest extends AbstractPersistenceTest {
         List<String> sortedFileOf = new ArrayList<>(fileOf);
         sortedFileOf.sort(Comparator.nullsFirst(Comparator.naturalOrder()));
         return id + " name=" + name + " path=" + pathElements + " extension=" + extension + " compilationUnitId=" + compilationUnitId + " index=" + sortedIndices + " fileOf=" + sortedFileOf;
+    }
+
+    /**
+     * Describes the source lines, callee names and imported module names of every code item of the run's code models that has any of them, one row
+     * per item id, sorted. The values are taken from the item's own serialization, so a missing list stays apart from an empty one.
+     */
+    private static List<String> expectedCodeItemFields(DataRepository dataRepository) {
+        Map<String, String> rows = new TreeMap<>();
+        var objectMapper = JsonHandling.createObjectMapper();
+        for (CodeModel codeModel : codeModels(dataRepository)) {
+            for (var item : codeModel.createCodeModelDto().codeItemRepository().getRepository().values()) {
+                String row = codeItemFieldsRow(item.getId(), objectMapper.valueToTree(item));
+                if (row != null) {
+                    rows.merge(item.getId(), row, (first, second) -> first.equals(second) ? first : first + " / " + second);
+                }
+            }
+        }
+        return new ArrayList<>(rows.values());
+    }
+
+    /**
+     * Describes the {@code CodeItem} nodes of an exported graph in the form of {@link #expectedCodeItemFields(DataRepository)}.
+     */
+    private static List<String> exportedCodeItemFields(PersistenceTestSupport.ExportedGraph graph) {
+        Map<String, String> rows = new TreeMap<>();
+        for (JsonNode node : graph.nodes()) {
+            if (!node.get("labels").toString().contains("\"CodeItem\"")) {
+                continue;
+            }
+            JsonNode properties = node.get("properties");
+            String id = textOrNull(properties, "ardocoId");
+            String row = codeItemFieldsRow(id, properties);
+            if (row != null) {
+                rows.merge(String.valueOf(id), row, (first, second) -> first + " / " + second);
+            }
+        }
+        return new ArrayList<>(rows.values());
+    }
+
+    private static @Nullable String codeItemFieldsRow(@Nullable String id, JsonNode fields) {
+        String[] keys = { "startLine", "endLine", "calleeNames", "importedModuleNames" };
+        StringBuilder row = new StringBuilder(String.valueOf(id));
+        boolean any = false;
+        for (String key : keys) {
+            JsonNode value = fields.get(key);
+            boolean present = value != null && !value.isNull();
+            any |= present;
+            row.append(' ').append(key).append('=').append(present ? value.toString() : "absent");
+        }
+        return any ? row.toString() : null;
+    }
+
+    /**
+     * Describes the content list of every model of the run, one row per metamodel: the code models' lists as they serialize them, the architecture
+     * models' lists of item ids.
+     */
+    private static List<String> expectedModelContent(DataRepository dataRepository) {
+        List<String> rows = new ArrayList<>();
+        var modelStates = dataRepository.getData(ModelStates.ID, ModelStates.class);
+        if (modelStates.isPresent()) {
+            for (Metamodel metamodel : modelStates.get().getMetamodels()) {
+                var model = modelStates.get().getModel(metamodel);
+                if (model instanceof CodeModel codeModel) {
+                    rows.add(metamodel.name() + " " + codeModel.createCodeModelDto().content());
+                } else if (model instanceof ArchitectureModel architectureModel) {
+                    rows.add(metamodel.name() + " " + architectureModel.getContent().stream().map(ArchitectureItem::getId).toList());
+                }
+            }
+        }
+        rows.sort(Comparator.naturalOrder());
+        return rows;
+    }
+
+    /**
+     * Describes the {@code contentIds} of the {@code CodeModel} and {@code ArchitectureModel} nodes of an exported graph in the form of
+     * {@link #expectedModelContent(DataRepository)}.
+     */
+    private static List<String> exportedModelContent(PersistenceTestSupport.ExportedGraph graph) {
+        List<String> rows = new ArrayList<>();
+        for (JsonNode node : graph.nodes()) {
+            String labels = node.get("labels").toString();
+            if (!labels.contains("\"CodeModel\"") && !labels.contains("\"ArchitectureModel\"")) {
+                continue;
+            }
+            JsonNode properties = node.get("properties");
+            List<String> contentIds = new ArrayList<>();
+            JsonNode stored = properties.get("contentIds");
+            if (stored != null) {
+                for (JsonNode id : stored) {
+                    contentIds.add(id.asText());
+                }
+            }
+            rows.add(textOrNull(properties, "metamodel") + " " + contentIds);
+        }
+        rows.sort(Comparator.naturalOrder());
+        return rows;
+    }
+
+    /**
+     * Describes the name and type mappings of every recommended instance of the run, one row per instance id, sorted: the noun mapping ids in the order
+     * of the instance's lists, each id once, as the graph stores them.
+     */
+    private static List<String> expectedMappingOrder(DataRepository dataRepository) {
+        Map<String, String> rows = new TreeMap<>();
+        var recommendationStates = dataRepository.getData(RecommendationStates.ID, RecommendationStates.class);
+        if (recommendationStates.isPresent()) {
+            for (Metamodel metamodel : PersistenceTestSupport.activeMetamodels(dataRepository)) {
+                var recommendationState = recommendationStates.get().getRecommendationState(metamodel);
+                if (recommendationState == null) {
+                    continue;
+                }
+                for (RecommendedInstance instance : recommendationState.getRecommendedInstances()) {
+                    String row = mappingRow(instance.getId(), distinctIds(instance.getNameMappings().castToList()), distinctIds(instance.getTypeMappings()
+                            .castToList()));
+                    rows.merge(instance.getId(), row, (first, second) -> first.equals(second) ? first : first + " / " + second);
+                }
+            }
+        }
+        return new ArrayList<>(rows.values());
+    }
+
+    private static List<String> distinctIds(List<NounMapping> mappings) {
+        Set<String> ids = new LinkedHashSet<>();
+        for (NounMapping mapping : mappings) {
+            ids.add(mapping.getArdocoId());
+        }
+        return new ArrayList<>(ids);
+    }
+
+    /**
+     * Describes the {@code RecommendedInstance} nodes of an exported graph in the form of {@link #expectedMappingOrder(DataRepository)}, ordering the
+     * noun mappings of each instance by the {@code index} of their {@code HAS_NAME_MAPPING} and {@code HAS_TYPE_MAPPING} relationships.
+     */
+    private static List<String> exportedMappingOrder(PersistenceTestSupport.ExportedGraph graph) {
+        Map<String, String> ardocoIdByNode = new HashMap<>();
+        List<String> instanceNodes = new ArrayList<>();
+        for (JsonNode node : graph.nodes()) {
+            String nodeId = node.get("id").asText();
+            ardocoIdByNode.put(nodeId, textOrNull(node.get("properties"), "ardocoId"));
+            if (node.get("labels").toString().contains("\"RecommendedInstance\"")) {
+                instanceNodes.add(nodeId);
+            }
+        }
+        Map<String, TreeMap<Long, String>> names = new HashMap<>();
+        Map<String, TreeMap<Long, String>> types = new HashMap<>();
+        for (JsonNode relationship : graph.relationships()) {
+            String type = relationship.get("type").asText();
+            Map<String, TreeMap<Long, String>> target = "HAS_NAME_MAPPING".equals(type) ? names : "HAS_TYPE_MAPPING".equals(type) ? types : null;
+            if (target != null) {
+                JsonNode index = relationship.get("properties").get("index");
+                target.computeIfAbsent(relationship.get("startNodeId").asText(), ignored -> new TreeMap<>())
+                        .put(index == null ? -1L : index.asLong(), ardocoIdByNode.get(relationship.get("endNodeId").asText()));
+            }
+        }
+        Map<String, String> rows = new TreeMap<>();
+        for (String nodeId : instanceNodes) {
+            String ardocoId = ardocoIdByNode.get(nodeId);
+            rows.merge(String.valueOf(ardocoId), mappingRow(ardocoId, new ArrayList<>(names.getOrDefault(nodeId, new TreeMap<>()).values()), new ArrayList<>(
+                    types.getOrDefault(nodeId, new TreeMap<>()).values())), (first, second) -> first + " / " + second);
+        }
+        return new ArrayList<>(rows.values());
+    }
+
+    /**
+     * Describes the confidence of every recommended instance and every recommendation trace link of the run, one row per instance id or per (source,
+     * target, type) of a link, sorted: the aggregation function and the claimant class names, values and methods in claim order.
+     */
+    private static List<String> expectedClaims(DataRepository dataRepository) {
+        Map<String, String> rows = new TreeMap<>();
+        var recommendationStates = dataRepository.getData(RecommendationStates.ID, RecommendationStates.class);
+        var connectionStates = dataRepository.getData(ConnectionStates.ID, ConnectionStates.class);
+        for (Metamodel metamodel : PersistenceTestSupport.activeMetamodels(dataRepository)) {
+            var recommendationState = recommendationStates.isPresent() ? recommendationStates.get().getRecommendationState(metamodel) : null;
+            if (recommendationState != null) {
+                for (RecommendedInstance instance : recommendationState.getRecommendedInstances()) {
+                    Confidence confidence = instance.getConfidenceCopy();
+                    if (confidence != null) {
+                        String key = "instance " + instance.getId();
+                        rows.merge(key, claimsRow(key, confidence), (first, second) -> first.equals(second) ? first : first + " / " + second);
+                    }
+                }
+            }
+            var connectionState = connectionStates.isPresent() ? connectionStates.get().getConnectionState(metamodel) : null;
+            if (connectionState != null) {
+                String type = metamodel.isArchitectureModel() ? "RECOMMENDATION_ARCHITECTURE" : "RECOMMENDATION_CODE";
+                for (TraceLink<RecommendedInstance, ModelEntity> link : connectionState.getInstanceLinks()) {
+                    if (link instanceof RecommendationModelTraceLink recommendationLink) {
+                        String key = "link " + key(link.getFirstEndpoint().getId(), modelKey(link.getSecondEndpoint()), type);
+                        rows.merge(key, claimsRow(key, recommendationLink.getConfidenceCopy()), (first, second) -> first.equals(second) ?
+                                first :
+                                first + " / " + second);
+                    }
+                }
+            }
+        }
+        return new ArrayList<>(rows.values());
+    }
+
+    private static String claimsRow(String key, Confidence confidence) {
+        List<String> claimants = new ArrayList<>();
+        List<String> values = new ArrayList<>();
+        List<String> methods = new ArrayList<>();
+        for (Triple<Claimant, Double, String> claim : confidence.getClaims()) {
+            claimants.add(claim.first().getClass().getName());
+            values.add(Double.toString(claim.second()));
+            methods.add(claim.third());
+        }
+        return claimsRow(key, confidence.getAggregationFunction().name(), claimants, values, methods);
+    }
+
+    private static String claimsRow(String key, @Nullable String aggregationFunction, List<String> claimants, List<String> values, List<String> methods) {
+        return key + " function=" + aggregationFunction + " claimants=" + claimants + " values=" + values + " methods=" + methods;
+    }
+
+    /**
+     * Describes the {@code RecommendedInstance} nodes and the recommendation {@code TRACES_TO} relationships of an exported graph in the form of
+     * {@link #expectedClaims(DataRepository)}.
+     */
+    private static List<String> exportedClaims(PersistenceTestSupport.ExportedGraph graph) {
+        Map<String, String> rows = new TreeMap<>();
+        Map<String, String> ardocoIdByNode = new HashMap<>();
+        for (JsonNode node : graph.nodes()) {
+            JsonNode properties = node.get("properties");
+            ardocoIdByNode.put(node.get("id").asText(), textOrNull(properties, "ardocoId"));
+            if (node.get("labels").toString().contains("\"RecommendedInstance\"")) {
+                String key = "instance " + textOrNull(properties, "ardocoId");
+                rows.merge(key, exportedClaimsRow(key, properties), (first, second) -> first + " / " + second);
+            }
+        }
+        for (JsonNode relationship : graph.relationships()) {
+            JsonNode properties = relationship.get("properties");
+            String type = textOrNull(properties, "traceLinkType");
+            if ("TRACES_TO".equals(relationship.get("type").asText()) && type != null && type.startsWith("RECOMMENDATION_")) {
+                String key = "link " + key(ardocoIdByNode.get(relationship.get("startNodeId").asText()), ardocoIdByNode.get(relationship.get("endNodeId")
+                        .asText()), type);
+                rows.merge(key, exportedClaimsRow(key, properties), (first, second) -> first + " / " + second);
+            }
+        }
+        return new ArrayList<>(rows.values());
+    }
+
+    private static String exportedClaimsRow(String key, JsonNode properties) {
+        List<String> values = new ArrayList<>();
+        for (String value : textList(properties, "claimValues")) {
+            values.add(Double.toString(Double.parseDouble(value)));
+        }
+        return claimsRow(key, textOrNull(properties, "aggregationFunction"), textList(properties, "claimants"), values, textList(properties, "claimMethods"));
+    }
+
+    private static List<String> textList(JsonNode properties, String key) {
+        List<String> texts = new ArrayList<>();
+        JsonNode values = properties.get(key);
+        if (values != null) {
+            for (JsonNode value : values) {
+                texts.add(value.asText());
+            }
+        }
+        return texts;
+    }
+
+    private static String mappingRow(@Nullable String id, List<String> nameMappingIds, List<String> typeMappingIds) {
+        return id + " names=" + nameMappingIds + " types=" + typeMappingIds;
+    }
+
+    private static List<CodeModel> codeModels(DataRepository dataRepository) {
+        List<CodeModel> codeModels = new ArrayList<>();
+        var modelStates = dataRepository.getData(ModelStates.ID, ModelStates.class);
+        if (modelStates.isPresent()) {
+            for (Metamodel metamodel : modelStates.get().getMetamodels()) {
+                if (metamodel.isCodeModel() && modelStates.get().getModel(metamodel) instanceof CodeModel codeModel) {
+                    codeModels.add(codeModel);
+                }
+            }
+        }
+        return codeModels;
     }
 
     private static String textOrNull(JsonNode properties, String key) {
