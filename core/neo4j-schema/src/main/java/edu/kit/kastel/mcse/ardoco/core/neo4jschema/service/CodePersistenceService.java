@@ -241,7 +241,7 @@ public class CodePersistenceService {
         // Restore the explicitly persisted parent id and verbatim content order (see CodeItemNode#getParentModuleId() / #getContentIds()).
         node.setComment((String) props.get("comment"));
         node.setParentModuleId((String) props.get("parentModuleId"));
-        node.setContentIds(toStringList(props.get("contentIds")));
+        node.setContentIds(toStringList(props.get(CONTENT_IDS)));
         if (node instanceof DatatypeNode datatypeNode) {
             datatypeNode.setCompilationUnitId((String) props.get(COMPILATION_UNIT_ID));
             datatypeNode.setParentDatatypeId((String) props.get("parentDatatypeId"));
@@ -442,7 +442,7 @@ public class CodePersistenceService {
         CypherBatches.putIfNotNull(props, "name", node.getName());
         CypherBatches.putIfNotNull(props, "comment", node.getComment());
         CypherBatches.putIfNotNull(props, "parentModuleId", node.getParentModuleId());
-        CypherBatches.putIfNotNull(props, "contentIds", node.getContentIds());
+        CypherBatches.putIfNotNull(props, CONTENT_IDS, node.getContentIds());
         return props;
     }
 

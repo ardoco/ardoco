@@ -21,13 +21,13 @@ public class Neo4jSentence implements Sentence {
     private final String text;
 
     private List<Neo4jWord> words;
-    private ImmutableList<Phrase> phrases;
+    private List<Phrase> phrases;
 
     public Neo4jSentence(int sentenceNumber, String text) {
         this.sentenceNumber = sentenceNumber;
         this.text = text;
         this.words = List.of();
-        this.phrases = Lists.immutable.empty();
+        this.phrases = List.of();
     }
 
     @Override
@@ -56,7 +56,7 @@ public class Neo4jSentence implements Sentence {
      */
     @Override
     public ImmutableList<Phrase> getPhrases() {
-        return phrases;
+        return Lists.immutable.withAll(phrases);
     }
 
     /**
@@ -65,7 +65,7 @@ public class Neo4jSentence implements Sentence {
      * @param phrases the phrases, in pre-order
      */
     public void setPhrases(List<Phrase> phrases) {
-        this.phrases = Neo4jPhrase.withPhrasesBelow(phrases);
+        this.phrases = Neo4jPhrase.withPhrasesBelow(phrases).castToList();
     }
 
     @Override

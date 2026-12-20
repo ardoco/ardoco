@@ -153,28 +153,9 @@ class MemoryVsNeo4jConsistencyTest extends AbstractPersistenceTest {
         Assertions.assertTrue(exportedJsonFile.isFile(), testCase.name() + ": exported knowledge graph JSON must exist");
         PersistenceTestSupport.ExportedGraph graph = PersistenceTestSupport.ExportedGraph.read(exportedJsonFile);
 
-        Assertions.assertEquals(1L, graph.countNodesWithLabel("RunMetadata"), testCase.name() + ": exactly one RunMetadata node is expected");
-        Assertions.assertEquals(0L, graph.countDanglingRelationships(), testCase.name() + ": no relationship may reference a missing node");
-        Assertions.assertEquals(0L, graph.countDuplicateTraceLinks(), testCase.name() + ": no duplicate (source, target, type) TRACES_TO edge is expected");
-        Assertions.assertEquals(0L, countDuplicateLabelSetAndArdocoId(graph), testCase
-                .name() + ": no two Traceable nodes with the same label set and the same ardocoId are expected");
-        for (String forbiddenLabel : testCase.forbiddenLabels()) {
-            Assertions.assertEquals(0L, graph.countNodesWithLabel(forbiddenLabel), testCase
-                    .name() + ": label " + forbiddenLabel + " must not appear for this pipeline");
-        }
-        for (String requiredLabel : testCase.requiredLabels()) {
-            Assertions.assertTrue(graph.countNodesWithLabel(requiredLabel) > 0, testCase
-                    .name() + ": label " + requiredLabel + " must appear for this pipeline");
-        }
+        checkGraphShape(testCase, graph);
         compareCodeFiles(testCase, dataRepository, graph);
-        Assertions.assertEquals(expectedCodeItemFields(dataRepository), exportedCodeItemFields(graph), testCase
-                .name() + ": every code item must carry its source lines, callee names and imported module names");
-        Assertions.assertEquals(expectedModelContent(dataRepository), exportedModelContent(graph), testCase
-                .name() + ": every model node must carry the content list of its model in order");
-        Assertions.assertEquals(expectedMappingOrder(dataRepository), exportedMappingOrder(graph), testCase
-                .name() + ": the mapping relationships of every recommended instance must carry the order of its name and type mappings");
-        Assertions.assertEquals(expectedClaims(dataRepository), exportedClaims(graph), testCase
-                .name() + ": every recommended instance and recommendation trace link must carry the aggregation function and claims of its confidence");
+        compareStoredDetails(testCase, dataRepository, graph);
 
         Set<String> expectedKeys = collectExpectedTraceLinks(dataRepository);
         Set<String> actualKeys = graph.traceLinkKeys();
@@ -494,6 +475,33 @@ class MemoryVsNeo4jConsistencyTest extends AbstractPersistenceTest {
     @FunctionalInterface
     private interface PipelineFactory {
         ArdocoRunner build(String projectName, File text, File architecture, File code, ImmutableSortedMap<String, String> configs, File outputDir);
+    }
+
+    private static void checkGraphShape(Case testCase, PersistenceTestSupport.ExportedGraph graph) {
+        Assertions.assertEquals(1L, graph.countNodesWithLabel("RunMetadata"), testCase.name() + ": exactly one RunMetadata node is expected");
+        Assertions.assertEquals(0L, graph.countDanglingRelationships(), testCase.name() + ": no relationship may reference a missing node");
+        Assertions.assertEquals(0L, graph.countDuplicateTraceLinks(), testCase.name() + ": no duplicate (source, target, type) TRACES_TO edge is expected");
+        Assertions.assertEquals(0L, countDuplicateLabelSetAndArdocoId(graph), testCase
+                .name() + ": no two Traceable nodes with the same label set and the same ardocoId are expected");
+        for (String forbiddenLabel : testCase.forbiddenLabels()) {
+            Assertions.assertEquals(0L, graph.countNodesWithLabel(forbiddenLabel), testCase
+                    .name() + ": label " + forbiddenLabel + " must not appear for this pipeline");
+        }
+        for (String requiredLabel : testCase.requiredLabels()) {
+            Assertions.assertTrue(graph.countNodesWithLabel(requiredLabel) > 0, testCase
+                    .name() + ": label " + requiredLabel + " must appear for this pipeline");
+        }
+    }
+
+    private static void compareStoredDetails(Case testCase, DataRepository dataRepository, PersistenceTestSupport.ExportedGraph graph) {
+        Assertions.assertEquals(expectedCodeItemFields(dataRepository), exportedCodeItemFields(graph), testCase
+                .name() + ": every code item must carry its source lines, callee names and imported module names");
+        Assertions.assertEquals(expectedModelContent(dataRepository), exportedModelContent(graph), testCase
+                .name() + ": every model node must carry the content list of its model in order");
+        Assertions.assertEquals(expectedMappingOrder(dataRepository), exportedMappingOrder(graph), testCase
+                .name() + ": the mapping relationships of every recommended instance must carry the order of its name and type mappings");
+        Assertions.assertEquals(expectedClaims(dataRepository), exportedClaims(graph), testCase
+                .name() + ": every recommended instance and recommendation trace link must carry the aggregation function and claims of its confidence");
     }
 
     /**
