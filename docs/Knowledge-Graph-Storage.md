@@ -110,24 +110,25 @@ Some labels appear only in some pipelines: code-model labels only in runs with a
 | `Sentence` | A sentence of the documentation: number and text |
 | `Word` | A word: position, text, lemma and part-of-speech tag |
 | `Phrase` | A phrase of a sentence: text and type |
-| `ArchitectureModel` | An architecture model: model id and metamodel |
+| `ArchitectureModel` | An architecture model: model id, metamodel and `contentIds`, the ids of its content in model order |
 | `ArchitectureItem` | Common label of the items of an architecture model |
 | `ArchitectureComponent` | A component of an architecture model |
 | `ArchitectureInterface` | An interface of an architecture model |
 | `ArchitectureMethod` | A method signature of an architecture interface |
-| `CodeModel` | A code model: model id and metamodel |
+| `CodeModel` | A code model: model id, metamodel and `contentIds`, the ids of its content in model order |
 | `CodeItem` | Common label of the items of a code model |
-| `CodeModule` | A module of a code model |
+| `CodeModule` | A module of a code model, and common label of the assemblies |
 | `CodePackage` | A package of a code model |
-| `CodeAssembly` | An assembly of a code model |
-| `CodeCompilationUnit` | A compilation unit (source file) of a code model |
-| `Datatype` | Common label of classes and interfaces of a code model |
+| `CodeAssembly` | An assembly of a code model, with `importedModuleNames` |
+| `CodeCompilationUnit` | A compilation unit (source file) of a code model, with `importedModuleNames` |
+| `Datatype` | A datatype of a code model, and common label of classes and interfaces; with `startLine` and `endLine` |
 | `ClassUnit` | A class of a code model |
 | `InterfaceUnit` | An interface of a code model |
-| `ControlElement` | A control element (for example a method) of a code model |
+| `ControlElement` | A control element (for example a method) of a code model, with `startLine`, `endLine` and `calleeNames` |
+| `ComputationalObject` | A computational object of a code model |
 | `CodeFile` | A file of a code model: name, path elements, extension and the id of its compilation unit |
 | `NounMapping` | A noun mapping of the text extraction |
-| `RecommendedInstance` | A recommended instance of the recommendation generator |
+| `RecommendedInstance` | A recommended instance of the recommendation generator, with the claims behind its confidence (see below) |
 | `NamedArchitectureEntity` | A named architecture entity found by the ArTEMiS pipelines |
 | `NamedArchitectureEntityOccurrence` | One occurrence of a named architecture entity in a sentence |
 | `Inconsistency` | Common label of the inconsistencies |
@@ -141,7 +142,7 @@ Some labels appear only in some pipelines: code-model labels only in runs with a
 | `NEXT_SENTENCE` | `Sentence` | `Sentence` | The next sentence |
 | `CONTAINS_WORD` | `Sentence`, `Phrase` | `Word` | The words of a sentence or phrase |
 | `NEXT_WORD` | `Word` | `Word` | The next word |
-| `DEPENDENCY` | `Word` | `Word` | A dependency, with the property `dependencyType` |
+| `DEPENDENCY` | `Word` | `Word` | A dependency, with the properties `dependencyType`, `outgoingIndex` and `incomingIndex` (see below) |
 | `HAS_ROOT_PHRASE` | `Sentence` | `Phrase` | The root phrases of a sentence |
 | `HAS_CHILD_PHRASE` | `Phrase` | `Phrase` | The child phrases of a phrase |
 | `HAS_COMPONENT` | `ArchitectureModel` | `ArchitectureComponent` | The components of a model |
@@ -161,8 +162,8 @@ Some labels appear only in some pipelines: code-model labels only in runs with a
 | `MAPS_WORD` | `NounMapping` | `Word` | The words of a noun mapping |
 | `HAS_REFERENCE_WORD` | `NounMapping` | `Word` | The reference words of a noun mapping |
 | `IN_PHRASE` | `NounMapping` | `Phrase` | The phrases of a noun mapping |
-| `HAS_NAME_MAPPING` | `RecommendedInstance` | `NounMapping` | The name mappings of a recommended instance |
-| `HAS_TYPE_MAPPING` | `RecommendedInstance` | `NounMapping` | The type mappings of a recommended instance |
+| `HAS_NAME_MAPPING` | `RecommendedInstance` | `NounMapping` | The name mappings of a recommended instance, with the property `index` (position in its list) |
+| `HAS_TYPE_MAPPING` | `RecommendedInstance` | `NounMapping` | The type mappings of a recommended instance, with the property `index` (position in its list) |
 | `HAS_OCCURRENCE` | `NamedArchitectureEntity` | `NamedArchitectureEntityOccurrence` | The occurrences of a named entity |
 | `HAS_INCONSISTENCY` | `Sentence`, `ArchitectureItem`, `CodeItem` | `Inconsistency` | The inconsistencies of a sentence or model item |
 | `TRACES_TO` | see below | see below | A trace link, with the properties `traceLinkType` and `confidence` |
@@ -179,7 +180,24 @@ The property `traceLinkType` of `TRACES_TO` tells the kind of trace link:
 | `NER_ARCHITECTURE` | `NamedArchitectureEntityOccurrence` | `ArchitectureItem` |
 | `NER_CODE` | `NamedArchitectureEntityOccurrence` | `CodeItem` or `CodeFile` |
 
-In the TransArC pipeline, the final documentation-to-code result has no relationship of its own: each of its links is a `SENTENCE_ARCHITECTURE` relationship followed by an `ARCHITECTURE_CODE` relationship.
+In the TransArC pipeline, the final documentation-to-code result has no relationship of its own: each of its links is a `SENTENCE_ARCHITECTURE` relationship followed by an `ARCHITECTURE_CODE` relationship. A multi-hop transitive link is stored the same way, as its hops, each as the link it is.
+
+**Details kept in the graph:**
+
+- **Code items:** control elements keep `startLine`, `endLine` and `calleeNames`, datatypes `startLine` and `endLine`, compilation units and assemblies `importedModuleNames`, under the names of the code model file. A list that is missing in the model file stays absent in the graph; an empty list stays empty.
+- **Content order of the models:** `contentIds` of `CodeModel` and `ArchitectureModel` lists the ids of the model's content in the order of the model.
+- **Claims behind a confidence:** `RecommendedInstance` nodes and the `TRACES_TO` relationships of recommendation and named-entity links carry `aggregationFunction` (the name of the aggregation function) and three lists in claim order: `claimants` (the class name of each claimant), `claimValues` and `claimMethods` (the method of the claimant that made the claim).
+- **Order of the mappings:** `index` on `HAS_NAME_MAPPING` and `HAS_TYPE_MAPPING` is the position of the noun mapping in the recommended instance's name or type mapping list, each mapping counted once.
+- **Order of the dependencies:** `outgoingIndex` on `DEPENDENCY` is the place of the target among the source word's outgoing words of that dependency type, `incomingIndex` the place of the source among the target word's incoming words of that type, both in the order of the parser.
+
+## Reading Back
+
+No pipeline step reads from the graph. The Neo4j backend can read a stored text, the models, trace links and named entities back (the `load` methods of `Neo4jPersistenceHandler`); the tests use this to compare the graph with the input.
+
+- **Words** are linked to the words one position before and after them, also across sentence borders: the last word of a sentence gets the first word of the next sentence as its next word.
+- **Phrases:** every stored phrase is read back once, with all levels of the parse tree below it; sub- and superphrase checks hold at any depth.
+- **Dependencies** come back in the parser's order, from `outgoingIndex` and `incomingIndex`.
+- **Claims of named-entity links:** a stored link with no claim comes back without a claim, a link with one claim with that value, a link with more claims with its stored confidence as one claim. The claimant of a read link is one fixed stand-in; the class names of the original claimants are only in the graph.
 
 ## Tests
 
@@ -193,6 +211,21 @@ mvn verify -pl tlr/tests-tlr -am -DskipITs -Dtest=MemoryVsNeo4jConsistencyTest \
 ```
 
 - `-Dardoco.tests.memoryVsNeo4j.cases=teastore-transarc,jabref-swattr` runs only the named cases (`<project>-<pipeline>`, comma-separated).
+- The **input round-trip test** `InputModelRoundTripTest` saves the evaluation code and architecture models, reads them back and compares them with the input as the JSON trees of ArDoCo's own serialization. The text cases need CoreNLP and run only with `-Dardoco.tests.inputRoundTrip.text=true`:
+
+```bash
+mvn verify -pl tlr/tests-tlr -am -DskipITs -Dtest=InputModelRoundTripTest \
+    -Dardoco.tests.inputRoundTrip.text=true -Dsurefire.failIfNoSpecifiedTests=false
+```
+
+- Three tests in `core/neo4j-schema` run with the module's tests:
+  - `CodeItemFieldsPersistenceTest` stores the line numbers, callee names and imported module names of code items with values, as empty lists and missing, and the content order of both kinds of model;
+  - `PhraseTreeReadBackTest` checks that read-back phrases list every phrase below them once, in the order of the parse tree, and that sub- and superphrase checks hold at any depth;
+  - `RecommendationAndTraceLinkDetailsPersistenceTest` checks the mapping order of recommended instances, the claims of recommended instances and of recommendation and named-entity links, and multi-hop links stored as their hops.
+
+```bash
+mvn test -pl core/neo4j-schema -am
+```
 
 ## For Developers
 
@@ -208,7 +241,9 @@ mvn verify -pl tlr/tests-tlr -am -DskipITs -Dtest=MemoryVsNeo4jConsistencyTest \
 
 ## Known Limits
 
-- **Code-model fields not stored:** start and end lines and callee names of control elements, start and end lines of datatypes, and imported module names of compilation units and assemblies are not stored in the graph. Code files are stored. No pipeline stage reads these fields back from the graph.
+- **Noun mappings keep their aggregated values:** a `NounMapping` node stores its probabilities, not the claims behind them.
+- **Details that ArDoCo's model readers drop are not in the graph:** for example the ids, parameters and return types of PCM signatures and the ids of UML operations. The readers create the architecture methods without them, so they are not in the in-memory model and the graph cannot store them.
+- **Claimants come back as stand-ins:** a graph cannot hold the claimant objects. It stores their class names, and a named-entity link read back has one fixed stand-in claimant.
 - **LLM pipelines not verified:** the LLM-based pipelines (ArTEMiS, ArTEMiS in ExArch, ArTEMiS in TransArC, ExArch) write to the graph through the same hooks, but they are not verified end to end in knowledge-graph mode. Testing them needs custom LLM endpoints, see [issue #224](https://github.com/ardoco/ardoco/issues/224).
 - **LLM-only inconsistency-detection runners not wired:** `ArtemisInconsistencyDetection`, `ProgrammingLanguageInconsistencyDetection` and `ArchitecturalStylePatternInconsistencyDetection` do not apply the storage setting yet.
 - **Some evaluation code models lack type-reference lists:** the evaluation code models in the repository have empty type-reference lists, because they were extracted before the code extractor was fixed. The graph stores what the models contain.
