@@ -4,8 +4,8 @@ title: "ArTEMiS — NER-based Traceability Stage Family"
 description: "The ArTEMiS stage family (ArtemisPreprocessing, ArtemisNer, ArtemisConnectionGenerator), the ArtemisNerStrategy contract and its concrete strategies, the per-target ArtemisConnectionStates model, the runners that compose the stages, and the trace-link and inconsistency consumers that reuse them."
 tags: [tlr, artemis, ner, llm, traceability, connection-generator, pipeline, state-model]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T17:43:23.884Z
+  - by: openwiki/0.11.0
+    at: 2026-12-21T13:41:17.978Z
 sources:
   - id: openwiki-source-6cf9904c086606cdfcb39482
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/stage/connectiongenerator/artemis/ArtemisConnectionState.java
@@ -25,8 +25,12 @@ sources:
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/util/DataRepositoryHelper.java
   - id: openwiki-source-46076f2b227dff6775e63f89
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/util/Environment.java
+  - id: openwiki-source-13ebb2510c2d8121feac3105
+    resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/data/Confidence.java
   - id: openwiki-source-0624f388f60369144b9280ca
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/pipeline/AbstractExecutionStage.java
+  - id: openwiki-source-dd97853baf4c607d2f3a7830
+    resource: repo://core/framework/common/src/test/java/edu/kit/kastel/mcse/ardoco/core/data/ConfidenceAggregationOrderTest.java
   - id: openwiki-source-8f2cbd785da2e942360a1e76
     resource: repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/model/NamedEntity.java
   - id: openwiki-source-ccc36d51e208cafae59c8b29
@@ -117,7 +121,7 @@ sources:
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/ArtemisIT.java
   - id: openwiki-source-0b4b3f2bf6278206067dfd82
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/evaluation/AbstractArtemisEvaluation.java
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:43:23.884Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-21T13:41:17.978Z" }
 ---
 
 # ArTEMiS — NER-based Traceability Stage Family
@@ -243,7 +247,7 @@ flowchart TD
 
 `ComponentArtemisConnectionInformant` applies the three phases in escalation to the architecture model's endpoints: every (entity, endpoint) pair accepted by a phase yields trace links, and entities matched at least once are removed from the unlinked set before the next phase runs. The Class and Datafile informants skip the similarity machinery and match by plain case-insensitive equality: class names (`CodeModelWithCompilationUnits.getClasses()`, including alternative names) and datafile names (the entity name against `name + "." + extension` over `getCodeFiles()`).
 
-Trace-link creation is shared: `createTraceLinks(namedEntity, modelEntity)` emits one `NamedArchitectureEntityToModelTraceLink` **per occurrence** of the matched entity, each carrying the informant as `Claimant` and `DEFAULT_PROBABILITY = 0.92`. After processing, an informant stores its trace links via `state.addTraceLinks(...)` and the entities that matched nothing via `state.addUnlinkedNamedEntities(...)`.
+Trace-link creation is shared: `createTraceLinks(namedEntity, modelEntity)` emits one `NamedArchitectureEntityToModelTraceLink` **per occurrence** of the matched entity, each carrying the informant as `Claimant` and `DEFAULT_PROBABILITY = 0.92`. This constructor is the only site that builds this link type, so each link in practice carries exactly one claimant whose added probability is what the aggregation reduces (see [The state model](#the-state-model)). After processing, an informant stores its trace links via `state.addTraceLinks(...)` and the entities that matched nothing via `state.addUnlinkedNamedEntities(...)`.
 
 An informant's `after()` hook flushes `LlmCache.cacheManager()` only when the informant actually used embeddings — that is, when its lazily created `EmbeddingCreator` is non-null — so newly computed embedding vectors persist beyond the JVM lifetime.
 
@@ -269,7 +273,7 @@ The core API lives in `core/framework/common` under `...core.api.stage.connectio
 - **`ArtemisConnectionState`** — an `IConfigurable` state with `addNamedEntities`, `addTraceLinks`, `addUnlinkedNamedEntities` and the corresponding getters.
 - **`NamedArchitectureEntity`** — comparable and serializable; identified by `name` plus sorted `alternativeNames` (`equals`/`hashCode` ignore occurrences), with `getNameParts()`/`getAllNameParts()` splitting identifiers for the weak matcher.
 - **`NamedArchitectureEntityOccurrence`** — extends `TextEntity`; its id is `<name>-<sentenceNumber>` and `sentenceNumber` is the 1-based line/sentence number of the occurrence.
-- **`NamedArchitectureEntityToModelTraceLink`** — extends `TraceLink<NamedArchitectureEntityOccurrence, ModelEntity>`; carries a `Confidence` aggregated with `AggregationFunctions.AVERAGE`, and confidence is deliberately excluded from `equals`/`hashCode` so it does not affect link identity.
+- **`NamedArchitectureEntityToModelTraceLink`** — extends `TraceLink<NamedArchitectureEntityOccurrence, ModelEntity>`; carries a `Confidence` whose value is aggregated with fixed-order semantics: each claimant's confidences are first reduced to their maximum and these per-claimant maxima are averaged (`AggregationFunctions.AVERAGE`) in the order the claimants first added a confidence (`LinkedHashMap` grouping inside `Confidence.getConfidence()`), so identical addition sequences yield bit-identical probabilities across runs (enforced by `ConfidenceAggregationOrderTest`; details on [Architecture](architecture.md)); `ROLLING_AVERAGE` is the one aggregator that skips the per-claimant reduction and is not used by this link. Confidence is deliberately excluded from `equals`/`hashCode` so it does not affect link identity.
 
 The TLR implementations in `tlr/stages-tlr/artemis/.../states` mirror this API: `ArtemisConnectionStatesImpl` keeps a `LinkedHashMap<ArtemisTarget, ArtemisConnectionState>`, creates missing states on demand in `getState(target)`, and is seeded via `build(targets)` from `ArtemisNer.initializeState()`. `ArtemisConnectionStateImpl` accumulates three plain mutable lists — `namedEntities`, `traceLinks`, and `unlinkedNamedEntities` — and returns immutable views. Both are annotated `@Deterministic`.
 
