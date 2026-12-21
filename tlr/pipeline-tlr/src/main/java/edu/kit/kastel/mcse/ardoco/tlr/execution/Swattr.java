@@ -32,6 +32,7 @@ public class Swattr extends ArdocoRunner {
         if (architectureConfiguration.metamodel() != null) {
             throw new IllegalArgumentException("Metamodel shall not be set in configurations. The runner defines the metamodels.");
         }
+        applyPersistenceConfiguration(additionalConfigs);
         definePipeline(inputText, architectureConfiguration, additionalConfigs);
         setOutputDirectory(outputDir);
         isSetUp = true;

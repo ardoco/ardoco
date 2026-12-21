@@ -22,6 +22,7 @@ To get to know the project, please read the following pages:
 * [Core Pipeline Definition](pipeline)
 * [Intermediate Artifacts](intermediate-artifacts)
 * [Text Preprocessing Microservice](Text-Preprocessing-Microservice)
+* [Knowledge Graph Storage (Neo4j)](knowledge-graph-storage)
 * [Traceability Link Recovery (TLR)](traceability-link-recovery)
 * [Inconsistency Detection (ID)](inconsistency-detection)
 * [LiSSA](LiSSA)
@@ -34,6 +35,7 @@ This repository serves as the main monorepo containing:
   * **Framework**: Pipeline definitions and common utilities
   * **Pipeline Core**: Core pipeline orchestration
   * **Tests Base**: Testing infrastructure and benchmark data
+  * **Neo4j Schema**: Optional storage backend that writes a run's results into a Neo4j knowledge graph
 * **[TLR](https://github.com/ardoco/ardoco/tree/main/tlr)**: Traceability Link Recovery modules with multiple approaches
   * **SWATTR**: TLR between Software Architecture Documentation and Models
   * **ArDoCode**: TLR between Software Architecture Documentation and Code

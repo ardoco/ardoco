@@ -42,8 +42,8 @@ public class Artemis extends ArdocoRunner {
      */
     public void setUp(File inputText, @Nullable ArchitectureConfiguration architectureConfiguration, @Nullable CodeConfiguration codeConfiguration,
             ImmutableSortedMap<String, String> additionalConfigs, File outputDir, LargeLanguageModel llm, List<ArtemisNerStrategy> strategies) {
-        setOutputDirectory(outputDir);
         setUp(inputText, architectureConfiguration, codeConfiguration, additionalConfigs, llm, strategies);
+        setOutputDirectory(outputDir);
     }
 
     /**
@@ -63,6 +63,7 @@ public class Artemis extends ArdocoRunner {
             throw new IllegalArgumentException("Metamodel shall not be set in configurations. The runner defines the metamodels.");
         }
         LlmCache.ensureConfigured();
+        applyPersistenceConfiguration(additionalConfigs);
         DataRepositoryHelper.putInputText(getArdoco().getDataRepository(), CommonUtilities.readInputText(inputText));
         definePipeline(architectureConfiguration, codeConfiguration, additionalConfigs, llm, strategies);
         isSetUp = true;
