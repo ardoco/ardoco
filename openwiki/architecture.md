@@ -11,8 +11,8 @@ openwiki:
   invariants: ["Pipeline components communicate only through the DataRepository", "All configurable fields are overridable via @Configurable"]
   validation_commands: ["mvn -pl core clean verify"]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T17:43:23.884Z
+  - by: openwiki/0.11.0
+    at: 2026-12-21T13:41:17.978Z
 sources:
   - id: openwiki-source-e8bd8600c70da3abe8947ae8
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/entity/ArchitectureEntity.java
@@ -104,6 +104,8 @@ sources:
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/text/Text.java
   - id: openwiki-source-fbaf0640920ebb2eabe20dc0
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/text/Word.java
+  - id: openwiki-source-294168dd977c0fdf706141fb
+    resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/AggregationFunctions.java
   - id: openwiki-source-5f30d5aa27996bdd25d7159e
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/JsonHandling.java
   - id: openwiki-source-40e60840fc9b947cebb8bca1
@@ -114,6 +116,8 @@ sources:
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/NoConfiguration.java
   - id: openwiki-source-dbe93e56eb3dad27ebcdaccf
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/NoDefaultConfiguration.java
+  - id: openwiki-source-13ebb2510c2d8121feac3105
+    resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/data/Confidence.java
   - id: openwiki-source-192cbe072df79ab380633b2f
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/data/DataRepository.java
   - id: openwiki-source-462d95a2e86800da19b899be
@@ -130,6 +134,8 @@ sources:
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/pipeline/agent/PipelineAgent.java
   - id: openwiki-source-29958c788b0e56860ca50f70
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/pipeline/Pipeline.java
+  - id: openwiki-source-dd97853baf4c607d2f3a7830
+    resource: repo://core/framework/common/src/test/java/edu/kit/kastel/mcse/ardoco/core/data/ConfidenceAggregationOrderTest.java
   - id: openwiki-source-47920583ad38b6d3aa8a630c
     resource: repo://core/pipeline-core/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/output/ArdocoResult.java
   - id: openwiki-source-e47e2e073032a4943d447b9a
@@ -212,7 +218,7 @@ sources:
     resource: repo://tlr/stages-tlr/text-preprocessing/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/text/providers/TextPreprocessingAgent.java
   - id: openwiki-source-5aa6dcb718f68c72bfc478f3
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/ConfigurationTest.java
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:43:23.884Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-21T13:41:17.978Z" }
 ---
 
 # Architecture
@@ -241,7 +247,7 @@ Ardoco (extends Pipeline)
 | `AbstractExecutionStage` | `core/framework/common/.../pipeline/AbstractExecutionStage.java` | Specialized `Pipeline` for stages; final `preparePipelineSteps()` calls `super.preparePipelineSteps()` (configuration flow-down), then `initializeState()`, then adds only agents listed in `enabledAgents` |
 | `PipelineAgent` | `core/framework/common/.../pipeline/agent/PipelineAgent.java` | A `Pipeline` + `Agent` that runs a list of `Informant`s; final `initialize()` adds only informants listed in `enabledInformants` |
 | `Informant` | `core/framework/common/.../pipeline/agent/Informant.java` | Abstract `AbstractPipelineStep` implementing `Claimant`; performs the actual computation inside an agent |
-| `Claimant` | `core/framework/common/.../pipeline/agent/Claimant.java` | Marker interface for classes that claim intermediate results; `Confidence` tracks the contributing `Claimant`s |
+| `Claimant` | `core/framework/common/.../pipeline/agent/Claimant.java` | Marker interface for classes that claim intermediate results, usually with a certain confidence; `Confidence` (`core/framework/common/.../data/Confidence.java`, `@Deterministic`) records each `(Claimant, confidence)` addition and aggregates deterministically: `getConfidence()` first reduces each claimant's confidences to their maximum via `Collectors.groupingBy` over a `LinkedHashMap` (claimants in first-addition order, group aggregator `AggregationFunctions.MAX`), then applies the configured aggregator to those maxima; `ROLLING_AVERAGE` instead aggregates all added values in list order. The fixed order exists because floating-point sums depend on term order and `Claimant`s do not override `hashCode` — enforced by [`ConfidenceAggregationOrderTest`](../core/framework/common/src/test/java/edu/kit/kastel/mcse/ardoco/core/data/ConfidenceAggregationOrderTest.java) (`core/framework/common`), parameterized over all `AggregationFunctions`, 1000 runs with fresh anonymous claimants, asserting raw-bit (`Double.doubleToRawLongBits`) identity |
 
 ### Three-Level Hierarchy
 
@@ -390,6 +396,7 @@ Additional rules pin down ordering and naming constraints:
 - `forbidEqualsAndHashCodeInCertainClasses`: classes annotated `@NoHashCodeEquals` must not implement `equals`/`hashCode`.
 - `ensureContractBetweenEqualsHashCodeAndCompareTo`: classes directly implementing `Comparable` (that are not enums/interfaces/anonymous) must implement both `equals` and `hashCode`.
 - `ensureSortedCollectionsOnlyForComparableTypes*`: sorted collection fields and sorted-collection return types must be parameterized with `Comparable` types.
+- `Confidence` is itself `@Deterministic`: that annotation is what makes `getClaimants()` — which builds a `Set` backed by an `IdentityHashMap` — legal under `forbidUnorderedSetsAndMaps`, and it documents that the fixed per-claimant aggregation order (see the `Claimant` row in the Core Classes table) yields bit-identical values across runs.
 
 ## Text Preprocessing Decision Flow
 
@@ -522,7 +529,7 @@ Container states resolve the per-metamodel state (`ConnectionStates`, `Recommend
 The ArTEMiS pipeline stages (LLM-based named-entity recognition over documentation and code) key their results by `ArtemisTarget` — a `Metamodel + NamedEntityType` pair (e.g., `ARCHITECTURE_WITH_COMPONENTS_AND_INTERFACES` + `COMPONENT`) whose `getId()` is the `<METAMODEL>:<ENTITY_TYPE>` string:
 
 - `ArtemisConnectionStates` (`ID = "ArtemisConnectionStates"`, `@Deterministic` PipelineStepData) resolves one `ArtemisConnectionState` per target and exposes the full `ImmutableMap<ArtemisTarget, ArtemisConnectionState>`; the implementing container lazily creates states on `getState` and is seeded per strategy by `ArtemisNer.initializeState()`.
-- `ArtemisConnectionState` holds the recognized `NamedArchitectureEntity` list (with alternative names and sentence occurrences), the produced `NamedArchitectureEntityToModelTraceLink`s (a `TraceLink<NamedArchitectureEntityOccurrence, ModelEntity>` with `Confidence` aggregation), and the entities that remained unlinked.
+- `ArtemisConnectionState` holds the recognized `NamedArchitectureEntity` list (with alternative names and sentence occurrences), the produced `NamedArchitectureEntityToModelTraceLink`s (a `TraceLink<NamedArchitectureEntityOccurrence, ModelEntity>` carrying a `Confidence` aggregated with `AggregationFunctions.AVERAGE` under the fixed claimant-first-maximum-then-aggregator contract above; confidence is excluded from `equals`/`hashCode` so it does not affect link identity), and the entities that remained unlinked.
 - `NamedArchitectureEntityOccurrence` is a `TextEntity` pairing the matched name with a sentence number, making occurrences valid trace-link endpoints.
 
 The ArTEMiS inconsistency counterpart (`ArtemisInconsistencyStates`, `ID = "ArtemisInconsistencyStates"`) mirrors this structure: its stage (`ArtemisInconsistencyChecker`) seeds one state per strategy target, and the meat/team informants write their findings into the per-target `ArtemisInconsistencyState`. Because `NamedEntityType` lives in the `naer` module, the ArTEMiS states are the API bridge between core and the LLM-based NER stage family (see [LLM Integration](llm-integration.md)).
