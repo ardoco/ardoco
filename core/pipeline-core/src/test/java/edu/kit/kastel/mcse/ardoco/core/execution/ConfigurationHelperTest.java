@@ -1,4 +1,4 @@
-/* Licensed under MIT 2022-2025. */
+/* Licensed under MIT 2022-2026. */
 package edu.kit.kastel.mcse.ardoco.core.execution;
 
 import java.util.List;
@@ -103,6 +103,37 @@ class ConfigurationHelperTest {
         var t2 = new TestChildConfigurable();
         t2.applyConfiguration(configs.toImmutable());
         Assertions.assertEquals(43, t2.value);
+    }
+
+    @Test
+    void configurationKeysOfAbstractClasses() {
+        var keys = ConfigurationHelper.getConfigurationKeys();
+        String connector = AbstractConfigurable.CLASS_ATTRIBUTE_CONNECTOR;
+
+        // plain fields of abstract classes are keyed by the declaring class
+        Assertions.assertTrue(keys.contains(TestAbstractConfigurable.class.getSimpleName() + connector + "plain"));
+        // child class fields are keyed by the concrete class only
+        Assertions.assertTrue(keys.contains(TestConcreteConfigurable.class.getSimpleName() + connector + "perChild"));
+        Assertions.assertFalse(keys.contains(TestAbstractConfigurable.class.getSimpleName() + connector + "perChild"));
+        // the framework's abstract classes have no key for their child class fields
+        Assertions.assertFalse(keys.contains("AbstractExecutionStage" + connector + "enabledAgents"));
+        Assertions.assertFalse(keys.contains("PipelineAgent" + connector + "enabledInformants"));
+    }
+
+    private abstract static class TestAbstractConfigurable extends AbstractConfigurable {
+        @Configurable
+        private int plain = 1;
+        @Configurable
+        @ChildClassConfigurable
+        private int perChild = 2;
+
+        @Override
+        protected void delegateApplyConfigurationToInternalObjects(ImmutableSortedMap<String, String> additionalConfiguration) {
+            // NOP
+        }
+    }
+
+    private static final class TestConcreteConfigurable extends TestAbstractConfigurable {
     }
 
     private static class TestBaseConfigurable extends AbstractConfigurable {

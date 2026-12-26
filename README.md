@@ -21,6 +21,10 @@ As such, there is the definition of our pipeline and the data handling as well a
 
 For more information about the setup, the project structure, or the architecture, please have a look at the [Wiki](https://github.com/ardoco/ardoco/wiki).
 
+## Command-Line Interface
+
+The approaches can be run from the command line with the executable jar attached to each [release](https://github.com/ardoco/ardoco/releases/latest); see the [CLI documentation](https://github.com/ardoco/ardoco/wiki/CLI).
+
 ## Additional Resources
 
 * [Approaches](https://ardoco.de/approaches/) - Overview of different approaches including LiSSA

@@ -1,16 +1,19 @@
 /* Licensed under MIT 2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.models.informants;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -59,5 +62,13 @@ class LargeLanguageModelTest {
         cache.flush();
 
         assertTrue(Files.isRegularFile(cacheDir.resolve(expected)), () -> "Missing " + expected);
+    }
+
+    @Test
+    void namesRequiredEnvironmentVariables() {
+        assertEquals(List.of("OPENAI_API_KEY"), LargeLanguageModel.GPT_4_1.requiredEnvironmentVariables());
+        assertEquals(List.of("OPENAI_API_KEY", "OPENAI_MODEL_NAME"), LargeLanguageModel.OPENAI_GENERIC.requiredEnvironmentVariables());
+        assertEquals(List.of("OLLAMA_HOST", "OLLAMA_MODEL_NAME"), LargeLanguageModel.OLLAMA_GENERIC.requiredEnvironmentVariables());
+        assertEquals(List.of("BIFROST_URL", "BIFROST_API_KEY", "BIFROST_MODEL_NAME"), LargeLanguageModel.BIFROST_GENERIC.requiredEnvironmentVariables());
     }
 }

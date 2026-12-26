@@ -1,9 +1,6 @@
 /* Licensed under MIT 2024-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.models.informants;
 
-import static edu.kit.kastel.mcse.ardoco.tlr.models.informants.LlmArchitecturePrompt.Features.PACKAGES;
-import static edu.kit.kastel.mcse.ardoco.tlr.models.informants.LlmArchitecturePrompt.Features.PACKAGES_AND_THEIR_CLASSES;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -27,6 +24,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.models.ArchitectureModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.ArchitectureModelWithComponentsAndInterfaces;
 import edu.kit.kastel.mcse.ardoco.core.api.models.CodeModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
+import edu.kit.kastel.mcse.ardoco.core.api.models.Model;
 import edu.kit.kastel.mcse.ardoco.core.api.models.ModelStates;
 import edu.kit.kastel.mcse.ardoco.core.api.models.architecture.ArchitectureComponent;
 import edu.kit.kastel.mcse.ardoco.core.api.models.architecture.ArchitectureItem;
@@ -52,8 +50,13 @@ public class LlmArchitectureProviderInformant extends Informant {
 
     public LlmArchitectureProviderInformant(DataRepository dataRepository, LargeLanguageModel largeLanguageModel, @Nullable LlmArchitecturePrompt documentation,
             @Nullable LlmArchitecturePrompt code, LlmArchitecturePrompt.@Nullable Features codeFeature, @Nullable LlmArchitecturePrompt aggregation) {
+        this(dataRepository, largeLanguageModel.create(), documentation, code, codeFeature, aggregation);
+    }
+
+    LlmArchitectureProviderInformant(DataRepository dataRepository, ChatModel chatLanguageModel, @Nullable LlmArchitecturePrompt documentation,
+            @Nullable LlmArchitecturePrompt code, LlmArchitecturePrompt.@Nullable Features codeFeature, @Nullable LlmArchitecturePrompt aggregation) {
         super(LlmArchitectureProviderInformant.class.getSimpleName(), dataRepository);
-        this.chatLanguageModel = largeLanguageModel.create();
+        this.chatLanguageModel = chatLanguageModel;
         this.documentationPrompt = documentation;
         this.codePrompt = code;
         this.codeFeature = codeFeature;
@@ -145,32 +148,32 @@ public class LlmArchitectureProviderInformant extends Informant {
 
     private void codeToArchitecture(LlmArchitecturePrompt prompt, LlmArchitecturePrompt.Features feature, List<String> componentNames) {
         var models = DataRepositoryHelper.getModelStatesData(dataRepository);
-        CodeModel codeModel = (CodeModel) models.getModel(Metamodel.CODE_WITH_COMPILATION_UNITS_AND_PACKAGES);
-        if (codeModel == null) {
-            logger.warn("Code model not found");
-            return;
+        // The ExArch runners provide CODE_WITH_COMPILATION_UNITS. Its package order matches the original (ICSA'25) code model, so prefer it.
+        Model model = models.getModel(Metamodel.CODE_WITH_COMPILATION_UNITS);
+        if (model == null) {
+            model = models.getModel(Metamodel.CODE_WITH_COMPILATION_UNITS_AND_PACKAGES);
+        }
+        if (!(model instanceof CodeModel codeModel)) {
+            throw new IllegalStateException(
+                    "The code prompt needs a code model, but the model states contain none of " + Metamodel.CODE_WITH_COMPILATION_UNITS + ", " + Metamodel.CODE_WITH_COMPILATION_UNITS_AND_PACKAGES);
         }
 
-        switch (feature) {
-            case PACKAGES -> {
-                var packages = codeModel.getAllPackages().stream().filter(it -> !it.getContent().isEmpty()).toList();
-                parseComponentsFromAiRequests(componentNames, prompt.getTemplates(PACKAGES), String.join("\n", packages.stream()
-                        .map(this::getPackageName)
-                        .toList()));
-            }
-            case PACKAGES_AND_THEIR_CLASSES -> {
-                var packages = codeModel.getAllPackages().stream().filter(it -> !it.getContent().isEmpty()).toList();
+        parseComponentsFromAiRequests(componentNames, prompt.getTemplates(feature), createCodePromptInput(codeModel, feature));
+    }
 
+    static String createCodePromptInput(CodeModel codeModel, LlmArchitecturePrompt.Features feature) {
+        var packages = codeModel.getAllPackages().stream().filter(it -> !it.getContent().isEmpty()).toList();
+        return switch (feature) {
+            case PACKAGES -> String.join("\n", packages.stream().map(LlmArchitectureProviderInformant::getPackageName).toList());
+            case PACKAGES_AND_THEIR_CLASSES -> {
                 var packagesWithClasses = packages.stream().map(p -> {
                     var packageName = getPackageName(p);
                     var classes = p.getContent().stream().flatMap(it -> it.getAllCompilationUnits().stream()).map(Entity::getName).distinct().sorted().toList();
                     return packageName + " (" + String.join(", ", classes) + ")";
                 }).toList();
-
-                parseComponentsFromAiRequests(componentNames, prompt.getTemplates(PACKAGES_AND_THEIR_CLASSES), String.join("\n", packagesWithClasses));
+                yield String.join("\n", packagesWithClasses);
             }
-        }
-
+        };
     }
 
     private void parseComponentsFromAiRequests(List<String> componentNames, List<String> templates, String dataForFirstPrompt) {
@@ -192,7 +195,7 @@ public class LlmArchitectureProviderInformant extends Informant {
         parseComponentNames(((AiMessage) messages.getLast()).text(), componentNames);
     }
 
-    private String getPackageName(CodePackage codePackage) {
+    private static String getPackageName(CodePackage codePackage) {
         List<String> packageName = new ArrayList<>();
         packageName.add(codePackage.getName());
         var parent = codePackage.getParent();
