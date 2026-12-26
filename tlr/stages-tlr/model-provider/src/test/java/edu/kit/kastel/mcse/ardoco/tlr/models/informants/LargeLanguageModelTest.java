@@ -47,7 +47,7 @@ class LargeLanguageModelTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = LargeLanguageModel.class, mode = Mode.EXCLUDE, names = { "OPENAI_GENERIC", "OLLAMA_GENERIC" })
+    @EnumSource(value = LargeLanguageModel.class, mode = Mode.EXCLUDE, names = { "OPENAI_GENERIC", "OLLAMA_GENERIC", "BIFROST_GENERIC" })
     void cacheFileNameIsStable(LargeLanguageModel model) {
         Assumptions.assumeTrue(Environment.getEnv("SEED") == null, "SEED overrides the default seed");
         String expected = CACHE_FILES.get(model);

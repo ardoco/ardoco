@@ -1,13 +1,27 @@
 ---
 type: reference
 title: Testing & Evaluation
-description: Map of ARDoCo's test and evaluation infrastructure — the shared ArchUnit rule suites in core/tests-base, benchmark-driven TLR and ID integration tests with gold standards and ExpectedResults gating, env-gated test selection, the ArTEMiS TLR and ID evaluation harnesses with hold-back strategies and text extensions, and module-scoped run recipes.
-tags: [testing, evaluation, archunit, benchmark, integration-tests, artemis, holdback, llm, ci]
+description: Map of ARDoCo's test and evaluation infrastructure — the shared ArchUnit rule suites in core/tests-base, benchmark-driven TLR and ID integration tests with gold standards and ExpectedResults gating, the NAER runEval-gated component-recognition harness, env-gated test selection, the offline LLM cache guard and env-gated live chat/embedding tests in the model-provider and ArTEMiS stages, the ArTEMiS TLR and ID evaluation harnesses with hold-back strategies and text extensions, and module-scoped run recipes.
+tags: [testing, evaluation, archunit, benchmark, integration-tests, artemis, holdback, llm, naer, ci, embeddings]
 sources:
   - id: openwiki-source-4320a40cc58d6de85374b359
     resource: repo://.github/workflows/verify.yml
   - id: openwiki-source-20b031951a024a0cdd9ef7cb
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/RepositoryHandler.java
+  - id: openwiki-source-c8504bc4c59c71dc733f9868
+    resource: repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/ArchitectureTest.java
+  - id: openwiki-source-f549b1521f84e33932207b73
+    resource: repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/ComponentRecognitionParameterizedTest.java
+  - id: openwiki-source-1d95131f81a5a796fd039ea0
+    resource: repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/GoldstandardParser.java
+  - id: openwiki-source-1cb9da58b3b9193555e08a25
+    resource: repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/TestProjectEvaluator.java
+  - id: openwiki-source-968bf3c73afc63f5fbbb8022
+    resource: repo://core/naer/src/test/resources/edu/kit/kastel/mcse/ardoco/naer/recognizer/more-test-configs.json
+  - id: openwiki-source-c0c5cbf200fe72145aef6b44
+    resource: repo://core/naer/src/test/resources/edu/kit/kastel/mcse/ardoco/naer/recognizer/test-config.json
+  - id: openwiki-source-6e17f997f83529f227c07444
+    resource: repo://core/naer/src/test/resources/evaluation_resources/mediastore/goldstandards/goldstandard_NER.csv
   - id: openwiki-source-b87213e4150499aabb82ac88
     resource: repo://core/pipeline-core/pom.xml
   - id: openwiki-source-69f922ab00b4f597bd9e4dde
@@ -84,6 +98,8 @@ sources:
     resource: repo://inconsistency-detection/tests-inconsistency/src/test/java/edu/kit/kastel/mcse/ardoco/id/tests/integration/inconsistencyhelper/InconsistencyDetectionEvaluationUtil.java
   - id: openwiki-source-9c6ae28db6be1ea5b6623315
     resource: repo://inconsistency-detection/tests-inconsistency/src/test/java/edu/kit/kastel/mcse/ardoco/id/tests/integration/ProgrammingLanguageInconsistencyDetectionEvaluationIT.java
+  - id: openwiki-source-326646621e88912b5aa7cd3d
+    resource: repo://inconsistency-detection/tests-inconsistency/src/test/java/edu/kit/kastel/mcse/ardoco/id/tests/tasks/ComponentArtemisInconsistencyTask.java
   - id: openwiki-source-c9530f5e893d970e1910ab0c
     resource: repo://inconsistency-detection/tests-inconsistency/src/test/java/edu/kit/kastel/mcse/ardoco/id/tests/tasks/InconsistencyDetectionTask.java
   - id: openwiki-source-071e631b9ac4019ab44c2254
@@ -100,10 +116,20 @@ sources:
     resource: repo://tlr/pipeline-tlr/pom.xml
   - id: openwiki-source-af15dcd6a61b1236c72a2cf6
     resource: repo://tlr/pipeline-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/execution/runner/SwattrTest.java
-  - id: openwiki-source-fb84ef887f21fdedcc742e23
-    resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/CachedChatLanguageModel.java
+  - id: openwiki-source-db9e7c4d6348537d2dab4db6
+    resource: repo://tlr/stages-tlr/artemis/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ArtemisConnectionInformantTest.java
+  - id: openwiki-source-3020e595ef94d0a0a3df1a37
+    resource: repo://tlr/stages-tlr/model-provider/pom.xml
   - id: openwiki-source-13a39754b1871635f3d3754d
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java
+  - id: openwiki-source-4bb5c117e90fceb82cb69f02
+    resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCache.java
+  - id: openwiki-source-85b4a223429d7c410998775a
+    resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/BifrostChatModelLiveTest.java
+  - id: openwiki-source-f5b0f433a088b73bb36bbd69
+    resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModelTest.java
+  - id: openwiki-source-1a4a4d28c828284cf4d75ce7
+    resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCacheTest.java
   - id: openwiki-source-95e8799b9bfbe3dd6c790802
     resource: repo://tlr/tests-tlr/pom.xml
   - id: openwiki-source-788919b5c692e8b1a37c6c2f
@@ -156,10 +182,10 @@ sources:
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/task/ModelToCodeTlrTask.java
   - id: openwiki-source-14f886f1a214908e7068814d
     resource: repo://tlr/update_integration_tests.sh
-generated: { by: "openwiki/0.9.0", at: "2026-11-23T16:40:38.555Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:43:23.884Z" }
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-23T16:40:38.555Z
+    at: 2026-12-07T17:43:23.884Z
 ---
 
 # Testing & Evaluation
@@ -171,10 +197,11 @@ ARDoCo's tests serve two purposes: they *check* the implementation (unit, archit
 | Module | Path | What it provides |
 |--------|------|------------------|
 | `tests-base` | [`core/tests-base`](../core/tests-base/pom.xml) | Shared ArchUnit rule suites, `ConfigurationTestBase`, `ExpectedResults`, `EvaluationProject`, `EvaluationHelper`, and the bundled benchmark snapshot under `src/main/resources/benchmark` plus filter configs under `src/main/resources/configurations` |
+| `naer` | [`core/naer`](../core/naer/pom.xml) | The in-repo NAER module's own test tree: the `runEval`-gated component-recognition evaluation harness (its prompt/recognizer runtime classes are consumed by the TLR ArTEMiS stage) |
 | `tests-tlr` | [`tlr/tests-tlr`](../tlr/tests-tlr/pom.xml) | TLR integration/evaluation tests (`*IT.java`) for all approaches — including the per-entity ArTEMiS evaluations — plus module-local subclasses of the shared ArchUnit suites |
 | `tests-inconsistency` | [`inconsistency-detection/tests-inconsistency`](../inconsistency-detection/tests-inconsistency/pom.xml) | The classic ID hold-back evaluation harness and baseline, the ArTEMiS-based ID evaluation harness, and the LLM-based style/pattern and programming-language ID evaluations, plus module-local subclasses of the shared ArchUnit suites |
 
-`tests-tlr` and `tests-inconsistency` declare `tests-base` as a **test-scoped** dependency and bind the `maven-failsafe-plugin` (version 3.6.1, goals `integration-test` + `verify`, bound to the `integration-test` phase in the root POM's `pluginManagement`, where `maven-surefire-plugin` is pinned to the same 3.6.1), so `mvn verify` runs both Surefire unit/ArchUnit tests and Failsafe `*IT.java` integration tests. In addition to these three test modules, the pipeline modules (`pipeline-core`, `pipeline-tlr`, `pipeline-id`) each carry a few runner smoke tests in their own `src/test` trees — see [Runner Smoke Tests in the Pipeline Modules](#runner-smoke-tests-in-the-pipeline-modules).
+`tests-tlr` and `tests-inconsistency` declare `tests-base` as a **test-scoped** dependency and bind the `maven-failsafe-plugin` (version 3.6.1, goals `integration-test` + `verify`, bound to the `integration-test` phase in the root POM's `pluginManagement`, where `maven-surefire-plugin` is pinned to the same 3.6.1), so `mvn verify` runs both Surefire unit/ArchUnit tests and Failsafe `*IT.java` integration tests. `core/naer` is the one module whose evaluation harness lives in the module's own test tree rather than in a dedicated `tests-*` module. In addition to the test modules above, the pipeline modules (`pipeline-core`, `pipeline-tlr`, `pipeline-id`) each carry a few runner smoke tests in their own `src/test` trees — see [Runner Smoke Tests in the Pipeline Modules](#runner-smoke-tests-in-the-pipeline-modules) — and two stage modules carry LLM-facing tests in their own test trees: the `model-provider` stage runs its offline LLM cache guards under a dedicated surefire configuration, and the `artemis` stage holds the env-gated embedding live tests (both under [LLM Guard and Live Tests in the Stage Modules](#llm-guard-and-live-tests-in-the-stage-modules)).
 
 ## Shared Rule Suites in `core/tests-base`
 
@@ -258,6 +285,18 @@ Details worth knowing:
 - A `@BeforeAll` assumption in the LLM-gated classes requires `OPENAI_API_KEY` or `OLLAMA_HOST` to be set; `ArtemisIT` and the ExArch ITs additionally assume `CI` is unset (in `@BeforeAll` or per test method), so they never run on CI even if someone removes the `@Disabled` annotation locally.
 - The ExArch ITs exist mainly to produce comparison tables: `ExArchIT` collects results per project × LLM in an `@AfterAll` and prints a LaTeX-style P/R/F1 row per LLM with macro and weighted averages (skipping unconfigured generic LLMs via `isGeneric()`).
 
+## NAER Evaluation Harness (`core/naer`)
+
+The in-repo [NAER](naer-library.md) module carries its own evaluation harness in `core/naer/src/test`: [`ComponentRecognitionParameterizedTest`](../core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/ComponentRecognitionParameterizedTest.java) measures component recognition quality against per-project NER gold standards. It is the test that exercises the prompt/recognizer machinery that the TLR ArTEMiS stage consumes at runtime.
+
+- **Gating**: the `@ParameterizedTest` is enabled only when the environment variable `runEval` is set (`@EnabledIfEnvironmentVariable(named = "runEval", matches = ".*")`), so regular builds skip it; it is a Surefire test, not a Failsafe `*IT`.
+- **Configuration**: `test-config.json` (same package as the test) lists `TestConfig` records — `modelProvider` (default OLLAMA), `model`, `modelTemperature`, `modelTimeoutSeconds`, `testProject`, `prompt` (deserialized by the local `PromptDeserializer`), and `useGoldstandardComponentNames` — one parameterized invocation per entry; a `more-test-configs.json` exists for manual editing but is not loaded by the test.
+- **Flow**: `TestProjectEvaluator` loads the project's `text_<year>/<project>_1SentPerLine.txt` SAD, runs the `NamedEntityRecognizer` with the configured prompt (optionally grounding recognition with the goldstandard component-name candidate list), and compares recognized components with `GoldstandardParser.parse`'s reading of `goldstandards/goldstandard_NER.csv` (name ↔ sentence-number lines, no alternative names or DIRECT/OFFSET reference types). LLM names are matched case-insensitively with the "component" suffix stripped before scoring.
+- **Scoring**: `ClassificationMetricsCalculator.calculateMetrics(..., null)` over `SimpleComponentOccurrence` sets; P/R/F1 and TP/FP/FN sets are printed via `prettyPrint()` and `System.out`, never asserted. `TestProject.ALL` iterates every `evaluation_resources/<project>` directory and fails only if any project errors.
+- **Data**: `core/naer/src/test/resources/evaluation_resources` bundles the five classic projects (`bigbluebutton`, `jabref`, `mediastore`, `teammates`, `teastore`), each with its `goldstandard_NER.csv`, SAD text variants, and PCM/UML model copies.
+
+Details are on [NAER](naer-library.md); the prompt resources consumed by the ArTEMiS stage itself are on [LLM Integration](llm-integration.md).
+
 ## The ArTEMiS Evaluation Harness (TLR, manual-only)
 
 The per-entity ArTEMiS evaluations share `AbstractArtemisEvaluation`, which extends `AbstractEvaluation`: a subclass supplies an `ArtemisNerStrategy` (`ComponentArtemisNerStrategy`, `ClassArtemisNerStrategy`, or `DatafileArtemisNerStrategy`), builds an `Artemis` runner via `createArtemisRunner()`, and the base class runs it, reads the `ArtemisConnectionState` for the strategy's target, converts the trace links to `sentence -> endpoint` strings (with the gold standard enrolled for code metamodels), and computes metrics with the subclass's confusion-matrix denominator. `ComponentArtemisEvaluation` feeds the classic five PCM projects, `ClassArtemisEvaluation` and `DatafileArtemisEvaluation` feed the code-only projects from the cached ACM fixture. `DatafileExtensionArtemisEvaluation` overrides the documentation file with `/datafile-artemis-text-extensions/<project>/extension-N.txt` and adds the links from `goldstandard-extension-N.csv` to the gold standard before scoring — the TLR twin of the ID-side text-extension evaluations.
@@ -272,6 +311,24 @@ Separate from the evaluation ITs, the pipeline modules carry a small set of **ru
 - `inconsistency-detection/pipeline-id` hosts the ID runner test — the file `ArDoCoForInconsistencyDetectionTest.java` declares `InconsistencyDetectionTest extends RunnerBaseTest` and checks the `InconsistencyDetection` runner with both PCM and UML architecture models.
 
 These tests assert only that a runner sets up and completes; quality gating stays with the benchmark evaluations above.
+
+## LLM Guard and Live Tests in the Stage Modules
+
+Two stage modules run Surefire tests against the shared LLM machinery (see [LLM Integration](llm-integration.md) for the `LargeLanguageModel`/`LlmCache` details). The offline guards keep the benchmark-facing cache behavior pinned; the live tests exercise real gateways and embedding endpoints and are skipped without their credentials.
+
+**`tlr/stages-tlr/model-provider`** — the cache guard tests, running fully offline via the module's dedicated surefire configuration: its `maven-surefire-plugin` block injects `LLM_CACHE_DIR=<build-dir>/llm-cache-test` and a dummy `OPENAI_API_KEY` ("a dummy key never reaches a paid API"), so no test request reaches a provider.
+
+- `LargeLanguageModelTest` parameterizes the `cacheFileNameIsStable` guard over `LargeLanguageModel` with **all three `*_GENERIC` constants excluded** (`OPENAI_GENERIC`, `OLLAMA_GENERIC`, `BIFROST_GENERIC`) — env-driven model names have no stable cache identity — and pins the exact cache file name of each of the seven dated OpenAI constants (e.g. `Chat_gpt-5.5-2026-04-23_422413373_1.0.json` for `GPT_5_5`, the `_1.0` suffix reflecting `temperature = 1.0`); a new constant must be added to the map. Because the default `SEED` (`422413373`) is baked into the pinned names, the test skips (`Assumptions.assumeTrue`) when `SEED` is set.
+- `LlmCacheTest` covers the cache configuration semantics: blank/unset `LLM_CACHE_DIR` falls back to `.cache-llm/`, `ensureConfigured()` keeps an explicitly configured directory (verified by `assertSame` on the manager), the manager self-configures on first use (a `Chat_test-model_1.json`-style file appears), and `GPT_4_O.create()` succeeds without any prior configuration — asserting that model creation sends no request. Both test classes (and the live tests below) call the package-private `LlmCache.configure`/`reset` hooks around each test because the cache manager is static JVM state.
+
+**`tlr/stages-tlr/artemis`** — the embedding configuration tests of the ArTEMiS connection stage (the stage POM adds no surefire overrides, so nothing is offline-injected here):
+
+- `ArtemisConnectionInformantTest` (on `ClassArtemisConnectionInformant` with a stub `ArtemisNerStrategy`) runs unconditionally for two tests: the default embedding configuration is `EmbeddingPlatform.OPENAI` + `text-embedding-3-large`, and `applyConfiguration` can retarget it (to `BIFROST` + `openai/text-embedding-3-small`).
+- Its two live tests skip without credentials via `Assumptions.assumeTrue`: the Bifrost one is gated on `BIFROST_URL` **and** `BIFROST_API_KEY`, the Ollama one on `OLLAMA_EMBEDDING_HOST` (the chat-side `OLLAMA_HOST` is deliberately not consulted). When they run, `embedAndCheck` builds an `EmbeddingCreator` over a fresh `CacheManager` pointing at a `@TempDir` (with a `LOCAL` `CACHE_HIERARCHY` environment), embeds `PaymentService`, flushes the manager, and asserts the expected `Embedding_*.json` cache file (`Embedding_text-embedding-3-small.json`, `Embedding_nomic-embed-text.json`) exists.
+
+**`tlr/stages-tlr/model-provider`** — the chat live test:
+
+- `BifrostChatModelLiveTest` calls a real Bifrost gateway: gated on `BIFROST_URL` **and** `BIFROST_API_KEY` **and** `BIFROST_MODEL_NAME`, it sends a pong prompt through `LargeLanguageModel.BIFROST_GENERIC.createUncached().chat(...)` — bypassing the cache on purpose, so a run always reaches the gateway — and asserts a non-blank answer. It also configures the `LlmCache` to a `@TempDir` and resets it afterwards so a real run cannot pollute the developer's cache directory.
 
 ## ID Hold-Back Evaluation Harness (`tests-inconsistency`)
 
@@ -302,7 +359,7 @@ The detection logic these tests exercise is described in [Inconsistency Detectio
 
 ## LLM-Based ID Evaluations (`tests-inconsistency`)
 
-A newer layer of manual-execution evaluations exercises the ArTEMiS pipeline and the LLM-validated ID stages. None of these run in CI; they are `@Disabled("Only for manual execution")` and rely on the shared LLM machinery (see [LLM Integration](llm-integration.md)): models are built via `LargeLanguageModel.create()`, which wraps the provider in `CachedChatLanguageModel` so repeated manual runs replay cached responses from the per-model cache file (`LLM_CACHE_DIR` or `.cache-llm/`). The multi-run ArTEMiS tests explicitly warn that repeated-run averaging "is not meaningful if the LLM is cached" — delete the cache file to measure real nondeterminism.
+A newer layer of manual-execution evaluations exercises the ArTEMiS pipeline and the LLM-validated ID stages. None of these run in CI; they are `@Disabled("Only for manual execution")` and rely on the shared LLM machinery (see [LLM Integration](llm-integration.md)): models are built via `LargeLanguageModel.create()`, which wraps the llm-access provider model in llm-access's `CachingChatModel` backed by `LlmCache`, so repeated manual runs replay cached responses from the per-model-variant cache file under the `LLM_CACHE_DIR` directory (default `.cache-llm/`). The multi-run ArTEMiS tests explicitly warn that repeated-run averaging "is not meaningful if the LLM is cached" — delete the cache file to measure real nondeterminism.
 
 ### ArTEMiS-Based Inconsistency Detection (`InconsistencyDetectionEvaluationArtemisIT`)
 
@@ -391,7 +448,7 @@ testBaseline=1 mvn -pl inconsistency-detection clean verify
 mvn -pl tlr test -Dtest='ArchitectureTest,DeterministicArdocoTest,ConfigurationTest'
 ```
 
-The ArTEMiS/ExArch ITs and the LLM-based ID ITs are `@Disabled("Only for manual execution")`; to run one locally, temporarily remove the annotation (and revert before committing), then execute the class directly, e.g. `OPENAI_API_KEY=... mvn -pl tlr clean verify -Dit.test=ArtemisIT`. Setting `mutipleRuns` switches the ArTEMiS/ExArch ITs to their multi-run variants. Network access is needed by the `testCodeFull`-gated full-clone variants and by the LLM-validated ID evaluations when `CodeConfigurationType.DIRECTORY` clones at the pinned commit (cached under `$TMPDIR/ARDoCo/<PROJECT>`); the cached-ACM paths run purely from bundled resources.
+The ArTEMiS/ExArch ITs and the LLM-based ID ITs are `@Disabled("Only for manual execution")`; to run one locally, temporarily remove the annotation (and revert before committing), then execute the class directly, e.g. `OPENAI_API_KEY=... mvn -pl tlr clean verify -Dit.test=ArtemisIT`. Setting `mutipleRuns` switches the ArTEMiS/ExArch ITs to their multi-run variants. Network access is needed by the `testCodeFull`-gated full-clone variants and by the LLM-validated ID evaluations when `CodeConfigurationType.DIRECTORY` clones at the pinned commit (cached under `$TMPDIR/ARDoCo/<PROJECT>`); the cached-ACM paths run purely from bundled resources. The `model-provider` module needs no credentials at all: its surefire configuration injects `LLM_CACHE_DIR=target/llm-cache-test` and a dummy `OPENAI_API_KEY`, so its cache and model-creation tests run fully offline. The stage-module live tests stay skipped unless their variables are present: `BIFROST_URL`+`BIFROST_API_KEY` (+`BIFROST_MODEL_NAME` for the chat test) for the Bifrost tests, `OLLAMA_EMBEDDING_HOST` for the Ollama embedding test. The NAER harness runs when you set `runEval` (e.g. `runEval=1 mvn -pl core/naer test -Dtest=ComponentRecognitionParameterizedTest`) and then contacts the provider named in `test-config.json`.
 
 ## Keeping Test Trees in Sync
 
@@ -403,7 +460,7 @@ Every benchmark minimum lives as a literal in a test-side enum (`SwattrEvaluatio
 
 > **Any change that shifts evaluation metrics — heuristics, filters, thresholds, pipeline composition, model extraction — requires a deliberate, justified update to the affected `ExpectedResults` constants.** Silently lowering a minimum to make the build pass is a correctness failure, not a fix; improvements should instead raise the minimums so regressions stay visible.
 
-This is also why the determinism rules (`DeterministicArdocoTest`) and the LLM disk cache exist: with unordered collections or unrepeatable LLM calls, evaluation metrics could drift between runs and trip exactly these assertions.
+This is also why the determinism rules (`DeterministicArdocoTest`) and the LLM disk cache exist: with unordered collections or unrepeatable LLM calls, evaluation metrics could drift between runs and trip exactly these assertions. The LLM-validated evaluations compensate with deliberately loose minimums, a pinned `SEED`, and the `LlmCache`-managed disk cache of LLM responses.
 
 ## Pointers
 

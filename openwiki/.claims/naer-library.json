@@ -1,0 +1,402 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5eae2b95acc1a2f7b0e0590b4b319158086dd22bcdf638f8522a1ef5237e1a89",
+  "claims": [
+    {
+      "id": "claim_40ab6a3377784be2abb636241d7679e9",
+      "statement": "NAER is the core/naer Maven module, artifact io.github.ardoco.core:naer, a standalone Java library that uses LLMs to extract architecturally relevant named entities from textual software architecture documentation; it builds with Java 21 and is included in both the default complete and the deployment profile of the core build.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/README.md#L1-L22",
+          "version": "repo-lines-v1:sha256:cb21c2d7feb64f0006fadc3e58b584b7ac0626ba9cb37cb2c5aaa6bd4416e545:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhNDhhN2ViY2E2MTA5ZDA5OTQzMzBjNzIzYTc0MjI4YTQ0MmFmY2NiZWM4Yjg2OTAwYzRlZTU1OWUyMzc4ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkODA1MTdhN2I5MTk3OWY0ODU4N2YyZGFhZGVjZDBhMDU0NGZhM2JkNjQ3YmVjMzEzOWM3YjUzYWIwODVhNmEifQ"
+        },
+        {
+          "resource": "repo://core/naer/pom.xml#L1-L20",
+          "version": "repo-lines-v1:sha256:d09e594bb90971b9594d023919022d179161b79653c85df206087e8158a5f680:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlYjY0MWRjY2YxMDYwY2Y4MjgzMTc3OGFiMDRiMjcwYjk3YjI0NzgwZDA4OTVkNWIwMGQ0ZWIyMTdmYzhhMWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2NjRjMGZjMWFkZWMzMzFiNTEyYTM5ZmQyODYyOTllMzQ4Mjc2ZGQwYWNlMjkwNWVmMDg0MjNmMDRiMjVlNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwOWRmZTk0ODM2YzIxZDJjMjkwZDIxZjhlYjAzOTA5OGM0YTdjMzhmN2E5NTA5NDZjNmVhYzVkMDljNGU5ODIifQ"
+        },
+        {
+          "resource": "repo://core/pom.xml#L152-L210",
+          "version": "repo-lines-v1:sha256:22c458cd28c23753c52009e1ec287c6bd89b3cbb092ef8a6bf394c66830e7b4f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2YjZlODIyNmQzZTRiZDZmZGUwZWU2NDM2OGNhMTMxNzg0ZjU2YTczY2M3NzVkNGJiZTVhNThkOTY5M2Q0YTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZjQ0ZjdmZTBkY2I0YzUyOWEwNzJhNjZmZTVmZjk4YjJlMGJlNWUwOTk2ZGNhODAzMGZlMWJmMGMyNjRlYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmYjRkMTYzMDZlYzM1OTk3NTg4YmRiMTQyODVlODlkMmY2NzEwMjUyMzJhYzkwY2VhNGYzMTFiMzExN2IyZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2ZTMyYTMwZjNmMjBiYmM4MmY1YzUzZDQ4MDg4M2RhODk0OWQwYWJhYTllZGQwNWFkMzJjZDdhYzRlMjc5ZTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d4726c287eab439c88892579f958742d",
+      "statement": "The deployment profile of the core build runs the central-publishing-maven-plugin with publishingServerId central, autoPublish=true, and deploymentName ardoco-core plus GPG artifact signing, which is how io.github.ardoco.core:naer reaches Maven Central.",
+      "evidence": [
+        {
+          "resource": "repo://core/pom.xml#L130-L153",
+          "version": "repo-lines-v1:sha256:99c2af5295c87d2ba586a4f99c80769ef7ff2a63988f014e61e8da890fb40c47:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiNWJlODQxOTNmZjQ4MjM5ZDA4ZjhiN2RjODYyMDQwODk4OTk5ZjZmNjI5YmQwZDQ5NTBhZDQ0NDA4Mzc0MTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MGVjZDljOTFhYWZmMmJlOWFmZjYxYjBlYjNiZDllYjNkZGQ0ODYyZjMxMzk4MGUzZjhiYWNiZDBmZTA3MGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjOWM2YzVjY2U1MmMzYThhZGY4YmM3MGI4ODVkNzcxOWViYzA0YzY4N2E4OGMzOTQ4YjQ2OTdjZDUzZDNhMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwMDUyMTMzNjg4YjAzZTkxYTMwMjY3ZGI4NTAzNTk1YzZiMmFhOGU4N2M4NDI0ZTQ5YmM4OTdjODRiNjZkNDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_47d34102224e422580260c013c9b0f7d",
+      "statement": "tlr/stages-tlr/artemis depends on io.github.ardoco.core:naer at compile scope; its ArtemisNerStrategy implementations build NAER Prompt objects, ArtemisNerInformant constructs a NAER NamedEntityRecognizer per processing call, and the core-framework-common ArtemisTarget record pairs a Metamodel with NAER's NamedEntityType.",
+      "evidence": [
+        {
+          "resource": "repo://core/framework/common/pom.xml#L18-L30",
+          "version": "repo-lines-v1:sha256:57936446be81da4d7d80c98217f7ece8ffa38fdc82f91d1c8ed92494e0a6f0fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZjcyNmM4MzRjYzE0OGM2YjM3Y2JkM2NlMjk3NjQ0MjAxZjEwM2M2Y2MzMzY5YzgyMDY2N2QxZDM5YWM5OTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZGNlZTllMzhhMGM0NTYwOGViZDUzMDBiNTdjMzQ0MmY3YjllYWQwMDhjNjQxODk1MWQxYzliZmRkOTc5YzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5OTNjMmQxODc3MzFhMjQ4YWY4MmNiY2NlNzE1ZmEwMzZiZDZjYzZkNGUwMTZiY2FmNGZmZWRhZjcwN2FjYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxMDM0YmI4NGYwNWVhMzNhNjYzMWEzZGU3ZWVlMDg2MDQ5OTI1NjE1OWY0MmE3MDJmMDk2NjRlODI5MDM0YzQifQ"
+        },
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/stage/connectiongenerator/artemis/ArtemisTarget.java#L1-L18",
+          "version": "repo-lines-v1:sha256:b098ae2aa9f1c718eecac1828cb56f94b5806ce90c37f085129bded8c14dd950:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzOGVmY2QxOWJkN2NlZjhmOGZmZjFkOTk0YmVhOTQyMzA0YTkwNDFiNjQ0YjgwZmFkZjkxZmYyMDZlOTFjN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/artemis/pom.xml#L27-L40",
+          "version": "repo-lines-v1:sha256:9e155473600b95bfcf7d607335d1afcc641cee39569ee8a84d8f07e9d1f44fdf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjMmIyYjZmOWEwNzE5YTRlNDZhZDUyNTVmNDAxY2ViZWRiYjdhMDI2NmY1OGY5NGY2ZDQzY2NjY2ZlZjljNDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3YjhlN2Q1ZGYzMmU4ZWM0ODkzN2E0ZjgyNzJjODRkZGI2ODIxNDk4ZDc1YTFmNzA3MDI3MjU5NzgyN2UyYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhZmE1ZWVjOWRlNmIwNWY0NjdmYzUwZjkxMDA3NDhlZDNlZTYwYzIyZTYxMGJiZDJmYTYwMmU1YjkyNDllMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkOWM1MmQ5NzkyYTQ1ZmI2ZjZkYzAyMGYzYmVlNGRkZTU1ZmRmMmE4ZjEwODI5OWVmOGUxMGFmNjMzNzhhMzMifQ"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ArtemisNerInformant.java#L63-L87",
+          "version": "repo-lines-v1:sha256:eed017c9215fa0a49a16c51bff2b5255600dbaec2b009c8aaf6d93969dd32eb5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2OGE3Y2RjYzM0YjJhNTE1MTc4MjdjNzAyNTIyNTY5NTI2NzU2NzI4NTBjNWMwMDEzYjIwYWY4MDc2ZGQ2MGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjYzZiMjA0Mzk3MTgzMTdkYmY5ZjM0ZGQzYzkzYmNkNzU4MTIzNjg2NjU2ZjFkMDJlOGMxODk0YzhjMDBhYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d1f18770826d4006a31c98a0d5f5abc6",
+      "statement": "The ID stages' ProgrammingLanguageNerStrategy and ArchitecturalStylePatternNerStrategy implement the TLR-defined ArtemisNerStrategy interface and likewise return NAER TwoPartPrompt instances built from their own task/formatting prompt resources, targeting NamedEntityType.PROGRAMMING_LANGUAGE and NamedEntityType.ARCHITECTURAL_PATTERN respectively.",
+      "evidence": [
+        {
+          "resource": "repo://inconsistency-detection/stages-id/architectural-style-pattern-inconsistency-detection/src/main/java/edu/kit/kastel/mcse/ardoco/id/ArchitecturalStylePatternNerStrategy.java#L1-L33",
+          "version": "repo-lines-v1:sha256:cf2088af9a497a0f1ca17fd01b101f848b8bbe073ee9cf330660afdc73cd2456:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzOGVmY2QxOWJkN2NlZjhmOGZmZjFkOTk0YmVhOTQyMzA0YTkwNDFiNjQ0YjgwZmFkZjkxZmYyMDZlOTFjN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://inconsistency-detection/stages-id/programming-language-inconsistency-detection/src/main/java/edu/kit/kastel/mcse/ardoco/id/ProgrammingLanguageNerStrategy.java#L1-L32",
+          "version": "repo-lines-v1:sha256:b2c0e38ec4a5d82ce9f51508653f92fb8f20956a63749fc43d14a4650853d48d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzOGVmY2QxOWJkN2NlZjhmOGZmZjFkOTk0YmVhOTQyMzA0YTkwNDFiNjQ0YjgwZmFkZjkxZmYyMDZlOTFjN2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_84e7dede21dd4d849e2385c5dc1c1995",
+      "statement": "NAER is independent of the TLR LargeLanguageModel/llm-access stack: it ships its own ChatModelFactory, ModelProvider, and Environment utilities and its main dependencies are jackson-databind, langchain4j-open-ai, langchain4j-ollama, commons-text, and dotenv-java; inside the ArTEMiS pipeline the informant still passes the TLR-provided cached langchain4j ChatModel into the recognizer.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/pom.xml#L20-L45",
+          "version": "repo-lines-v1:sha256:345276046601bc885461a7d5971ad0ce57e9ebdbd2af86b5e5a9330e2d7d3501:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2NjRjMGZjMWFkZWMzMzFiNTEyYTM5ZmQyODYyOTllMzQ4Mjc2ZGQwYWNlMjkwNWVmMDg0MjNmMDRiMjVlNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlOTA3NTc1YjhlMTEyYzBjNWM0ZjRhOTdhY2MyNGNmNGNkMzBjNGY4NDIzYjQwNWNmYTUxMzVhZjUzNjZhMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkNDQ3MGI5NmJkN2M4MTA1NGVmNGU3NDdjOWQ5YjdlNWU0OWQ2YzkxNzY0NzAwOWNhZGM1YTM3OTM0NGM4NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5YzBkZjJlMzlhMmQ0MzFhODI5NDVkMTViMWM3YjYxOTRmYTUwNmVkNDY1MDEyOGI1NTAzYzRhMmU4MzYzNDYifQ"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ArtemisNerInformant.java#L78-L83",
+          "version": "repo-lines-v1:sha256:ae35eae84e48f4992bb8e87e52dd4e5fe698f9a642c8aa4c606f0d56d76a6ec2:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTM1YTgxNDNmZmRjM2VlMjBhNGZiMWIxMjk1NTNkOGQ3NjZjMTU4NDg1MGJiNDg5MjlmNjM4ZGFiYTIxMzBhZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmMwZDNiMjZmN2JiMTE1NzZiNzA0MmY5NDcyYmJhMjU5NjgzNDJjM2VhYzYwZmVjNDJhMzNmZmQ1ZmMxNmZmOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDU2N2E2OWE5ZWEwOTgwZjRjOWJmYjYyYzMwMzkwYzhjNTM0MGRiOWJkOTU2MjM5NzExMTY4YjYzNjJmNDcyNCJ9"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java#L55-L59",
+          "version": "repo-lines-v1:sha256:63ec4f778be49be7b2082373f5743dcc733c576ea9d21585b2b5e1b2313c9ba5:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDg1NjEyNDBmNzcyZjQ2NmU2ZjYzZTllMmVlM2Y3ZjkyMWE5ZjRiMTI3OTA0ZWNhNzU0M2M1YjVkMDJiZTlkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2RiMzE0ZGU1ZmYwZjczYzM3OGI4NWI3ZTM1MzVkMTQ3YmYzYWQ3NWFmZjNiNjBhNDlhYjljY2Q4ZjBjMDU3MiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_af48b0f908c74666ac6e17fa0eed3cc9",
+      "statement": "NamedEntityRecognizer is configured through its Builder with a mandatory langchain4j ChatModel and a mandatory Prompt; passing null to either throws IllegalArgumentException and leaving the prompt unset fails at build() via Objects.requireNonNull(builder.prompt, ...) in the private constructor.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/NamedEntityRecognizer.java#L113-L153",
+          "version": "repo-lines-v1:sha256:b9c497b76dc89e99f7fc51c0b57b5730dd4c0ab3fcd8fe66f5427fd195bf61c9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkZmUwZWM2NzUxMTg4Nzk0Zjc3NmQ0NmU3NDYwZWE2Y2M4MmEwYzIzYzFlNmMwOTRlZDNiMDc4ZWRmY2ZmMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2ZWRmYjRmNTdiODk2YzczZTRjMmRlNzhkZWQyM2VhZDY4YTY3M2U1MDliNjdmZjg0OTRkNmNkZjJhZDlmZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/NamedEntityRecognizer.java#L34-L47",
+          "version": "repo-lines-v1:sha256:4273d39fa2e39a457889fbc30f521b897ab1b1ee75190e587d6cbb064551ee68:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2NDgzOThkMjkzM2U5YjU2Mjk4NTY3Y2UyNTJiNTlmNmZiMmRiNDVmNTQwOTg2MzJjNDBlM2Q1ZjgxNTZjNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1ZDQ2OTJlOTA3OTMzMGI1NDczYTkwNGVjZjFjY2VkZGM3ZDMyNTkxMWM0NmUyNzg0YjkzMTY0YjU4ZmMwMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlMmI5ZTIxZmRjODZmYzJjMmVlNDQ3MjE4NWQ2NzY0NjdiZGQxY2JmMmUyNGI0ZGM2NDRhYjFhYmIzMzI1NDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a894cfe1f7fa4c1e8c02e1a5bbc4f03f",
+      "statement": "NamedEntityRecognizer.recognize(sad[, possibleEntities]) first delegates the LLM interaction to prompt.process(chatModel, sad, possibleEntities), then parses via prompt.parseAnswer(answer, sad); the prompt object therefore both drives the LLM calls and owns parsing of its own answer format.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/NamedEntityRecognizer.java#L59-L82",
+          "version": "repo-lines-v1:sha256:c4d04366f370040bd42bbd65dbac409850684b22d35501ccdbe2fff37dd92398:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0NTFhNTQ2MjIxMzhhNWRmOTRlODY0NTU0NDBjOGJjNzNlODNlNWY3MTZkM2QxZjEzZDcwZTNiZmRlYzhhZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwMjg0N2RiNmFmNDc1YTBhMjA1NDc2N2FkODRiZmEwM2U3MzQzMzRlMjQ3YTQyNDljYjEyOTdlYzBhZDAyYWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1ZTE2NmNkNjA1OWNmNmI5YjA3YTkzNzY3MmFmYjZmMzVhNWEwMDkwMzRjMTI5MzY5MTA4YTY1MDE3ODNhMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1MzRiNWQ1ZTIwMzU0NTNiMGYyZDVjYTA0NTIwYTNmNmU2Yzk2YzNjZTMwMDBkODBjNzI1YmIzOWMyNTIzMzEifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/Prompt.java#L83-L110",
+          "version": "repo-lines-v1:sha256:54f69b74b9e5fd8df7cb68e559300c244f0d5a8362a25c5622d5008ac41f9eda:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0NWEwM2JlMWY2YzlmNmZlYWJiM2UzNWNkY2RhNjY4YjFiYzAyNWJjNTIxZWYxMWMwYmZiNDdlNWUxODQ4MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjNWQ5OTBlMDc0MWI0NGYzOGIwYjk1MWEyMmE5ZTJhMjhmNzhkNzNjOWFlZTBlMTdlYjgxZGJkMWI0NzljZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3MDQ5OWVhM2UzMGQ4YzJlMDFlNDhhNmRmMWU2MzdkY2RmOTFlNTFiYjk3NTUyNDA4NmNmMDAyYjNkYzU4NGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhZDIxZTkzOTdlYmU3NjdlYmZjY2FhNzRmZDljMDMyNjkwNzAwMGI0ODExNzI1OWQ5ZDE3NTI0OTczNmVjZDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_56ef678946284dd69ab3fe955aa84a24",
+      "statement": "When parsing the LLM answer fails with IOException, NamedEntityRecognizer makes exactly one additional LLM call to the same chat model whose repair prompt echoes the prompt's getExpectedOutputFormat(), the invalid answer, and the parse error; if the repaired answer also fails to parse it throws UncheckedIOException with message 'Both original and repair attempts failed', so a NER run costs at most one extra call rather than an unbounded retry loop.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/NamedEntityRecognizer.java#L82-L102",
+          "version": "repo-lines-v1:sha256:42fbc87790f73f27d641abba120d77731df54a4e44543a7b470f665678d65ec1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwMjg0N2RiNmFmNDc1YTBhMjA1NDc2N2FkODRiZmEwM2U3MzQzMzRlMjQ3YTQyNDljYjEyOTdlYzBhZDAyYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4NWZhZWFiZTllYzZiMmJhZmQ0ODNkNGNmYjQ1N2RiNjhkNTRiMWM1ZDJjN2QzY2ZkYjk3MzNmZmQ4OTJkYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmMzkyODMwYjg5YzIxNjliOTMyOTBmOGYwZGIxNWIyNmEwMjIxNGY3OTU2MmVmOWJmMTMwMzBiZTU4ODY3MTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0MjY5NTk5ZGYyNTEwNGJkODU1ZGI2YmZjMzdiZGVlMDcxNDA3NjZjMDJlY2MwYjc4MjFmMGFjYzU3Njk1NWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4ea6e85a7c284c7187357563cc1ad6d1",
+      "statement": "The abstract Prompt base class fixes a system message ('You are a software engineer and software architect.'), rejects null/blank prompt text, and defines three operations: process (LLM interaction), parseAnswer (throws IOException on non-conforming answers), and getExpectedOutputFormat (format description reused verbatim in the repair prompt).",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/Prompt.java#L22-L58",
+          "version": "repo-lines-v1:sha256:7f64b0676bdd89a6f160e4ba7fe23b99abf02827a6b8c7bddfe73645b222e217:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3YzA3Njk5YWQxMzY0MjExOTA4YWZkMjVlZGFjOGJjODcxNDJhYmQ1ZTI0ZWI2ZjRlM2NkODUyNjI3MGJjNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwYmE0OTgzNjVjMjMyNzQ4NDUxMTA5NmJiOThkMDU3NTJiOGNjNGRiNzg3ODQxZDk1NDY5ZDVlMjcwYjJmNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliY2M2MjVkNGQ1ZGJhMjIxYjBkN2EyMzA4Zjc1NDFkNjc5MDhlNDdiZmQzMmZmZWRkYmJmZmFlNmExN2I2MzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2Y2M1NDZjMDA4YTUyZTY4YzE1MDE3MjlhZWFiOTkxYzNjZTcyNDMwODJjNDg2MzI2MmM4ZTYwMjliYTJkNmQifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/Prompt.java#L90-L118",
+          "version": "repo-lines-v1:sha256:2c499be19e0a8ee4922a9e47d94fc908c5fa5bd8227b2a7825f1301a1503eaa8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkZDI5OTNhNGI4YzgxYzg5MTc1ZTAwMmJlMzQ3MTRiOTNkNDYzMzNkOWZjNzM0Mjc3OWFlZmVkMzk2OGNkNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0c5f4bd211924cf198bc8b6febc42d23",
+      "statement": "Prompt.getText(possibleEntities) appends a support list headed 'As support, here is a list of entities that could be mentioned in the text:' with one lowercase '<type> entities: <names>' line per non-empty type, without mutating the prompt's own text; PromptTest pins that repeated process calls with support lists produce identical self-contained prompts.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/Prompt.java#L47-L67",
+          "version": "repo-lines-v1:sha256:760af0507a346fdb7cd9db3068bb827ba7ce269bb518040c7483c60533255908:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMzRkZTdjYjZiYjUwZDM2ZjA3ZTAwMTJlYWEzM2U4OWZlMDliZWZiNGEwMTE1NjUyYWNlMWNmY2RhMjQ1NjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxYzJkZDdkYjBhNjNhMGUwODRmNDUxNWEyYmRiY2M5MGQ5ODRlYzI4MTllNDdiYjY1YWJhZjUxNmMxZDNkY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEwZDk0NmI2YWE3OWY4Njk1MmQxODMyYmEwYjNkYmMyZmM5MDZjOTQ4OGNlOTE0MDlmNzM1NzhiMWFhMjZhZDUifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/PromptTest.java#L38-L52",
+          "version": "repo-lines-v1:sha256:321fb4f9234e30c9f70aa6889e5083c4c91692b4cb70ddb9877afff6d937abee:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxOTUyNTg1N2RlYWVkODAxYjc2MWJlOGJmYjk4MjA2OWJjZmFlMzVmZDI3OWEyYTE4Y2QzMTUwNDZiMDgwMWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxOTUyNTg1N2RlYWVkODAxYjc2MWJlOGJmYjk4MjA2OWJjZmFlMzVmZDI3OWEyYTE4Y2QzMTUwNDZiMDgwMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkYzI0NWUxMWQyMzcxZWRkOGM4NDcwMDQ2YjNjZTNlNTUwZDIyNGNjMjYzODMxYjI1ZWZlMzE0NGM0NDdlMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzZGM2OTJjNjFhNDU0Y2U1OGNjMTcxM2VjYzhhYjJmOGYzYWMwNjczNGFiNjVjNTlmODBlMmMzM2Y1MzhjY2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_91ad08f33d8e4950951939fe631bcb92",
+      "statement": "JsonOutputPrompt and StructuredTextOutputPrompt each require exactly one LLM call and one prompt text; their parseAnswer implementations slice the answer (first '[' to last ']' or BEGIN-OUTPUT to END-OUTPUT respectively, throwing IOException when the markers are absent) and delegate to NamedEntityParser.fromJson/fromString.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/JsonOutputPrompt.java#L58-L102",
+          "version": "repo-lines-v1:sha256:77bcdd222cc7957984f24643eb388123edbc07e72f3c73f50b6429a3fe94df73:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyZTI1ZDVhZWVjYjgyMDMxMTc0ODQyMDRjMTRhOWU4ODY1NWYyNzU0M2JlYWEwYjdlOGM1YzVmZmQyMGY5M2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3YzRlMTdlZmFkY2EwOGViZjIyZjhiZGVlOGNmMjY1YWJmYjVhMmViZDc2OTExNTU2ZDE5ODRhODI3MTVhMTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2NmEzNjZjMWM2NGMxNTYyYzA4MWQzZmNjNGU4NWE2M2E2YWFmODJiZjc3NzY4Y2U4NWRlZWQyNWE2MzlhZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1YzE4MDEyMjNhY2Y1MGUxZjJkYjYxMzQxNDM0ZWE5MGU1ZDg0NGQ0N2M5NDcyOGZiZTQyNzIwNTdhNDZmZDAifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/StructuredTextOutputPrompt.java#L59-L122",
+          "version": "repo-lines-v1:sha256:34e52ae3a7fb061ccef1992ba3e932b08c7c3a6e54909fb7f21add83a29ef5cb:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0ZTg2MDQ3M2FiZDY0YmIwODgyMTIzZWY4ZTA3ZTcyM2RjNGZhMzM4OGRiMzMxYWU3ODhmMWJkNGYwODQyN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0M2QwODg5NDU3Njc2YjcyNDYzM2VmNDQxN2RlMDE1NWJmYTYyMTU0MGZhYjk3ZjY0MGFmMmRhMWViMGNiMjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxMjgzMDczNjdjY2EwNmUyNDJjNjc4M2U0NzYyNGVmYWUzNTk0ZjVhZTIzYmMxOTQxMDRmODBmMjE1YTQ2NGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyOTQ1ZDcwMmMyNDk5MGE0MDY2NTUyZGM4MGZkYzc3YjU5NDBkMmY2NjQ2Nzk2OGExY2VmMjRiMGZlZjUyOTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8280300882924e05b5f3eedaf09249c4",
+      "statement": "TwoPartPrompt(firstText, secondText) requires both parts non-blank and makes two LLM calls per recognition: a task call with the SAD text and then a formatting call whose user message is secondText plus 'Last answer:' and the first answer; all shipped ArtemisNerStrategy consumers use this prompt type, and a static TwoPartPrompt.getDefault() bundles an in-code components-only default with no repository caller.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/TwoPartPrompt.java#L153-L203",
+          "version": "repo-lines-v1:sha256:a14a7946fe621dca29f6f5be9dabd78a4454a552abd40eed220923a66f5ca145:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3OGU3ZjMxZWEwMmRkNWY5OWEwZDU3YmZmOGYyN2QzNTgyZTU2ZTUwNTk3ZDU0ZGY1NzlmZmZiNmZhMDQ2MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ODU5MmM3OWI1NGZiYWI1NzZlYWYyNzNjY2Q3ZTY1Yjg5NDY0NDllOWNiYzJjYjEwNjU0Zjk5YzYyY2Y0OTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxNWEyMDllNDA3YTc3MmQyNDVhZjRhNDA1OGRiOTE2MTA4Mjc0MGJmNmFmMzE5YzYzYTMxOTMyMjY5MTNjNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0MDE2OTk1M2UxNTAzNDk1MzU1OGFiYTI4YjA1YzBhZTUzMTMyOWJlMGI4OWM5NTk5YjRhNGE0MjIwOWRlY2QifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/TwoPartPrompt.java#L59-L122",
+          "version": "repo-lines-v1:sha256:8353649d6c485ffed3e16818a898cf79612bbf92678b2d745f7775651badb08b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2NjY0MzU2MmY1OTU3MjhkMGZiZjdiYjZjZjA3ZmRjMjFiODY5MmJiOWQyZWQ0NTE5ZTkyYTk4OGZlNTg5NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0MzczMmFkNWQzYmNkOGZkZTM5NjkyZGQxNGI0YTNlZTZjNmQ4NzBjNTYwNzQ3OWRiNDllNWUwNGMzMTY0YTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2NmEzNjZjMWM2NGMxNTYyYzA4MWQzZmNjNGU4NWE2M2E2YWFmODJiZjc3NzY4Y2U4NWRlZWQyNWE2MzlhZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ZmJiNjNhMGEzZTBkYzJkMzNkYmQyMzJlNjYxNDMyMmJhYTYyNWFlNmVkNTZkMTRiZDI4MWI0ZDRjZTUyZTUifQ"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/strategies/ComponentArtemisNerStrategy.java#L20-L30",
+          "version": "repo-lines-v1:sha256:5e0deda291aef30f84fc9d2ec15f37d0d7a015921c2f5c93f1e4a32eedd0f25e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmMTI0ZDU1YjU4ODFlZGJlZTAyZTgyMzlhNDI2NmVkY2IxMzY0YzE4ZTAzNmU5Mzc1YmRlMDU5MWJlMWM4MzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0YTFhYzM2MjQ5MGNhN2M3ZmFjNmJjNzk0MzlhMDQ5Y2ZhMDY4NTM1NTYyMmExMTMzODU2ZDM1NzVkMzY4ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyYjEyYTYwMDdjYWFhNGUxYjQwZGQ0OGU3MzJhMmM0OGIwMTM3Yzg3MWZjZWRjZGJiZDBlNzNmMmFmODc4MDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_027b9331e553473db267fc395265905a",
+      "statement": "NamedEntity (package edu.kit.kastel.mcse.ardoco.naer.model) carries a mutable name whose changeName() moves the old name into the alternativeNames set, a NamedEntityType, a sorted alternativeNames set, a sorted set of Occurrence(sentenceNumber, referenceType) records whose 1-based line numbers getOccurrenceLines() projects, and a nullable sourceText that is excluded from equals/hashCode.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/model/NamedEntity.java#L14-L38",
+          "version": "repo-lines-v1:sha256:5887357fc1a4f919055b2ecfca95456e61e65322db0b6c4bd47ceec9e2afa474:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzYmY1ZTNiNzllMzM4ZTNhM2FhOTJmZGVjMjM4MTkxMGQwZTkxZDYzM2Q5NDNiNjM5MWQyY2U0N2M5ZjVkNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMWUxZTI2MGJkYTc3MmZhYTk4MTU1ZDM4MDhmMDk1YzhiZDJhN2U5YTUzNmNiNzdiOWE0N2M3MTQ0NjE2NzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxNmNlN2E1ZmQ0ZTY5ZDAwNGE3YjBiMDMwYWE3OTk0MTg4Yzc4ZWM4ZGVjZWM0NGJlMTg2ZmIwMThhNTk4NDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlMjA2YjlkMTdkZWJhM2JjZjE2YWRlZDFhMWE0M2VkYzNlZjc4MmViMzI4OGVlYmM0YmZhNWIzMjlkYzM1YzkifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/model/NamedEntity.java#L154-L168",
+          "version": "repo-lines-v1:sha256:a7b91dec495e361a5776bc35ead98cdcf8814a69351383dd33ae9582c7d18df6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkYzE0Y2ZkNzUxZGE5OWNiY2U1Njc3ZDU2NjAyN2U3ZTU3OGNkM2YzZTI3YTNhMzhhOWI0ZDE2MWY2NDMwMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2OTQ2ZTEwMWU1ZTc4ZDkwYTUxMGM2OWYyNjZlZjc2NTQwZDMwOWIxYjgyMjY5NWI1MzE3MmVkMmNhYTAyNTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2ZmJmODA5ZGQyYTdiZWI1NzIxODE2OTY5MGJlYjJkNTA0MmQyYWEzYWIwMmQ4YTFhMWNlZTk0OGM5MWNhYWQifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/model/NamedEntity.java#L75-L153",
+          "version": "repo-lines-v1:sha256:c6b4dd0c0be89499c9c73bc9ad9c4fbff7f15c31a37d0d535c95b8a0bc3bc550:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyMDgzYjUxNWE0YzhmYmNhODNmYmFkMmJkNzU5ZDNiODIxMzhmMTQ5NDVlZTE1OTI0ZTY0OWE2YTlkNGQ1MWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkYzJiMzExYWJlODc1NzJlOGE3Y2MwZDk5NmE2NTg0NDA3NmU1MjMyZDIxYjdhODU0NzVmOWI0MDU1Yjc0OTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMmI5ZTIxZmRjODZmYzJjMmVlNDQ3MjE4NWQ2NzY0NjdiZGQxY2JmMmUyNGI0ZGM2NDRhYjFhYmIzMzI1NDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1ZGVjZDljZDBjYjQzNGM5ODNmNmM5ZjhjZGU4Yjc0ZThjMjViM2JkY2RkMzhjZmMzMTM1ZjMzN2UzYTI3M2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d033a846d25a453cb8ee785445d6a7ad",
+      "statement": "NamedEntityType enumerates COMPONENT, INTERFACE, CLASS, DATAFILE, PROGRAMMING_LANGUAGE, and ARCHITECTURAL_PATTERN, and NamedEntityReferenceType distinguishes DIRECT (name or alternative name occurs literally in the sentence) from INDIRECT (any other reference, e.g. a pronoun).",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/model/NamedEntityReferenceType.java#L5-L21",
+          "version": "repo-lines-v1:sha256:7c126843ea90b85fe92d349f677bbfd0d73274c04864810339887a4c91e05920:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwOGEyZjQ0YmU5MTlkZWUwZmIzMzYyZDU4ODlkMjU0NzJhY2I2NTlhODUyNDAxNDJjZmE2MTEwMGI3Njg0NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1ODBjNGU4NjdjODZhZjhhNzNkZjExNTljNWQxMjUyMTRmNGM1NWJhZmZiOTZlYjE5ZjJlM2E0OTcxNGJhMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/model/NamedEntityType.java#L5-L10",
+          "version": "repo-lines-v1:sha256:2ba237111f3e60fdfa3a533faba55627c52d783e2ff25a53ab252be93a6c62e1:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgxNTBlNGExNDA4ZTE4ZGM4MzFiNTkwMGE0YmM4MmIwYTJlYmU1NTA5NWFkNjNjMWJmZjE1NDllYjM2MWE3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTU4MGM0ZTg2N2M4NmFmOGE3M2RmMTE1OWM1ZDEyNTIxNGY0YzU1YmFmZmI5NmViMTlmMmUzYTQ5NzE0YmExMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a806cefe5f4e461a886fc2dd04f394df",
+      "statement": "SoftwareArchitectureDocumentation loads a SAD from a Path or raw text and enforces the one-sentence-per-line invariant at construction (every non-empty trimmed line must end with ., !, or ?, else IllegalArgumentException); lines are addressed 1-based, and getLineNumber(textLine) resolves a parser-recovered line back to its number using case-insensitive Jaccard similarity with a 0.90 acceptance threshold, returning -1 with a warning below it.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/model/SoftwareArchitectureDocumentation.java#L139-L158",
+          "version": "repo-lines-v1:sha256:37066009ff8a06aa134e872de7b003255510dd9cf603bb87500e1bac97188b4c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5MjRiYzYxNWVhMDJkMWI0ZGUzZTk1MjQ0N2RhZjRkNjZhZmM2NGU4NzkyMDc0OTRlNGM2OGUwYjQ2MGFkMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxYjMyNGQ3OTlkMjViYWQ4Zjg4NTI2ZTNiYTY1MjM3YjY0Zjg3NTg0ODVmODZlNjMzMmFlNDc5ZWZlYmM5NTMifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/model/SoftwareArchitectureDocumentation.java#L24-L97",
+          "version": "repo-lines-v1:sha256:28c13a05ab956c94beb28f5615a1d1c6df12f4077561f25e7df3c04c0b0ab185:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMTRkZTNjNjNlNjE4NDg2ZGI3NzJkNTE3ZmIyNzdjN2JkYjNlNGEyNjYxYWEyZDg3NTdiZDI4N2QzNDYwZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkOTQyNDEyYTFmMjk4ZDcwNTkyZjA0MzFkOGU5YjFhMjQyMzMyMjM5ZmY2ZGQ1Y2NjMmJlYmViYzg1MzVmNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkNWI1MmFkMzdlYjIxN2FlMzMwZmZlZGFjMjQ2YjNiMzM5M2Y2ZTgyM2JjMGYzYjQ5MDhhMTYyMzU5YjM2ODkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5727fe31e6fc49a8a2fefeab3a23a48b",
+      "statement": "NamedEntityParser.fromJson deserializes the JSON array contract {name, type, alternativeNames, occurrences} via Jackson with each occurrence mapped through sad.getLineNumber, while fromString parses the structured-text section format with a state machine whose errors (entries before any section header, unknown entity type, alternative names for an unknown entity) throw IOException.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/serialization/NamedEntityParser.java#L109-L190",
+          "version": "repo-lines-v1:sha256:83f5379f72301c846314cea098621ed648fd3553563f05341f26c7b79306f5b3:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNTAzNzZjNjM3ODUxZmE3NTk0NGVkYTBmMDUyN2E0YjQ2YWI1YWRiYTA0YWM4ZTdjMmQ4NGQ5NWJmNmZiMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4ODQ0OTI2NzE5MmIzMWNiZDViNWFiMDQyNGZmMWQzODgwY2MzMzE0MjQ2OTZkYWU2NTc0ZjgxYzljM2FmOTUifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/serialization/NamedEntityParser.java#L40-L97",
+          "version": "repo-lines-v1:sha256:2970a0dd98c382e5a644baa7739c3140cc32632e02dc4cd2ac30ce49654b8c58:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjMTJjZTA1YTZhZDNhZDIyZGYxMTIzMjM0NTQ3NDQyODlhOTU3OWQxZDM3ODE0Mzc2NDU2NTU5ZjM1Yjg2YmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyMjA2MDQzZTRjMDMxYWM3ZmFjNjUxYWRjYzQ0NDg5NTEzODY4MzAxYzEyN2NiYjA0ZWVkNTFhYjIwMWM1MDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2Y2I4MGRmM2FhYzYwNGZlNGMyNWEzMGQ5MDliYjRkM2EyM2U0NWM3MTE4Mzk5YTAyMjUwOTM2MzhhOGI4ZDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4ec14e380fdb48888155ba9f67befb7e",
+      "statement": "Both parser paths funnel through addOccurrenceWithDeductedReferenceType, which derives DIRECT vs INDIRECT by checking whether the resolved SAD line contains the entity name or an alternative name case-insensitively and silently skips occurrences whose line could not be resolved (lineNumber == -1), making occurrence registration resilient to LLM paraphrasing.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/serialization/NamedEntityParser.java#L192-L208",
+          "version": "repo-lines-v1:sha256:5fd50c6f9a8cb231ebb788a139d151b0455d6508b35d155a4a8c76c6fec52f1d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxZmNkMTEzZGJjY2E4NDBiZmJkNjk5ODc1ODIxYjhmY2E2YTY2OTkzNzJmODhhZWNjOTE1MmJlZmUzYmYyOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2MTdiMWE1NjhhNTEzMTc0N2IyMzQyY2RkODEyMzIxOTE4MzU0MzE2ZDNlZTdiNmNhNDJlNzg4NjM4ZDI0MmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6be998a5c12d4f689814b2061da88481",
+      "statement": "NamedEntityDeserializer is the Jackson JsonDeserializer<Set<NamedEntity>> variant that links every deserialized entity to a provided SAD as its sourceText (the @JsonCreator constructor otherwise leaves it null) and is intended for reading persisted NAER results rather than LLM output.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/model/NamedEntity.java#L32-L52",
+          "version": "repo-lines-v1:sha256:20e1c0a31547fe1e308f67c9e1b8a1c9c1097f05b374386b0f4832a00897c5da:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmYmU1YThkMmRmOWU5ZDBjZWJhNDljNTY5ZjU5MzJkY2NhYzdmM2MyOWY5MzVmMTFhZDgxNmQ3NjMyMWI4OWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyZDc1MDU2NTU2Y2RmMGZhMDFmYmFmNDdkNTg2NDY5ZGMyNGQ5ZTAyODM0ZWI4NGNiNTc0NDIzOGFiMDdhZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhYjE3YWIwZjNmZGYyZWYzNDA1YTA3OGNhN2NhOWIzNTU0MjJlMTQwYjUzY2EzNDc3NzllNmU3ZDExYTJhZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5MzU3ZjgwOTBmMzNjMjI5YTk0MzA0ODMwNTI0OTQ0MTUyYjk5ZTNmYmVjY2Q4ZGI3OTIwOGNmYTdjZGIzNDYifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/serialization/NamedEntityDeserializer.java#L22-L52",
+          "version": "repo-lines-v1:sha256:879eda678d8252e5599b64fbd8fef2fa104157dfc0383f316eeb3e380aa1eb12:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1MWVlNjRiYzcxODViYzc5ZjUxOTZkMzI5ZDhkNWVlMmMzOWEzOTQ5OWQ3NWYwY2Y1ZmE4MjBmOWYxNjcyOTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyZDFkYWY5N2MxMTQ0N2ZjZDcyYzAwY2U4YWU1Mjg4MmJiYmFjZmQ5YjdiZWM4ZjVlNWMzY2RlNTQ0OTg0NzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_515cfcf2c33b4d0cbc3ac513b1418dd1",
+      "statement": "ModelProvider enumerates OPEN_AI, OLLAMA, and LOCAL; ChatModelFactory.withProvider(provider) returns a fluent factory whose defaults are temperature 0.0 and timeout 60 seconds, with per-provider model defaults gpt-4.1-nano (OpenAI) and phi4:latest (Ollama), validated inputs, and a build() switch where LOCAL throws UnsupportedOperationException.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/util/ChatModelFactory.java#L160-L173",
+          "version": "repo-lines-v1:sha256:536e80b562862096aa524a587d68b0cb3c708e11bec2f94f2c2bb056212915d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhMzBhYmU4Mzc4ZDAwZDVmNTE0NTIzNmUzMWFlYjdiMWViZjA5YzQ3NmNiYTQyY2M2M2JlMDM1ODVhMTZmZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/util/ChatModelFactory.java#L23-L120",
+          "version": "repo-lines-v1:sha256:892786c42430e68a7d435e0563ba72a22931796e9528e8f0530fe8900e4d7b00:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkOWZiNDIyZTJmMGZkMzZkMGQ5NDg1ODJhMDhjN2IxMGEyM2QwNzBjYjBlNWI5OGRmM2RkZmY1NTYyYjg4YjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2ZDg5Njc5ZDM1MmNkMWZiYTBkZTJjYTg3Y2I1MzFkODJmMGQ2ZmYwMTJhOTdmNWUwMWEzODdlNjQwN2UxMTcifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/util/ModelProvider.java#L5-L25",
+          "version": "repo-lines-v1:sha256:406cd273b4fea943e89c3b72dac8771755658860ff0ab203dc3780822c07faf1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0YWQ4MzY4MmExM2RhMGFmY2RkYjFhNTJjNzI2ODUyNDNmNTUxYjhlM2ZiNmM5MGQzMDQ0NzU2Y2FhYjE0ZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1ZTBiZDY1MWY4ZmI4MmM1NzkxMzIyNDAyN2RiYjliMDkyOTI2NTIxZjIwMTk0MjJlMWYxY2MxZWJiNTBlMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_44c4409c97964538b4a0279bfc202aca",
+      "statement": "ChatModelFactory builds an OpenAiChatModel requiring OPENAI_API_KEY or an OllamaChatModel requiring OLLAMA_HOST and, when both OLLAMA_USER and OLLAMA_PASSWORD are set, a Basic Authorization header; NAER's own Environment utility loads a project-root .env file via dotenv-java and otherwise falls back to system environment variables, with getEnvNonNull logging an error but still returning null so provider construction fails downstream with a clear log trail.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/util/ChatModelFactory.java#L122-L159",
+          "version": "repo-lines-v1:sha256:f90e30d8d7412735e8e5e5f294cfbc75f39a41f2081f866fa058d3880f720d3f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDhiYjU0NTE0MWJmMWYxNzFkNDRlMjgwOTk2YmNmMGRkYmRhNzE3ZTk4NGU4YWEzOWMwMWNmNTNiMzZhYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2OWQ5Nzc5MzEwNGJkMmQxZTIzYmMyZjE0NjllOWY0ZjA1YzM3YzViYjIxMTkwNDk5YTZjY2UxYWVjOWEzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllYWI0YjJmNGRjNTE3M2E1OWY0YTcxYjA2NzRiNmI4YWVlNTUwYzZkZDkwMWM4OGQwMTQ4NDIxOTJjZWYyZTIifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/util/Environment.java#L50-L73",
+          "version": "repo-lines-v1:sha256:9e93d1a65a0a28a92692d247212c9b691338826a1735b5eba9b7339b9004e657:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZDA1MzJhOTZhMjZhNjZlZDczOTA5MjkxYTI3ZWMxNmY5MzU4MDM1ODZmOWQwY2ZkNGI5MDhhNDBmYjE4NzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxMDZjYTZmNmJhOTk5YzNiYmZiNTAzOTUxZmU4YjljMDc4MzhlMmUzYWQ4OTBjN2E3ODgyZjQ1MzQ0ZTljOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmYTcxMjllNzE2ZDVkYzA0MWMwYTc5YmRjOGRmOGUzYTc5MmM2M2RhYWU4OWZmZTM5OGY4YjdmMDQ5MzQyNTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkNjhhNDIxYTQ2YmVhYjM2YzRkOGIxZDU0MmU0MzM1NGVhN2E2NmIzODFkMTdkNzc5NTRiNzczM2I5NTdlYzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c8cda855156245aa810b6febac6e017d",
+      "statement": "ComponentRecognitionParameterizedTest is the LLM evaluation harness gated by @EnabledIfEnvironmentVariable(named = 'runEval', matches = '.*'), so a normal build skips it and setting runEval (any value) activates it; it is parameterized by test-config.json entries deserialized into the TestConfig record with a polymorphic Prompt resolved by PromptDeserializer from the type discriminators STRUCTURED_TEXT_OUTPUT_PROMPT, JSON_OUTPUT_PROMPT, and TWO_PART_PROMPT.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/ComponentRecognitionParameterizedTest.java#L43-L69",
+          "version": "repo-lines-v1:sha256:7f2c9c9f67b990b7def2e62a2cfbc4f44b76140c86a7888b24ded268e4a77ae0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2ZGRiZWUzYThkNzk2YjdjYjE2Y2NjOGUzMDlhZGIwNmEzNjhjYjQ1N2M1NGFmMzNmNDcyYzZjMmZiY2IxNTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkZjA0ODdhNzkzMGU1NjRkNTdkMjYzMmM4ZDYwODZkMDU2OWU2YzYyNjRiZGQ4NjkxZTA3MjE1MzVmOGI4YjcifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/PromptDeserializer.java#L37-L53",
+          "version": "repo-lines-v1:sha256:1e01d90a7a3c7da0a75264bb7152e0534bdd362925cc3479517a61c26f1bbe33:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyNDkzZjRjYzFhNzdjZGFhMDJlMDI5MjBiY2ViZDRjYjM0YmUxZGNjYTZlN2FlYWFmNGVlYmE0NmU4YzkyZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxODkwYzU4NDAxYzFlMWIxNDVlZDJhNTdiOWU5MTBmNDk4MjM4ODZjMzc0YWRmMzU3NzRjMzk4ZWU2ZjQyNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0YTM2NWE5MGVjMTFlOTA0MzI3NTJjZjkzNzZlYzVlZDM2YjgwYmE1ZThlNjg1NGZjZjk4OTcwZDMwNDQ0NjkifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/test/resources/edu/kit/kastel/mcse/ardoco/naer/recognizer/test-config.json#L1-L15",
+          "version": "repo-lines-v1:sha256:7d793000ed8ba4d9ffbe8d1c6e1bcfb82b70c02323bc810256f1b3f16bcf5121:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZDJiMTkzNDkzMTY5MTY2OWNjMzVhODc2MTk1MTgwMTUzMzYyMTNkZGEwYTYwZmUxYjA5ZjliOGUzZTk5M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmYWUwZDQyNDhmNzE0MmY3YjE3ZjgyNmNkN2E1MTkyODBlMzEyNTc3NjkwZTk1NzgzMGQyM2RjZjM1YTNmZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ee83664c49ef44bea0b0de15d8c5b231",
+      "statement": "Each TestConfig entry defaults its chat model to NAER's ChatModelFactory with the OLLAMA provider and its project to JABREF, per-entry overrides apply model name, timeout, and temperature, and the TestProject enum covers the five benchmark projects BIGBLUEBUTTON, JABREF, MEDIASTORE, TEAMMATES, TEASTORE plus ALL which iterates every evaluation_resources directory; additional alternative configurations live in more-test-configs.json.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/ComponentRecognitionParameterizedTest.java#L69-L92",
+          "version": "repo-lines-v1:sha256:ac2ee1898a3f4f88b0da0900ca9456d8b17a7f4dbd14a1489f001e87ad1ee7d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwYWE1NDQ3ZWIzYWY0YWUxNGJmZGQ4NzdkYmUxN2IzM2VjYTM5ZGJhNDA0MjI2MjIyN2UzYmZjNDBlZTQ4OGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8dc4c2518bfa40528d6059033fd6e95c",
+      "statement": "TestProjectEvaluator evaluates each project directory by locating the text_*/..._1SentPerLine.txt SAD, recognizing entities with the injected chat model (with support-list grounding from GoldstandardParser.getPossibleComponents when useGoldstandardComponentNames is set), parsing goldstandards/goldstandard_NER.csv into COMPONENT entities with DIRECT occurrences via GoldstandardParser.parse, unifying recognized and ground-truth names by case-insensitive name-pool matching with the word 'component' stripped, and reporting precision/recall/F1 plus false positives/negatives through the io.github.ardoco:metrics ClassificationMetricsCalculator over SimpleComponentOccurrence(name, sentenceNumber) sets.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/pom.xml#L33-L37",
+          "version": "repo-lines-v1:sha256:09272775bfcabf2965b8d0c0cdfdefdbe17f50d56cb36c1796ec503ee601b525:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzlmNzI2YzgzNGNjMTQ4YzZiMzdjYmQzY2UyOTc2NDQyMDFmMTAzYzZjYzMzNjljODIwNjY3ZDFkMzlhYzk5MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmNmNWI4YTFiNzZlYjMxOGZmNDkyNDMyNDdjYzRkNzMyZTQ4MGFkNTY1NWNkNmMyMjNhNTFmZmM2YzIwYzBhNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmNjNWUxYTIxZDgyMDY3NTZjOTZjZTVmMjlkODZjMTIxMjE4YTNiZjU0YzEzMDIyZTMxM2Q2ZGVlOTlmZDM0MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWVjZmZkYmYyNTg4MzcwYmVhNDgxYzY3ZDBlZTdmMmI4MmI1MTgzM2JiY2ZmNDI0M2FmMTNkMDAxZDgyODZkYSJ9"
+        },
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/GoldstandardParser.java#L23-L75",
+          "version": "repo-lines-v1:sha256:0b8b7f7fe9e34c20394f08e61f9781494487202230558915da1a365e54e4c017:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1OGI1ZWJiNzFiYjA0M2VkMmM2OTQ3MDVhZmRkZTVlMmQxOGNhYzg1MTA2NGFkZDdiMGM3ZjQ5ZGMwNDE2M2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwYTQ4Y2IxODk0ZmFlNDg2ZWU5Y2M5NjM4M2ZlMGNkMDFmZWI1ODQ5ZDMzNmE4N2Y0MWVhYjMxMDJiNzU1MmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5N2FiYTExMzE3YzkxYjc4YmNhMWJhYTg1OTlmMGRlM2E1Zjg1N2VmZjExYzNlNGZhZTU2MDBkNGI4YjUwODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5ZjM2ZjEyMWE3MWYzYzM5ZDc3ZjY2MjJhNzRiYmJmYzdhMjBjYjY4NGVjZmVkYzU3OTdjOWFkOGYwMWNmOGIifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/SimpleComponentOccurrence.java#L16-L30",
+          "version": "repo-lines-v1:sha256:86fa99bb6c2592b2110d8c28db0483792d458f34e4c28250fc2320762b9ec274:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3YjgyYjU4YTRiMTU3ZThmZTVlNTZkOWZkMGMzYTE3N2Y4YTkzMjQwODMwN2Q3ZGY5NjQyOGY5MmRlMGE1OWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkYzJiMzExYWJlODc1NzJlOGE3Y2MwZDk5NmE2NTg0NDA3NmU1MjMyZDIxYjdhODU0NzVmOWI0MDU1Yjc0OTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0OTFkNWZiY2Q3ZTZkNTUyM2QzMDBkZTY0MThlMDU3YmIxNWVkNDhlZGFlOWM3YTNhNWJlMTI5ZjYwMjk4ZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1MzJmYzdmNjQxNDA1NTkwZTEwOTY1NjVlYzcxYzI0MDlhYzg3YTU2NTJmNmNhMWY5NzkyZmMzOTlkZjIwZjMifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/TestProjectEvaluator.java#L105-L200",
+          "version": "repo-lines-v1:sha256:098160e45bcbc808ea85528590282ec3250f0ab109a0c512a89c77708b511607:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMzZiYTNiNGEyMWI5ZmY0YzQ2ZGMzODVlNGQwYzc1NTJjMjkzNjJiOGFiZjM2ZGFjMzI1NmQ4MTE5ZDk3OTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwYTZlYzRlMjM5NmQzNTljODI3NDY4MGQ1N2YwMTEyNmI2MDhhYzBiNjA3MzQ3MmQwNzM0ZWE0MzFmZDFhNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwMjQ2MDhiNjVmODlmZDVjNjY1NzUxNzg4ZWJkOGM4OGUwNTE3ZmFiZGM0NTA2NWQ4YTQ4MWE2YjlkNWFmNGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e3682aa235de4ec793770a1e04ab4cd1",
+      "statement": "GoldstandardParser.getPossibleComponents extracts the component-name support list from the project's model_*/uml/modelElementID_to_ComponentName.csv as a Map<NamedEntityType, Set<String>> — the same grounding shape the recognizer accepts and the same idea ComponentArtemisNerStrategy applies in production; goldstandard entities carry no alternative names and no sourceText.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/GoldstandardParser.java#L18-L22",
+          "version": "repo-lines-v1:sha256:8cfa6cae0d16ac9ca5642a4739f4e5d6bb9cf65155a6bb865e84c3bd476bc443:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcyYTQyOTM4MmIyZTE0NzE4ZTBlMzdiMDU3MGE4YTE3MDI5OTFmY2Q4NDk4Y2Q4NDA2MGE4YmY0ZjA1MDE3YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTg0MTJjMTU4Njk3MTA1YzNmMTg3MWNkZjY0YzQzMDYxMTllMTg0NGM0ZTZiYmZmZWQ5NTgzYTUyNjMwYjBiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2E5NGYzZjk0MTI5ZDJjZTQ1NjhlMDM4OGUzMDgwM2ZmNjA5N2YxMzM4MGE4NzdiN2VmYzVjYjg4MzFlMjJlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWIwOGMxM2IxZmFlOTZmOTA0ZjI0ZDU5ZmNlN2Q5MDQzZTJmYWQyYjgwN2Q4YmJhYmI1YjU1MjdmODdkMGJmYiJ9"
+        },
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/GoldstandardParser.java#L56-L115",
+          "version": "repo-lines-v1:sha256:1ebbeeec5b3473f9e630dd0c24d9a4384aa50b610227f2b5034c1ca0e78554b9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4ZTk0NzI2YmFkNzcwNzcwNzNiODU0YzU0ODNmODllODMxOWQwNDVmY2Y0MjZiODA0YjE4M2EzMTUwYzU4ZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkZjQxOWQ3YzE0NGU3NmMxMjAxZTFkNTI2YzM0ZGUwNGZhZWRiOTJiNTllNjNmZWExYWJlNTNlM2FkMTdiY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a97e6ae832248d7b9c0a5f38e867d97",
+      "statement": "The five benchmark project directories under core/naer/src/test/resources/evaluation_resources (bigbluebutton, jabref, mediastore, teammates, teastore) each contain a text_<year> directory with the one-sentence-per-line SAD file, a goldstandards directory with goldstandard_NER.csv, and a model_<year> directory whose uml folder holds modelElementID_to_ComponentName.csv for grounding.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/TestProjectEvaluator.java#L143-L170",
+          "version": "repo-lines-v1:sha256:af72831692c456bf3f5ade86bb0c8ad2f0f265a29a62fcc64b87f1293e3c7124:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNWUwY2JhMzM3NDA2NGJmNTViYzhiMTczY2M3NTRhZDYxYzMzZmEwMDEzMGVlNGYwZmVmMzI5MDM5NTZjZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MWMyYmJkODlmMmVkZGE0OWU5NmVmYjkxMTNiZWMxODJlZjUyMmVlYTllMzFhZWQ1ZWJlZjg1ZGE5ZTgyZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMmI5ZTIxZmRjODZmYzJjMmVlNDQ3MjE4NWQ2NzY0NjdiZGQxY2JmMmUyNGI0ZGM2NDRhYjFhYmIzMzI1NDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkN2ViNWViMzU5ODEyNGQxOTMwNTRmZmE5ZWMzNWQ0NjhjNmNhZDc0YmY4OWEyZGZlNGYwNmEyN2VhNGIxNTEifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/test/resources/evaluation_resources/jabref/goldstandards/goldstandard_NER.csv#L1-L9",
+          "version": "repo-lines-v1:sha256:e7a2f40e3ca175ceff6ccae44d71276d36e6a314cb822f59ba960e75d907a178:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGZmNjQ3ZjAyZWIwYWE5NDkwMzFhODVhMTIwYmY2Y2IxMWE4NzMxMGU4ZDJiNzdlYTMyMzIwMWExMmJhMTAzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmFmMWJjNWMyZjgxYTY5ZmUyNmI4MWRmZGQwZmNkNjljNmYxY2NiNzdkYWRkMmRlOTg1N2Y2OGZjYzRkYzFjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWM3MWEyODg0MGFmMTVlNTQwODBiZTVmMDdjZWRmNjgyZDRkNjY3NmNlNjRhMDU3YjM5OTczYTA0MjNlZjE4NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_15c87c09a6604aedbc5c8b766258f3af",
+      "statement": "The always-on unit tests of the naer module pin the library contract: NamedEntityParserTest covers structured-text parsing including its IOException cases and blank-input-to-empty-set behavior, PromptTest pins support-list embedding without prompt mutation and repeated-recognition stability using a recording fake ChatModel, and ArchitectureTest enforces ArchUnit rules (no forEach on streams/lists, linked collections over HashMap/HashSet, equals/hashCode for Comparable implementers, sorted collections restricted to comparable types).",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/ArchitectureTest.java#L32-L75",
+          "version": "repo-lines-v1:sha256:b5b528456666c84b1e426d2e4d3c83efef25c9febadf9e0d029f868477669d5c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiNTcyNWNhZmJiYzIwZmUyMmI3MTlmYmFkMDE2YmU0ZGRlMWRkZDY0MTM0NjNjYWE1ZmE0MTQ0OGU5NGZkNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1Y2RlZjgwODVhZTc0YWI2MzZkNjQ1OWY1YzZkNWZiZmIwZGIyNjRmMWIwZDc1YmFjNTE5YzliM2Y2NzE3YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxODcyOWJmNTQ2YmE4ZmE2MTg0NmY2NzM0NDdjYWQ4YTlhNjVlMGM2MDA3MWRmZDI2ZjliYzQ0NzYzNzM1ZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3NjVmYTM1NjkwNTY5ZWZmYjAyZTVkNTQwNDgxNzk2ZjBlZDMxMjA3NTEyMzliMTQyMjUyMzQ2NjcxNmQxMTgifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/PromptTest.java#L38-L71",
+          "version": "repo-lines-v1:sha256:669b1a541c77b2eff93aed10ad14c0b1c53d9ac21a033a0e7b812bf601167e93:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxOTUyNTg1N2RlYWVkODAxYjc2MWJlOGJmYjk4MjA2OWJjZmFlMzVmZDI3OWEyYTE4Y2QzMTUwNDZiMDgwMWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjNTQ3ZDA2ZWMwYzFmYWUxNDJlMTdkZGYyYzMzYmU4MjBiMjUyY2UyMzAxMjQ0YWY0YjkyNDg3ODI0YWVkMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkYzI0NWUxMWQyMzcxZWRkOGM4NDcwMDQ2YjNjZTNlNTUwZDIyNGNjMjYzODMxYjI1ZWZlMzE0NGM0NDdlMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmZWVjZWI5Y2FlNTNjYWVmZDdkYTRkMjI1OTcwZGFlM2I4OGI0NzhkYmNlOWM4NjBjZTRhNjg3MDMxZDlmMTAifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/serialization/NamedEntityParserTest.java#L26-L89",
+          "version": "repo-lines-v1:sha256:21737ea3be2c8d12a5b825b8ab22a4c6891f146061df05c8639ec3c40dd9650e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjZjA5ZWIwYzU3NDRmYjk3MzMxYjk4ZmYzZmJmMDVhNjAyYmEzZjdmNjdlNWRhNWJlOTA5NTAzM2Y2MjU4MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliNWQyNzExY2M0ZjQxYjc5MjUwMzc1NTRjMzE4ODdiYTE2MmFmNmFhODU1M2E3ODE5NDI1ZDgwNzVkZjE2MDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T17:36:17.444Z"
+  }
+}

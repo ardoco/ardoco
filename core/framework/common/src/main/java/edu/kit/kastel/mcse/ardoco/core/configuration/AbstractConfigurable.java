@@ -115,6 +115,9 @@ public abstract class AbstractConfigurable implements IConfigurable {
     }
 
     private Object parse(Field field, Class<?> fieldsClass, String value) {
+        if (fieldsClass == String.class) {
+            return value;
+        }
         if (fieldsClass == Integer.class || fieldsClass == Integer.TYPE) {
             return Integer.parseInt(value);
         }

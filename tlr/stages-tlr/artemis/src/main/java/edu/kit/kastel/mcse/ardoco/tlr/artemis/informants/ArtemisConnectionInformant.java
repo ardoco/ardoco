@@ -22,6 +22,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TraceLink;
 import edu.kit.kastel.mcse.ardoco.core.architecture.Deterministic;
 import edu.kit.kastel.mcse.ardoco.core.common.similarity.SimilarityUtils;
 import edu.kit.kastel.mcse.ardoco.core.common.util.Environment;
+import edu.kit.kastel.mcse.ardoco.core.configuration.Configurable;
 import edu.kit.kastel.mcse.ardoco.core.data.DataRepository;
 import edu.kit.kastel.mcse.ardoco.core.pipeline.agent.Informant;
 import edu.kit.kastel.mcse.ardoco.llm.embedding.EmbeddingConfiguration;
@@ -48,6 +49,11 @@ public abstract class ArtemisConnectionInformant extends Informant {
     private final Map<ModelEntity, List<Embedding>> modelEntityEmbeddings = new LinkedHashMap<>();
     private final Map<NamedArchitectureEntity, List<Embedding>> namedArchitectureEntityEmbeddings = new LinkedHashMap<>();
     private @Nullable EmbeddingCreator embeddingCreator;
+
+    @Configurable
+    private EmbeddingPlatform embeddingPlatform = EmbeddingPlatform.OPENAI;
+    @Configurable
+    private String embeddingModelName = "text-embedding-3-large";
 
     protected ArtemisConnectionInformant(DataRepository dataRepository, ArtemisNerStrategy strategy) {
         super(strategy.getId() + "ConnectionInformant", dataRepository);
@@ -147,11 +153,12 @@ public abstract class ArtemisConnectionInformant extends Informant {
 
     private EmbeddingCreator getEmbeddingCreator() {
         if (embeddingCreator == null) {
-            embeddingCreator = EmbeddingCreator.create(EmbeddingConfiguration.builder(EmbeddingPlatform.OPENAI)
-                    .modelName("text-embedding-3-large")
-                    .environment(Environment::getEnv)
-                    .build(), LlmCache.cacheManager());
+            embeddingCreator = EmbeddingCreator.create(embeddingConfiguration(), LlmCache.cacheManager());
         }
         return embeddingCreator;
+    }
+
+    EmbeddingConfiguration embeddingConfiguration() {
+        return EmbeddingConfiguration.builder(embeddingPlatform).modelName(embeddingModelName).environment(Environment::getEnv).build();
     }
 }
