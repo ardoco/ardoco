@@ -225,11 +225,8 @@ public class Python3ElementExtractor extends ElementExtractor {
     }
 
     private void extractVariablesFromAssignment(PythonParser.AssignmentContext ctx, ElementIdentifier parentIdentifier) {
-        if (ctx.star_targets().size() != 1) {
-            return;
-        }
         List<String> varNames = extractTargetNames(ctx.star_targets(0));
-        List<String> values = extractRhsValues(ctx.annotated_rhs());
+        List<String> values = ctx.star_targets().size() > 1 ? extractTargetNames(ctx.star_targets(1)) : extractRhsValues(ctx.annotated_rhs());
         List<String> types = inferTypesFromValues(values);
         String path = PathExtractor.extractPath(ctx);
         int startLine = ctx.getStart().getLine();
@@ -354,6 +351,9 @@ public class Python3ElementExtractor extends ElementExtractor {
     private boolean isCallPrimary(PythonParser.PrimaryContext primary) {
         if (primary.primary() == null) {
             return false;
+        }
+        if (primary.genexp() != null) {
+            return true;
         }
         for (int i = 0; i < primary.getChildCount(); i++) {
             ParseTree child = primary.getChild(i);

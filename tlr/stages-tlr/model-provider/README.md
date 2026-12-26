@@ -310,13 +310,13 @@ This guide outlines the **steps required** to integrate a new programming langua
 - Ensure the grammar files cover **both lexical (tokens) and syntactical (parsing) rules**.
 
 ### 2️⃣ Adding the Grammar Files
-- Create a **new subfolder** inside the [Grammars directory](./src/main/antlr/grammar) to store the grammar files.
+- Create a **new subfolder** inside the [Grammars directory](./src/main/antlr4) to store the grammar files.
 - Place the `.g4` files in the newly created subfolder.
 
 
 ### 3️⃣ Updating the Project Configuration
-- Modify the [Model Provider `pom.xml`](./pom.xml) file to register the new programming language.
-- Follow the structure of the existing language configurations in the `pom.xml`.
+- The shared ANTLR execution in the [Model Provider `pom.xml`](./pom.xml) generates parsers from `src/main/antlr4`.
+- Place any upstream Java base classes under `src/main/vendor`, using the matching package directory and declaration.
 
 ### 4️⃣ Creating Required Classes for the New Language
 Each new programming language requires the implementation of several **language-specific** classes. These classes define how elements are **extracted, stored, mapped, and managed**.
