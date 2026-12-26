@@ -1,7 +1,6 @@
 /* Licensed under MIT 2023-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.models.connectors.generators.code.shell;
 
-import java.io.FileReader;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.FileVisitResult;
@@ -14,9 +13,6 @@ import java.util.SortedSet;
 import java.util.TreeSet;
 
 import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.io.IOUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import edu.kit.kastel.mcse.ardoco.core.api.models.CodeModel;
 import edu.kit.kastel.mcse.ardoco.core.api.models.CodeModelWithCompilationUnits;
@@ -27,8 +23,6 @@ import edu.kit.kastel.mcse.ardoco.core.api.models.code.ProgrammingLanguage;
 import edu.kit.kastel.mcse.ardoco.magika.FileTypePredictor;
 
 public class ShellVisitor implements FileVisitor<Path> {
-    private static final Logger logger = LoggerFactory.getLogger(ShellVisitor.class);
-
     private final Path startingDir;
     private final SortedSet<CodeItem> codeEndpoints;
     private final CodeItemRepository codeItemRepository;
@@ -62,17 +56,14 @@ public class ShellVisitor implements FileVisitor<Path> {
 
     @Override
     public FileVisitResult visitFile(Path path, BasicFileAttributes attrs) {
-        String fileName = path.getFileName().toString();
-        String code = "";
-        try (FileReader reader = new FileReader(path.toFile())) {
-            code = IOUtils.toString(reader);
-        } catch (IOException e) {
-            logger.warn("Exception when reading file", e);
+        if (!attrs.isRegularFile()) {
+            return FileVisitResult.CONTINUE;
         }
-        if (!isShellFile(code)) {
+        if (!fileTypePredictor.predictFileType(path).label().equals("shell")) {
             return FileVisitResult.CONTINUE;
         }
 
+        String fileName = path.getFileName().toString();
         String extension = FilenameUtils.getExtension(fileName);
         String fileNameWithoutExtension = FilenameUtils.removeExtension(fileName);
         CodeCompilationUnit sourceFile = extractShellFile(path, fileNameWithoutExtension, extension);
@@ -93,9 +84,5 @@ public class ShellVisitor implements FileVisitor<Path> {
         }
         return new CodeCompilationUnit(codeItemRepository, fileNameWithoutExtension, new TreeSet<>(), pathElements, extension, ProgrammingLanguage.SHELL, List
                 .of());
-    }
-
-    private boolean isShellFile(String code) {
-        return fileTypePredictor.predictBytes(code.getBytes()).label().equals("shell");
     }
 }

@@ -37,6 +37,10 @@ public class CodeItemRepository implements Serializable {
         this.repository.put(codeItem.getId(), codeItem);
     }
 
+    public void removeCodeItem(CodeItem codeItem) {
+        this.repository.remove(codeItem.getId());
+    }
+
     boolean containsCodeItem(String id) {
         return this.repository.containsKey(id);
     }
