@@ -17,12 +17,13 @@ import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.artemis.Art
 import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.artemis.NamedArchitectureEntity;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.artemis.NamedArchitectureEntityOccurrence;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.artemis.NamedArchitectureEntityToModelTraceLink;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.service.MissingTraceLinkEndpointException;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.util.FakeArchitectureEntity;
 import edu.kit.kastel.mcse.ardoco.naer.model.NamedEntityType;
 
 /**
  * A named-entity trace link whose target is a model entity that is neither an architecture item, a code item nor a code file cannot be typed: saving
- * it throws an {@link IllegalStateException} that names the target class, and no trace link is written.
+ * it throws a {@link MissingTraceLinkEndpointException} that names the link and the class of its target, and no trace link is written.
  */
 @SpringBootTest(classes = Neo4jPersistenceContext.class)
 class NerTraceLinkTargetTest extends AbstractNeo4jTest {
@@ -39,7 +40,7 @@ class NerTraceLinkTargetTest extends AbstractNeo4jTest {
     }
 
     @Test
-    @DisplayName("A named-entity trace link to an unknown model entity kind throws IllegalStateException naming the target class; nothing is written")
+    @DisplayName("A named-entity trace link to an unknown model entity kind fails the save with an error naming the link and the target class; nothing is written")
     void unknownNerTargetFails() {
         var occurrence = new NamedArchitectureEntityOccurrence("Gateway", 1);
         var entity = new NamedArchitectureEntity("Gateway", new TreeSet<>(), List.of(occurrence));
@@ -47,9 +48,13 @@ class NerTraceLinkTargetTest extends AbstractNeo4jTest {
         var target = new FakeArchitectureEntity("Gateway", "ner_unknown_target", "component");
         var links = List.of(new NamedArchitectureEntityToModelTraceLink(occurrence, target));
 
-        IllegalStateException thrown = Assertions.assertThrows(IllegalStateException.class, () -> persistenceHandler.saveTraceLinks(links));
+        MissingTraceLinkEndpointException thrown = Assertions.assertThrows(MissingTraceLinkEndpointException.class, () -> persistenceHandler.saveTraceLinks(
+                links));
 
-        Assertions.assertTrue(thrown.getMessage().contains(FakeArchitectureEntity.class.getName()), thrown.getMessage());
+        String message = thrown.getMessage();
+        Assertions.assertTrue(message.contains("1 trace link(s) not written, type could not be determined"), message);
+        Assertions.assertTrue(message.contains(occurrence.getId() + " -> " + target.getId()), message);
+        Assertions.assertTrue(message.contains(FakeArchitectureEntity.class.getName()), message);
         Assertions.assertEquals(0L, neo4jClient.query("MATCH ()-[r:TRACES_TO]->() RETURN count(r) AS c").fetchAs(Long.class).one().orElseThrow());
     }
 }

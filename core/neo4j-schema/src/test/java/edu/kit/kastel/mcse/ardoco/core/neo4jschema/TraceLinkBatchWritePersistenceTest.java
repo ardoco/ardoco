@@ -136,7 +136,7 @@ class TraceLinkBatchWritePersistenceTest extends AbstractNeo4jTest {
     }
 
     @Test
-    @DisplayName("In a mixed batch, rows with both endpoints are written and rows with a missing endpoint fail the call with one ERROR")
+    @DisplayName("In a mixed batch, rows with a missing endpoint fail the call with one ERROR, and the rows with both endpoints are not kept either")
     void reportsMissingEndpointsInAMixedBatch() {
         Text text = TextFactory.createComplexText();
         persistenceHandler.savePreprocessedText(text, "PreprocessingData");
@@ -148,7 +148,7 @@ class TraceLinkBatchWritePersistenceTest extends AbstractNeo4jTest {
         List<ILoggingEvent> events = captureTraceLinkServiceLog(() -> thrown.add(Assertions.assertThrows(MissingTraceLinkEndpointException.class,
                 () -> persistenceHandler.saveTraceLinks(links))));
 
-        Assertions.assertEquals(1L, countTraceLinks("ARCHITECTURE_CODE"));
+        Assertions.assertEquals(0L, countTraceLinks("ARCHITECTURE_CODE"), "a failed call must not keep the rows that could be written");
         Assertions.assertEquals(0L, countTraceLinks("SENTENCE_ARCHITECTURE"));
         List<String> errors = errors(events);
         Assertions.assertEquals(1, errors.size(), errors.toString());
@@ -161,6 +161,23 @@ class TraceLinkBatchWritePersistenceTest extends AbstractNeo4jTest {
         Assertions.assertEquals(error, thrown.getFirst().getMessage());
         Assertions.assertTrue(events.stream().noneMatch(event -> event.getLevel() == Level.WARN), events.toString());
         Assertions.assertTrue(debugSummaries(events).getFirst().contains("2 rows not written"), debugSummaries(events).getFirst());
+    }
+
+    @Test
+    @DisplayName("A failed call writes nothing: the queries before the failing one are undone, and the links of an earlier call stay")
+    void failedCallWritesNothing() {
+        Text text = TextFactory.createComplexText();
+        persistenceHandler.savePreprocessedText(text, "PreprocessingData");
+        persistenceHandler.saveTraceLinks(List.of(new ArchitectureCodeTraceLink(architectureItem, codeItem)));
+        List<TraceLink<?, ?>> links = List.of(new ArchitectureCodeTraceLink(architectureItem, secondCodeItem), new SentenceModelTraceLink(text.getSentences()
+                .get(0), new ArchitectureMethod("ghostTarget", "ghost-target-id")));
+
+        List<ILoggingEvent> events = captureTraceLinkServiceLog(() -> Assertions.assertThrows(MissingTraceLinkEndpointException.class, () -> persistenceHandler
+                .saveTraceLinks(links)));
+
+        Assertions.assertTrue(debugSummaries(events).getFirst().contains("2 UNWIND queries"), debugSummaries(events).getFirst());
+        Assertions.assertEquals(1L, countTraceLinks("ARCHITECTURE_CODE"), "only the link of the earlier call may be stored");
+        Assertions.assertEquals(0L, countTraceLinks("SENTENCE_ARCHITECTURE"));
     }
 
     @Test

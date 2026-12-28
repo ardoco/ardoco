@@ -175,12 +175,15 @@ public class TraceLinkPersistenceService {
      * the types of its endpoints. Rows are deduplicated by (source, target, type), the last occurrence winning, and written in batched {@code UNWIND} queries
      * of at most {@value CypherBatches#CHUNK_SIZE} rows, one query shape per source label. Rows whose endpoints are not found, links that cannot be mapped to a
      * known type and endpoints without a resolvable id are collected over all chunks and reported as one ERROR after the last chunk.
+     * <p>
+     * One call is one transaction: if it fails, none of its trace links is stored, also not those whose endpoints were found.
      *
      * @param traceLinks A collection of trace links to be saved into the database. This collection can contain different types of trace links, such as
      *                   ArchitectureCodeTraceLink, SentenceModelTraceLink or TransitiveTracelink
      * @return true if every trace link was written
      * @throws MissingTraceLinkEndpointException if any row was not written, any link type could not be determined or any endpoint id could not be resolved
      */
+    @Transactional
     public boolean saveTracelinks(Collection<? extends TraceLink<?, ?>> traceLinks) {
         Map<RowKey, TraceLinkRow> rows = new LinkedHashMap<>();
         TraceLinkWriteErrors errors = new TraceLinkWriteErrors();
@@ -202,7 +205,7 @@ public class TraceLinkPersistenceService {
             } else {
                 TraceLinkType type = determineType(link);
                 if (type == null) {
-                    errors.recordUnknownType(link.getClass().getName());
+                    errors.recordUnknownType(describeLinkWithoutType(link));
                     skippedLinks++;
                 } else {
                     putRow(rows, link, type, errors);
@@ -350,18 +353,27 @@ public class TraceLinkPersistenceService {
         return null;
     }
 
-    private static TraceLinkType determineNerType(NamedArchitectureEntityToModelTraceLink link) {
-        Object target = link.getSecondEndpoint();
+    /**
+     * Returns the type of a named-entity link, or {@code null} if its target is neither an architecture item, a code item nor a code file.
+     */
+    private static @Nullable TraceLinkType determineNerType(NamedArchitectureEntityToModelTraceLink link) {
+        ModelEntity target = link.getSecondEndpoint();
         if (target instanceof ArchitectureItem) {
             return TraceLinkType.NER_ARCHITECTURE;
         }
         if (target instanceof CodeItem || target instanceof CodeFile) {
             return TraceLinkType.NER_CODE;
         }
-        throw new IllegalStateException(
-                "A named-entity trace link must target an architecture item, a code item or a code file, but targets " + (target == null ?
-                        "null" :
-                        target.getClass().getName()));
+        return null;
+    }
+
+    private static String describeLinkWithoutType(TraceLink<?, ?> link) {
+        String linkClass = link.getClass().getName();
+        if (link instanceof NamedArchitectureEntityToModelTraceLink nerLink) {
+            ModelEntity target = nerLink.getSecondEndpoint();
+            return linkClass + ": " + nerLink.getFirstEndpoint().getId() + " -> " + target.getId() + " (target class " + target.getClass().getName() + ")";
+        }
+        return linkClass;
     }
 
     private static boolean isNerType(TraceLinkType type) {
@@ -451,9 +463,9 @@ public class TraceLinkPersistenceService {
             addExample(counts.examples, type + ": " + sourceId + " -> " + targetId + " (" + side + ")");
         }
 
-        void recordUnknownType(String linkClass) {
+        void recordUnknownType(String linkDescription) {
             unknownTypeLinks++;
-            addExample(unknownTypeExamples, linkClass);
+            addExample(unknownTypeExamples, linkDescription);
         }
 
         void recordFallbackId(String endpointClass, String fallbackId) {
