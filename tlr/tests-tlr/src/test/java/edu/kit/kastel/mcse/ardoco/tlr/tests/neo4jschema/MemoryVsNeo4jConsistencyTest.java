@@ -57,6 +57,7 @@ import edu.kit.kastel.mcse.ardoco.core.common.tuple.Triple;
 import edu.kit.kastel.mcse.ardoco.core.data.Confidence;
 import edu.kit.kastel.mcse.ardoco.core.data.DataRepository;
 import edu.kit.kastel.mcse.ardoco.core.execution.runner.ArdocoRunner;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.documentation.SentenceNode;
 import edu.kit.kastel.mcse.ardoco.core.pipeline.agent.Claimant;
 import edu.kit.kastel.mcse.ardoco.core.tests.eval.EvaluationProject;
 import edu.kit.kastel.mcse.ardoco.tlr.execution.Arcotl;
@@ -465,7 +466,7 @@ class MemoryVsNeo4jConsistencyTest extends AbstractPersistenceTest {
 
     private static String sentenceKey(SentenceEntity sentenceEntity) {
         var sentence = sentenceEntity.getSentence();
-        return String.valueOf(sentence.getSentenceNumber()) + sentence.getText().hashCode();
+        return SentenceNode.idOf(sentence.getSentenceNumber(), sentence.getText());
     }
 
     private static String modelKey(ModelEntity modelEntity) {

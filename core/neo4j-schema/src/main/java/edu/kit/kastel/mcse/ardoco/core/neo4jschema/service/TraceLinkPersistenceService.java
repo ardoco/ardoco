@@ -386,7 +386,7 @@ public class TraceLinkPersistenceService {
             if (s.getWords().isEmpty() && s.getPhrases().isEmpty() && s.getText().equals(String.valueOf(s.getSentenceNumber()))) {
                 return "simpletext-sentence-" + s.getSentenceNumber();
             }
-            return s.getSentenceNumber() + String.valueOf(s.getText().hashCode());
+            return SentenceNode.idOf(s.getSentenceNumber(), s.getText());
         }
         if (endpoint instanceof RecommendedInstance ri) {
             return ri.getId();

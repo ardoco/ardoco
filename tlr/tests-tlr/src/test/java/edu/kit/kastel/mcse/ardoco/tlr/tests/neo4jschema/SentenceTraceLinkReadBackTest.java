@@ -20,6 +20,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.models.code.CodeItem;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator.ConnectionStates;
 import edu.kit.kastel.mcse.ardoco.core.api.text.SentenceEntity;
 import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TraceLink;
+import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.documentation.SentenceNode;
 import edu.kit.kastel.mcse.ardoco.tlr.execution.Transarc;
 import edu.kit.kastel.mcse.ardoco.tlr.models.agents.ArchitectureConfiguration;
 import edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema.util.PersistenceTestSupport;
@@ -109,7 +110,7 @@ class SentenceTraceLinkReadBackTest extends AbstractPersistenceTest {
         SortedSet<String> keys = new TreeSet<>();
         for (TraceLink<SentenceEntity, ModelEntity> link : links) {
             var sentence = link.getFirstEndpoint().getSentence();
-            keys.add(sentence.getSentenceNumber() + String.valueOf(sentence.getText().hashCode()) + "|" + link.getSecondEndpoint().getId());
+            keys.add(SentenceNode.idOf(sentence.getSentenceNumber(), sentence.getText()) + "|" + link.getSecondEndpoint().getId());
         }
         return keys;
     }

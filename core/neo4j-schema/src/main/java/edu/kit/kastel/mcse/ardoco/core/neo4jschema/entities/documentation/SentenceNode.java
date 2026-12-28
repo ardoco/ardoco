@@ -34,12 +34,24 @@ public class SentenceNode extends TraceableNode {
     private List<PhraseNode> rootPhrases = new ArrayList<>();
 
     public SentenceNode(int sentenceNumber, String text) {
-        super(String.valueOf(sentenceNumber) + text.hashCode());
+        super(idOf(sentenceNumber, text));
         this.sentenceNumber = sentenceNumber;
         this.text = text;
     }
 
     public SentenceNode() {
+    }
+
+    /**
+     * Returns the {@code ardocoId} of the node of a sentence: the sentence number and the hash code of the text, separated by a colon, so that the digits
+     * of the two cannot run into each other. Everything that looks up a sentence node by its id must use this method.
+     *
+     * @param sentenceNumber the number of the sentence in the text
+     * @param text           the text of the sentence
+     * @return the id of the sentence node
+     */
+    public static String idOf(int sentenceNumber, String text) {
+        return sentenceNumber + ":" + text.hashCode();
     }
 
     @Override
