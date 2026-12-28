@@ -89,7 +89,7 @@ class WordImpl implements Word {
     @Override
     public @Nullable Word getPreWord() {
         int preWordIndex = index - 1;
-        if (preWord == null && preWordIndex > 0) {
+        if (preWord == null && preWordIndex >= 0) {
             preWord = parent.getWord(preWordIndex);
         }
         return preWord;

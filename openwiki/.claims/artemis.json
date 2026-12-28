@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:edcf3fa9d1987232d5e7ce452ee70a18decde9defdb522410a0c22d1337c0b88",
+  "pageVersion": "sha256:f90137c0261866a667323d5b7e4e342c1d6d2bd4431c7a72fd5cb8f9ba5eb6df",
   "claims": [
     {
       "id": "claim_921860c0bba4409f853641cd905c38cc",
@@ -146,7 +146,7 @@
     },
     {
       "id": "claim_c7f6eecfd5a94ca58a692ceb7c939db2",
-      "statement": "The core API under ...core.api.stage.connectiongenerator.artemis defines ArtemisTarget as a serializable record of (Metamodel, NamedEntityType) whose getId() is '<METAMODEL>:<ENTITY_TYPE>'; ArtemisConnectionStates as a PipelineStepData with ID 'ArtemisConnectionStates' resolving one ArtemisConnectionState per target; and the per-target state contract holding namedEntities, traceLinks, and unlinkedNamedEntities. NamedArchitectureEntity identity is name plus alternative names (equals/hashCode ignore occurrences); NamedArchitectureEntityOccurrence extends TextEntity with a 1-based sentenceNumber; NamedArchitectureEntityToModelTraceLink aggregates Confidence with AggregationFunctions.AVERAGE and excludes confidence from equals/hashCode.",
+      "statement": "The core API under ...core.api.stage.connectiongenerator.artemis defines ArtemisTarget as a serializable record of (Metamodel, NamedEntityType) whose getId() is '<METAMODEL>:<ENTITY_TYPE>'; ArtemisConnectionStates as a PipelineStepData with ID 'ArtemisConnectionStates' resolving one ArtemisConnectionState per target; and the per-target state contract holding namedEntities, traceLinks, and unlinkedNamedEntities. NamedArchitectureEntity identity is name plus alternative names (equals/hashCode ignore occurrences); NamedArchitectureEntityOccurrence extends TextEntity with a 1-based sentenceNumber; NamedArchitectureEntityToModelTraceLink carries a Confidence whose value is aggregated with fixed-order semantics - each claimant's confidences are first reduced to their maximum and these per-claimant maxima are averaged (AggregationFunctions.AVERAGE) in the order the claimants first added a confidence (LinkedHashMap grouping inside Confidence.getConfidence()), so identical addition sequences yield bit-identical probabilities across runs, with ROLLING_AVERAGE as the only aggregator skipping the per-claimant reduction (not used by this link) - and confidence is deliberately excluded from equals/hashCode so it does not affect link identity.",
       "evidence": [
         {
           "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/stage/connectiongenerator/artemis/ArtemisConnectionState.java#L10-L26",
@@ -171,6 +171,10 @@
         {
           "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/stage/connectiongenerator/artemis/NamedArchitectureEntityToModelTraceLink.java#L28-L79",
           "version": "repo-lines-v1:sha256:b3a291287ac37f7ac4946b85af8047249793775ddee2d93a7b1f15f8f01b4b45:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlZWU4OGE4NGRkODU0OGYyOWI4NmFlNTc5N2U3YzA4NTZkOWUwMGU5NTQyM2UzZDg3ZTdmMDZhYmRhOTIwMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NDRmYjgxMjFhYmYyZjk3OTcxMDhkNmQ3MWI1YzUzMjFmZmNkNTYzOGQ1ZDNkOTk2NzRiNzg3YTkwNWVhOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjNDE4MjBmZmFlNDc3MDVjYTJkNjcyZjM0MmRjODhjM2ViN2M5YTg4YjUzYTQ5MDVjMWExYThjNmMxZjQ5ZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTRkMDJhODEyMTk0NGQxNzZkMjY1ZTliYjljYzU5ZjZhYjg5MGJjYWRmOGFlZmRlYmRiYmI0ZjJlYTg0NDQifQ"
+        },
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/data/Confidence.java#L96-L113",
+          "version": "repo-lines-v1:sha256:ba9a0875bbf74219a2bece207e1304026b63c18e66d1c0a73b3d0dd5e6b4a1f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhMDUyZjdiOTI5ODIzYWE0MzVlMTFmNmNlY2IwOTY4M2MxODIyYTg2NjI1NjliZGFjNDM2OGQ1MTdlZmUyODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyZDI2OGM3NjkyZGY1MTZlNTdlOGE5N2U3ZTY1MzEwOWY1MGZjNDJjYTE4NGJlN2EyOTlhNGJiMTRlMTY0MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxZDhhMmY0YTE3ODdiZDk4YzA2NGViOGIxMmNiMDlhMTcyY2JiYzFjODQyMTAxYzRmN2U0ODdmOWM4MjZhNTcifQ"
         }
       ]
     },
@@ -387,10 +391,42 @@
           "version": "repo-lines-v1:sha256:e5bde267aa48f7331293621863d26a90683b5148fb82f39c79e51a679d42c761:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMDJhMDdlZjFmOTRjNzljMTY0ZjM1NjMyNTdmZjBhNzBlYTc1ZmUyMWNiYjU4NWFkNDliNzI0NTk4OGRhZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3Y2M4ZmNkMzY5YmU5ZTFmN2JiOWNhNTFiODVlYTNmYmZhNDQ2ODZiYTNmZTg4MmQ2ODRjNzgzYmE0Zjg2OWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_9a4c2fe822a84995bc298089526e7ae0",
+      "statement": "NamedArchitectureEntityToModelTraceLink pins AggregationFunctions.AVERAGE as its Confidence aggregator at construction time (all constructors funnel through new Confidence(AggregationFunctions.AVERAGE)); the only construction site in the repository is ArtemisConnectionInformant.createTraceLinks, so in practice each link carries exactly one claimant (the connection informant) whose added DEFAULT_PROBABILITY value is what the aggregation reduces - multiple claimants per link are possible in principle via addAgentConfidence but do not occur for this link type, and no pipeline consumer reads the link's aggregated getConfidence() value (evaluations and TraceLinkCombiner work with endpoints only).",
+      "evidence": [
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/stage/connectiongenerator/artemis/NamedArchitectureEntityToModelTraceLink.java#L28-L43",
+          "version": "repo-lines-v1:sha256:edf212a2eea9c658fec5e2d8e66595dc0f72ba9aac3cf16d4f2f268272ba5415:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlZWU4OGE4NGRkODU0OGYyOWI4NmFlNTc5N2U3YzA4NTZkOWUwMGU5NTQyM2UzZDg3ZTdmMDZhYmRhOTIwMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjNDE4MjBmZmFlNDc3MDVjYTJkNjcyZjM0MmRjODhjM2ViN2M5YTg4YjUzYTQ5MDVjMWExYThjNmMxZjQ5ZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxZWYyNWEzZThiOTYyZTJiNTUwZGQxMzZmMjk5NjZkMDAxNGRkOGUxNTgxOGQ2MTZmNzI1NWVjODg5YWIxMjMifQ"
+        },
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/data/Confidence.java#L77-L80",
+          "version": "repo-lines-v1:sha256:c7b50bf0dc7c6212eb7a1d91aec35c8c1208f686c50d66495ea287e7607ad606:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjgwODJlZTg5OGMxZDY3MmYzNzgzMDM2ZDYzODFmMmQ3MWNiZDFlZTc1YjAzNzE2ODg4ZmQ2ZWQ3YmMyZTIwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzg1M2RmOTFkM2I1OTRmMmE5YjQzM2VkMjAyMTgzNDQxNzY2YmNmMDE0OWUzZjNlNDE4MzczNzQxMTE5MDk5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGFkMTVkNDI5ZDk1ZGZlN2Y1NTA2YjIwMDg2NzNhMGM3NjNjZTBmYzk4MzkyZWFiMjUyZmZmM2FlOWRmMTI5YyJ9"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/artemis/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/artemis/informants/ArtemisConnectionInformant.java#L129-L137",
+          "version": "repo-lines-v1:sha256:622def29795e71a1126db22fdc94c03f7ec6ab7a04ede9874783d1c51e7035cc:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzRmNWNlZWEzZTgxZGU4ZmE1Nzk3ZDVmNTcxNzkxYzI5Y2Q5NGI5NTVkMDk3MTZiMjU1YTgwYWZkMDA1NzEzZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjAxZTk2Y2QyNDQ1ZTc2NGM5ODdiZWM4ZDYwMzU5NmMxM2U2NjVhMzMwNTUxMDYzMWExYWRmMjg5ZTY5MmRmOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTFiZWM3OGMzMjE0MDNlODZmYjk1ZTg2Njg1NTE1ZDMxYmQyNWZkMzc0NTJhZWE1YzQ2ZWUxZjAxY2MzMzkzMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_931638abc26041b2a0f54beae66c2e56",
+      "statement": "The fixed-order aggregation of Confidence is enforced by ConfidenceAggregationOrderTest (core/framework/common): a parameterized test over all AggregationFunctions values runs 1000 repetitions with fresh anonymous Claimant instances (whose identity hash codes differ from run to run) and asserts bit-identical results (Double.doubleToRawLongBits equality) for the same sequence of additions, with the expected value computed as maximum-per-claimant for every aggregator except ROLLING_AVERAGE, which gets all added values in list order - matching the LinkedHashMap-grouped implementation in Confidence.getConfidence().",
+      "evidence": [
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/data/Confidence.java#L96-L113",
+          "version": "repo-lines-v1:sha256:ba9a0875bbf74219a2bece207e1304026b63c18e66d1c0a73b3d0dd5e6b4a1f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhMDUyZjdiOTI5ODIzYWE0MzVlMTFmNmNlY2IwOTY4M2MxODIyYTg2NjI1NjliZGFjNDM2OGQ1MTdlZmUyODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyZDI2OGM3NjkyZGY1MTZlNTdlOGE5N2U3ZTY1MzEwOWY1MGZjNDJjYTE4NGJlN2EyOTlhNGJiMTRlMTY0MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxZDhhMmY0YTE3ODdiZDk4YzA2NGViOGIxMmNiMDlhMTcyY2JiYzFjODQyMTAxYzRmN2U0ODdmOWM4MjZhNTcifQ"
+        },
+        {
+          "resource": "repo://core/framework/common/src/test/java/edu/kit/kastel/mcse/ardoco/core/data/ConfidenceAggregationOrderTest.java#L21-L50",
+          "version": "repo-lines-v1:sha256:3070225c6b1ba5911e4f1ed75de756f20ffa1a8be2d6963cd9d1122bc6024d34:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMTFkMjcyNzI0ZTNlNTk1NDUzYzBkNzU0NTM4MTc1MGEzYzA5NTY0ZTFjYWFjNTQ0OGQ2MWJjODMxMjE1NDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-07T17:43:23.884Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-21T13:41:17.978Z"
   }
 }

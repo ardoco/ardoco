@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:08b8634ba7430a7e5b8131651e7597d3199cd121b113114d27faf87de33caec1",
+  "pageVersion": "sha256:f02de5e871356aaa9ff130c338f1afbc3129939f5e7a5001e6284b2924acdf46",
   "claims": [
     {
       "id": "claim_5484cd72c0fc49a1be3ca1b5b001ba76",
@@ -309,10 +309,34 @@
           "version": "repo-lines-v1:sha256:543f479dec69221ebade81a5035e89d35399718c16c763e68ec589b7588fae0f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZDcwNTBhMWE1ZTk5OTdkMWRiOTAzMzBiNWQ1NTgzMDE4OWFjYzQwNzNmNDhmYmIyOTU5YTllMzg1YjE0MGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZTgwNWIyN2NmODc0NWE0ZDA3MzIxYzAyODdlZTdjYTY2NDM1Y2RjMTQxOTkxY2I4MjQxY2Q1ODRlMjAyN2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkNzY3MDg0ZTY3NTk1YmFmMTljYjFkYjcwMzgyYzYxMzQ4ZjZkMmZkYTJmOTE0NGEzOGNiNmFjYzI2OWRhZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhODY5NjU0NjZhMmYwNGNiNDI4YjVhY2UyNWY5ODA1NDAzMzEyZjRkODcxZGFkYzQ2MmIzMmE1ZmE3YzYwZTMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_3372980d99d1494394800583a97427e1",
+      "statement": "Confidence.getConfidence() yields bit-identical values for the same sequence of additions: it appends every (Claimant, value) addition to a list in arrival order; unless the instance aggregates with ROLLING_AVERAGE, it groups the additions per claimant via Collectors.groupingBy(Triple::first, LinkedHashMap::new, ...) so claimants appear in first-addition order, reduces each claimant's values to their maximum (AggregationFunctions.MAX), and applies the instance's AggregationFunctions to those maxima; ROLLING_AVERAGE instead aggregates every added value in list order. The fixed order exists because floating-point sums depend on term order and Claimants do not override hashCode, so an order taken from a hash map would change the last bits of the result from run to run.",
+      "evidence": [
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/data/Confidence.java#L57-L60",
+          "version": "repo-lines-v1:sha256:a8fd0ad106cec2efacf94be5c0c37a4dd78b1fe404165a12e48cf25466cd49fb:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjVkMGY5M2YzYWViNzg1NWY1ZGJlZGI2MWU0YTNlYjJkODNkZWJlMzgxYTI2NjIyZjFiMjBkZjkyNjY5MDc5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODBiNjViNjU0OTMyZDgxMjNmNzA2MGE3MDM5MjU4NzE1N2VmMTFlOTY4MWU4MTE3OGFjMDYwOWM0MGQ4Yzk3NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTljOGFkYWI4Y2RkOTkwYzA1NTJmYWFmMmIwYmZmNWIwNWJlMTYzZmYzYmUyYTkyYTRkYzJhNTk5YjljN2EzZiJ9"
+        },
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/data/Confidence.java#L98-L115",
+          "version": "repo-lines-v1:sha256:edb7d133f43d29b45361765f39c9b7fe13e31336c7f35f994cd1726a34269585:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxMjZjZTFkMDM0YzI0NmU0ZjQyNWYwMzBlY2VlNzQ2MzUyMWEyZDhjNThkMTQzZjBhNjM4MWVkMWY0YzY4YjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkN2I2ZTVjMjAyNzU0ZDhjNWQ0MzcxNGI2MTNlY2Y1YmNkYjc3NDgzMjZkNmVlMjYxYmQzZmM1OTljMTc2ODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViZjQ4ZWRmMTE4OTdlODk5ZWVhNDJhZGQ2ZjBhMjk4YTc3M2NlM2QwOTRhZTY4YjBhYzYwNDBhOWJhOTJhZTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3b9de7828e054f918127969a7e835d1c",
+      "statement": "The Confidence aggregation-order contract is enforced by ConfidenceAggregationOrderTest in the core/framework/common test tree: a @ParameterizedTest with @EnumSource(AggregationFunctions.class) creates fresh anonymous Claimant instances on every run (their identity hash codes differ from run to run), re-adds the same value sequence 1000 times, and asserts Double.doubleToRawLongBits equality, i.e. bit-identical aggregation regardless of claimant identity-hash order.",
+      "evidence": [
+        {
+          "resource": "repo://core/framework/common/src/test/java/edu/kit/kastel/mcse/ardoco/core/data/ConfidenceAggregationOrderTest.java#L14-L50",
+          "version": "repo-lines-v1:sha256:38d9a2b334de5bbe3262f556d9c1c26f5cbe3983592626da7e29b9aa580a5df3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZjNlNTYzYWFiMDNiMDk1NzliOGYxODYxYzYwZDkyZjkyOGIzZGYwZDg0ODMzM2JhODdkNTRiMmM4Y2EwZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjN2I4YzNjMWFiYTQyYjRhNmJlZGIyZDRmNzhmODRmOWExYWZkNTAyMDAzYTRjMTVmZjliYjgwYjc1ODIxZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-07T17:43:23.884Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-21T13:41:17.978Z"
   }
 }

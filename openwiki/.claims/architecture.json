@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c2c791f4526259cf3a1a068e3fc5adb511abeaa7637a606c035be3aeb310c93e",
+  "pageVersion": "sha256:55a0af12d48f6ca0d73e8c808f5f3d13f03e5a3977617367dce69f489a79b403",
   "claims": [
     {
       "id": "claim_4acf1ea7f6214c899f9fb312d764f0e8",
@@ -977,10 +977,56 @@
           "version": "repo-lines-v1:sha256:57db61c0b12ad237c6f8baa7c8c463f25c458f68c52d357461cd183fa07496a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkYzJiMzExYWJlODc1NzJlOGE3Y2MwZDk5NmE2NTg0NDA3NmU1MjMyZDIxYjdhODU0NzVmOWI0MDU1Yjc0OTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhMWZmY2I5NmQzMWMyMDJmZjI4YTQ2MDQ1ZjllYzk2MGMwOGUyZjE3Njg0NzNmYTM5ZTgzYzY0YjMwOGQ3YzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhNzYyNzUwMTkwZWI0Njk2NDZjOTQwNTgxZDk5OTMwODM3MjUxMzNhZDMwOGM5YTJmMDFjZWRhMThmNTJhNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlNzUyMjdmNTQxYjE5M2Q3YTA0NmE0YmRjYTYzMDBlYzE2MDBhZjIyM2VmNTEyMmMzMDdlODQ0ODYwNTkxM2IifQ"
         }
       ]
+    },
+    {
+      "id": "claim_e07c0fe7883e449bbcde3576a7c61c0d",
+      "statement": "Confidence.getConfidence() aggregates deterministically: for every AggregationFunctions value except ROLLING_AVERAGE, each claimant's added confidences are first reduced to their maximum — Collectors.groupingBy over a LinkedHashMap keeps claimants in first-addition order and AggregationFunctions.MAX is the group aggregator — and the configured aggregator is then applied to those maxima; ROLLING_AVERAGE instead aggregates all added values in list order. The fixed order exists because floating-point sums depend on the order of their terms and Claimants do not define their own hash codes, so a hash-derived order would change from run to run and with it the last bits of the result.",
+      "evidence": [
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/AggregationFunctions.java#L53-L66",
+          "version": "repo-lines-v1:sha256:a8b94b4e8605f96e0fd7fa047e1a30975c27ebb7fddbd2a57b1043a72daff9d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhZDRiMjUxMmI1Mzg5MDM4YTE5NGU3MzU4MDM2ZDYxNWNlOWI5MzhkZDVmNWUxOThiOTE0OGI5NzAwMmI4MWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3ZmUxNjg4N2RlZDk4ZjRjYzk4MWU2YzE0OWMxNjEwOGZiNjY0NDZkNTNiMDgzMjAzYzI3YWU0Y2ZlNDg1MjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmZmZiMjZkM2MzN2I2NWU1OTE2YWI2ZGQzNjIwZGQ0MjgxNWYzZjNhZGE2ZTU2YmE5OTNiZjNlMGY5NTliMWUifQ"
+        },
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/data/Confidence.java#L105-L125",
+          "version": "repo-lines-v1:sha256:06a95530b939e9b4a916a692da3717f777d10cff76ca461bc18f41d59c3131d8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlZTEzZDg2NDcxYmM3OTJjMmU4ZTY2NWFjZDYwYzI5OTMyNGQyMDdkMDIwNmE1NmYwYTVmM2IzNjc2OWM4NWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlYzQzYzhhNDEwMWJlZDczY2RjNWNjYTNiMmY4NjIwNmZkZGVlMTg2ZTQ4ZWQ3NjM0Y2Y2Y2FhNjhlODhjOGMifQ"
+        },
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/data/Confidence.java#L77-L80",
+          "version": "repo-lines-v1:sha256:c7b50bf0dc7c6212eb7a1d91aec35c8c1208f686c50d66495ea287e7607ad606:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjgwODJlZTg5OGMxZDY3MmYzNzgzMDM2ZDYzODFmMmQ3MWNiZDFlZTc1YjAzNzE2ODg4ZmQ2ZWQ3YmMyZTIwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzg1M2RmOTFkM2I1OTRmMmE5YjQzM2VkMjAyMTgzNDQxNzY2YmNmMDE0OWUzZjNlNDE4MzczNzQxMTE5MDk5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGFkMTVkNDI5ZDk1ZGZlN2Y1NTA2YjIwMDg2NzNhMGM3NjNjZTBmYzk4MzkyZWFiMjUyZmZmM2FlOWRmMTI5YyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_758dd10ba4f045fd82f4ed74399469e9",
+      "statement": "The regression test ConfidenceAggregationOrderTest (core/framework/common) pins the aggregation order: it is parameterized over all AggregationFunctions, runs 1000 repetitions per function with fresh anonymous Claimant instances (whose identity hash codes differ between runs), and asserts raw-bit identity via Double.doubleToRawLongBits between getConfidence() and the value computed from the expected term order.",
+      "evidence": [
+        {
+          "resource": "repo://core/framework/common/src/test/java/edu/kit/kastel/mcse/ardoco/core/data/ConfidenceAggregationOrderTest.java#L16-L49",
+          "version": "repo-lines-v1:sha256:d3050925c4b060da6076d5dfaaf8464f0203dfa26bad0ebefd1b1dc39f5888b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkM2Q0ZTc2MDlkMTYwYmU2M2RmODQ4Y2I4NzgzYmQyMjNkMDhkYTlkMTZkZWViM2ZmNTk2ZmZhOGRiNWNjZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4516275b0a1c4ab1a00dc568979833f5",
+      "statement": "Confidence is itself annotated @Deterministic, which licenses its unordered Set view of contributors — getClaimants() builds a Set backed by an IdentityHashMap — under the forbidUnorderedSetsAndMaps ArchUnit rule that otherwise bans Set/Map access in classes not annotated @Deterministic.",
+      "evidence": [
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/data/Confidence.java#L23-L24",
+          "version": "repo-lines-v1:sha256:29cea8a29954764ca8d3cf683c1a10b71845d908656a2588efa0af522801ac3f:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWM1NzA0ZmFlYmY0M2IxNDc4MzQ5MDliNDRlYWE1N2RkOTYwZWQ0N2ExY2MxYmIyZmU2MzIyNmQxMTcxYTM3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODIzNDYxNGNhZjJhYWY2YTgxY2IwMmEzOThjYjYyZDBlMTdjOTAxZmZkNDYyYjlmOGJiOTAzMzYyNzdiNjNiNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2M5OWQ1MDhhODNjNmFmNzgyZDA5YjUxYzVjMTdmYjczYzg1ZjdmZmU4YzY1NTBlOGM0YTJmMjFkMzkyNTg0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWU2YjhkYzI2ZmIzZTA3NmRmYzlhMmNjYWI3ZGYxZDJmNGNiOGE2OWYwZjk5MzhhNjNhZGE1NzRmZmE1NjI1OCJ9"
+        },
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/data/Confidence.java#L54-L60",
+          "version": "repo-lines-v1:sha256:2e3729497b8cc27fe1f3304aeaa2757adffe0f6f21ac3ccfdeed65566ee7cef3:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzIzMjkxZGY1ODk5MDM1N2QwNjM5YjkzMzlkNTgyNGQ2OGYwN2VmMWJjYzlhM2VjYmRmZjY3YjVjYjU0OTU0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDBiMWQ0YzU4YWZkM2Q0YzdhNzkxNjliYTQ1YjUwODE5MDM5NGVjOGFmYjI3YjdhMjhhZjgyMzBlZDJjMjc3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTljOGFkYWI4Y2RkOTkwYzA1NTJmYWFmMmIwYmZmNWIwNWJlMTYzZmYzYmUyYTkyYTRkYzJhNTk5YjljN2EzZiJ9"
+        },
+        {
+          "resource": "repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/architecture/DeterministicArdocoTest.java#L52-L59",
+          "version": "repo-lines-v1:sha256:767854ba637322d94d580c1162eb1ecf55b7f821c586459cf5e2265cd14fa2ad:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDAyYjE5MzcwZWJhZDczNGI3NjNjMzk3MzIwZjk3NjMxZDZiYjc1OTMyNDFhZDA2M2UzZmQ4OWMwM2E5NzU5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDg5M2FhYzM3MTE2NmM0ZjQwMGE3YjI4NTk3MDhmNGY3YWZmY2I0ZWJhNWY1MGI5YzZlYWE4MmYzOGU4Mzk5MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzFmYTViNDBhMGU0YTgxNDE2Njg2ZWFhMjE1OGJjM2ZiYTM2MTNhNGNiNjg5OWIyYTdmMDUxOWZlODMwYzNiNiJ9"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-07T17:43:23.884Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-21T13:41:17.978Z"
   }
 }

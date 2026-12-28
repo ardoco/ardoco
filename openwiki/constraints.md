@@ -1,11 +1,11 @@
 ---
 type: Reference
 title: "Constraints - Enforced Code Invariants"
-description: "Catalogue of every machine-enforced invariant in ARDoCo: ArchUnit layering, naming, determinism, Jackson and env-gateway rules, the @Deterministic/@NoHashCodeEquals annotations, the @Configurable contract, Spotless ratchet formatting, JSpecify NullMarked generation enforced by NullAway at compile time, the pinned flatten-maven-plugin, and Renovate dependency updates — with the modules and commands that enforce each."
+description: "Catalogue of every machine-enforced invariant in ARDoCo: ArchUnit layering, naming, determinism, Jackson and env-gateway rules, the @Deterministic/@NoHashCodeEquals annotations, the @Configurable contract, the Confidence aggregation-order determinism contract, Spotless ratchet formatting, JSpecify NullMarked generation enforced by NullAway at compile time, the pinned flatten-maven-plugin, and Renovate dependency updates — with the modules and commands that enforce each."
 tags: [constraints, archunit, code-quality, spotless, jspecify, nullaway, configuration, determinism, renovate, build]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T17:43:23.884Z
+  - by: openwiki/0.11.0
+    at: 2026-12-21T13:41:17.978Z
 sources:
   - id: openwiki-source-f721914ec66a43bd2b76a715
     resource: repo://.github/workflows/format.yml
@@ -39,6 +39,10 @@ sources:
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/NoConfiguration.java
   - id: openwiki-source-dbe93e56eb3dad27ebcdaccf
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/configuration/NoDefaultConfiguration.java
+  - id: openwiki-source-13ebb2510c2d8121feac3105
+    resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/data/Confidence.java
+  - id: openwiki-source-dd97853baf4c607d2f3a7830
+    resource: repo://core/framework/common/src/test/java/edu/kit/kastel/mcse/ardoco/core/data/ConfidenceAggregationOrderTest.java
   - id: openwiki-source-153a0e532336c5a57e6c9733
     resource: repo://core/framework/common/src/test/java/edu/kit/kastel/mcse/ardoco/core/TraceLinkArchitectureTest.java
   - id: openwiki-source-84835ec5f1b57afe62a4acf3
@@ -81,7 +85,7 @@ sources:
     resource: repo://tlr/tests-tlr/pom.xml
   - id: openwiki-source-788919b5c692e8b1a37c6c2f
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/ArchitectureTest.java
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:43:23.884Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-21T13:41:17.978Z" }
 ---
 
 # Constraints - Enforced Code Invariants
@@ -235,7 +239,7 @@ All environment variables are documented in [`/sample.env`](../sample.env); the 
 
 **`preferEclipseCollections`.** Interface methods (outside `..metrics..`) must not expose or accept raw JDK `List`, `Set`, `SortedSet`, `Map`, or `SortedMap` types — the [Eclipse Collections](https://www.eclipse.org/collections/) equivalents (`ImmutableList`, `SortedSet`, …) are the API standard, giving the immutability and ordering guarantees the data model relies on.
 
-### Determinism: `DeterministicArdocoTest` and the annotations
+### Determinism: DeterministicArdocoTest and the annotations
 
 Two annotations in `core/framework/common/.../architecture/` carry the determinism contract; the rules in `DeterministicArdocoTest` enforce it:
 
@@ -250,6 +254,18 @@ The collection rules keep pipeline runs reproducible (same input → same iterat
 - **`ensureSortedCollectionsOnlyForComparableTypes`** (fields) and its two return-type variants — sorted collection fields and sorted-collection return types (`SortedMap`, `ImmutableSortedMap`, `MutableSortedMap`, `SortedSet`, `ImmutableSortedSet`, `MutableSortedSet`) must be parameterized with a `Comparable` element type, so sorted containers are actually sortable.
 
 **Consequence for contributors:** if the build rejects an unordered collection, either switch to the sorted/linked variant (preferred) or annotate the class `@Deterministic` and record why the order is unobservable in the annotation's `value()` — a reviewer will check that claim.
+
+### Confidence aggregation-order contract
+
+`Confidence.getConfidence()` must give **bit-identical values for the same sequence of additions** — the runtime counterpart of the collection rules above. The implementation makes the order deterministic by construction ([`Confidence.java`](../core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/data/Confidence.java)):
+
+- Every `(Claimant, value, calling method)` addition is appended to a `List` in arrival order (with the method name captured from the caller's stack trace).
+- Unless the instance aggregates with `ROLLING_AVERAGE`, `getConfidence()` groups the additions per claimant with `Collectors.groupingBy(Triple::first, LinkedHashMap::new, …)` — the `LinkedHashMap` keeps claimants in **first-addition order** — reduces each claimant's values to their **maximum** (`AggregationFunctions.MAX`), and applies the instance's aggregator to those maxima.
+- `ROLLING_AVERAGE` is the exception: it aggregates **every added value in list order**, without the per-claimant reduction.
+
+The rationale (from the `getConfidence()` javadoc): floating-point sums depend on the order of their terms, and `Claimant`s do not override `hashCode`, so an order taken from a hash map would change from run to run — and with it the last bits of the result. `Confidence` itself is annotated `@Deterministic`, which is what makes its identity-backed `getClaimants()` set legal under `forbidUnorderedSetsAndMaps`.
+
+**Enforcement channel:** [`ConfidenceAggregationOrderTest`](../core/framework/common/src/test/java/edu/kit/kastel/mcse/ardoco/core/data/ConfidenceAggregationOrderTest.java) in the `core/framework/common` test tree — a `@ParameterizedTest` with `@EnumSource(AggregationFunctions.class)` that creates **fresh anonymous `Claimant` instances on every run** (so their identity hash codes differ from run to run), re-adds the same value sequence **1000 times**, and asserts `Double.doubleToRawLongBits` equality — i.e. bit-identical aggregation regardless of claimant identity-hash order. Because this is a plain JUnit test in `core/framework/common`'s test tree, it runs in the core tree's own Surefire pass (`mvn -pl core clean verify`) — independent of the per-tree ArchUnit reruns described above.
 
 ## The `Configurable` Configuration Contract
 
@@ -280,6 +296,7 @@ Every pipeline component extends [`AbstractConfigurable`](../core/framework/comm
 | Jackson mapper source; no Jackson 2 | `jacksonIsConfiguredGlobally`, `noJackson2` + `JsonHandling` | Same Surefire suites | same |
 | `TraceLink` type discipline | `traceLinksShouldBeFinal`; module-local `TraceLinkArchitectureTest` | Surefire in tlr/id trees; `TraceLinkArchitectureTest` in `core/framework/common`'s own test tree | `mvn -pl core clean verify` |
 | Deterministic iteration order | `@Deterministic`, `forbidUnorderedSetsAndMaps`, `forbidHashMapAndHashSetInFavorOfLinkedVersions` | Surefire in tlr/id trees | `mvn -pl tlr clean verify`, `mvn -pl inconsistency-detection clean verify` |
+| Confidence aggregation-order determinism | `ConfidenceAggregationOrderTest` (`@EnumSource(AggregationFunctions)`, 1000 runs, raw-bits assert) | Surefire in `core/framework/common` | `mvn -pl core clean verify` |
 | Equality contracts | `@NoHashCodeEquals` rule, `ensureContractBetweenEqualsHashCodeAndCompareTo`, sorted-collection rules | Same Surefire suites | same |
 | Configurable field contract | `configurableFieldsOnlyInConfigurableClasses` + `ConfigurationTestBase` (`ConfigurationTest` in each test tree) | Surefire in tlr/id trees | same |
 | Functional style, Eclipse Collections API | `noForEachInCollectionsOrStream`, `preferEclipseCollections` | Same Surefire suites | same |
