@@ -20,7 +20,11 @@ public final class RunMetadataFilter {
 
     private static final String FIELD_SEPARATOR = "::";
 
-    private static final Pattern URI_USER_INFO = Pattern.compile("^([a-zA-Z][a-zA-Z0-9+.-]*://)[^@/]+@(.*)$");
+    /**
+     * Scheme, then the user info up to the last {@code @} before the path, query or fragment, so that an {@code @} in the password is masked as
+     * well, then the rest of the uri.
+     */
+    private static final Pattern URI_USER_INFO = Pattern.compile("^([a-zA-Z][a-zA-Z0-9+.-]*://)[^/?#]*@(.*)$");
 
     private RunMetadataFilter() {
     }

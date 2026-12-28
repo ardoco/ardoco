@@ -49,6 +49,16 @@ class RunMetadataFilterTest {
     }
 
     @Test
+    void masksWholeUserInfoWhenThePasswordContainsAnAtSign() {
+        assertThat(RunMetadataFilter.maskUserInfo("bolt://neo4j:p@ss@host:7687")).isEqualTo("bolt://***@host:7687");
+    }
+
+    @Test
+    void leavesAtSignInThePathUnchanged() {
+        assertThat(RunMetadataFilter.maskUserInfo("bolt://host/db@x")).isEqualTo("bolt://host/db@x");
+    }
+
+    @Test
     void leavesUriWithoutUserInfoUnchanged() {
         assertThat(RunMetadataFilter.maskUserInfo("bolt://127.0.0.1:7687")).isEqualTo("bolt://127.0.0.1:7687");
     }
