@@ -29,13 +29,14 @@ public class ArchitecturalStylePatternInconsistencyDetection extends ArdocoRunne
 
     public void setUp(File inputText, CodeConfiguration codeConfiguration, ImmutableSortedMap<String, String> additionalConfigs, File outputDir,
             LargeLanguageModel llmForNer, LargeLanguageModel validationAgentLlm) {
-        setOutputDirectory(outputDir);
         setUp(inputText, codeConfiguration, additionalConfigs, llmForNer, validationAgentLlm);
+        setOutputDirectory(outputDir);
     }
 
     public void setUp(File inputText, CodeConfiguration codeConfiguration, ImmutableSortedMap<String, String> additionalConfigs, LargeLanguageModel llmForNer,
             LargeLanguageModel validationAgentLlm) {
         LlmCache.ensureConfigured();
+        applyPersistenceConfiguration(additionalConfigs);
         var text = CommonUtilities.readInputText(inputText);
         if (text.isBlank()) {
             throw new IllegalArgumentException("Cannot deal with empty input text. Maybe there was an error reading the file.");
