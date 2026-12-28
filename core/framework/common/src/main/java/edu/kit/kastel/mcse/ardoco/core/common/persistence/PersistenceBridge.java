@@ -47,7 +47,7 @@ import edu.kit.kastel.mcse.ardoco.core.configuration.Configurable;
  * the provider reads its own configuration keys and environment variables (the provider of the Neo4j module documents them). A handler
  * registered from outside via {@link #setHandler} is used as it is, without a provider lookup.
  * {@value #KEY_ALLOW_WIPE} or {@code ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE} ({@code true}, default {@code false}; a blank value counts as not set)
- * allows a run to delete a non-empty database that no ArDoCo run wrote; see {@link Settings.KnowledgeGraph#allowWipe()}.
+ * allows a run to delete a non-empty database before it starts; see {@link Settings.KnowledgeGraph#allowWipe()}.
  * The configuration keys of the removed per-kind write flags ({@link #LEGACY_KEYS}) are rejected with an
  * {@link IllegalArgumentException} naming the storage key, and renamed keys ({@link #RENAMED_KEYS}) with one naming the new key.
  */
@@ -140,8 +140,8 @@ public class PersistenceBridge extends AbstractConfigurable {
          *
          * @param connection    the connection key
          * @param location      where the handler connects, for messages; never contains a password
-         * @param allowWipe     whether a run may delete a non-empty database that has no {@code RunMetadata} node, i.e. data that no ArDoCo run
-         *                      wrote ({@code PersistenceBridge::knowledgeGraphAllowWipe} or {@code ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE} set to
+         * @param allowWipe     whether a run may delete a non-empty database before it starts, also data of an earlier ArDoCo run
+         *                      ({@code PersistenceBridge::knowledgeGraphAllowWipe} or {@code ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE} set to
          *                      {@code true})
          * @param configuration the applied configuration
          */

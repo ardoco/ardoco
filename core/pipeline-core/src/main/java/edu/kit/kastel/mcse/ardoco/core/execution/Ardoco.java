@@ -46,7 +46,7 @@ public final class Ardoco extends Pipeline {
 
     private final String projectName;
 
-    /** Set by {@link #runAndSave} right before {@link #run()}; read and cleared by {@link #exportAndWipeKnowledgeGraph}. */
+    /** Set by {@link #runAndSave} right before {@link #run()} and cleared when that call ends; read by {@link #exportAndWipeKnowledgeGraph}. */
     private @Nullable File pendingKnowledgeGraphExportDirectory;
 
     /** Persistence settings in effect when the runner of this instance was set up; {@code null} if no runner recorded them. */
@@ -93,24 +93,24 @@ public final class Ardoco extends Pipeline {
     /**
      * Runs the pipeline. In knowledge-graph mode ({@code PersistenceBridge::storage=knowledgegraph}), this is the single lifecycle point
      * for both {@link #runAndSave} and a bare {@code run()} (e.g. via {@code ArdocoRunner#runWithoutSaving}, which
-     * has no output directory): clean the database first (a crashed earlier run cannot clean up after itself), run
+     * has no output directory): check that the database is empty, run
      * the pipeline, then on success export the knowledge graph and wipe, or on failure wipe (best-effort) and
      * rethrow so the run aborts with no partial results, matching the {@link DataRepository}-only failsafe. The
      * export destination is {@link #runAndSave}'s output directory if this call came from there, otherwise
      * {@link #resolveConfiguredExportDirectory}, which always resolves to a usable directory (falling back to a
      * default one) so a run never silently loses its one deliverable.
      * <p>
-     * Every wipe deletes all data in the database, so a knowledge-graph run needs a database of its own. Before the start-of-run wipe the run
-     * checks what the database holds: an empty database is cleaned as before; data with a {@code RunMetadata} node, which every knowledge-graph
-     * run writes first, was left behind by an earlier ArDoCo run and is deleted with a warning; other data is deleted with a warning only if
-     * {@code PersistenceBridge::knowledgeGraphAllowWipe} or the environment variable {@code ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE} is {@code true},
+     * Every wipe deletes all data in the database, so a knowledge-graph run needs a database of its own, and runs must not share one. A
+     * knowledge-graph run starts only on an empty database. A non-empty database, also one with data of an earlier ArDoCo run (a
+     * {@code RunMetadata} node, which every knowledge-graph run writes first), is deleted with a warning only if
+     * {@code PersistenceBridge::knowledgeGraphAllowWipe} or the environment variable {@code ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE} is {@code true};
      * otherwise the run fails before any write and leaves the database untouched.
      * <p>
      * The persistence settings are global per JVM. If another runner was set up after this one with a different storage mode, connection or, in
      * knowledge-graph mode, configuration, the run fails before any write instead of running with the other runner's settings.
      *
      * @throws IllegalStateException if the persistence settings changed since this instance's runner was set up, or, in knowledge-graph mode, if the
-     *                               database holds data that no ArDoCo run wrote and the wipe is not allowed
+     *                               database is not empty and the wipe is not allowed
      */
     @Override
     public void run() {
@@ -123,9 +123,9 @@ public final class Ardoco extends Pipeline {
         boolean knowledgeGraphMode = PersistenceBridge.isKnowledgeGraphStorage();
         if (currentSettings instanceof PersistenceBridge.Settings.KnowledgeGraph knowledgeGraphSettings) {
             PersistenceHandler persistenceHandler = PersistenceBridge.requireHandler();
-            checkDatabaseBeforeWipe(persistenceHandler.inspectDatabase(), knowledgeGraphSettings);
-            classLogger.info("Knowledge-graph mode: cleaning the database before the run (a crashed earlier run may have left data behind)");
-            persistenceHandler.deleteAllData();
+            if (mustDeleteBeforeTheRun(persistenceHandler.inspectDatabase(), knowledgeGraphSettings)) {
+                persistenceHandler.deleteAllData();
+            }
         }
 
         boolean completed = false;
@@ -148,30 +148,32 @@ public final class Ardoco extends Pipeline {
     }
 
     /**
-     * Decides whether the start-of-run wipe may delete what the database holds: an empty database or data of an earlier ArDoCo run (a
-     * {@code RunMetadata} node) may be deleted, other data only with the opt-in. Logs one warning before a non-empty database is deleted. The
-     * messages name the database by {@link PersistenceBridge.Settings.KnowledgeGraph#location()}, which never contains a password and, for a
-     * handler registered from outside, says so instead of showing a uri.
+     * Decides whether the run may start on what the database holds. A knowledge-graph run starts only on an empty database: a non-empty
+     * database, also one with data of an earlier ArDoCo run (a {@code RunMetadata} node, whether that run finished or not), is deleted only with
+     * the opt-in, after one warning; without the opt-in the run fails before any write. The messages say whether the data looks like an earlier
+     * ArDoCo run and name the database by {@link PersistenceBridge.Settings.KnowledgeGraph#location()}, which never contains a password and, for
+     * a handler registered from outside, says so instead of showing a uri.
      *
-     * @throws IllegalStateException if the database holds data without a {@code RunMetadata} node and the wipe is not allowed
+     * @return whether the database must be deleted before the run, i.e. it is not empty and the opt-in is set
+     * @throws IllegalStateException if the database is not empty and the opt-in is not set
      */
-    private static void checkDatabaseBeforeWipe(PersistenceHandler.DatabaseContents contents, PersistenceBridge.Settings.KnowledgeGraph settings) {
+    private static boolean mustDeleteBeforeTheRun(PersistenceHandler.DatabaseContents contents, PersistenceBridge.Settings.KnowledgeGraph settings) {
         if (contents.nodeCount() == 0) {
-            return;
+            return false;
         }
-        if (contents.hasRunMetadata()) {
+        String origin = contents.hasRunMetadata() ?
+                "has a RunMetadata node, so it looks like data of an earlier ArDoCo run that was stopped before its clean-up or still writes to this database" :
+                "has no RunMetadata node, so no ArDoCo run wrote the data";
+        if (settings.allowWipe()) {
             classLogger.warn(
-                    "Knowledge-graph mode: the database ({}) is not empty (node count {}) and has a RunMetadata node, so an earlier ArDoCo run left the data behind; deleting all data before the run",
-                    settings.location(), contents.nodeCount());
-        } else if (settings.allowWipe()) {
-            classLogger.warn(
-                    "Knowledge-graph mode: the database ({}) is not empty (node count {}) and has no RunMetadata node, so no ArDoCo run wrote the data; deleting all data before the run because PersistenceBridge::knowledgeGraphAllowWipe or ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE is true",
-                    settings.location(), contents.nodeCount());
-        } else {
-            throw new IllegalStateException("Knowledge-graph mode: the run stopped before any write. The database (" + settings
-                    .location() + ") is not empty (node count " + contents
-                            .nodeCount() + ") and has no RunMetadata node, so no ArDoCo run wrote the data. A knowledge-graph run deletes all data in its database at the start and end of every run. Use a dedicated database server or container for ArDoCo, or allow the deletion with the configuration key PersistenceBridge::knowledgeGraphAllowWipe=true or the environment variable ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE=true.");
+                    "Knowledge-graph mode: the database ({}) is not empty (node count {}) and {}; deleting all data before the run because PersistenceBridge::knowledgeGraphAllowWipe or ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE is true",
+                    settings.location(), contents.nodeCount(), origin);
+            return true;
         }
+        throw new IllegalStateException(
+                "Knowledge-graph mode: the run stopped before any write. A knowledge-graph run starts only on an empty database. The database (" + settings
+                        .location() + ") is not empty (node count " + contents
+                                .nodeCount() + ") and " + origin + ". A knowledge-graph run deletes all data in its database at the start and end of every run, so runs must not share a database. Use a dedicated database server or container for each ArDoCo run, or allow the deletion with the configuration key PersistenceBridge::knowledgeGraphAllowWipe=true or the environment variable ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE=true.");
     }
 
     private void writeRunMetadataStart() {
@@ -212,7 +214,11 @@ public final class Ardoco extends Pipeline {
 
         this.pendingKnowledgeGraphExportDirectory = outputDir;
         var startTime = Instant.now();
-        this.run();
+        try {
+            this.run();
+        } finally {
+            this.pendingKnowledgeGraphExportDirectory = null;
+        }
         var endTime = Instant.now();
 
         ArdocoResult arDoCoResult = new ArdocoResult(this.getDataRepository());
@@ -266,15 +272,15 @@ public final class Ardoco extends Pipeline {
      * Resolves the export directory for a bare {@code run()} that did not go through {@link #runAndSave} (e.g.
      * {@code ArdocoRunner#runWithoutSaving}, which has no output directory): the {@value #CONFIGURED_EXPORT_PATH_KEY}
      * configuration key, then the {@value #CONFIGURED_EXPORT_PATH_ENV_VAR} environment variable, else
-     * {@value #DEFAULT_EXPORT_DIRECTORY} in the current working directory. Always returns a directory - the wipe in
+     * {@value #DEFAULT_EXPORT_DIRECTORY} in the current working directory; a blank value counts as not set. Always returns a directory - the wipe in
      * {@link #exportAndWipeKnowledgeGraph} must never discard the graph silently for lack of a destination.
      */
     private static File resolveConfiguredExportDirectory() {
         String configured = PersistenceBridge.getInstance().getLastAppliedConfiguration().get(CONFIGURED_EXPORT_PATH_KEY);
-        if (configured == null) {
+        if (configured == null || configured.isBlank()) {
             configured = Environment.getEnv(CONFIGURED_EXPORT_PATH_ENV_VAR);
         }
-        if (configured != null) {
+        if (configured != null && !configured.isBlank()) {
             return new File(configured);
         }
         File defaultDirectory = new File(DEFAULT_EXPORT_DIRECTORY);
@@ -286,15 +292,16 @@ public final class Ardoco extends Pipeline {
     /**
      * Best-effort wipe after a failed run, called while the run's failure propagates to the caller: that failure
      * must abort the run either way, so a failure to wipe here is logged, not thrown (it would otherwise mask the
-     * original failure). The failure itself is not logged here; the caller receives it. A database left behind after
-     * an aborted run is cleaned up by the next run's own start-of-run wipe.
+     * original failure). The failure itself is not logged here; the caller receives it. If the wipe fails, the next
+     * run on this database refuses to start until the database is emptied or the deletion is allowed.
      */
     private void wipeAfterFailure() {
         classLogger.error("Run failed; wiping the knowledge-graph database so no partial results are kept");
         try {
             PersistenceBridge.requireHandler().deleteAllData();
         } catch (RuntimeException wipeException) {
-            classLogger.warn("Failed to wipe the knowledge-graph database after the aborted run; a stale database may remain until the next run starts",
+            classLogger.warn(
+                    "Failed to wipe the knowledge-graph database after the aborted run; the next run on this database refuses to start until it is emptied or PersistenceBridge::knowledgeGraphAllowWipe or ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE is true",
                     wipeException);
         }
     }

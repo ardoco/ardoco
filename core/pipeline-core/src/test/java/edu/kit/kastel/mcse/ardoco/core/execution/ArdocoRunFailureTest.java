@@ -20,13 +20,13 @@ import edu.kit.kastel.mcse.ardoco.core.pipeline.AbstractPipelineStep;
 
 /**
  * Characterization tests for a knowledge-graph run whose pipeline step fails: the step's failure reaches the caller as the same instance, the
- * database is wiped at the start and again after the failure, and nothing is exported.
+ * empty database is wiped after the failure, and nothing is exported.
  */
 class ArdocoRunFailureTest {
 
     private static final String FAILURE_LOG_MESSAGE = "Run failed; wiping the knowledge-graph database so no partial results are kept";
 
-    private static final List<String> EXPECTED_HANDLER_CALLS = List.of("inspectDatabase", "deleteAllData", "saveRunMetadataStart", "deleteAllData");
+    private static final List<String> EXPECTED_HANDLER_CALLS = List.of("inspectDatabase", "saveRunMetadataStart", "deleteAllData");
 
     private final List<String> handlerCalls = new ArrayList<>();
 

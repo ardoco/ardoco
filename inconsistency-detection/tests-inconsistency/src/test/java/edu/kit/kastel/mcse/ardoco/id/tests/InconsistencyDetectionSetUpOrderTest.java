@@ -32,7 +32,7 @@ import edu.kit.kastel.mcse.ardoco.tlr.models.informants.LargeLanguageModel;
 /**
  * The inconsistency-detection runners must apply their persistence configuration before they record the persistence settings for the run-time
  * check in {@code Ardoco.run()}, and the set-up without an output directory must apply it as well. Uses a stub handler, so no Neo4j database is
- * involved, and no language model is called: the runs stop at the first database call, before the first pipeline step.
+ * involved, and no language model is called: the runs stop at the first database write, before the first pipeline step.
  */
 class InconsistencyDetectionSetUpOrderTest {
 
@@ -70,12 +70,12 @@ class InconsistencyDetectionSetUpOrderTest {
     }
 
     @Test
-    @DisplayName("An Artemis inconsistency-detection runner set up with storage=knowledgegraph passes the settings check and reaches the database clean")
-    void artemisRunnerReachesTheDatabaseClean() {
+    @DisplayName("An Artemis inconsistency-detection runner set up with storage=knowledgegraph passes the settings check and reaches the first database write")
+    void artemisRunnerReachesTheFirstDatabaseWrite() {
         ArtemisInconsistencyDetection runner = new ArtemisInconsistencyDetection("artemis-inconsistency-set-up-order");
         runner.setUp(inputText, null, null, KNOWLEDGE_GRAPH_CONFIGURATION, outputDirectory, LargeLanguageModel.GPT_4_O, List.of());
 
-        assertKnowledgeGraphRunReachesTheDatabaseClean(runner);
+        assertKnowledgeGraphRunReachesTheFirstDatabaseWrite(runner);
     }
 
     @Test
@@ -88,13 +88,13 @@ class InconsistencyDetectionSetUpOrderTest {
     }
 
     @Test
-    @DisplayName("A programming-language inconsistency-detection runner set up with storage=knowledgegraph passes the settings check and reaches the database clean")
-    void programmingLanguageRunnerReachesTheDatabaseClean() {
+    @DisplayName("A programming-language inconsistency-detection runner set up with storage=knowledgegraph passes the settings check and reaches the first database write")
+    void programmingLanguageRunnerReachesTheFirstDatabaseWrite() {
         ProgrammingLanguageInconsistencyDetection runner = new ProgrammingLanguageInconsistencyDetection("programming-language-set-up-order");
         withPlaceholderApiKey(() -> runner.setUp(inputText, codeConfiguration, KNOWLEDGE_GRAPH_CONFIGURATION, outputDirectory, LargeLanguageModel.GPT_4_O,
                 LargeLanguageModel.GPT_4_O));
 
-        assertKnowledgeGraphRunReachesTheDatabaseClean(runner);
+        assertKnowledgeGraphRunReachesTheFirstDatabaseWrite(runner);
     }
 
     @Test
@@ -108,13 +108,13 @@ class InconsistencyDetectionSetUpOrderTest {
     }
 
     @Test
-    @DisplayName("An architectural style and pattern inconsistency-detection runner set up with storage=knowledgegraph passes the settings check and reaches the database clean")
-    void architecturalStylePatternRunnerReachesTheDatabaseClean() {
+    @DisplayName("An architectural style and pattern inconsistency-detection runner set up with storage=knowledgegraph passes the settings check and reaches the first database write")
+    void architecturalStylePatternRunnerReachesTheFirstDatabaseWrite() {
         ArchitecturalStylePatternInconsistencyDetection runner = new ArchitecturalStylePatternInconsistencyDetection("style-pattern-set-up-order");
         withPlaceholderApiKey(() -> runner.setUp(inputText, codeConfiguration, KNOWLEDGE_GRAPH_CONFIGURATION, outputDirectory, LargeLanguageModel.GPT_4_O,
                 LargeLanguageModel.GPT_4_O));
 
-        assertKnowledgeGraphRunReachesTheDatabaseClean(runner);
+        assertKnowledgeGraphRunReachesTheFirstDatabaseWrite(runner);
     }
 
     @Test
@@ -129,7 +129,7 @@ class InconsistencyDetectionSetUpOrderTest {
 
     /**
      * The code runners build the client of their validation model in the set-up, which needs an API key. The placeholder key lets the set-up
-     * build the client; no request is sent, because the run stops at the first database call.
+     * build the client; no request is sent, because the run stops at the first database write.
      */
     private static void withPlaceholderApiKey(Runnable setUp) {
         try (MockedStatic<Environment> ignored = Mockito.mockStatic(Environment.class, invocation -> invocation.getArguments().length == 1 && OPENAI_API_KEY
@@ -138,7 +138,7 @@ class InconsistencyDetectionSetUpOrderTest {
         }
     }
 
-    private static void assertKnowledgeGraphRunReachesTheDatabaseClean(ArdocoRunner runner) {
+    private static void assertKnowledgeGraphRunReachesTheFirstDatabaseWrite(ArdocoRunner runner) {
         Assertions.assertTrue(PersistenceBridge.isKnowledgeGraphStorage());
         Assertions.assertThrows(SentinelException.class, runner::run);
     }
@@ -146,7 +146,7 @@ class InconsistencyDetectionSetUpOrderTest {
     private static PersistenceHandler sentinelHandler() {
         return (PersistenceHandler) Proxy.newProxyInstance(PersistenceHandler.class.getClassLoader(), new Class<?>[] { PersistenceHandler.class }, (proxy,
                 method, args) -> {
-            if ("deleteAllData".equals(method.getName())) {
+            if ("saveRunMetadataStart".equals(method.getName())) {
                 throw new SentinelException();
             }
             if (method.getReturnType() == PersistenceHandler.DatabaseContents.class) {
@@ -161,7 +161,7 @@ class InconsistencyDetectionSetUpOrderTest {
         private static final long serialVersionUID = 1L;
 
         SentinelException() {
-            super("deleteAllData reached");
+            super("first database write reached");
         }
     }
 }

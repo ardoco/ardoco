@@ -35,8 +35,8 @@ class ArtemisSetUpOrderTest {
     }
 
     @Test
-    @DisplayName("An Artemis runner set up with storage=knowledgegraph after a memory configuration passes the settings check and reaches the database clean")
-    void knowledgeGraphSetUpAfterMemoryReachesTheDatabaseClean(@TempDir File directory) throws IOException {
+    @DisplayName("An Artemis runner set up with storage=knowledgegraph after a memory configuration passes the settings check and reaches the first database write")
+    void knowledgeGraphSetUpAfterMemoryReachesTheFirstDatabaseWrite(@TempDir File directory) throws IOException {
         PersistenceBridge.setHandler(sentinelHandler());
         PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.empty());
         Assertions.assertFalse(PersistenceBridge.isKnowledgeGraphStorage());
@@ -78,7 +78,7 @@ class ArtemisSetUpOrderTest {
     private static PersistenceHandler sentinelHandler() {
         return (PersistenceHandler) Proxy.newProxyInstance(PersistenceHandler.class.getClassLoader(), new Class<?>[] { PersistenceHandler.class }, (proxy,
                 method, args) -> {
-            if ("deleteAllData".equals(method.getName())) {
+            if ("saveRunMetadataStart".equals(method.getName())) {
                 throw new SentinelException();
             }
             if (method.getReturnType() == PersistenceHandler.DatabaseContents.class) {
@@ -93,7 +93,7 @@ class ArtemisSetUpOrderTest {
         private static final long serialVersionUID = 1L;
 
         SentinelException() {
-            super("deleteAllData reached");
+            super("first database write reached");
         }
     }
 }

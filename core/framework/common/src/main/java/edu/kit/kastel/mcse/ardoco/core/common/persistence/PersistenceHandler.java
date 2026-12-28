@@ -21,7 +21,7 @@ import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TraceLink;
  * Write-only by design: nothing reads the knowledge graph during a run (memory is authoritative). Reads needed outside write
  * paths (e.g. the neo4j-schema module's own facade tests, or matching existing nodes by id before creating an
  * edge inside a write path) stay on the concrete {@code Neo4jPersistenceHandler}/service classes, not here. The one
- * read here is {@link #inspectDatabase()}, the check before the start-of-run wipe.
+ * read here is {@link #inspectDatabase()}, the check that the database is empty before a run starts.
  */
 public interface PersistenceHandler {
 
@@ -36,8 +36,9 @@ public interface PersistenceHandler {
     }
 
     /**
-     * Counts the nodes in the database and checks for a {@code RunMetadata} node, in one query. A knowledge-graph run calls this before its start-of-run
-     * wipe, so that it deletes only data left behind by an earlier ArDoCo run, or other data when the wipe is explicitly allowed.
+     * Counts the nodes in the database and checks for a {@code RunMetadata} node, in one query. A knowledge-graph run calls this before it writes: it
+     * starts only on an empty database, deletes a non-empty one only when the wipe is explicitly allowed, and its message says whether the data looks
+     * like an earlier ArDoCo run.
      *
      * @return the node count and whether a {@code RunMetadata} node exists
      */
@@ -92,7 +93,7 @@ public interface PersistenceHandler {
 
     /**
      * Wipes the entire persistence storage: every node and relationship in the database, not only data ArDoCo wrote. A knowledge-graph run calls it at its
-     * start (after {@link #inspectDatabase()}), after its export and after a failure.
+     * start only when the database is not empty and the wipe is allowed (see {@link #inspectDatabase()}), after its export and after a failure.
      */
     void deleteAllData();
 

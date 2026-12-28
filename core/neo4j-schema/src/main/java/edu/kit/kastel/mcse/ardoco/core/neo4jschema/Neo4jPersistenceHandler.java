@@ -232,8 +232,8 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
 
     /**
      * Deletes every node and relationship in the connected database with one {@code DETACH DELETE}, including data that no ArDoCo run wrote. A
-     * knowledge-graph run calls it at its start, after {@link #inspectDatabase()} has shown that the database is empty, holds data of an earlier ArDoCo
-     * run, or that the wipe is explicitly allowed; and after its export and after a failure. Point a knowledge-graph run at a dedicated database.
+     * knowledge-graph run calls it at its start only when {@link #inspectDatabase()} has shown that the database is not empty and the wipe is
+     * explicitly allowed; and after its export and after a failure. Point each knowledge-graph run at a dedicated database.
      */
     @Override
     public void deleteAllData() {

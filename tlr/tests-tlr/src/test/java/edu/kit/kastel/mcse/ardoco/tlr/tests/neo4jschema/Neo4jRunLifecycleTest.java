@@ -46,13 +46,13 @@ import tools.jackson.databind.JsonNode;
 class Neo4jRunLifecycleTest extends AbstractPersistenceTest {
 
     @Test
-    @DisplayName("Neo4j mode cleans leftover data from a prior crashed run before the run starts")
+    @DisplayName("With the opt-in, Neo4j mode cleans leftover data from a prior crashed run before the run starts")
     void cleanDatabaseAtStartRemovesLeftoverData() {
         clearNeo4jGraph();
         neo4jClient.query("CREATE (:LeftoverFromCrashedRun {marker: 'stale-from-a-crashed-run'}), (:RunMetadata {projectName: 'crashed-run'})").run();
 
         var runner = new Swattr(projectName);
-        runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), getConfigsWithNeo4jStorage(), outputDir);
+        runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), neo4jConfigs(true), outputDir);
         testRunnerAssertions(runner);
 
         ArdocoResult result = runner.run();
@@ -241,13 +241,35 @@ class Neo4jRunLifecycleTest extends AbstractPersistenceTest {
     }
 
     @Test
-    @DisplayName("Data left behind by a killed ArDoCo run (with a RunMetadata node) is wiped at the start of the next run, with one warning")
-    void leftoverWithRunMetadataIsWipedWithWarning() {
+    @DisplayName("Data left behind by a killed ArDoCo run (with a RunMetadata node) makes the next Neo4j-mode run fail before any write and stays in the database")
+    void leftoverWithRunMetadataFailsTheRunBeforeAnyWrite() {
         clearNeo4jGraph();
         deleteExportedGraph();
         neo4jClient.query("CREATE (:RunMetadata {projectName: 'killed-run'}), (:LeftoverFromKilledRun {marker: 'stale-from-a-killed-run'})").run();
         var runner = new Swattr(projectName);
         runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), neo4jConfigs(false), outputDir);
+        testRunnerAssertions(runner);
+
+        IllegalStateException thrown = Assertions.assertThrows(IllegalStateException.class, runner::run);
+
+        String message = thrown.getMessage();
+        Assertions.assertTrue(message.contains("node count 2"), message);
+        Assertions.assertTrue(message.contains("looks like data of an earlier ArDoCo run"), message);
+        Assertions.assertTrue(message.contains("PersistenceBridge::knowledgeGraphAllowWipe=true"), message);
+        Assertions.assertTrue(message.contains("ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE=true"), message);
+        Assertions.assertEquals(1, countNodesWithLabel("LeftoverFromKilledRun"), "the leftover must still be there");
+        Assertions.assertEquals(2, countAllNodesDirect(), "the run must not write anything");
+        Assertions.assertFalse(knowledgeGraphFile().exists(), "the run must not export a knowledge graph");
+    }
+
+    @Test
+    @DisplayName("Data left behind by a killed ArDoCo run (with a RunMetadata node) is wiped with one warning when the opt-in is set")
+    void leftoverWithRunMetadataIsWipedWithWarningWithTheOptIn() {
+        clearNeo4jGraph();
+        deleteExportedGraph();
+        neo4jClient.query("CREATE (:RunMetadata {projectName: 'killed-run'}), (:LeftoverFromKilledRun {marker: 'stale-from-a-killed-run'})").run();
+        var runner = new Swattr(projectName);
+        runner.setUp(inputText, new ArchitectureConfiguration(new File(inputModelArchitecture), ModelFormat.PCM), neo4jConfigs(true), outputDir);
         testRunnerAssertions(runner);
 
         List<String> warnings = new ArrayList<>();
@@ -279,6 +301,7 @@ class Neo4jRunLifecycleTest extends AbstractPersistenceTest {
         Assertions.assertTrue(message.contains("registered from outside"), message);
         Assertions.assertFalse(message.contains("bolt://"), message);
         Assertions.assertTrue(message.contains("node count 1"), message);
+        Assertions.assertTrue(message.contains("no ArDoCo run wrote the data"), message);
         Assertions.assertTrue(message.contains("PersistenceBridge::knowledgeGraphAllowWipe=true"), message);
         Assertions.assertTrue(message.contains("ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE=true"), message);
         Assertions.assertTrue(message.contains("dedicated database server or container"), message);
