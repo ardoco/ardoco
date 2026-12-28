@@ -9,6 +9,7 @@ import org.eclipse.collections.api.map.sorted.ImmutableSortedMap;
 import org.eclipse.collections.api.map.sorted.MutableSortedMap;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +22,6 @@ import org.testcontainers.containers.Neo4jContainer;
 import edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceBridge;
 import edu.kit.kastel.mcse.ardoco.core.execution.CodeRunnerBaseTest;
 import edu.kit.kastel.mcse.ardoco.core.execution.ConfigurationHelper;
-import edu.kit.kastel.mcse.ardoco.core.neo4jschema.DockerCheck;
 import edu.kit.kastel.mcse.ardoco.core.neo4jschema.Neo4jPersistenceHandler;
 import edu.kit.kastel.mcse.ardoco.tlr.tests.neo4jschema.util.PersistenceTestSupport;
 import edu.stanford.nlp.pipeline.StanfordCoreNLP;
@@ -58,6 +58,7 @@ import edu.stanford.nlp.pipeline.StanfordCoreNLP;
  */
 @SpringBootTest(classes = edu.kit.kastel.mcse.ardoco.core.neo4jschema.Neo4jPersistenceContext.class, properties = {
         "spring.data.neo4j.repositories.type=imperative", "ardoco.persistence.neo4j.enabled=true", "spring.neo4j.pool.metrics-enabled=false" })
+@ExtendWith(PersistenceTestDatabaseCondition.class)
 public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
 
     /** Neo4j Browser (HTTP): open this in a browser to inspect the graph during a pause. */
@@ -82,9 +83,6 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
 
     /** System property that allows tests to clear a non-empty local database. */
     protected static final String ALLOW_WIPE_PROPERTY = "ardoco.neo4j.allowWipe";
-
-    /** What the message of the Docker check offers instead of starting Docker: the local database. */
-    static final String LOCAL_DATABASE_ALTERNATIVE = "run the tests against a local Neo4j at bolt://127.0.0.1:7687 with -D" + TEST_DATABASE_PROPERTY + "=local";
 
     private static final boolean USE_LOCAL_NEO4J = "local".equalsIgnoreCase(System.getProperty(TEST_DATABASE_PROPERTY, "container"));
 
@@ -119,7 +117,6 @@ public abstract class AbstractPersistenceTest extends CodeRunnerBaseTest {
     }
 
     private static Neo4jContainer<?> startContainer() {
-        DockerCheck.requireDocker(LOCAL_DATABASE_ALTERNATIVE);
         Neo4jContainer<?> container = new Neo4jContainer<>(NEO4J_IMAGE).withReuse(true);
         container.start();
         return container;

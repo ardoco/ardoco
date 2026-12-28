@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.neo4j.driver.AuthToken;
@@ -32,6 +33,7 @@ import edu.kit.kastel.mcse.ardoco.core.common.util.Environment;
  * path; here {@link PersistenceBridge} starts (and owns) the context itself, exactly as a runner would.
  */
 @Deterministic
+@ExtendWith(DockerAvailableCondition.class)
 class PersistenceBridgeServiceLoaderTest {
 
     private static Neo4jContainer<?> container;
@@ -39,7 +41,6 @@ class PersistenceBridgeServiceLoaderTest {
 
     @BeforeAll
     static void startContainer() {
-        DockerCheck.requireDocker();
         container = new Neo4jContainer<>(AbstractNeo4jTest.NEO4J_IMAGE).withReuse(true);
         container.start();
         containerWithoutAuthentication = new Neo4jContainer<>(AbstractNeo4jTest.NEO4J_IMAGE).withoutAuthentication();
@@ -181,7 +182,6 @@ class PersistenceBridgeServiceLoaderTest {
     @Test
     @DisplayName("A run configured for a second database after a first one writes to the second database")
     void changedConnectionSettingsRebootstrapTheHandler() {
-        DockerCheck.requireDocker();
         try (Neo4jContainer<?> second = new Neo4jContainer<>(AbstractNeo4jTest.NEO4J_IMAGE)) {
             second.start();
             PersistenceBridge.clearHandler();
