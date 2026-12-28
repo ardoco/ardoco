@@ -7,7 +7,6 @@ import org.eclipse.collections.api.set.ImmutableSet;
 import org.eclipse.collections.api.set.MutableSet;
 
 import edu.kit.kastel.mcse.ardoco.core.api.entity.ModelEntity;
-import edu.kit.kastel.mcse.ardoco.core.api.models.Metamodel;
 import edu.kit.kastel.mcse.ardoco.core.api.stage.recommendationgenerator.RecommendedInstance;
 import edu.kit.kastel.mcse.ardoco.core.api.text.SentenceEntity;
 import edu.kit.kastel.mcse.ardoco.core.api.tracelink.TraceLink;
@@ -28,13 +27,6 @@ public interface ConnectionState extends IConfigurable {
      * @return all instance links
      */
     ImmutableList<TraceLink<RecommendedInstance, ModelEntity>> getInstanceLinks();
-
-    /**
-     * Returns the metamodel this connection state belongs to.
-     *
-     * @return the metamodel of this connection state
-     */
-    Metamodel getMetamodel();
 
     /**
      * Returns the sentence-to-model trace links of this connection state.
