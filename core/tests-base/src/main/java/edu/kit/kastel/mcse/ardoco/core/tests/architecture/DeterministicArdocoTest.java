@@ -48,9 +48,11 @@ public class DeterministicArdocoTest {
 
     private static final Logger logger = LoggerFactory.getLogger(DeterministicArdocoTest.class);
 
+    private static final String UPSTREAM_PYTHON_PARSER_PACKAGE = "edu.kit.kastel.mcse.ardoco.tlr.models.antlr4.python3";
+
     @ArchTest
     public static final ArchRule forbidUnorderedSetsAndMaps = noClasses().that()
-            .resideOutsideOfPackages("..tests..", "..metrics..", "..magika..")
+            .resideOutsideOfPackages("..tests..", "..metrics..", "..magika..", UPSTREAM_PYTHON_PARSER_PACKAGE)
             .and(areNotDirectlyAnnotatedWith(Deterministic.class))
             .should()
             .accessClassesThat(areForbiddenClasses())
@@ -86,7 +88,7 @@ public class DeterministicArdocoTest {
 
     @ArchTest
     public static final ArchRule forbidHashMapAndHashSetInFavorOfLinkedVersions = noClasses().that()
-            .resideOutsideOfPackages("..tests..", "..magika..")
+            .resideOutsideOfPackages("..tests..", "..magika..", UPSTREAM_PYTHON_PARSER_PACKAGE)
             .and()
             .doNotHaveFullyQualifiedName(DeterministicArdocoTest.class.getName())
             .should()
