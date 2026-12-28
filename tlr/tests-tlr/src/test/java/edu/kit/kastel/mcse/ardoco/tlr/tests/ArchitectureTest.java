@@ -14,7 +14,7 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
  * <li>The Neo4j persistence module ({@code edu.kit.kastel.mcse.ardoco.core.neo4jschema}). It is a cross-cutting persistence/adapter layer that intentionally
  * depends on
  * domain types from every stage (models, trace links, inconsistencies, recommendations), so it does not fit the layered-architecture rules that apply to the
- * pipeline stages.</li>
+ * pipeline stages. The basic rules and the module's own rules are checked by {@code Neo4jSchemaArchitectureTest} in {@code core/neo4j-schema}.</li>
  * <li>The shared execution test base classes ({@code RunnerBaseTest} / {@code CodeRunnerBaseTest}). They are pulled in via the {@code pipeline-core} test-jar
  * and
  * use test-only conveniences ({@code System.getenv}, {@code Stream.forEach}) that the production architecture rules forbid.</li>

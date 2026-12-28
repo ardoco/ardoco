@@ -86,7 +86,9 @@ public class RecommendationPersistenceService {
 
         List<String> unresolvedItems = recommendedInstanceRepository.saveAllWithMappings(items);
         LinkTargetErrors errors = new LinkTargetErrors("RecommendedInstance");
-        unresolvedItems.forEach(description -> errors.missing("HAS_NAME_MAPPING/HAS_TYPE_MAPPING", 1, description));
+        for (String description : unresolvedItems) {
+            errors.missing("HAS_NAME_MAPPING/HAS_TYPE_MAPPING", 1, description);
+        }
         errors.throwIfAny(logger);
         logger.debug("Saved {} RecommendedInstances in one batch ({})", recommendedInstances.size(), metamodel);
     }

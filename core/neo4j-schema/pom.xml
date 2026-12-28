@@ -25,6 +25,12 @@
       <version>${revision}</version>
     </dependency>
     <dependency>
+      <groupId>io.github.ardoco.core</groupId>
+      <artifactId>tests-base</artifactId>
+      <version>${revision}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
       <groupId>io.github.ardoco.id</groupId>
       <artifactId>pipeline-id</artifactId>
       <version>${revision}</version>

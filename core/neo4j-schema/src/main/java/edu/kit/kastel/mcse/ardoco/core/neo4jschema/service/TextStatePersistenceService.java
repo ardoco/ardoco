@@ -55,7 +55,9 @@ public class TextStatePersistenceService {
 
         Long missing = nounMappingRepository.saveWithLinks(ardocoId, nounMappingMapper.toProperties(mapping), wordPositions, referencePositions, phraseIds);
         LinkTargetErrors errors = new LinkTargetErrors("NounMapping");
-        unresolvedPhrases.forEach(description -> errors.missing("IN_PHRASE", 1, description));
+        for (String description : unresolvedPhrases) {
+            errors.missing("IN_PHRASE", 1, description);
+        }
         if (missing != null && missing > 0) {
             errors.missing("MAPS_WORD/HAS_REFERENCE_WORD/IN_PHRASE", missing, ardocoId + ": " + missing + " word/phrase target(s) missing");
         }
@@ -89,8 +91,12 @@ public class TextStatePersistenceService {
 
         List<String> unresolvedItems = nounMappingRepository.saveAllWithLinks(items);
         LinkTargetErrors errors = new LinkTargetErrors("NounMapping");
-        unresolvedPhrases.forEach(description -> errors.missing("IN_PHRASE", 1, description));
-        unresolvedItems.forEach(description -> errors.missing("MAPS_WORD/HAS_REFERENCE_WORD/IN_PHRASE", 1, description));
+        for (String description : unresolvedPhrases) {
+            errors.missing("IN_PHRASE", 1, description);
+        }
+        for (String description : unresolvedItems) {
+            errors.missing("MAPS_WORD/HAS_REFERENCE_WORD/IN_PHRASE", 1, description);
+        }
         errors.throwIfAny(logger);
         logger.debug("Saved {} NounMappings in one batch", mappings.size());
     }

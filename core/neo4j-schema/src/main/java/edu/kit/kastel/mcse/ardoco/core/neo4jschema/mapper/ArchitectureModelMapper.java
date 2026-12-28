@@ -91,8 +91,12 @@ public class ArchitectureModelMapper {
     private static List<ArchitectureItem> inStoredOrder(@Nullable List<String> contentIds, List<ArchitectureComponent> components,
             List<ArchitectureInterface> interfaces) {
         Map<String, ArchitectureItem> remaining = new LinkedHashMap<>();
-        components.forEach(component -> remaining.putIfAbsent(component.getId(), component));
-        interfaces.forEach(iface -> remaining.putIfAbsent(iface.getId(), iface));
+        for (ArchitectureComponent component : components) {
+            remaining.putIfAbsent(component.getId(), component);
+        }
+        for (ArchitectureInterface iface : interfaces) {
+            remaining.putIfAbsent(iface.getId(), iface);
+        }
         List<ArchitectureItem> content = new ArrayList<>();
         if (contentIds != null) {
             for (String id : contentIds) {
