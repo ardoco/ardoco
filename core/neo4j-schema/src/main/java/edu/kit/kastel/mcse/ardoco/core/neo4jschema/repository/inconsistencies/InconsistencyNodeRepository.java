@@ -11,7 +11,7 @@ import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.inconsistencies.Inco
 
 /**
  * Spring Data repository for inconsistency nodes. It loads all inconsistencies with the traceable nodes they belong to, and deletes the inconsistencies of
- * architecture items, of code items, or all text inconsistencies.
+ * architecture items or of code items. The inconsistencies of a text are deleted together with the text.
  */
 @Repository
 public interface InconsistencyNodeRepository extends Neo4jRepository<InconsistencyNode, String> {
@@ -28,8 +28,5 @@ public interface InconsistencyNodeRepository extends Neo4jRepository<Inconsisten
 
     @Query("MATCH (i:Inconsistency)<-[:HAS_INCONSISTENCY]-(:CodeItem) DETACH DELETE i")
     void deleteInconsistenciesForCodeItems();
-
-    @Query("MATCH (n:TextInconsistency) DETACH DELETE n")
-    void deleteTextInconsistencies();
 
 }

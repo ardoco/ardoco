@@ -423,7 +423,7 @@ public class DocumentationPersistenceService {
 
     /**
      * Deletes a preprocessed TextNode and all its associated child nodes from the Neo4j database based on the provided identifier. Moreover, this method also
-     * deletes all TraceLinks and Inconsistencies that point to the sentences of the TextNode.
+     * deletes the trace links and the text inconsistencies of the sentences of this TextNode. Other texts keep theirs.
      *
      * @param identifier The identifier used to locate the TextNode in the database for deletion.
      */

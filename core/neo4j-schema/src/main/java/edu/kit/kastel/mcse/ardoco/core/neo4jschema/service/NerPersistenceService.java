@@ -52,13 +52,24 @@ public class NerPersistenceService {
             WITH n, row
             OPTIONAL MATCH (n)-[old:HAS_OCCURRENCE]->(o:NamedArchitectureEntityOccurrence)
             WHERE NOT o.ardocoId IN [occurrence IN row.occurrences | occurrence.ardocoId]
-            WITH n, row, collect(old) AS stale
+            WITH n, row, collect(old) AS stale, collect(o.ardocoId) AS droppedIds
             FOREACH (r IN stale | DELETE r)
             FOREACH (occurrence IN row.occurrences |
                 MERGE (o:NamedArchitectureEntityOccurrence:Traceable {ardocoId: occurrence.ardocoId})
                 SET o.name = occurrence.name,
                     o.sentenceNumber = occurrence.sentenceNumber
                 MERGE (n)-[:HAS_OCCURRENCE]->(o))
+            WITH droppedIds
+            UNWIND droppedIds AS droppedId
+            RETURN DISTINCT droppedId
+            """;
+
+    private static final String DELETE_UNUSED_OCCURRENCES_QUERY = """
+            UNWIND $ids AS id
+            MATCH (o:NamedArchitectureEntityOccurrence:Traceable {ardocoId: id})
+            WHERE NOT EXISTS { (:NamedArchitectureEntity)-[:HAS_OCCURRENCE]->(o) }
+              AND NOT EXISTS { (o)-[:TRACES_TO]->() }
+            DETACH DELETE o
             """;
 
     private final NamedArchitectureEntityRepository entityRepository;
@@ -89,7 +100,8 @@ public class NerPersistenceService {
      * and gets {@code name}, {@code metamodel}, {@code entityType}, {@code unlinked} and {@code alternativeNames} of this save, so the later save
      * wins. Each occurrence is merged as a {@code NamedArchitectureEntityOccurrence:Traceable} node by its id with {@code name} and
      * {@code sentenceNumber}, linked by one {@code HAS_OCCURRENCE}; {@code HAS_OCCURRENCE} relationships to occurrences the entity no longer has are
-     * removed. Nothing else is read or written: in particular the occurrences' {@code TRACES_TO} relationships and their targets stay as they are.
+     * removed. After the last chunk, the node of such an occurrence is deleted if no other entity has it and no trace link starts at it. Nothing else is
+     * read or written: in particular the occurrences' {@code TRACES_TO} relationships and their targets stay as they are.
      * Spring Data's {@code save} is not used because it loads an occurrence together with its trace-link targets and writes them back; a target
      * without its own node class (a code file) was then written as a second occurrence node with the target's id.
      *
@@ -122,8 +134,12 @@ public class NerPersistenceService {
             row.put("occurrences", occurrences);
             rows.add(row);
         }
+        List<String> droppedIds = new ArrayList<>();
         for (List<Map<String, Object>> chunk : CypherBatches.chunk(rows)) {
-            neo4jClient.query(SAVE_ENTITIES_QUERY).bind(chunk).to("rows").run();
+            droppedIds.addAll(neo4jClient.query(SAVE_ENTITIES_QUERY).bind(chunk).to("rows").fetchAs(String.class).all());
+        }
+        for (List<String> chunk : CypherBatches.chunk(droppedIds)) {
+            neo4jClient.query(DELETE_UNUSED_OCCURRENCES_QUERY).bind(chunk).to("ids").run();
         }
         logger.debug("Saved {} NamedArchitectureEntities ({}, unlinked={})", entities.size(), target.getId(), unlinked);
     }

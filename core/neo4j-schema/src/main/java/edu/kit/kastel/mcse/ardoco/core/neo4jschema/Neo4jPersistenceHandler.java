@@ -206,11 +206,7 @@ public class Neo4jPersistenceHandler implements PersistenceHandler {
     }
 
     @Override
-    @Transactional
     public void deletePreprocessedText(String identifier) {
-        inconsistencyService.deleteTextInconsistencies();
-        traceLinkService.deleteTraceLinksByType(TraceLinkType.SENTENCE_CODE);
-        traceLinkService.deleteTraceLinksByType(TraceLinkType.SENTENCE_ARCHITECTURE);
         documentationService.deletePreprocessedText(identifier);
         logger.debug("Deleted the preprocessed text {} with its sentence trace links and text inconsistencies", identifier);
     }

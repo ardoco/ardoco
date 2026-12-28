@@ -12,18 +12,30 @@ import edu.kit.kastel.mcse.ardoco.core.neo4jschema.entities.documentation.TextNo
 
 /**
  * Spring Data repository for the text node of the preprocessed documentation. It loads a text with its sentences, words and phrases by its ArDoCo id,
- * checks whether one exists, and deletes one together with them.
+ * checks whether one exists, and deletes one together with them and their text inconsistencies.
  */
 @Repository
 public interface TextNodeRepository extends Neo4jRepository<TextNode, String> {
 
     boolean existsByArdocoId(String ardocoId);
 
+    /**
+     * Deletes the text with the given ArDoCo id with everything that belongs to it: its sentences, their words, their phrases at any depth and the text
+     * inconsistencies attached to them. The trace links of the sentences go with the sentence nodes. Other texts are not touched.
+     *
+     * @param ardocoId the ArDoCo id of the text
+     */
     @Query("""
                 MATCH (t:Text {ardocoId: $ardocoId})
-                OPTIONAL MATCH (t)-[:HAS_SENTENCE]->(s)
-                OPTIONAL MATCH (s)-[:CONTAINS_WORD|HAS_ROOT_PHRASE|DEPENDENCY|HAS_CHILD_PHRASE*0..3]->(child)
-                DETACH DELETE t, s, child
+                OPTIONAL MATCH (t)-[:HAS_SENTENCE]->(s:Sentence)
+                OPTIONAL MATCH (s)-[:HAS_INCONSISTENCY]->(i:TextInconsistency)
+                WITH t, s, collect(i) AS inconsistencies
+                OPTIONAL MATCH (s)-[:CONTAINS_WORD]->(w:Word)
+                WITH t, s, inconsistencies, collect(w) AS words
+                OPTIONAL MATCH (s)-[:HAS_ROOT_PHRASE]->(:Phrase)-[:HAS_CHILD_PHRASE*0..]->(p:Phrase)
+                WITH t, s, inconsistencies, words, collect(DISTINCT p) AS phrases
+                FOREACH (n IN inconsistencies + words + phrases | DETACH DELETE n)
+                DETACH DELETE t, s
             """)
     void deleteByArdocoId(@Param("ardocoId") String ardocoId);
 

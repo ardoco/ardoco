@@ -40,7 +40,7 @@ import edu.kit.kastel.mcse.ardoco.id.types.TextEntityAbsentFromModelInconsistenc
 
 /**
  * Writes inconsistencies into the graph, each attached to the sentence or to the architecture or code item it is about, and reads them back as ArDoCo
- * inconsistencies; it also deletes the inconsistencies of architecture items, of code items or of the text.
+ * inconsistencies; it also deletes the inconsistencies of architecture items or of code items.
  */
 @Deterministic
 @Service
@@ -200,14 +200,6 @@ public class InconsistencyPersistenceService implements InconsistencyNodeVisitor
     @Transactional
     public void deleteInconsistenciesOfCodeItems() {
         inconsistencyRepository.deleteInconsistenciesForCodeItems();
-    }
-
-    /**
-     * Deletes all inconsistencies that are associated with sentences in the text.
-     */
-    @Transactional
-    public void deleteTextInconsistencies() {
-        inconsistencyRepository.deleteTextInconsistencies();
     }
 
     @Override
