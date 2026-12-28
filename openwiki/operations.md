@@ -6,7 +6,7 @@ tags: [build-system, maven, ci-cd, code-quality, environment, publishing, extern
 openwiki:
   roles: [operations, delivery]
   change_kinds: [build, ci, dependencies]
-  source_paths: [pom.xml, AGENTS.md, CLAUDE.md, .github/workflows/verify.yml, .github/workflows/format.yml, .github/workflows/docs.yml, .github/workflows/openwiki.yml, .github/workflows/deploy-snapshot.yml, core/.github/workflows/format.yml, tlr/.github/workflows/format.yml, inconsistency-detection/.github/workflows/format.yml]
+  source_paths: [pom.xml, AGENTS.md, CLAUDE.md, renovate.json, sample.env, .github/workflows/verify.yml, .github/workflows/format.yml, .github/workflows/docs.yml, .github/workflows/openwiki.yml, .github/workflows/deploy-snapshot.yml, core/.github/workflows/format.yml, tlr/.github/workflows/format.yml, inconsistency-detection/.github/workflows/format.yml, core/pom.xml, core/.mvn/jvm.config, core/.mvn/maven.config, core/framework/common/pom.xml, core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/util/Environment.java, core/naer/pom.xml, core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/util/ChatModelFactory.java, core/pipeline-core/pom.xml, core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/architecture/BasicArchitectureTest.java, tlr/stages-tlr/model-provider/pom.xml, tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java]
   invariants: ["flatten-maven-plugin pinned to 1.9.0 (1.8.0 had an NPE in its CI-friendly interpolator)", "JDK 21+ and Maven 3.9+ required", "Docs/openwiki paths do not trigger Maven verify"]
   validation_commands: ["mvn clean verify", "mvn spotless:check"]
 sources:
@@ -138,10 +138,10 @@ sources:
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/ExArchIT.java
   - id: openwiki-source-14f886f1a214908e7068814d
     resource: repo://tlr/update_integration_tests.sh
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:43:23.884Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-28T14:58:00.527Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T17:43:23.884Z
+  - by: openwiki/0.11.0
+    at: 2026-12-28T14:58:00.527Z
 ---
 
 # Operations
@@ -317,7 +317,7 @@ Located in `/.github/workflows/`:
 
 | Workflow | File | Purpose |
 |----------|------|---------|
-| Maven Verify | [`verify.yml`](../.github/workflows/verify.yml) | Runs Maven verify on push to `main` (ignoring `v*` tags and `docs/**`, `openwiki/**` paths) and on pull requests, via the reusable `ardoco/actions` workflow with `deploy: false`. The call site passes empty `CENTRAL_USER`, `CENTRAL_TOKEN`, and `GPG_KEY` secrets, so CI verifies without publishing. (Unlike the module-tree copies, the root call site does not set `with-submodules`.) |
+| Maven Verify | [`verify.yml`](../.github/workflows/verify.yml) | Runs Maven verify on push to `main` (ignoring `v*` tags and `docs/**`, `openwiki/**` paths), on pull requests, and on manual `workflow_dispatch`, via the reusable `ardoco/actions` workflow with `deploy: false`. The call site passes empty `CENTRAL_USER`, `CENTRAL_TOKEN`, and `GPG_KEY` secrets, so CI verifies without publishing. (Unlike the module-tree copies, the root call site does not set `with-submodules`.) |
 | Format | [`format.yml`](../.github/workflows/format.yml) | On pull requests to `main` and manual dispatch: checks out with submodules and full history (`actions/checkout@v7`), determines the Java major version by probing `maven.compiler.target`, `maven.compiler.release`, and `java.version` in the POM with `mvn help:evaluate` (the job fails with an error if none resolves), sets up Temurin with Maven caching via `actions/setup-java@v6`, runs `mvn -B spotless:apply`, and auto-commits the reformat as "Apply formatting changes" via `stefanzweifel/git-auto-commit-action@v7` — Spotless violations on a PR are fixed by a bot commit rather than failing the build. Requires full git history because Spotless ratchets against `origin/main`. |
 | Docs | [`docs.yml`](../.github/workflows/docs.yml) | On pushes to `main` (and version tags) touching `docs/**`, `openwiki/**`, or the workflow itself: republishes the GitHub Wiki from `/docs` plus `/openwiki` (see [Wiki Publishing](#wiki-publishing)). |
 | OpenWiki Update | [`openwiki.yml`](../.github/workflows/openwiki.yml) | Weekly (Monday 06:00 UTC) plus `workflow_dispatch` run that delegates to the shared `ardoco/actions` OpenWiki reusable workflow, passing the `OPENROUTER_API_KEY` secret; the call site declares `contents: write` and `pull-requests: write`. The reusable workflow performs the commit-relevance check, installs OpenWiki, runs `openwiki --update`, and opens the update PR. |

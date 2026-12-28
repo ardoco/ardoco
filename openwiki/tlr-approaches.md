@@ -11,6 +11,9 @@ openwiki:
   invariants: ["Each approach is an ArdocoRunner whose definePipeline wires stages from stages-tlr", "Transitive SAD->Code links combine SAD->SAM and SAM->Code links via TraceLinkCombiner"]
   test_paths: [tlr/tests-tlr/src/test/java]
   validation_commands: ["mvn -pl tlr clean verify"]
+verified:
+  - by: openwiki/0.11.0
+    at: 2026-12-28T14:58:00.527Z
 sources:
   - id: openwiki-source-86e495cdac7d4c6d4689bac0
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/stage/connectiongenerator/artemis/ArtemisConnectionStates.java
@@ -96,6 +99,8 @@ sources:
     resource: repo://tlr/stages-tlr/code-traceability/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/codetraceability/informants/TraceLinkCombiner.java
   - id: openwiki-source-e75b98ca7696f0baa552c0dc
     resource: repo://tlr/stages-tlr/connection-generator/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/connectiongenerator/ConnectionGenerator.java
+  - id: openwiki-source-02915942e497a9802282dcbf
+    resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/agents/ArchitectureConfiguration.java
   - id: openwiki-source-b930c4bcf7bc833e12307f88
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/agents/CodeConfiguration.java
   - id: openwiki-source-e4f36f1d298d09f3bfeed422
@@ -174,10 +179,7 @@ sources:
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/SwattrIT.java
   - id: openwiki-source-9ea0f7ce301200f534aacd64
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/TransarcIT.java
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:43:23.884Z" }
-verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T17:43:23.884Z
+generated: { by: "openwiki/0.11.0", at: "2026-12-28T14:58:00.527Z" }
 ---
 
 # TLR Approaches
@@ -385,7 +387,7 @@ The `artemis` module implements the ArTEMiS approach (*Architecture Traceability
 | `ClassArtemisNerStrategy` | `CLASS` | `CODE_WITH_COMPILATION_UNITS` | `class-task-prompt.txt` + `class-formatting-prompt.txt` |
 | `DatafileArtemisNerStrategy` | `DATAFILE` | `CODE_WITH_COMPILATION_UNITS` | `datafile-task-prompt.txt` + `datafile-formatting-prompt.txt` |
 
-The task prompts define what counts as an explicit mention (naming rules, alternative names/abbreviations, coreference resolution, and per-entity exclusions — the component prompt alone carries twelve detailed rules), and the formatting prompts pin the JSON shape the recognizer parses (`name`, `type`, `alternativeNames`, `occurrences`). `ComponentArtemisNerStrategy` additionally appends a grounding list to its task prompt: the names of **all** endpoints of the architecture model in `ModelStates`, rendered as "component entities: ...". This is why the ArTEMiS stages must run after a model provider.
+The task prompts define what counts as an explicit mention (naming rules, alternative names/abbreviations, coreference resolution, and per-entity exclusions — the component prompt alone carries twelve detailed rules, with rule 8 forbidding implied components built from action nouns such as "validation" or "routing"), and the formatting prompts pin the JSON shape the recognizer parses (`name`, `type`, `alternativeNames`, `occurrences`). `ComponentArtemisNerStrategy` additionally appends a grounding list to its task prompt: the names of **all** endpoints of the architecture model in `ModelStates`, rendered as "component entities: ...". This is why the ArTEMiS stages must run after a model provider.
 
 **`ArtemisPreprocessing`** bundles `SimpleTextPreprocessingAgent` and `ModelProviderAgent` (both configurations nullable) as the ArTEMiS runner's first stage, so the simple text and the models exist before the NER and connection stages read them.
 

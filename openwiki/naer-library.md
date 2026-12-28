@@ -62,10 +62,14 @@ sources:
     resource: repo://core/naer/src/test/resources/evaluation_resources/jabref/goldstandards/goldstandard_NER.csv
   - id: openwiki-source-4953616e2e42dce9b871023a
     resource: repo://core/pom.xml
+  - id: openwiki-source-e6a9915b73df8322a4b13396
+    resource: repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/architecture/BasicArchitectureTest.java
   - id: openwiki-source-7000d585453bc20767937df4
     resource: repo://inconsistency-detection/stages-id/architectural-style-pattern-inconsistency-detection/src/main/java/edu/kit/kastel/mcse/ardoco/id/ArchitecturalStylePatternNerStrategy.java
   - id: openwiki-source-e1153af376afd79d9781ec38
     resource: repo://inconsistency-detection/stages-id/programming-language-inconsistency-detection/src/main/java/edu/kit/kastel/mcse/ardoco/id/ProgrammingLanguageNerStrategy.java
+  - id: openwiki-source-e1a7a3345443ffee8c4d9c44
+    resource: repo://inconsistency-detection/tests-inconsistency/src/test/java/edu/kit/kastel/mcse/ardoco/id/tests/ArchitectureTest.java
   - id: openwiki-source-35381a0ae1674f356d638277
     resource: repo://tlr/stages-tlr/artemis/pom.xml
   - id: openwiki-source-c452085c3be8744314c94b28
@@ -75,9 +79,9 @@ sources:
   - id: openwiki-source-13a39754b1871635f3d3754d
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-30T17:36:17.444Z
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T17:36:17.444Z" }
+  - by: openwiki/0.11.0
+    at: 2026-12-28T14:58:00.527Z
+generated: { by: "openwiki/0.11.0", at: "2026-12-28T14:58:00.527Z" }
 ---
 
 # NAER — Named Entity Recognition Library
@@ -94,6 +98,8 @@ Two consumers pull it in:
 - **The ID stages** (`ProgrammingLanguageNerStrategy`, `ArchitecturalStylePatternNerStrategy`) implement the TLR-defined `ArtemisNerStrategy` interface and likewise produce NAER `TwoPartPrompt`s.
 
 NAER is deliberately independent of the TLR `LargeLanguageModel`/`llm-access` stack: it ships its own `ChatModelFactory`, `ModelProvider`, and `Environment` utilities, so a plain `NamedEntityRecognizer` needs nothing outside this module. Inside the ArTEMiS pipeline the informant still uses the TLR-provided chat model (the cached `LargeLanguageModel.create()`), which is a plain langchain4j `ChatModel` — exactly the type NAER expects.
+
+NAER also sits outside the repo-wide ArchUnit enforcement: the `BasicArchitectureTest` rules (including the repo-wide Jackson 3 / no-Jackson-2 rule) are executed from the TLR/ID test modules whose `@AnalyzeClasses` scope covers only the `core`, `tlr`, and `id` packages — not `edu.kit.kastel.mcse.ardoco.naer`. NAER's own `ArchitectureTest` analyzes only its own package with module-specific style rules. This is why NAER may keep using Jackson 2 (`com.fasterxml.jackson.databind`) while the rest of the pipeline has moved to Jackson 3.
 
 ## The recognizer: `NamedEntityRecognizer`
 
@@ -190,7 +196,7 @@ Section headers map a `NamedEntityType` name; the "Alternative names:" section e
 
 ### `SoftwareArchitectureDocumentation`
 
-`SoftwareArchitectureDocumentation` is the line-indexed SAD container. It can be constructed from a `Path` (which must exist as a regular file) or from raw text, and **both enforce the one-sentence-per-line invariant at construction**: every non-empty trimmed line must end with `.`, `!`, or `?` (`checkTextFormat()` throws `IllegalArgumentException` otherwise). Lines are stored 1-indexed (`getLine(n)`, `getLineCount()`); `getText()` joins them with the system line separator.
+`SoftwareArchitectureDocumentation` is the line-indexed SAD container. It can be constructed from a `Path` (which must exist as a regular file) or from raw text, and **both enforce the one-sentence-per-line invariant at construction**: every trimmed line must be non-empty *and* end with `.`, `!`, or `?` (`checkTextFormat()` throws `IllegalArgumentException` otherwise — blank lines are rejected just like unterminated ones). Lines are stored 1-indexed (`getLine(n)`, `getLineCount()`); `getText()` joins them with the system line separator.
 
 Because LLMs echo SAD lines imprecisely, `getLineNumber(textLine)` maps a parser-recovered line back to its number using Jaccard similarity (case-insensitive) over all document lines and requires a similarity score of at least **0.90**; below the threshold it logs a warning and returns `-1`. Consumers treat `-1` as "invalid occurrence" and skip it.
 
@@ -247,7 +253,7 @@ For each entry the test builds a chat model through NAER's `ChatModelFactory` (w
 3. **Ground truth** — `GoldstandardParser.parse` reads `goldstandards/goldstandard_NER.csv` (skipping the header) into `NamedEntity`s of type `COMPONENT` with `DIRECT` occurrences per `<name>,<sentence>` row. Goldstandard entities carry no alternative names and no `sourceText`.
 4. **Metrics** — `matchComponentNames` lowercases all names on both sides and unifies each recognized component with its ground-truth equivalent (name-pool intersection over primary and alternative names, with the literal word "component" stripped from the comparison), then `matchAndLogResults` compares `SimpleComponentOccurrence(name, sentenceNumber)` sets with the `io.github.ardoco:metrics` `ClassificationMetricsCalculator`, printing precision/recall/F1 and sorted false positives/negatives.
 
-`GoldstandardParser.getPossibleComponents(projectDir)` additionally extracts the component-name pool from the project's `model_*/uml/modelElementID_to_ComponentName.csv`, returning it as the `Map<NamedEntityType, Set<String>>` support list — the same shape the recognizer accepts and the same grounding idea `ComponentArtemisNerStrategy` applies in production.
+`GoldstandardParser.getPossibleComponents(projectDir)` additionally extracts the component-name pool from the project's `model_*/uml/modelElementID_to_ComponentName.csv`, returning it as the `Map<NamedEntityType, Set<String>>` support list — the same shape the recognizer accepts and the same grounding idea `ComponentArtemisNerStrategy` applies in production (there from the extracted model's endpoints rather than the goldstandard CSV).
 
 ### Benchmark resources
 

@@ -99,8 +99,8 @@ sources:
     resource: repo://tlr/stages-tlr/text-preprocessing/src/main/resources/config.properties
 generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:43:23.884Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T17:43:23.884Z
+  - by: openwiki/0.11.0
+    at: 2026-12-28T14:58:00.527Z
 ---
 
 # ARDoCo — OpenWiki Quickstart

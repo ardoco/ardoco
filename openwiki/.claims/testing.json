@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d35b7e48e4177e71d8866dafd3ad1d52fd84da41a8c4183c84a8867097a82fdb",
+  "pageVersion": "sha256:3800d94ad41cb50ef695de4617fb2bb5d32fd1036f0ef79e308895039905d049",
   "claims": [
     {
       "id": "claim_c368d58ed7ae432f81183442a7cad495",
@@ -755,10 +755,20 @@
           "version": "repo-lines-v1:sha256:c1a122d2900108fd45408e6dac334ee8aa9dd6db8357552da25affe08a31ec7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxZjA5MTIxOWYyNmM3NmYzOTg3MWE4ODBhOWVhMTE0NzllZDYyYTdkOGVhZWQ0YTI3MTE4NWM2MTQ0N2Y4MWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_71ac46504ae54d7fa0044d96ec8c2a75",
+      "statement": "The confidence aggregation-order determinism contract is enforced by ConfidenceAggregationOrderTest in the core/framework/common test tree, not by the shared ArchUnit suites: it is a plain Surefire @ParameterizedTest with @EnumSource over all AggregationFunctions that creates a fresh anonymous Claimant for every addition (so identity hash codes differ from run to run), repeats the same confidence sequence 1000 times per function (RUNS = 1000, fixed VALUES array), and asserts Double.doubleToRawLongBits identity of the aggregated value — bit-identical aggregation regardless of hash-map iteration order. It runs in the core tree's Surefire pass independently of the per-module ArchUnit reruns performed by tests-tlr and tests-inconsistency.",
+      "evidence": [
+        {
+          "resource": "repo://core/framework/common/src/test/java/edu/kit/kastel/mcse/ardoco/core/data/ConfidenceAggregationOrderTest.java#L11-L48",
+          "version": "repo-lines-v1:sha256:4601331314e2db527c1a542ce2bbae368aa2951ab7c4004879dc43ab304466b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYjE2MWMwMGRjZDIxN2Q5MGMyZTVmN2U5MjYxZjk4Nzc0Y2RmY2M3MmEzZDJkNmZjMTA0MjRmOGMyOTE5YjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlODgyMWQwOWE2NDc0Y2Y1MDkyMDViY2UxMDBhOGZlMzBkNTc1OWNhM2Q2YmJlZGI5MTVlYWRiNDEyYjg0MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTRkMDJhODEyMTk0NGQxNzZkMjY1ZTliYjljYzU5ZjZhYjg5MGJjYWRmOGFlZmRlYmRiYmI0ZjJlYTg0NDQifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-07T17:43:23.884Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T14:58:00.527Z"
   }
 }
