@@ -173,7 +173,7 @@ public final class Ardoco extends Pipeline {
         throw new IllegalStateException(
                 "Knowledge-graph mode: the run stopped before any write. A knowledge-graph run starts only on an empty database. The database (" + settings
                         .location() + ") is not empty (node count " + contents
-                                .nodeCount() + ") and " + origin + ". A knowledge-graph run deletes all data in its database at the start and end of every run, so runs must not share a database. Use a dedicated database server or container for each ArDoCo run, or allow the deletion with the configuration key PersistenceBridge::knowledgeGraphAllowWipe=true or the environment variable ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE=true.");
+                                .nodeCount() + ") and " + origin + ". A knowledge-graph run deletes all data in its database when it ends, so runs must not share a database. Use a dedicated database server or container for each ArDoCo run, or allow the deletion with the configuration key PersistenceBridge::knowledgeGraphAllowWipe=true or the environment variable ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE=true.");
     }
 
     private void writeRunMetadataStart() {
@@ -199,7 +199,8 @@ public final class Ardoco extends Pipeline {
 
     /**
      * Runs the ARDoCo pipeline and saves the results to the specified output directory. The knowledge-graph-mode lifecycle
-     * (clean/export/wipe) runs inside {@link #run()}; this method only has to tell it where to export.
+     * (check that the database is empty, export the graph, delete all data when the run ends) runs inside {@link #run()}; this method only has to
+     * tell it where to export.
      *
      * @param outputDir the directory where output files should be saved
      * @return the ARDoCo result containing all analysis data, or null if the pipeline is not properly initialized

@@ -60,6 +60,19 @@ class ArdocoKnowledgeGraphStartTest {
     }
 
     @Test
+    @DisplayName("The refusal says that a run deletes all data in its database when it ends, and does not claim a deletion at the start of every run")
+    void refusalNamesTheDeletionAtTheEndOfARun() {
+        PersistenceBridge.setHandler(RecordingPersistenceHandler.create(this.handlerCalls, new PersistenceHandler.DatabaseContents(2, true)));
+        PersistenceBridge.getInstance().applyConfiguration(SortedMaps.immutable.with(STORAGE_KEY, "knowledgegraph"));
+        Ardoco ardoco = new Ardoco(PROJECT);
+
+        String message = Assertions.assertThrows(IllegalStateException.class, ardoco::run).getMessage();
+
+        Assertions.assertTrue(message.contains("deletes all data in its database when it ends, so runs must not share a database"), message);
+        Assertions.assertFalse(message.contains("at the start"), message);
+    }
+
+    @Test
     @DisplayName("Data that no ArDoCo run wrote makes a knowledge-graph run fail before any write, with a message that says so")
     void foreignDataIsRefusedBeforeAnyWrite() {
         PersistenceBridge.setHandler(RecordingPersistenceHandler.create(this.handlerCalls, new PersistenceHandler.DatabaseContents(3, false)));
