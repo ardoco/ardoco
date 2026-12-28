@@ -11,8 +11,8 @@ openwiki:
   invariants: ["Models created via LargeLanguageModel.create() are wrapped in the llm-access CachingChatModel with a cache identified by the model's ChatCacheParameter; the four validation agents build with createUncached() (TODO #220 reconsiders this now that llm-access caches tool calls)", "SEED defaults to 422413373 and an unparsable SEED aborts the run", "Every TLR/ID runner calls LlmCache.ensureConfigured() in setUp; the cache manager is static state and must be reset() in tests", "Validation agents are restricted to read-only tools; MAX_VALIDATION_RETRIES is 5 only for the code-directory architectural-style-pattern informant and 3 elsewhere"]
   validation_commands: ["mvn -pl tlr clean verify", "mvn -pl inconsistency-detection clean verify"]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T17:43:23.884Z
+  - by: openwiki/0.11.0
+    at: 2026-12-28T14:58:00.527Z
 sources:
   - id: openwiki-source-72aad5dc7092822341541825
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/readonlytools/CodeDirectoryReadOnlyTools.java
@@ -100,7 +100,7 @@ sources:
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/ArtemisIT.java
   - id: openwiki-source-f4aa43830655fb133573851b
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/ExArchIT.java
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:43:23.884Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-28T14:58:00.527Z" }
 ---
 
 # LLM Integration
@@ -190,7 +190,7 @@ Two predicates drive selection logic: `isGeneric()` (constant name ends with `_G
 | Runner / test | Model parameters |
 |---------------|------------------|
 | `Artemis` | one `llm` passed to `ArtemisNer` |
-| `ExArch` | one `llm` passed to `LlmArchitectureProviderAgent` |
+| `ExArch` | one `largeLanguageModel` passed to `LlmArchitectureProviderAgent` |
 | `ArtemisInTransArC` | `llmForNer` passed to `ArtemisNer` |
 | `ArtemisInExArch` | `llmForExArch` → `LlmArchitectureProviderAgent`, `llmForNer` → `ArtemisNer` |
 | `ArtemisInconsistencyDetection` | one `llm` passed to `ArtemisNer` |
@@ -382,6 +382,7 @@ The stages and their informants are wired by factory methods — `ArchitecturalS
 - **TLR integration tests** (`tests-tlr`) are environment-gated: they run only when `OPENAI_API_KEY` or `OLLAMA_HOST` is set and `CI` is unset (checked in `@BeforeAll` by `ArtemisIT` and inside the test method by `ExArchIT`). `ArtemisIT` parameterizes over **all** `LargeLanguageModel.values()` × evaluation projects; `ExArchIT` skips the `*_GENERIC` constants in its parameter source and in result reporting.
 - **ID evaluation ITs** (`tests-inconsistency`, all `@Disabled("Only for manual execution")`) pin their models in code: `LLM = GPT_5_5` for NER and `VALIDATION_AGENT_LLM = GPT_5_4_MINI` for the validation agents, in both the programming-language and the architectural-style-pattern evaluation.
 - **Offline unit tests**: the model-provider surefire configuration sets `LLM_CACHE_DIR` to `target/llm-cache-test` and `OPENAI_API_KEY` to a dummy value ("a dummy key never reaches a paid API"), so `LargeLanguageModel.create()` works in unit tests without credentials or network access.
+- **Live provider checks** stay local-only: the model-provider's [`BifrostChatModelLiveTest`](../tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/BifrostChatModelLiveTest.java) calls the real gateway via `BIFROST_GENERIC.createUncached()` (`chat("Reply with the single word: pong")`, asserting a non-blank reply) and is skipped unless `BIFROST_URL`, `BIFROST_API_KEY`, **and** `BIFROST_MODEL_NAME` are all set; other stage-module live tests gate on `OLLAMA_EMBEDDING_HOST` similarly (see [Testing & Evaluation](testing.md)).
 - **Reproducibility recipe**: pinned dated model snapshots + temperature pinning (0.0, or 1.0 for the GPT-5-family reasoning models) + the shared `SEED` (default `422413373`) + the llm-access caches under `LLM_CACHE_DIR` (one JSON file per model variant). Clearing the cache directory forces fresh provider calls.
 - **Switching models**: set `OPENAI_MODEL_NAME`, `OLLAMA_MODEL_NAME`, or `BIFROST_MODEL_NAME` and use the `OPENAI_GENERIC`/`OLLAMA_GENERIC`/`BIFROST_GENERIC` constants at runner call sites (a generic constant without its variable fails fast at model creation), or pass any other enum constant directly in the runner `setUp` calls.
 - **Adding an entity type or validator**: add a prompt pair under `src/main/resources/artemis/prompts/` and an `ArtemisNerStrategy`; register specialized `ArchitecturalStylePatternStatementValidator` implementations in `ArchitecturalStylePatternStatementValidatorRegistry.withDefaultValidators()` to preempt the LLM for known patterns.

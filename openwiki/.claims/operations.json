@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d8a4447b090ed56a40cedf253d5aed21668c128b847c05af6f34da18e9915f57",
+  "pageVersion": "sha256:0fb741d60f059c2bdb6bb117e84f0f7943bbc2f6f3cfdfc1735e3b4d4959ecf3",
   "claims": [
     {
       "id": "claim_1123c509f09b44349db6e6ea625403c6",
@@ -637,10 +637,388 @@
           "version": "repo-lines-v1:sha256:9f9595eec5368d73dc5a1c1f2a070b20978967bb6a843abb1728d48f71f57b4c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTkyMzlkYjVhNjU4OTEzNGVlYTZhN2RmYzczZDQ0YjFjMTA5MGY2ZjczNTBjOWRhNTMyOWNlYzZkNWU3MDY5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDk1OGI0OTViOTVlMDdkNjhmMWI0YTQwZGExZTFkOWQ3MjQwNGEzOWQ1YWU4MmNhNjA5MWFiZmNjYTJlYmRjNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDZkYmNlODkzNzAxNjJmZDQyZTA0NDM1YWEyMzJmMTdmNDJiZDM5MTQxNjMzZWFmOGJjN2ZhNzZhMTNkOGYxOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTllZThmY2Q0MDBmNDBmMjI0MTkyNDQxNjk4OTg0MmQzZjJjNjdhNDRjMjUxNDNhYmFmZjgyOGI1MTU1NDk3MiJ9"
         }
       ]
+    },
+    {
+      "id": "claim_fbc78618bb004644b3ab394f1bd88302",
+      "statement": "The root Format workflow (.github/workflows/format.yml) runs on pull requests to main and manual workflow_dispatch; it checks out with submodules and full history (actions/checkout@v7, fetch-depth 0), probes maven.compiler.target, maven.compiler.release, and java.version via mvn help:evaluate to derive the Java major version (failing with an error if none resolves), sets up Temurin with Maven caching via actions/setup-java@v6, runs mvn -B spotless:apply, and auto-commits via stefanzweifel/git-auto-commit-action@v7 with the message 'Apply formatting changes'; full git history is required because Spotless ratchets against origin/main.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/format.yml#L1-L44",
+          "version": "repo-lines-v1:sha256:e3114249ec046fa4b6fd317f4b293d0c7be8ff67839634ebfdb952cc6e9d6f03:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4ZDJiZDBkMTJmYTFjNTgyZjJkZjBkZjliN2VmMjY2NzFmNGQ3MGJhNjkwYjE4MjBjMjA0OGJmMjRiNGNhNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNGJiOTRiN2MyYTIyMTI2NDA2ZWYyMmNhMjc3ZWQyMzZiN2E0NTlhODBlN2Q3ZTRiN2Q0YzhiZjRjMjViYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_52d0cac130764721a2734e42ea223d21",
+      "statement": "The module-tree format.yml copies (core, tlr, inconsistency-detection) are step-for-step identical to the root Format workflow except that they still pin actions/checkout@v6 and actions/setup-java@v5 where the root has moved to v7 and v6.",
+      "evidence": [
+        {
+          "resource": "repo://core/.github/workflows/format.yml#L20-L27",
+          "version": "repo-lines-v1:sha256:80e30ac2e26aaef227885ffb0b75675a059f86055f258731aad9877ffae6cb8a:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTQwM2FjOTJhOTUzMTFiOGMxYmYyZWE2OGRmYjVlMjk3NzVjZDNhMDA2ZWZiYWIxZDMyYTE4ZjMzM2NkMDgwMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2E0NzVhOWNiMGZiMzcwNGZjOWM1ZTI3ZjE1ZDg5NmU1ZWMyMWRlOTRiMTgyM2MzZTQ2ZmU3ZWQ2NWQ2OWE5MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGNlNTFiYTY4ZmFlOWQxZDUwN2EwNDEzMDA1YzA2MjM2OWExMGY1YzFlNmU3ZWQ2YmI0YjY1ZTBjNmRhMzNlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTViODJjYTAyMzI5ZTBmYjAzOTRhMGM5ZjA4MmNjNzEwMWMxODcxN2FjN2ViOWYzOWNlMDdiMjE5YTcxYmVkZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_656d676e0e6743ae908ab8cbe3aaaea9",
+      "statement": "The root Maven Verify workflow runs on pushes to main (ignoring v* tags and docs/**, openwiki/** paths), on pull requests, and on manual workflow_dispatch, delegating to the reusable ardoco/actions Maven workflow with deploy: false and empty CENTRAL_USER, CENTRAL_TOKEN, and GPG_KEY secrets; the call site does not set with-submodules.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/verify.yml#L1-L31",
+          "version": "repo-lines-v1:sha256:279c8c24cb66f7e3c57b2171c085d64b60b6fea2c97446721b5b312d49a1bc02:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1NGM3MDc4ZDU2NTRkOWY2NTNhMTFkNTYwNGI3MzcwMGZjOWJmNTZhMzM3ODc2OWEwM2RhOThiOGFkNGU4MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_425d10061e8b455c9b6b71996150e616",
+      "statement": "The OpenWiki Update workflow runs weekly (Monday 06:00 UTC) plus workflow_dispatch, delegates to ardoco/actions openwiki.yml with the OPENROUTER_API_KEY secret, and declares contents: write and pull-requests: write permissions.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/openwiki.yml#L1-L17",
+          "version": "repo-lines-v1:sha256:bf077ccef0e2cd34134360b05d6efa4f00b44ee578eb40b00f56b6ed10ae9927:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MDI3ODdhZjZkY2MwODM0ZGUxMjFjYmIxY2I5NWY5NDU5YjcyMWVhYjAzNDlmMTA1MDFiOTk2YzFjNzdmZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MWYyNDA1MTEwMzEwZGVhMTE4Yzk2Y2QxMGY2MDdlNjE4N2U5ZDFiYzc0MDUyZjI1YjcxMDE2ODBkMWU0ZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7ed499b6b3a74e7589596c1db6b193d5",
+      "statement": "The Deploy Snapshot workflow is workflow_dispatch-only and delegates to ardoco/actions maven-snapshot.yml with gitlab-project-id 203206 (the read-only ARDoCo mirror on gitlab.kit.edu) and secrets: inherit; it requires the GITLAB_SNAPSHOT_TOKEN secret.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/deploy-snapshot.yml#L1-L13",
+          "version": "repo-lines-v1:sha256:76a7afbec81770d6cb0c2d4efa393d3b4e966e15b9000936a52f687387884b6a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1YzRkZDZiNDJmNjJmZGVmYTNkMGE3YjQxMTEwMWFhYjA2ZWIwYzIzMjFkNGIwYmRmNTNkYzFiMmFmZTc5ZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5ZDVkZDNlOGEyNGQ1Y2VlMjhlYTIzZjdiNTRlYWY1MjQ2OGZmMWVkY2FhNWVmNTg5NzBmMWQ5NWYxMjRmNWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_30f35f719a6049ad9aa350044440d718",
+      "statement": "The docs.yml workflow triggers on pushes to main (and version tags) touching docs/**, openwiki/**, or the workflow itself; it destructively syncs the GitHub Wiki by wiping everything except .git, copying /docs into the wiki root, preserving the openwiki folder under wiki/openwiki, rendering each root-level /openwiki/*.md page as OpenWiki-<name>.md with same-directory links rewritten to OpenWiki-name, and committing via git-auto-commit (SDQ_TOKEN authentication).",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/docs.yml#L1-L51",
+          "version": "repo-lines-v1:sha256:504edf342c936411d5b6f551926aa6a827d2bd47b43b64991b0525dd795f4adb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OGY2ZjVlYTJhMjYwNWIyNDcyNjJmYjNkYzU0ZTEzZTJlYjBkYWY0NjEwNWQwMGY0NDM2NDkxMTIxMTIwYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyOWEyYzk5YTMyZGVmNDgzZThhYmIyNjkxZjdhNDZiOWZjMTRhMTYwZjViZDI2MzBhZDM0ODI5MGI0YTY3ZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9a8ba1e97aef4e91a98f80194df9ac65",
+      "statement": "The root POM (io.github.ardoco:parent, revision 2.3.0-SNAPSHOT) defines the shared version properties: slf4j 2.0.20, junit 6.1.3, spotless 3.10.4, eclipse-collections 13.0.0, javaparser 3.28.2, mockito 5.24.0, stanford.corenlp 4.6.0, antlr 4.13.2, Jackson 3 BOM 3.3.0, Jackson 2 BOM 2.23.0, metrics 0.3.0, langchain4j 1.23.0, llm-access 0.3.1, errorprone 2.53.0, and nullaway 0.14.4.",
+      "evidence": [
+        {
+          "resource": "repo://pom.xml#L64-L95",
+          "version": "repo-lines-v1:sha256:405076e4dd43861d74fd18c5feb49a43d13c50dbc1661758db32c93bd9413cf5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMDVlMTQ5NmY2NDM1NzM3MmYzMzkyOWZkOGM0YzI5OWUyNTcwNmI0YTUzYzFjM2YwMjI2MjgxZWRjZDRlMzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwZjgyMTM4MTMyZTU5NmNiYWEzNGY1MWMyZjczZGI4NjY3NWNhNTAyOTU3OGZkNzY4ZGEzMzdlNDFlMmNlZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkYWVjYzZkODM0NGVjMjRkZGU1YTRkYmFkMzE4NzIyMjMxMjg0YTY0N2M3MzNlMzZiNGI5M2VjMjU3ODRjMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5MTI2NTg0MTE2Y2MyMzc4NTlkMmE2YTU2ZGMyOTY1ZTIxOTBhNzFmODE0ODgzYjg1ZTY1NTQ5MzNiNWEzNmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_79e8b5a757a4480188def46a0cb22788",
+      "statement": "The root dependencyManagement pins Jackson 2 BOM (com.fasterxml.jackson:jackson-bom 2.23.0), ArchUnit archunit-junit5 1.5.1, commons-io 2.22.0, the langchain4j-bom import, io.github.ardoco:llm-access, commons-lang3 3.22.0, commons-text 1.15.0, httpclient5 5.6.5, assertj-core 3.27.7, Eclipse Collections 13.0.0, Eclipse JGit 7.8.0.202609011348-r, JUnit 6.1.3 artifacts, Mockito 5.24.0, reflections 0.10.2, SLF4J 2.0.20, and the Jackson 3 BOM (tools.jackson:jackson-bom 3.3.0); the root <dependencies> section additionally applies org.jspecify:jspecify:1.0.1 to every module.",
+      "evidence": [
+        {
+          "resource": "repo://pom.xml#L226-L266",
+          "version": "repo-lines-v1:sha256:25e546e2e35b482215a1f6ceec6dbcad57655a093a42a837d4ebf9108bba1244:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiZmE4OTc2NGI1N2JhYzdkMDg4MDk1ZmFiNTdmNmY2MGFiMGQwM2QwZDY3NzVhY2UzMWYxNWRiNjE0ZmZjY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3N2E2YjJhZmRlYTE2ODlhMTZlM2IzYzk4M2RmZmU2NWVkN2JjYWEyNjg0MDQ0ODAxOWU5ZWM5NDYwODM4MDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4Y2U0NWIyZGVkMTc1ZTUyYWNkMTM2OTIxMTllOGZjOTlkYWY3ZjllMDk1MDc5YTQ4NGYzZTZlMmRmOTEzNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzODE3ZDE2MzAzMDZjYTViOWUzYmZiODEwZWQ3NWRjMzgyYjMyODI4YzcxYTJkYTA2YmU0ZjVjOWRiNDE0MzcifQ"
+        },
+        {
+          "resource": "repo://pom.xml#L97-L224",
+          "version": "repo-lines-v1:sha256:d91c8be811c3a33ad66416885332c3a7d54f23b30a3916666912bb56844e397f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjOWY2ZjJhMmJiYjFjYjQwYTBjMjk1ZGFiODFhNjNjOTU0MGNmYTgwMzYwOGY5MTUwMDY3NWYyMjg2ODY2NGRmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1MzMyNDgxYzg5M2U1ZDI3NzczMGQwOGU3N2I0ODdlMjRiMDE0NDJiZjg1YTE3ZTcxY2NhZjlmYmFkMmNlNzIwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNTk4MWI0YWFhZjc4Y2YwNDQ1MDRhYTFlNmI5N2NhYzEyNDBjZDBiMzBhODZlMzdmNDZlZWM2Nzc2NGNhMjIwIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_38cea36309e94ec3866c9b630bc3892e",
+      "statement": "The Jackson 2 BOM import exists to align remaining Jackson 2 usage (noted in the root POM as 'only used transitively, e.g., by langchain4j'), while the ArchUnit rule noJackson2 in BasicArchitectureTest forbids classes in edu.kit.kastel.mcse.ardoco.. from depending on com.fasterxml.jackson.core.. or com.fasterxml.jackson.databind.. because ARDoCo uses Jackson 3 (tools.jackson) with only the shared Jackson annotations allowed; the naer library sits outside the analyzed package tree, so its direct Jackson 2 jackson-databind dependency is not a violation.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/pom.xml#L20-L22",
+          "version": "repo-lines-v1:sha256:7d18439f06a8ef856df50e74cc7772d0a70af474bc507b42a76c50df749a24b8:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjY2NGMwZmMxYWRlYzMzMWI1MTJhMzlmZDI4NjI5OWUzNDgyNzZkZDBhY2UyOTA1ZWYwODQyM2YwNGIyNWU2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDZhNGM3NDgwYmI1ZDMyNjYzYTEzMTA2ZjI3ZTBiMTI2ODIzYTRjNGZmYmRjMTgyN2VmNjVmMzgxM2Y4ZDM2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGQ0NDcwYjk2YmQ3YzgxMDU0ZWY0ZTc0N2M5ZDliN2U1ZTQ5ZDZjOTE3NjQ3MDA5Y2FkYzVhMzc5MzQ0Yzg2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjdmOGJkN2E2MzM3MDc4MjRjYzBmNjZiMDMzODJlZWFlYjU5ZjhlOTQ2ZDdmZTAzMzA3ZjVmNDJmNTBkNDk5ZSJ9"
+        },
+        {
+          "resource": "repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/architecture/BasicArchitectureTest.java#L61-L74",
+          "version": "repo-lines-v1:sha256:04e8ea8cdddb46d351d422bb6a6e61492a84d507f6b7f9397db1ed7759191fea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjZWIxNzRjNTI3YmI1ODdkMDgyNmQ0ZWUyODNjMWI3NjZlYzdhNTc0OTc0NzIxOTRmMmVkODJlOTk4OTUyYzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyMDU1NDc5NjU0Y2RjZjg0MmYzNDFlMzRiMjlhYTQzZTMzNmMyZjM5MmYyOTdiOTBiZGZjZTdjNmQ4YjBiMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlYzNhYWM0NTA4MzUwNGI2MzUyNTNhMWMyOGEzZWMwYThhNmYxNjdmZDEzMDEwMzg5YTcxYTI2NjQzYWFmN2IifQ"
+        },
+        {
+          "resource": "repo://pom.xml#L88-L89",
+          "version": "repo-lines-v1:sha256:0ccd4db1c0e690686e18f9bf01aa5fc06afd4169554c28109180de83a6d03b87:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjFlM2ZkN2ZmMmNiYmFmMDU1YmYwYzQ2Y2M5Y2NlMzQ5NGRhZWVjNTZjOWJjYzc0ZDllNzc2YmJmOWI5NTJkZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzJmZjNlODY3OWY2NTNhZWExOWMxYmQ2ODhhZDk3ZWVhOTA5M2EzZmZiNTUwMmZkYWQ2YjJiMThiN2NlZmM4MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDhlNzRlY2M4YTFiOTQ4YjgxMmRjZWQ1ODdkZjQxNTRmODBlYjg3OWIwNmRhYjgzYTZjZWUxOThmNDRmYzYzYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDBjNTU0MGZmNzhjNjUxMjMwMjI4NGUyYmVjNTIwMTM4OWZmOGQxMmU1Njg1NDgwNmFmYWM2ZDZiN2M1YjdhOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3c1ea3e5cb274d75bc9aadfdd39af18f",
+      "statement": "flatten-maven-plugin is pinned to 1.9.0 in the root POM because 1.8.0's CI-friendly interpolator threw an NPE (mojohaus/flatten-maven-plugin#523, fixed in 1.9.0); it runs with updatePomFile=true, flattenMode=resolveCiFriendliesOnly, expands dependencyManagement and dependencies, and executes at the clean and process-resources phases, so deployed POMs carry fully resolved versions instead of ${revision} placeholders.",
+      "evidence": [
+        {
+          "resource": "repo://pom.xml#L509-L547",
+          "version": "repo-lines-v1:sha256:ad3f528f9958fee878970cd4aa006d8a84129bc63ee2c16269a96075966dc0ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ZmYxMDE0Y2U4YWY4MTZkODdlZTJhNGY1ZDlkNDZkY2E5NTIyZTUzOTU5ZDY3OWFjNTg0MzQxZjY1NDgwNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ZWMzY2U1M2FmMWE5NmVhNTA2NjQxZWIwMzE5ODhlMWY0ZDY1NjQ4ZjdiYjc2NzZiMjRiMjI3OTVkZmI4ZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0NjBkYzMzNTk4ZGY0YzAxODkzZmZiMjZjNTdiNmExNWZmMGNiMDkxYjYwMjkxMzczMDRiMjIxNTgyYmFlM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkYWQ5YmQyNjZmZjFjZjM5MDhiZDg4OWVjMzU1YTI2YmZlMmY3OGY0M2Q5OTEzODIwNDU1NTNjZjA0NDlkMzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_293c4a55d6cc4ace80773be772f20afa",
+      "statement": "The root maven-compiler-plugin (3.15.0) compiles forked with ErrorProne and NullAway annotation processors, reporting NullAway violations as errors in JSpecify mode restricted to null-marked code (-Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true) with generated sources and src/test excluded, and its compiler args carry jdk.compiler --add-exports/--add-opens flags mirrored by each tree's .mvn/jvm.config.",
+      "evidence": [
+        {
+          "resource": "repo://core/.mvn/jvm.config#L1-L1",
+          "version": "repo-lines-v1:sha256:133aa1d030a9cee384d876e5370a561cc79c9be3261eb14ba2cf1ef929150caf:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTMzYWExZDAzMGE5Y2VlMzg0ZDg3NmU1MzcwYTU2MWNjNzljOWJlMzI2MWViMTRiYTJjZjFlZjkyOTE1MGNhZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTMzYWExZDAzMGE5Y2VlMzg0ZDg3NmU1MzcwYTU2MWNjNzljOWJlMzI2MWViMTRiYTJjZjFlZjkyOTE1MGNhZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://pom.xml#L337-L395",
+          "version": "repo-lines-v1:sha256:8249c5e895b81ed8c88e9ec9f2cacfd218695630c1d36b11473b9186048d8e1c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyYzViNThmZTIzZjVkMzIxZTcwY2IyZDE3ZWVmMzM2ZjcwNDBmYmE4ZTdmZTYyMGQzNzJkMmQ3MjdjNDE2ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzYmMzOTc4MjA5OWFkYTJlODEzMTllZDAyODRiZTgxNDFkYTI5YjA5NDdiOTQ0YzY2MjA2NWNiNDEwNjMyZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwNmI5N2Y3ZmM3NzMwOTZiYjlmYjg0NjA3OTgzNjQyYTg2ZDMxNzFhZjE0MDI0NGViNzI3MmM5YTRiODZmZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyZTE2YzE4ODBhZWNmZDRjNjAyY2E4NTBkZGNlMjU1ZjQzMTRkMjgyNjY1ZDE4MGIwNmUyNTU5MTc1MDUxNGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_62db971d802d4d2aa28860008094cbe3",
+      "statement": "The org.fuchss:jspecify-maven-plugin (0.1.0) generates @NullMarked package-info.java files into the module source directory during the process-sources phase, so every module is null-marked by default without per-module setup.",
+      "evidence": [
+        {
+          "resource": "repo://pom.xml#L567-L588",
+          "version": "repo-lines-v1:sha256:03d2faf431a050a09a2fc97b44d4fdead166b6d6d578da7bc4ccf776d1412f03:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiNWJlODQxOTNmZjQ4MjM5ZDA4ZjhiN2RjODYyMDQwODk4OTk5ZjZmNjI5YmQwZDQ5NTBhZDQ0NDA4Mzc0MTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3Zjk0MTM1ZDBmOTNhODkwNDM3Y2QzYjNkZDJhZWY5MGQ3Yzg2ZWNmZDI3NjEzYzcyNGIzZmFhNWY3MWQyMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjOWM2YzVjY2U1MmMzYThhZGY4YmM3MGI4ODVkNzcxOWViYzA0YzY4N2E4OGMzOTQ4YjQ2OTdjZDUzZDNhMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2OTMzNDM1OTQ4NzEzMjY4YzA1NGI2ZDJmMTQ1ZTNiYjUxYjU5NTVhMjI3MTIwYmVlYjU2YmUwNTJkN2VhMzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_dc8123e1678540caae20334c9953d656",
+      "statement": "The root build defines Surefire and Failsafe at 3.6.1, with Failsafe bound to the integration-test phase executing the integration-test and verify goals; the versions-maven-plugin (2.21.0) ignores alpha/beta/RC versions; and the central-publishing-maven-plugin (0.11.0) publishes with autoPublish=true, waitUntil=published, and deploymentName ardoco (per-tree POMs use ardoco-core/ardoco-tlr/ardoco-id).",
+      "evidence": [
+        {
+          "resource": "repo://pom.xml#L396-L425",
+          "version": "repo-lines-v1:sha256:2cc272529afffefa3bea04aebfbd86a0979c4e0030c512e628e5011ff65c7139:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlMzkyNDYxY2Y2OWFmZmNiOTczZjlhZGEyNjIzMjEwYjJjZjQwNzJiYTM2ZWM2ZTlmM2QzNTVmM2E4YTM0OGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZTgwNWIyN2NmODc0NWE0ZDA3MzIxYzAyODdlZTdjYTY2NDM1Y2RjMTQxOTkxY2I4MjQxY2Q1ODRlMjAyN2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzNTYwMjM2MzVkNmI2MzllMTJlYTJhNmE3MGNjYmJlZDIzODUyNTEyYzZkYzYwZGEzMmJlODAxNjdmZjQxMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0NWFhMTliNTE1MTM5Y2E5YmVkZTNkOTRlZTc0Yzk0ZWE4YTM4ZmI5NjViM2NlMDUzYjVjOGRlNWRmZGM3ODYifQ"
+        },
+        {
+          "resource": "repo://pom.xml#L548-L566",
+          "version": "repo-lines-v1:sha256:a6ace4c6cb52bc1003f0a713d3f96b6cf3e601a7cd6a41d214222e62344cfbf7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3MzVlOGNjMzQ5ZjMyNGM0MDMxODJiOTIxMTM0OTk4MzM1NmM1ZDA2OGQ1OWViOTFjNmNhMzM0MjZhMjBiNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MjM4ODc3YTA5ZjUwYzQyYzNmY2YyYTVmOGUwMzc5MTBmNzU1YzVhN2I4OTI5ZDY4Y2ZiZTAxYjljN2VkZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1N2M2MGI1MjM4YzM0MmExZjI5NTk2YmRiNWY3NGFhMWRmM2ZkZDA4Y2QxYzg3YTVjNWQ2NGRkYzFjZThmOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4NGZkZDIwOGQ3ZDhmYjA1MjRhNDliMzQzOGVlOTJkNjdkOWZiMGZjMDQ5Mjg2MWRmNjA5MzQyMWM1OTk0MGMifQ"
+        },
+        {
+          "resource": "repo://pom.xml#L589-L604",
+          "version": "repo-lines-v1:sha256:fa4bc6efe876b2dc9ebebeec612cff78fdad8aedb18e9179fc4b885ca41fa5ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2YjZlODIyNmQzZTRiZDZmZGUwZWU2NDM2OGNhMTMxNzg0ZjU2YTczY2M3NzVkNGJiZTVhNThkOTY5M2Q0YTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjYTZkYzc3MzZlYTdhNDBiOTIxMTA1N2FiNzc0MmYzOGU4MjE3NDQxNzFkZTNiMTFiMDdmYmU1MjRlMTJiYzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2OGRjMDYxZGYzZjQyNzBkODNiNzRlOTA1MjIwZWY1NDhlYzNmMzUzMDlmNTBlZWJlMzJlZjgwN2Y2Y2IzNTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0MDgwZWY2MTk5NzIwN2NjNDQ4Mjg4MGU5MmQ3OGZiYTVmYTA3ZjdhMGZiZTc5NmFhYTY0NWRlOTk3NjEyNmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4cf2058137634b11844bf3d85df4a227",
+      "statement": "The root POM profiles: complete (activeByDefault=true) and deployment both aggregate core, tlr, and inconsistency-detection; deployment additionally skips test compilation and GPG-signs artifacts with the pinned KIT key 2673EE7DF64D33426A93D642E88F0DA2FB06A126, and a separate deployment-parent profile applies the same tweaks to the root POM build itself.",
+      "evidence": [
+        {
+          "resource": "repo://pom.xml#L605-L687",
+          "version": "repo-lines-v1:sha256:33337c1e00bf0511e98ecee6960b651e998433c0744111baec4b8b634c6d095f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwNmU2NGNhNWU4MThjY2ZlNGZjOWRjYTNiNDJhOTJhYWI1ZjFmZGQ0OWI3ZjU4OTYxMjcwMTI4MjgyNmJmMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZjQ0ZjdmZTBkY2I0YzUyOWEwNzJhNjZmZTVmZjk4YjJlMGJlNWUwOTk2ZGNhODAzMGZlMWJmMGMyNjRlYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1ZjQ5NTNmZWJkY2M3YzNmZmY4ZGQ0ZjMxNTcxMzQwMDdhZDczYjk1YjgzNDVjM2NjZmI0ZGYwMmEzNDBkMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2ZTMyYTMwZjNmMjBiYmM4MmY1YzUzZDQ4MDg4M2RhODk0OWQwYWJhYTllZGQwNWFkMzJjZDdhYzRlMjc5ZTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_49e739f5b4ec4a88935d9f21b8df720c",
+      "statement": "Spotless (3.10.4) is configured once in the root pluginManagement and inherited by every module: Eclipse formatter profile resolved from ${maven.multiModuleProjectDirectory}/formatter.xml (so each tree uses its own copies), removeUnusedImports, the license-header file, spotless.importorder, sortPom for POMs (dependencies, plugins, modules, and executions sorted, two-space indent), md/.gitignore formatting (trim trailing whitespace, end with newline, tab indent), and ratchetFrom origin/main so only files changed relative to origin/main are formatted.",
+      "evidence": [
+        {
+          "resource": "repo://pom.xml#L268-L336",
+          "version": "repo-lines-v1:sha256:56f800a0d8ae52835bebf977674e06ea86defa1b2c9c3d0572e0ce9376f1092d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0OTdjYWMwYjY4ODE4ODc0MWM5NzZkM2I2MTg5NTMxYWQ0MmE2MGFhN2Q1MWZjNTJiZTIwYTljYjg0ZTY2NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0Y2U0YzJjOWM1MjE2NDdkYWRjOTZjYmRmMTU4ZmM1OTNmYTZhNDhiMjU2YTM5MWUwNzM3YjI3OWMwN2QyNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4N2IwNjIwYjQ5ZjUzNTI1ZjViNTZkNTM0NWJmNzJlNjE5YTgxYmY1NWIzMWFlY2QyODExOTA2NmIyY2EyMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0NzQ4MmZjNzE2N2I3ZmI0YTRjZTA2MGNlZGE1NTVkOTE5YTczY2VhYTQ0NDE4YThiNzc3YWE0OTcwZjk4NzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_31a4eaa22a5c4391a9b53b06819b1dfa",
+      "statement": "Each module tree ships .mvn/maven.config (-T1C, -DskipTests=false, -Dnet.bytebuddy.experimental=true) and .mvn/jvm.config (-XX:+EnableDynamicAgentLoading, -XX:-TieredCompilation, -XX:TieredStopAtLevel=1, jdk.compiler --add-exports, --add-opens java.base/java.lang), tuned for the forking compiler (ErrorProne/NullAway reach into com.sun.tools.javac) and Mockito/ByteBuddy agent loading under JDK 21.",
+      "evidence": [
+        {
+          "resource": "repo://core/.mvn/jvm.config#L1-L1",
+          "version": "repo-lines-v1:sha256:133aa1d030a9cee384d876e5370a561cc79c9be3261eb14ba2cf1ef929150caf:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTMzYWExZDAzMGE5Y2VlMzg0ZDg3NmU1MzcwYTU2MWNjNzljOWJlMzI2MWViMTRiYTJjZjFlZjkyOTE1MGNhZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTMzYWExZDAzMGE5Y2VlMzg0ZDg3NmU1MzcwYTU2MWNjNzljOWJlMzI2MWViMTRiYTJjZjFlZjkyOTE1MGNhZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://core/.mvn/maven.config#L1-L3",
+          "version": "repo-lines-v1:sha256:57b6c668eee59bb24e429306b6d4af01aa475e737075253bea2797ecf03c9ff0:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTBhN2ZlYjk1YmRlOWU0ZmJkYmRmMjNlOTVlMTVkNjllMGRmMGVlMGNiNmFjMTY5MGY3MGRmZDEwOTA2MDQwMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWY4MDY1MGIxMTg5ZDQxY2MxZTdkYTA5ZTFkOTU3ZjBhZjcyNmMxNTI3NmQ1N2I0ZTUyM2Y1MTQyNjc2M2RhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_34a0916590ca4c3d8798a8a89aabeb62",
+      "statement": "The core tree POM (io.github.ardoco.core:parent-core) declares the ardocoSnapshots read-only resolution repository (https://gitlab.kit.edu/api/v4/groups/253644/-/packages/maven, snapshots only), publishes as ardoco-core via central-publishing-maven-plugin, and defines deployment and complete profiles whose module lists both are framework, naer, pipeline-core, tests-base.",
+      "evidence": [
+        {
+          "resource": "repo://core/pom.xml#L105-L148",
+          "version": "repo-lines-v1:sha256:8920dc3e5cfce2f079ab0569e4847df0dda0446b224581588631162a1cc2085e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjNTA1MWYwMWM5ZGJjNjUyYTEyODY0MDk2NTc1ZTMyY2Y4ZDNmNDljMDI0NmFjODI4YzM2ODUxOGJhMzFiNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlNDg5NDhjZmZmZjA4OTcwZTQ0N2YzOTcyYWZkYzAyY2M1YTMzMjY5MmI5M2I3ZWJmMjYxODFkY2Y2YWU1NDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmYjRkMTYzMDZlYzM1OTk3NTg4YmRiMTQyODVlODlkMmY2NzEwMjUyMzJhYzkwY2VhNGYzMTFiMzExN2IyZmYifQ"
+        },
+        {
+          "resource": "repo://core/pom.xml#L149-L211",
+          "version": "repo-lines-v1:sha256:753ab92398cd3197d6f8819b7a58bfb7981ffb3506e8b3254e51bc01cc826ed7:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNTc0N2FhNzM0MjM2Y2YyNTk4YTY2ZmZkNzhiYjRmMzQ1MDE2MTg5MGU5OGJlZDhiZWY4ODljMWFkZjk0NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2ZTMyYTMwZjNmMjBiYmM4MmY1YzUzZDQ4MDg4M2RhODk0OWQwYWJhYTllZGQwNWFkMzJjZDdhYzRlMjc5ZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4YzFlODllNzU3ZTM3YzliZjYwZWY3ODlhOGU3NWU2ODUwOTVkNjE0NDUxMzI3N2FjYjNhZmNiODE0OTlmMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_28489b020d6a40cb9d256a7e1597efe9",
+      "statement": "core/pipeline-core re-enables test compilation (default-testCompile with skip=false) even under the deployment profiles and installs the produced test jar (classifier tests) so that downstream modules can consume the pipeline-core test-jar.",
+      "evidence": [
+        {
+          "resource": "repo://core/pipeline-core/pom.xml#L41-L99",
+          "version": "repo-lines-v1:sha256:5744c10d5e62492e06d81178938cc4084a306e40c3ac469039879082feb897e0:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2ZTMyYTMwZjNmMjBiYmM4MmY1YzUzZDQ4MDg4M2RhODk0OWQwYWJhYTllZGQwNWFkMzJjZDdhYzRlMjc5ZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1MTM1MmIxZTBjMTczNTdiNzdkNmQ0MTAyMWFhZjJmYWFlZTliMzE5N2EzZDJmNDljYzc0YjczYzhkNTZjOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bc3ae24ca3254844948e992e4fbcb54a",
+      "statement": "core/framework/common pins opennlp-tools 2.5.11 (with its transitive slf4j-api excluded), dotenv-java 3.2.0, and an explicit slf4j-api ${slf4j.version} to keep the SLF4J version correct, and it depends on the naer module (${revision}); OpenNLP's PorterStemmer is used by ArCoTL's NameComparisonUtils for stemming-based name comparison.",
+      "evidence": [
+        {
+          "resource": "repo://core/framework/common/pom.xml#L15-L79",
+          "version": "repo-lines-v1:sha256:88e18f7ce6f34013cdeb6c5108f909c64dd5d734fdf5722dd55dcc340b9616c8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2NjRjMGZjMWFkZWMzMzFiNTEyYTM5ZmQyODYyOTllMzQ4Mjc2ZGQwYWNlMjkwNWVmMDg0MjNmMDRiMjVlNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2ZTMyYTMwZjNmMjBiYmM4MmY1YzUzZDQ4MDg4M2RhODk0OWQwYWJhYTllZGQwNWFkMzJjZDdhYzRlMjc5ZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiOTZhODA1NTYxNTYzYTkyOTU5YjM2NzZjMzNmYzY4ZGIxNjgyNWUzY2MwM2IyNzJjZmYzNjc2NWM0NTdkNzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/code-traceability/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/codetraceability/informants/arcotl/NameComparisonUtils.java#L18-L18",
+          "version": "repo-lines-v1:sha256:f62345ce384a1035d72c6c2809061a8f6e457f9479ec6107908f6a7ba8871631:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjYyMzQ1Y2UzODRhMTAzNWQ3MmM2YzI4MDkwNjFhOGY2ZTQ1N2Y5NDc5ZWM2MTA3OTA4ZjZhN2JhODg3MTYzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjYyMzQ1Y2UzODRhMTAzNWQ3MmM2YzI4MDkwNjFhOGY2ZTQ1N2Y5NDc5ZWM2MTA3OTA4ZjZhN2JhODg3MTYzMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzYwM2I3OWQ2NjE5ZjRlOGVjY2I3OWUwNWFiNDY4ZjM5ZjgwYTg1MWNhOGM5ZTk2YTI3ZTI3MDM5M2IzODUxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjcxODcxMTFiZjgzNTUzNjlhYWI2MDVjZTQ3MDU3ZGM0ZGRjODlhNWNlNmVmNzg3YjIzMmZhODY3YzIzNTg5YyJ9"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/code-traceability/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/codetraceability/informants/arcotl/NameComparisonUtils.java#L213-L213",
+          "version": "repo-lines-v1:sha256:8c2fa83ae1e0b8e3340c6af66a6888a32008f16608b0f5dc404cbb57d6e9ba3d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGMyZmE4M2FlMWUwYjhlMzM0MGM2YWY2NmE2ODg4YTMyMDA4ZjE2NjA4YjBmNWRjNDA0Y2JiNTdkNmU5YmEzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGMyZmE4M2FlMWUwYjhlMzM0MGM2YWY2NmE2ODg4YTMyMDA4ZjE2NjA4YjBmNWRjNDA0Y2JiNTdkNmU5YmEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDdiOWNmMGU4NGZmODRiYjIzMGVlZGZjYTMwNzg2OGNiYTkzZDY0MmFkMjEzODNkNDU2M2U5MTNlNTMzNTY5YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDA1NTk5ZDMzZWM0OWY1MzQzNzI1ZGY4MGIyNGNmNWFmYzk0M2FiMjNiY2ViOTVhNGJkNTdiMDUyODZiZTQ2YiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a588548198c64b00b9f7d855da4c826a",
+      "statement": "The framework Environment utility (core/framework/common, backed by dotenv-java) loads a .env file once at class initialization when present, getEnv returns the .env value first and falls back to System.getenv (so .env entries override system environment variables, missing values return null), and getEnvNonNull logs the error \"environment variable <KEY> is missing, use '.env' or your system to set it up\" but still returns null rather than throwing.",
+      "evidence": [
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/util/Environment.java#L50-L68",
+          "version": "repo-lines-v1:sha256:746d5e02a280c14b3c569fbd6440d513b107e88d5a76cfd89f9c268aadbf02a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZDA1MzJhOTZhMjZhNjZlZDczOTA5MjkxYTI3ZWMxNmY5MzU4MDM1ODZmOWQwY2ZkNGI5MDhhNDBmYjE4NzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZWMzMTg4N2ZiMTYzOWU4OGQ3NDMxMTVlNzM3OWU0MDRhNzMxNzcwNzczMzE0ODE1YmYxNjI5MWY4OTI3Y2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmYTcxMjllNzE2ZDVkYzA0MWMwYTc5YmRjOGRmOGUzYTc5MmM2M2RhYWU4OWZmZTM5OGY4YjdmMDQ5MzQyNTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1NTg1OWY3ZmJkOWE4YzhkMTA5NTE1YjQ0MGRmNWEzMWNjNjI2MzIzNmQ5ZDJlZTg2NmIxMzM3NTQxYTdiNzMifQ"
+        },
+        {
+          "resource": "repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/util/Environment.java#L88-L107",
+          "version": "repo-lines-v1:sha256:bbb7e8e6c5e2fe30fc020d19c502ad45c8aeb373655df58d64ebf3130d473670:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4NjMzNTcyY2RiYjk2YWJkYjZjZjBkMmI0ZDQzMWFhMGE5MTc1MWNhYzMyY2I5MTA5NTdhYjI2MmIzYzY3ZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwYjhhZmZiODNhMTMyZWZkODAwMjVjOGZlOTMyNDc2YTZkNmM3OTc4OWU0MGM4OGM3YTRmN2VkNTE2YmUyZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1849d07b895a4ec2b92dbcec7da03f6d",
+      "statement": "The ArchUnit rule noGetEnv in tests-base forbids every analyzed class except the Environment utility from calling System.getenv (one- and two-argument forms), making Environment the single environment-variable gateway for analyzed ARDoCo code.",
+      "evidence": [
+        {
+          "resource": "repo://core/tests-base/src/main/java/edu/kit/kastel/mcse/ardoco/core/tests/architecture/BasicArchitectureTest.java#L76-L88",
+          "version": "repo-lines-v1:sha256:7652924326de0036ff20654183257c7d91e0aba9c8d3d94c71a5befb2d36a5c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5Y2JiYzY1NDY5ZGIxY2EyODQyZWZkOTdkZjdlZTJjZTZjYzE1NzE0ODJkMDFhMThiNzkwYTEwYzdjNTEwZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1ZWQzYjE2MTNiMWRjZDVhODlkNzlhZGVmMDkyNDE0MDM1ODNlYzhmMTgzZmQzNjdlZmIzYzc2NTJmMjQxNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiMWRlODA0MDVkMzdlNzdiMGM5NmU2YjMxN2NhM2EyNTljMjM4ZGM3OWEwY2Q2YzFmOTMxNzJmNmZjMTlmYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkMjY3Mzc0ZWIwNjAzZWI2Njk4MGNlMTA3NTZkZTZkYTdiNjY0MDM5Y2I1YTdkZjcyNGU0NzIyNTEwNWRiNjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d5ad3707f61944e59e48187ee1a006df",
+      "statement": "core/naer is a standalone LLM-based Named Architecture Entity Recognition library published as io.github.ardoco.core:naer and included in both core profiles; its POM pins dotenv-java 3.2.0, declares langchain4j-open-ai and langchain4j-ollama (versions aligned by the root langchain4j-bom import), Jackson 2 jackson-databind, commons-text, and io.github.ardoco:metrics (test-scoped, ${metrics.version}).",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/pom.xml#L1-L49",
+          "version": "repo-lines-v1:sha256:8294d934654fb00c30e4cc55c5b2bd40551c16c04bbbaf6a6adea994b7e065c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlYjY0MWRjY2YxMDYwY2Y4MjgzMTc3OGFiMDRiMjcwYjk3YjI0NzgwZDA4OTVkNWIwMGQ0ZWIyMTdmYzhhMWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2ZTMyYTMwZjNmMjBiYmM4MmY1YzUzZDQ4MDg4M2RhODk0OWQwYWJhYTllZGQwNWFkMzJjZDdhYzRlMjc5ZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://core/pom.xml#L153-L207",
+          "version": "repo-lines-v1:sha256:6ea7236a2ed97730d09ccbffbec145f0b305e27ca0fdac18e3af78861f255a61:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MGVjZDljOTFhYWZmMmJlOWFmZjYxYjBlYjNiZDllYjNkZGQ0ODYyZjMxMzk4MGUzZjhiYWNiZDBmZTA3MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1YTA4MTE5ZjA0Yjk3ZjVjYjJiNGMwOGUyZTEyZmQ1YjRhYmJmMTdhODczNDNmM2M2OGNkYWJhZTgwNzI3OTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlZjQxNTFjNjIwY2NiYWU0MzllMzc5M2Q5NTJhZTQ1YWNiYWZkYmZhZmMwODYxMWQxODcwOGY2N2I3YTQ1N2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiOTJmMjZmNzlkODdlNmZlNDQyZjZhY2VmMzE0NDQ4NDJhMjMyMjIzODAwM2RkZTAwOWU5N2ExNjEzMzIwZDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bfc50f30c4484bc3b3612508a1a1d458",
+      "statement": "ChatModelFactory in naer builds chat models per ModelProvider variant: OPEN_AI defaults to gpt-4.1-nano and requires OPENAI_API_KEY via Environment.getEnvNonNull, OLLAMA defaults to phi4:latest and requires OLLAMA_HOST, OLLAMA_USER, and OLLAMA_PASSWORD via Environment.getEnvNonNull (credentials sent as an HTTP basic Authorization custom header), and LOCAL throws UnsupportedOperationException (not implemented); builder methods configure temperature (>= 0.0, default 0.0), timeout (>= 1 second, default 60), and an optional model name.",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/util/ChatModelFactory.java#L139-L173",
+          "version": "repo-lines-v1:sha256:01c1f1850ee6bbb3a82fc18a744edb8331064b5759df248aa473b135c366d23f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwZDViOWM5ZDRkNjUwNzJlMTAyMDFhOGQwYTVkMDUyNDhkMTllYmRjYTc4MjlkMGI0ZGQ0ZTk5YTFlZTIxNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjODkyYzY2ZWVhMGJlMzQ1ZGY5MjlhNmI2YWNjZDQ4ZDliNDliNjFkNDJjZTQ0ZWNjZjgzMTVjZjdmN2EyNTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_81b70bb485904b68be2fb63797bcfd1a",
+      "statement": "naer carries its own copy of the Environment utility in package edu.kit.kastel.mcse.ardoco.naer.util with the same .env-first precedence as the framework copy, and its parameterized evaluation test (ComponentRecognitionParameterizedTest, scoring via TestProjectEvaluator with io.github.ardoco:metrics) is gated by @EnabledIfEnvironmentVariable(named = \"runEval\").",
+      "evidence": [
+        {
+          "resource": "repo://core/naer/src/main/java/edu/kit/kastel/mcse/ardoco/naer/util/Environment.java#L23-L58",
+          "version": "repo-lines-v1:sha256:e967b23d51f80303d94eb31b7eb6cd7a5a5e9d59a289876f81e70b9ebd6e20f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyZWU0MDdmOTcxNjk4NDJkYWI0MWZlNzE1NWU1ZjcwN2EzYTgyZGJmMGU2OWZhM2YyZDFiODRiMDY4ZTcyNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjZWMxYTRiOWQ1OWFmMjExY2NkZWNmZmM2NjRlNmVmNzFmZDgzOGQ2ZjIzNTY2N2I5N2M0YjUzYzhhYmU3MTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljOWZkYjNmZjBiYmQ1NjU2Y2E5ODE3ODZlZjg5OTgwMjJhM2EzYjc2YjAzYTg5ZDZmODA4MTA1OTMyM2ZiMmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczYmI2OGM2YmFkY2YzYTAwMDM3NjcwZjA1ZGNkMTVkZDk5YWY4OTM5ZGFiMDVjYmM5NmQwNjE5ZGQ0OTBkMTUifQ"
+        },
+        {
+          "resource": "repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/ComponentRecognitionParameterizedTest.java#L41-L63",
+          "version": "repo-lines-v1:sha256:ad11dbfa123692ac308e22e7a0353dd6bf6ff3e8fa103aa14a4bea831825ba97:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5YzEzNTkwNjY1NjMyM2QxYzVlYTQxNjU0ZWU2NmFmYjU4NWFjZGNmYWVhY2ExMjFkNWUzMGJmMTkzZWVkZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjODJmNjBhOTk3M2FhODNjZjUwMWUyZDE5OGMzOTZmZTAwM2VjMWM5Y2M5OTg0YTg0M2JkZTY0NDExNGJkMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiMmE4NjFkNGRkMjc3OThhNTQwNWM5YzQ5ZDhjODZhNWFmOTJhYjc5ODczOWZhMWQ2MTAxZGQwMjUzZmEyM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzZTFiMDEyZWFkYmY4N2ExMjE0ZDVmZDIzZDc4MzMxOTA0MmFjMmRiZjllN2I2OTEzNTYyNmU3MWU2OTI1YzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f6c4634043d442b2aa799549eb7029d4",
+      "statement": "Dependency updates are managed by Renovate, not Dependabot: the root renovate.json only extends local>ArDoCo/actions:renovate-preset from the shared ardoco/actions repository, and there is no root .github/dependabot.yml.",
+      "evidence": [
+        {
+          "resource": "repo://renovate.json#L1-L4",
+          "version": "repo-lines-v1:sha256:44b93d1dfd3c9890be5b8e5985f97433835824b2e6dcf2c8ace114a46c6b786b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZmYjA4ZmRhMWFjYjk1N2I2MTE2YmQzNzgxMWExZmU0MWEwMTYxMWMwNjMxZWRiZjc4NmQ2ODg5YTI3YTU1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4f4530e67c144e828b264bca4415c5ce",
+      "statement": "sample.env documents all environment variables: Ollama chat credentials and the separate OLLAMA_EMBEDDING_* host for ArTEMiS embeddings, OPENAI_API_KEY/OPENAI_ORGANIZATION_ID, BIFROST_URL/BIFROST_API_KEY/BIFROST_MODEL_NAME (with provider-prefixed model names like openai/gpt-4o-mini), the Stanford CoreNLP microservice variables, the generic model-name variables, the MODEL_NAME_NER placeholder, SEED, LLM_CACHE_DIR (default .cache-llm/), and the commented-out llm-access cache-backend variables CACHE_HIERARCHY, CACHE_REPLACEMENT_STRATEGY, REDIS_URL, and REST_REDIS_URI/USERNAME/PASSWORD.",
+      "evidence": [
+        {
+          "resource": "repo://sample.env#L1-L38",
+          "version": "repo-lines-v1:sha256:602a9e2e278837f82117e93808d6501e3ebbe4a1ac0aca3802ef6ca1f2c35419:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViNzY3MjU5MjJjOGIwN2VmYTBlNTViMjQwZDA0MWM2ODgxZjI3MDczZDZhMWYzYmIxYWQwZGUzMzg0MmU3ZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmY2EzMTljMzU5MTU1MjkxZjhmZGJlZTE3ZDA1OGNlYzBlZDRkMmMxMjUyY2Q0YWZmODNkMGQ1MWZlNzFlOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cbee6e6bc85c416f8c15c19542c2d4f8",
+      "statement": "Both .env and the default LLM cache directory .cache-llm/ are git-ignored (root .gitignore: **/.env and **/.cache-llm/).",
+      "evidence": [
+        {
+          "resource": "repo://.gitignore#L121-L123",
+          "version": "repo-lines-v1:sha256:7e452594a2589110376405a9fec04598c3761208c4879c640fd035fab306391a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGVkZTI5MDYzY2VmYjkwYTFkMmZlNzNiZDQyNzIxNjQ4YjY3ZjVmNGZhYTkzNDBiNmYxYjFhNWE0OTE4MjE4ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjk3ZThkMzRjY2IyMWNjMmRiYzczNGY3ZTdmMzFmZGRlM2Y5MDljZjVjNGE3YTQ1MDQxZDhlZTA1MGRiMTc5YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzkyMTkyZWZmZWI4YTc0NzQ3OWRhMzk4MGM5YzFmMTIwNjZlOGJiY2IyMmZhZDRlYzg1ODFiZThiYzFkOTgxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODZlNjZiMjI0MjY2MGIzNjVhMTMzZWViOWNiOThlNTMzODAyYWI3NDg4ZTc5OWYyZjMwOTI5MjI1Mjk2MTgzOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_adaf68b05a9c424a986e5b3e0335ffa0",
+      "statement": "tlr/stages-tlr/model-provider pins io.github.ardoco:magika 0.7.0, org.eclipse.jdt:org.eclipse.jdt.core 3.47.0, and org.fuchss:xml-object-mapper 0.7.10, declares JavaParser (javaparser-core) and the ANTLR runtime/generator at the root-pinned versions, and configures its surefire run offline for LLM tests by setting LLM_CACHE_DIR to target/llm-cache-test and OPENAI_API_KEY to a dummy value.",
+      "evidence": [
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/pom.xml#L118-L123",
+          "version": "repo-lines-v1:sha256:cebf45992fbe2ac1a6b62a10390091579ccab7f8525414e0a0f5c868652f05b1:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWQxOWQ3OTQ3YmNkNTY0OWY3ZmUzMjc5MDlkZWE2ZTI3ZGU5MjI2ODRkNjgyZGZmNmIxN2Y0Njc3Y2FhZDZjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTdmMWUxNDE1ZDAwYmRkZTNmZjNhN2M5NGNjY2M2ZWZmMTNiZmNjZGJjMzAzODMyOTUwODk1OWI2ZWMxZDRiMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjM3ODhiMjFjZjFiMjIxY2IzZThhNDhjZTAyOTU5YTU4MGU3YWI4NmE5Y2RkMzdkNWFlMGUxNDhkYmMzYjUwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDgwOTZmNzVmOTdhYmQ0MjQzYTc3MGY2MjRmNDJmMDI2NjUxMDEyNGVmMTNkNzlkNDVjZTIwNzZkMmY4YTYzMiJ9"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/pom.xml#L20-L66",
+          "version": "repo-lines-v1:sha256:7a90797e12c80c5a7c1f491878580e790b222f0075c094926bad568d9acb2160:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlYTg0MTQzMzFkYzZlOTczYzYzYTNjOGM2ZmU5YjQzMjg3MGVmOGFjNTg1NDRhMmZjMDY0MGYzMGRjODIwYjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NDY4MDFkMTkzNTVlNTRlZTU3YjJiMGU4NjJkOTAzNTYxNTE1NzhhYjBjODA2YWIxMTc1ZjhiMTY2ZDQwMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmNzIyZThkYmE2N2E3NTI0MDM4MGY2M2NhODlmY2Y2N2QyY2YxYzE0NmEyY2M3YTc1MmFmNjY2NmExMWE3OTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwZGEyYjRkZTMwNmQxNmRhNmU0NmNhMjY3NzhlMzE2Yzg5MjYwNzI3NGQwYzUzMmUxNWFjNjJkOTNlMDY3Y2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_86edc0bb5b704f4093db7c45d7d77562",
+      "statement": "LargeLanguageModel is the single provider entry point for LLM-based TLR/ID stages and is a thin @Deterministic selector: it pairs a ChatModelPlatform with a model name and temperature (built-in OpenAI constants pinned to dated snapshots such as gpt-4o-2024-08-06, gpt-4.1-2025-04-14, gpt-5-2025-08-07, gpt-5.5-2026-04-23, and gpt-5.4-nano-2026-03-17, temperature 0.0 except 1.0 for GPT_5/GPT_5_5), exposes OPENAI_GENERIC/OLLAMA_GENERIC/BIFROST_GENERIC variants backed by OPENAI_MODEL_NAME/OLLAMA_MODEL_NAME/BIFROST_MODEL_NAME that fail fast at creation when unset, delegates model construction, authentication, timeouts, and caching to the external llm-access 0.3.1 library via LlmConfiguration with the Environment::getEnv accessor and the class-load-time SEED, and offers createUncached() to bypass the cache.",
+      "evidence": [
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java#L20-L55",
+          "version": "repo-lines-v1:sha256:e1afa8a7de09d7b2b6a46a9936eb51cd63cb99bdb398459753b254ede4fd36a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjOGRkOTA0ZjRiOGY2NTZiMTY3MzE4MDMyMzVkMGY2NzQzM2E3ODllY2Y2MDNjMTcxNTRhODExYjI4YTU4ZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlODQ3ZmJmN2E1OTRjMjcwZGU1YWYzZGM3NDU3ODA3YmNhYjExMjQwN2YwNGNjYTY0ZmNmMDU2ODM5MzgxY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4NTYxMjQwZjc3MmY0NjZlNmY2M2U5ZTJlZTNmN2Y5MjFhOWY0YjEyNzkwNGVjYTc1NDNjNWI1ZDAyYmU5ZDIifQ"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java#L89-L127",
+          "version": "repo-lines-v1:sha256:91c0762fdbb0cec28a42d725eba554d8c867772afdac928023f6c03ebef9fca4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlNWFmYTBjYjNkYmNkYmM1YzhiZDRjZThmN2E4Y2EwMzA5ZGIxYzdkZDViOGQzMGIxODEyN2QzNDFlNjYxNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0M2FiMDI1ZTU5ZTFjMmIwMjFlNmFhMDFlNjVkNTY3ZjZhOTI5NTQ3ODI0NTdhYTYwMmI0NWMwYTkyOWIwYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b80b830b0ec1447d87b0b1014d2dbb1d",
+      "statement": "The repository root AGENTS.md carries an OPENWIKI:START/OPENWIKI:END block governing agent use of the openwiki/ evidence index (just-in-time retrieval via openwiki_search/openwiki_read with workspace_required handling, source code as authoritative, no hand-editing of generated pages, checking the openwiki workflow before relying on automatic updates), and CLAUDE.md delegates to it via an @AGENTS.md reference so the same contract governs Claude sessions.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L1-L16",
+          "version": "repo-lines-v1:sha256:3f65427f27766385406120665601b3866f854937467101977cfcd5ab695bd575:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMTgwZjljMTI2OTAzYmNjMzMxYWE5NTQ1NmU0OTQ0NGE3ZDRkMDExZThhMmE4M2Y1ZGM4NzAyMzkxODEyZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Zjc4NzE0ODkzYWE3Nzk0MmNlYTFjNGEyZTAyMzFkYmI3ZmEyYTQxYTcwYzgxNDYwYTNjNjc1NjJkYTNhYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://CLAUDE.md#L1-L7",
+          "version": "repo-lines-v1:sha256:cd617c809957b5aeb601ce9856109475f6da8ed78835148d17c3097dd4daa848:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWYxODBmOWMxMjY5MDNiY2MzMzFhYTk1NDU2ZTQ5NDQ0YTdkNGQwMTFlOGEyYTgzZjVkYzg3MDIzOTE4MTJkMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDlmNzg3MTQ4OTNhYTc3OTQyY2VhMWM0YTJlMDIzMWRiYjdmYTJhNDFhNzBjODE0NjBhM2M2NzU2MmRhM2FhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e4579164df5f4e3daf5b90f328c6ae65",
+      "statement": "The rendered OpenWiki-quickstart page is the OpenWiki entry point linked from docs/Home.md ('For a developer-focused repository map, architecture notes, and operational guidance, see the OpenWiki documentation'), so deleting openwiki/quickstart.md would break the wiki navigation entry point; docs.yml only renders root-level ./openwiki/*.md pages, so wiki pages must stay flat in /openwiki/.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/docs.yml#L28-L38",
+          "version": "repo-lines-v1:sha256:49767fde5bbb37fc3d89ce3b1681e6a93caad59c2e686c3b17c0a5b33c59dd9d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxMjllNGMzYzllN2QzMzBlZDg3ZjRhY2U1ODI1OGQ0NDIyN2I5YzY5NjI0MmRmNWMwNjRhMDZmNmIwZTg1NGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0ZGU0YjNmNjY0OGYwMzBlMjA2OWM2MDdmMzY4Y2NlNTE1MjcxMTNlMmQyNWNiZGQ1YTdlZDdhZWM4NmVjNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5ZDc0ZWFhMTU2Yjc0OThmNzRhNTZhMjEyNGZkYjBkM2E0ODc2YmUxMjM3MTI2OTU0YTIzZTYwZjNhZDAyOTMifQ"
+        },
+        {
+          "resource": "repo://docs/Home.md#L15-L16",
+          "version": "repo-lines-v1:sha256:ac1c04c24521ee095dd3050dd95c7e9df1901fa1e20ca2b1f0cc8cc31d38b85d:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjFlZTBhNzcwZWU4MTQ2MjI3ODY2MDEwZDY1ZWY0ZWRiNWQyZmUzZmM1MTVlNjBiYjQ1ZTAxY2JmMTBiZWU0MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdiODNlZGU4ZDZiNzdkNTg3ZDgwZWFlMmQ2ZTVhM2EzOTc5YTZiZWU4MWM4NmVhZjFkOTA3NWY0ZTNjZjgxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTI4MTNhMjRiMzNkODMzZmNjY2ExYjcwYTUyMWUyZDM1ODRmMDFlOWE4M2E2MGYyMjA4ZWY2YzlkODJjMDI5OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2U3MmQyMGNmZTM1N2I4M2Q5MzFmMzk3NjA4YzgwNDNhZTZmNmFiYjlhYTkyYzQ2MWNmOTZhNzk4NWRhOTg0NCJ9"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-07T17:43:23.884Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T14:58:00.527Z"
   }
 }

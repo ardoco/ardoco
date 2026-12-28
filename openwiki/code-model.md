@@ -4,8 +4,8 @@ title: "Code Model - Data Model and Extraction Pipeline"
 description: "The sealed CodeModel/CodeItem family in core/framework/common with its CodeItemRepository identity anchor and CodeFile side table, the codeModel.acm persistence format with the shared Jackson mapper, and the model-provider extraction backends (Eclipse JDT Java, ANTLR Python3 and C++, Shell, AllLanguagesExtractor) that feed TLR and LLM stages."
 tags: [code-model, data-model, serialization, extraction, jackson, antlr, jdt, model-provider, arcotl]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T17:43:23.884Z
+  - by: openwiki/0.11.0
+    at: 2026-12-28T14:58:00.527Z
 sources:
   - id: openwiki-source-d31e57dcfe3c53d43f23f2f7
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/api/models/code/CodeFile.java
@@ -95,6 +95,8 @@ sources:
     resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/generators/antlr/mappers/JavaModelMapperTest.java
   - id: openwiki-source-56117f87f68cc7a8fbfd997d
     resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/generators/antlr/mappers/Python3ModelMapperTest.java
+  - id: openwiki-source-44b6446e66408b76d9768ff3
+    resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/generators/java/JavaExtractorTest.java
   - id: openwiki-source-f5b0f433a088b73bb36bbd69
     resource: repo://tlr/stages-tlr/model-provider/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModelTest.java
   - id: openwiki-source-1a4a4d28c828284cf4d75ce7
@@ -103,7 +105,7 @@ sources:
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/evaluation/ArcotlEvaluation.java
   - id: openwiki-source-e3abc023028be0e9c3e57ae7
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/integration/evaluation/ArdocodeEvaluation.java
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:43:23.884Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-28T14:58:00.527Z" }
 ---
 
 The **code model** is ARDoCo's normalized representation of source code, inspired by the OMG Knowledge Discovery Model (KDM). It lives in `core/framework/common` (`.../api/models/` and `.../api/models/code/`), is produced either by extracting a code directory or by deserializing a shipped `codeModel.acm` fixture, and is consumed by the code-traceability and ArTEMiS stages in `tlr` as well as by the LLM read-only tools used for inconsistency detection. [Architecture](architecture.md) describes the model API in pipeline context; this page owns the data model itself, the `.acm` serialization contract, and the extraction backends in `tlr/stages-tlr/model-provider`. Linking strategy details stay on [TLR Approaches](tlr-approaches.md), LLM tool mechanics on [LLM Integration](llm-integration.md).
@@ -146,13 +148,13 @@ classDiagram
 | `ComputationalObject` | `ControlElement` | behavior (methods, constructors) |
 | `Datatype` | `ClassUnit`, `InterfaceUnit` | types with line ranges and type relationships |
 
-Every concrete class carries a Jackson polymorphism discriminator (`@JsonTypeInfo(property = "type")` / `@JsonTypeName`), so the `.acm` JSON tags each item (`"CodeCompilationUnit"`, `"CodePackage"`, `"ClassUnit"`, `"ControlElement"`, ...).
+The sealed `CodeItem` base itself registers its three branches as Jackson subtypes (`@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")` with `@JsonSubTypes` for `CodeModule`, `ComputationalObject`, `Datatype`), so the `.acm` JSON tags each item (`"CodeCompilationUnit"`, `"CodePackage"`, `"ClassUnit"`, `"ControlElement"`, ...).
 
 ### CodeItemRepository — the identity anchor
 
 `CodeItemRepository` is an id-keyed (`TreeMap<String, CodeItem>`) registry and the single source of truth for object identity inside a model. Two rules make it work:
 
-1. **Register on construction.** Every `CodeItem` constructor takes the repository and calls `addCodeItem(this)`, keyed by the item's `IdentifierProvider` id.
+1. **Register on construction.** Every `CodeItem` constructor takes the repository and calls `addCodeItem(this)`, keyed by the item's `IdentifierProvider` id. (The no-arg Jackson constructor skips this; `CodeItemRepository.init()` re-registers the items afterwards via `registerCurrentCodeItemRepository`.)
 2. **Reference by id, resolve lazily.** Content, parents, and type relationships are stored as **id lists** (`parentId`, `content`, `compilationUnitId`, `parentDatatypeId`, `extendedDataTypesIds`, `implementedDataTypesIds`, `datatypeReferencesIds`), resolved via `getCodeItem(id)` / `getCodeItemsByIds(ids)` through the repository.
 
 `init()` re-registers all contained items with *this* repository instance (guarded by an `initialized` flag) — this is what stitches a freshly deserialized item graph to its repository. `CodeModel` calls it lazily from `initialize()`, and the `CodeModelDto.codeItemRepository()` accessor calls it before handing the repository out.
@@ -216,7 +218,7 @@ The on-disk shape (MediaStore fixture, trimmed):
 
 ### Why the shared mapper re-configures Jackson 3 to Jackson 2 behavior
 
-`JsonHandling` (`.../core/common/JsonHandling.java`) is the **only** legal Jackson mapper factory: it returns one shared, immutable, thread-safe Jackson 3 (`tools.jackson`) `ObjectMapper` (a second factory method accepts `StreamReadConstraints` for large payloads). The mapper is built from `JsonFactory.builderWithJackson2Defaults()` plus `configureForJackson2()`, and the source states the reason directly — *"Jackson 3 changed several defaults (e.g., alphabetic property sorting, enum handling, escaping of forward slashes, final fields as mutators). Keep the Jackson 2 behavior to retain the serialized format."* On top of that it disables `INDENT_OUTPUT` and `FAIL_ON_UNKNOWN_PROPERTIES` and pins visibility to field/creator `ANY` with getters/setters/is-getters `NONE` (the Jackson 2 creator default).
+`JsonHandling` (`.../core/common/JsonHandling.java`) is the **only** legal Jackson mapper factory: it returns one shared, immutable, thread-safe Jackson 3 (`tools.jackson`) `ObjectMapper` (a second factory method accepts `StreamReadConstraints` for large payloads). The mapper is built from `JsonFactory.builderWithJackson2Defaults()` plus `configureForJackson2()`, and the source states the reason directly — *"Jackson 3 changed several defaults (e.g., alphabetic property sorting, enum handling, escaping of forward slashes, final fields as mutators). Keep the Jackson 2 behavior to retain the serialized format."* On top of that it disables `INDENT_OUTPUT` and `FAIL_ON_UNKNOWN_PROPERTIES` and pins visibility to field/creator/scalar-constructor `ANY` with getters/setters/is-getters `NONE` (the Jackson 2 creator default; Jackson 3 defaults to `PUBLIC_ONLY`/`NON_PRIVATE`).
 
 This is a deliberate format-stability contract: the shipped benchmark `.acm` fixtures (below) were written with Jackson 2 semantics, and both the ArchUnit rules `jacksonIsConfiguredGlobally` (only `JsonHandling` may construct or configure an `ObjectMapper`, including `builder`/`shared`/`rebuild`) and `noJackson2` (Jackson 2 core/databind are banned; only the shared `com.fasterxml.jackson.annotation` annotations are allowed) in `BasicArchitectureTest` keep every mapper in the codebase flowing through this one configuration. Changing it risks breaking `.acm` round-trip compatibility with every shipped fixture. [Architecture](architecture.md#shared-json-handling-jsonhandling) covers the mapper in its cross-model context.
 
@@ -225,7 +227,7 @@ This is a deliberate format-stability contract: the shipped benchmark `.acm` fix
 Ten `EvaluationProject` enum entries ship a `codeModel.acm` under `core/tests-base/src/main/resources/benchmark/<project>/model_<year>/code/` (mediastore, teastore, teammates, bigbluebutton, jabref, zengarden, scons, beets, rod, coronawarnapp), each paired with a GitHub repo URL and pinned commit:
 
 - `getCodeModelFromResources()` loads the ACM fixture — fast and deterministic; used by default (`ArdocodeEvaluation` always, `ArcotlEvaluation`/`TransarcEvaluation` unless the full-clone variant is selected, ArTEMiS class/datafile tasks).
-- `getCodeDirectory()` shallow-clones the pinned commit into `$TMPDIR/ARDoCo/<PROJECT>` for DIRECTORY-mode extraction; `CodeRunnerBaseTest` switches its TeaStore ACM fixture (`/code/teastore/codeModel.acm`) to a DIRECTORY configuration only when the env variable `testCodeFull` is set.
+- `getCodeDirectory()` shallow-clones the pinned commit into `$TMPDIR/ARDoCo/<PROJECT>` for DIRECTORY-mode extraction; `CodeRunnerBaseTest` switches its TeaStore ACM fixture (`/code/teastore/codeModel.acm`) to a DIRECTORY configuration only when the env variable `testCodeFull` is set (pinned TeaStore commit `bdc49020a55cfa97eaabbb25744fefbc2697defa`).
 
 `ArdocodeEvaluation` builds its runner with `CodeConfiguration(inputCode, CodeConfigurationType.ACM_FILE)`, pinning `CODE_WITH_COMPILATION_UNITS_AND_PACKAGES` and enrolling the package-suffixed gold standard (`…/`) against the model's endpoints. Run-level details: [Testing and Evaluation](testing.md).
 
@@ -319,7 +321,7 @@ All ANTLR languages follow the same two-phase pattern, deliberately split for fl
 
 - **ArCoTL code traceability** (`tlr/stages-tlr/code-traceability`): `CodeTraceabilityHelper.crossProductFromArchitectureItemsToCompilationUnits` cross-products architecture endpoints with code endpoints, filtered to `CodeCompilationUnit` (*"Currently only supported for codeCompilationUnits due to Heuristics"*), feeding the heuristic computation tree. `ArchitectureLinkToCodeLinkTransformerInformant` reads the `CODE_WITH_COMPILATION_UNITS_AND_PACKAGES` connection state and expands package links into compilation-unit links by path prefix, filling the `CodeTraceabilityState`. Pipeline composition: [TLR Approaches](tlr-approaches.md).
 - **ArTEMiS NER/connection** (`tlr/stages-tlr/artemis`): strategies pin `CODE_WITH_COMPILATION_UNITS`; `ClassArtemisConnectionInformant` matches `codeModel.getClasses()` against named entities case-insensitively (including alternative names), `DatafileArtemisConnectionInformant` matches `getCodeFiles()` by `name + "." + extension`.
-- **ExArch** (`LlmArchitectureProviderInformant` in model-provider): consumes the packages model — `getAllPackages()` feeds the `PACKAGES` and `PACKAGES_AND_THEIR_CLASSES` code prompts.
+- **ExArch** (`LlmArchitectureProviderInformant` in model-provider): consumes the packages model — `getAllPackages()` (sorted by item name) feeds the `PACKAGES` and `PACKAGES_AND_THEIR_CLASSES` code prompts.
 - **LLM read-only tools** (`core/framework/common/.../common/readonlytools/`): `CodeModelReadOnlyTools` serves `listDirectory`/`tree`/`findFiles`/`getFileInfo` over the `CODE_WITH_COMPILATION_UNITS` model (limits: 50 search results, 200 directory entries, 500 tree entries at depth 8; path normalization rejects absolute and `../` paths with `IllegalArgumentException("Path escapes project root: …")`; the model is loaded lazily via the `initializeCodeModel()` hook that validation agents register with `beforeToolExecution`, and `findFiles` re-fetches the model from the repository). `CodeDirectoryReadOnlyTools` is the filesystem counterpart with `readFile`/`readFileLines`/`search` and its own ignore list. The ID validation agents use them on `createUncached()` chat models (the cached one does not support tool calling) with `MAX_VALIDATION_RETRIES = 3` — 5 for the code-directory architectural-style informant. Tool surfaces and retry semantics: [LLM Integration](llm-integration.md); the consuming checkers: [Inconsistency Detection](inconsistency-detection.md).
 
 The runners pin which of the two code metamodels is requested: `Arcotl`, `Artemis`, `ArtemisInTransArC`, `Transarc`, `ExArch`, and `ArtemisInExArch` pass `CODE_WITH_COMPILATION_UNITS` via `CodeConfiguration.withMetamodel`, while `Ardocode` passes `CODE_WITH_COMPILATION_UNITS_AND_PACKAGES`.
@@ -338,10 +340,10 @@ Focused entry points for this page's subject matter:
 | `JavaModelMapperTest` (`tlr/stages-tlr/model-provider/.../generators/antlr/mappers/`) | ANTLR Java end-to-end: 8 endpoints, 3 packages, `AClass` imports `edu.zwei.OtherInterface` |
 | `Python3ModelMapperTest` (same package) | Python3 mapping: 3 packages, imports (`abc.ABC`, `dataclasses.dataclass`), every CU has a parent package |
 | `JavaControlExtractorTest` (`.../generators/antlr/extraction/java/`) | ANTLR Java `ControlElement` extraction incl. `calleeNames` (`caller` → `helper`, `TestClass`, `method`) |
-| `JavaExtractorTest` (`.../generators/java/`, JDT) | JDT model: same endpoint/import/callee assertions against the wired backend, plus `externalSupertypesAreSkipped` (supertypes outside the parsed sources are dropped) |
+| `JavaExtractorTest` (`.../generators/java/`, JDT) | JDT model: endpoint/import/callee assertions plus extended/implemented/referenced-type assertions against the wired backend, plus `externalSupertypesAreSkipped` (supertypes outside the parsed sources are dropped) |
 | `JavaExtractorTest` (`.../generators/antlr/extraction/java/`, ANTLR) | per-type registry counts (4 vars, 4 funcs, 8 classes, 4 interfaces, 8 CUs, 3 packages) |
 | `Python3ExtractorTest` / `CppExtractorTest` (plus `CppModelMapperTest`) | per-language registry counts (Python3: 14 vars, 20 funcs, 11 classes, 9 modules; C++: 9 vars, 10 funcs, 2 namespaces, 5 classes) |
-| `LlmCacheTest` / `LargeLanguageModelTest` (`.../models/informants/`) | LLM cache configuration (directory fallback, explicit-configuration retention, self-configuration on first use, offline model creation) and stable cache-file identity of the seven dated OpenAI constants, run offline via the surefire env; `OPENAI_GENERIC`, `OLLAMA_GENERIC`, and `BIFROST_GENERIC` are excluded because env-driven model names have no stable cache identity |
+| `LlmCacheTest` / `LargeLanguageModelTest` (`.../models/informants/`) | LLM cache configuration (directory fallback, explicit-configuration retention, self-configuration on first use, offline model creation) and stable cache-file identity of the seven dated OpenAI constants, run offline via the surefire env; `OPENAI_GENERIC`, `OLLAMA_GENERIC`, and `BIFROST_GENERIC` are excluded because env-driven model names have no stable cache identity, and the identity test is skipped when the `SEED` env var overrides the default seed |
 | `DeterministicArdocoTest`, `BasicArchitectureTest` (core/tests-base) | `@NoHashCodeEquals`/`@Deterministic` contract and the two Jackson rules |
 
 Round-trip behavior is exercised implicitly by every ACM-based evaluation (`ArdocodeEvaluation`, `CodeRunnerBaseTest`); the ArchUnit suites are shared across trees as described in [Testing and Evaluation](testing.md), and the invariant catalogue they encode is on [Constraints](constraints.md).

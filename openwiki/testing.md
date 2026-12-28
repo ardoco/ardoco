@@ -8,6 +8,8 @@ sources:
     resource: repo://.github/workflows/verify.yml
   - id: openwiki-source-20b031951a024a0cdd9ef7cb
     resource: repo://core/framework/common/src/main/java/edu/kit/kastel/mcse/ardoco/core/common/RepositoryHandler.java
+  - id: openwiki-source-dd97853baf4c607d2f3a7830
+    resource: repo://core/framework/common/src/test/java/edu/kit/kastel/mcse/ardoco/core/data/ConfidenceAggregationOrderTest.java
   - id: openwiki-source-c8504bc4c59c71dc733f9868
     resource: repo://core/naer/src/test/java/edu/kit/kastel/mcse/ardoco/naer/recognizer/ArchitectureTest.java
   - id: openwiki-source-f549b1521f84e33932207b73
@@ -182,10 +184,10 @@ sources:
     resource: repo://tlr/tests-tlr/src/test/java/edu/kit/kastel/mcse/ardoco/tlr/tests/task/ModelToCodeTlrTask.java
   - id: openwiki-source-14f886f1a214908e7068814d
     resource: repo://tlr/update_integration_tests.sh
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:43:23.884Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-28T14:58:00.527Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T17:43:23.884Z
+  - by: openwiki/0.11.0
+    at: 2026-12-28T14:58:00.527Z
 ---
 
 # Testing & Evaluation
@@ -214,6 +216,8 @@ A structural quirk that matters when editing these files: the ArchUnit suites li
 - **`ExpectedResults`** — a record of six minimum metrics (`precision`, `recall`, `f1`, `accuracy`, `phiCoefficient`, `specificity`) used by every benchmark evaluation.
 - **`EvaluationHelper`** — loads classpath resources (benchmark files) into temporary files (marked `deleteOnExit`), since the extraction APIs take `File` arguments.
 - **`archunit.properties`** — sets `archRule.failOnEmptyShould=false`, so a rule that matches nothing on a given module's classpath does not fail that module.
+
+Not everything guarding evaluation correctness lives in these suites: the confidence aggregation-order contract is enforced by [`ConfidenceAggregationOrderTest`](../core/framework/common/src/test/java/edu/kit/kastel/mcse/ardoco/core/data/ConfidenceAggregationOrderTest.java) in the `core/framework/common` test tree — a `@ParameterizedTest` over `AggregationFunctions` (`@EnumSource`) that re-adds the same confidence sequence **1000 times with fresh anonymous `Claimant` instances** (whose identity hash codes differ from run to run) and asserts `Double.doubleToRawLongBits` identity, i.e. bit-identical aggregation regardless of hash-map iteration order. It is a plain Surefire test in the core tree, independent of the per-module ArchUnit reruns described below. The contract itself — per-claimant maximum reduction in first-addition order — is described in [Architecture](architecture.md) and catalogued in [Constraints](constraints.md).
 
 ## Re-enabling the Suites per Module
 
@@ -460,12 +464,13 @@ Every benchmark minimum lives as a literal in a test-side enum (`SwattrEvaluatio
 
 > **Any change that shifts evaluation metrics — heuristics, filters, thresholds, pipeline composition, model extraction — requires a deliberate, justified update to the affected `ExpectedResults` constants.** Silently lowering a minimum to make the build pass is a correctness failure, not a fix; improvements should instead raise the minimums so regressions stay visible.
 
-This is also why the determinism rules (`DeterministicArdocoTest`) and the LLM disk cache exist: with unordered collections or unrepeatable LLM calls, evaluation metrics could drift between runs and trip exactly these assertions. The LLM-validated evaluations compensate with deliberately loose minimums, a pinned `SEED`, and the `LlmCache`-managed disk cache of LLM responses.
+This is also why the determinism rules (`DeterministicArdocoTest`) and the LLM disk cache exist: with unordered collections or unrepeatable LLM calls, evaluation metrics could drift between runs and trip exactly these assertions. The LLM-validated evaluations compensate with deliberately loose minimums, a pinned `SEED`, and the `LlmCache`-managed disk cache of LLM responses. Determinism inside the pipeline itself is guarded independently of these suites — most recently by `ConfidenceAggregationOrderTest` (see above) for the confidence aggregation order.
 
 ## Pointers
 
 - Changing pipeline stages or the DataRepository? See [Architecture](architecture.md) — the ArchUnit rules described above enforce those invariants at build time.
 - Understanding *why* a TLR evaluation score moved? Start with the approach pipeline in [TLR Approaches](tlr-approaches.md).
 - Understanding TEAM/MEAT detection behavior, the filter funnel, and the LLM-validated stages? See [Inconsistency Detection](inconsistency-detection.md).
+- The NER stage family and its strategies behind the ArTEMiS evaluations: [ArTEMiS](artemis.md).
 - LLM provider configuration, caching, prompts, and validation agents: [LLM Integration](llm-integration.md).
 - Build prerequisites, CI workflows, and general environment variables: [Operations](operations.md) and [Quickstart](quickstart.md).

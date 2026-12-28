@@ -208,12 +208,14 @@ sources:
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/agents/ArchitectureConfiguration.java
   - id: openwiki-source-13a39754b1871635f3d3754d
     resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java
+  - id: openwiki-source-4bb5c117e90fceb82cb69f02
+    resource: repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCache.java
   - id: openwiki-source-635f754fd3f1d8825c4386b9
     resource: repo://tlr/tests-tlr/src/test/resources/datafile-artemis-text-extensions/rod/extension-0.txt
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T17:36:17.444Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-28T14:58:00.527Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-30T17:36:17.444Z
+  - by: openwiki/0.11.0
+    at: 2026-12-28T14:58:00.527Z
 ---
 
 # Inconsistency Detection
@@ -263,6 +265,7 @@ Because the informants read `ConnectionStates`, `ModelStates`, and `Inconsistenc
 
 - **rejects pre-set metamodels**: if either configuration already carries a metamodel, `setUp` throws `IllegalArgumentException` — "Metamodel shall not be set in configurations. The runner defines the metamodels." It then pins the architecture configuration to `Metamodel.ARCHITECTURE_WITH_COMPONENTS` and the code configuration to `Metamodel.CODE_WITH_COMPILATION_UNITS` via `withMetamodel(...)`.
 - composes `ArtemisPreprocessing.get(...)` (a `SimpleTextPreprocessingAgent` plus a `ModelProviderAgent` for the optional models), `ArtemisNer.get(...)` (one LLM NER agent per strategy), `ArtemisConnectionGenerator.get(...)`, and `ArtemisInconsistencyChecker.get(...)`.
+- calls `LlmCache.ensureConfigured()` right after the metamodel guard; this lazily configures the shared llm-access cache directory from the `LLM_CACHE_DIR` environment variable (default `.cache-llm/`) unless it has already been configured (the ID validation agents deliberately bypass that cache via `createUncached()`, see [Validation Agents, Tools, and Retries](#validation-agents-tools-and-retries)).
 
 The NER and connection-generation stages themselves are part of the ArTEMiS approach and are documented on [TLR Approaches](tlr-approaches.md); the model-selection and prompt mechanics they rely on are documented on [LLM Integration](llm-integration.md).
 
@@ -273,6 +276,8 @@ Both runners share the same shape: `setUp` takes an input text, a mandatory `Cod
 - `ACM_FILE`: a `ModelProviderAgent` for `Metamodel.CODE_WITH_COMPILATION_UNITS` plus the checker's `getForCodeModel` variant;
 - `DIRECTORY`: the checker's `getForCodeDirectory` variant with the code directory path;
 - anything else: `IllegalArgumentException`.
+
+Both runners call `LlmCache.ensureConfigured()` at the start of `setUp`, lazily configuring the llm-access cache directory from `LLM_CACHE_DIR` (default `.cache-llm/`); the validation agents then run uncached on top of that cache configuration.
 
 ## Classic TEAM/MEAT: The InconsistencyChecker Stage
 

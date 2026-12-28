@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d71f20d8d15bd5b175b616664b24da7cbcd1e203cf5fefe8cbb48b6fbd45406d",
+  "pageVersion": "sha256:bf5ecdfcdad00f8ebc16e80061653bb280881480abc69d920b97b3d799958c1f",
   "claims": [
     {
       "id": "claim_6b4e5f7887b84ecba335d1cc85c5ab97",
@@ -415,7 +415,7 @@
           "version": "repo-lines-v1:sha256:1bcc9ff5b35b7ffc5a3e9e56d5e80a3005eaf6df6ff50a1ff6bbb0374e0d8742:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhMDUxYTIzOTljMGE5ZmY3ZjU0NDdmNzYzYWZjNTVjNzMxYjkxZGM4N2ZmZTNlYjg0NDIzNDc0MDQ4MjhiNTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3ZTNmMTE0YzI4OGQ1MTU5M2ZiYTYzNGI1ZjNmY2EyNzVjNjdhODRjNDZjMTg4NTY4MzU0MzBlMzkyYzc4MmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3OGZhYTg5MTViY2FjMGQyNWViN2U5MjczZTFjZjRkNTQxYjYzMTU0YmNlODkwYmMxYzZmYTExOGJkYTlkYzQifQ"
         },
         {
-          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java#L59-L74",
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LargeLanguageModel.java#L63-L78",
           "version": "repo-lines-v1:sha256:0311c0d17f3c59845167bf2ddd6fc58583e40f3f76ed75c0f2c036edda1f9116:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3ZGU2MGQ3MWVhYTQzNGEwNDYwN2I4ZTM2ZTZjMDExMTBiNDdhMTMzMjM1NzA3NTEyYmM4YmNmZmI3NDUzNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0MGJlMmI4Y2E3N2ExYzM4MWEyZTI1MjAxYjU1ZDA0MjQ0OTUwMWU4MzJjZWY3NjgzYTliYmVkOGFkNzAxYTYifQ"
         }
       ]
@@ -781,10 +781,40 @@
           "version": "repo-lines-v1:sha256:66f77e404935e30b53e93764742bbf71c50b49a9f43eb1411dcbd4dac4a82c62:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3Nzg1YTFiYTM0YTI0MTA2ZTZkMTZlMjMwZTYzMzJhYTlmZWI0YTY1ZWZkYWNmMzYyNjUxYmNjMDM0Y2I2OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5NWQ4ZjJiNTYxMDgzM2U3NGJlY2NhMmJkMjQ3MzI0MTQ1NjY2ODcxMTJhYTQ1ZGNiMDMwMzFjZWQ3NDU4NjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxMDBjN2E2OWM2YTc0MGZlNzk3MTY3ZjI2YTM0NjhmZmNkOTRhNGMwMjliOWNlNWQzOTg0MjMxMWZkOTViZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1N2U1YmFhMDJhM2Q0ZGE2ZWIwZWFjNDk1NjgxODM3NDczYWQ4YzBkYjllZGQwMGUxZjBlMjQ0ZjY4MDAzMGIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_c005383ae336466092a0bd88ca01d15d",
+      "statement": "The three LLM-stage ID runners — ArtemisInconsistencyDetection, ProgrammingLanguageInconsistencyDetection, and ArchitecturalStylePatternInconsistencyDetection — call LlmCache.ensureConfigured() during setUp, which lazily configures the shared llm-access cache directory from the LLM_CACHE_DIR environment variable (default .cache-llm/) unless already configured; the ID validation agents then run uncached via createUncached() on top of that cache configuration.",
+      "evidence": [
+        {
+          "resource": "repo://inconsistency-detection/pipeline-id/src/main/java/edu/kit/kastel/mcse/ardoco/id/execution/runner/ArchitecturalStylePatternInconsistencyDetection.java#L36-L42",
+          "version": "repo-lines-v1:sha256:6906ffdb808a5af705d231acafe5c0dd676c492d043bab38c78032e1c5d6ebd0:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjg0YTNjOWU2ZjI0MmEzYmVmNjZkMTE1ZWE3N2JmMzIxN2VjYTBjZTJhMDg3ZDk4M2I2YWU5NDYzMjBlODQ4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmMzY2QzOTM5OWI5OGIxYTMzMTkxMjI1ZjM2Mzc5YzY3MTFmZDE4OGNkZTNlMjU0MGNjMTNhYzJjOTA0NDVhOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmMyNzQ5MzVlNjhlZmY5ZjY5NzcwNjkzMjE5MjU3NTFmZDJlNThkN2E3MGVjYWM5MDVlMDgwOWQ3OTQzYmRkYSJ9"
+        },
+        {
+          "resource": "repo://inconsistency-detection/pipeline-id/src/main/java/edu/kit/kastel/mcse/ardoco/id/execution/runner/ArtemisInconsistencyDetection.java#L47-L56",
+          "version": "repo-lines-v1:sha256:88efe80f74791984cfc6d30416431c4acf3eccc4587729d0e51b4ef179be0bfe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiMDMzZmFhNmYxMmE4NWU1OGZhOTE3MGJiMDFhNmRjNGEwMTU1N2Y1MDRjNmVhMTAzMmFlNGE4MWFhMGE1NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1NDZmMzY1OTg2MmExNmJlNzcwYzRmOTkxMGQ1YWE4Y2E2OWQ4MGZlZGQ2YzFjMTJiOTE1ZjAyYjA2OTY4NGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjMjc0OTM1ZTY4ZWZmOWY2OTc3MDY5MzIxOTI1NzUxZmQyZTU4ZDdhNzBlY2FjOTA1ZTA4MDlkNzk0M2JkZGEifQ"
+        },
+        {
+          "resource": "repo://inconsistency-detection/pipeline-id/src/main/java/edu/kit/kastel/mcse/ardoco/id/execution/runner/ProgrammingLanguageInconsistencyDetection.java#L36-L42",
+          "version": "repo-lines-v1:sha256:6906ffdb808a5af705d231acafe5c0dd676c492d043bab38c78032e1c5d6ebd0:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjg0YTNjOWU2ZjI0MmEzYmVmNjZkMTE1ZWE3N2JmMzIxN2VjYTBjZTJhMDg3ZDk4M2I2YWU5NDYzMjBlODQ4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmMzY2QzOTM5OWI5OGIxYTMzMTkxMjI1ZjM2Mzc5YzY3MTFmZDE4OGNkZTNlMjU0MGNjMTNhYzJjOTA0NDVhOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmMyNzQ5MzVlNjhlZmY5ZjY5NzcwNjkzMjE5MjU3NTFmZDJlNThkN2E3MGVjYWM5MDVlMDgwOWQ3OTQzYmRkYSJ9"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCache.java#L33-L35",
+          "version": "repo-lines-v1:sha256:2453dd37f046b3aa5f52f33bf843fb7c122ef6a803e67caaeceda983af0d2ba0:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmEzYTcxMmU4MzM1MDFmY2IyMTdkYTI3YTcyYjdiZTliMzJlZjJiMzVkNTkxNDI1ZjEwZWFlMmZlNTRhNWUzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGE4ZWUxYzMwYWQxZDgwOTdlNmU3NzY1ZjViMWY4ZGYyYWI3NTMwZDJjOTJiNzViNzQ0YmQwNjhjOWVkYTc2OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGQyODFiYjE0N2ZlYWI1YmQ4OWFjYzAzZGExMTExZmIwZDZjZjU4ZjI3YzM4NGIzNTA3ODM1ZTI3ZWFhMWYzMiJ9"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCache.java#L52-L56",
+          "version": "repo-lines-v1:sha256:3dce8cd8e42150096deaab55d0285c6ce7c3b4cb192a9d8e1e8d3b9cf6eb731d:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2QxZTFlMjYwYmRhNzcyZmFhOTgxNTVkMzgwOGYwOTVjOGJkMmE3ZTlhNTM2Y2I3N2I5YTQ3YzcxNDQ2MTY3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWQ3OWZkMTgyZDRhM2ZjNmY4Y2YyNmMyNDNiOTZkMTA5ZDgxOTVmMmZkNDgyOGI5YzdmZDkwNmU0MTJiNDViMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWUyYjllMjFmZGM4NmZjMmMyZWU0NDcyMTg1ZDY3NjQ2N2JkZDFjYmYyZTI0YjRkYzY0NGFiMWFiYjMzMjU0NyJ9"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/informants/LlmCache.java#L81-L83",
+          "version": "repo-lines-v1:sha256:bcf55e22464f5c01d21b542d8d0e2ae7b4b5762fd7d2c459c85748e2deee7090:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2QxZTFlMjYwYmRhNzcyZmFhOTgxNTVkMzgwOGYwOTVjOGJkMmE3ZTlhNTM2Y2I3N2I5YTQ3YzcxNDQ2MTY3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGE5Mzc0NzhmMjVkZjUwNTc1MTczZjk3YTA1Yzk3ODM3NjZiMTFkNDFlNDQ1MDQzMTcxOTJjOTY3M2ZhNzY2MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTg1Y2IwOGEwMjNhOGQ3ZmEzZWNmMjE3YmM3ODg5MGZiZDZmZWJhOWMwN2Y0Y2M4ODk4MjZlNjgwYzNhZWIxNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzc5NGQwMmE4MTIxOTQ0ZDE3NmQyNjVlOWJiOWNjNTlmNmFiODkwYmNhZGY4YWVmZGViZGJiYjRmMmVhODQ0NCJ9"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-11-30T17:36:17.444Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T14:58:00.527Z"
   }
 }

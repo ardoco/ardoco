@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:11c48bf960b4df6874886160694c29999232897a80590f9ef8a305a1d3d67576",
+  "pageVersion": "sha256:05977bbae827109ae0eecc2d30bfc9a4ddd1cc70784aee24c8a549e15c837ab0",
   "claims": [
     {
       "id": "claim_ded84656d4984e249eee1dca8da97d8e",
@@ -591,10 +591,24 @@
           "version": "repo-lines-v1:sha256:612475c2fabacc9432ddc95303c860faf8660e9077a51ab4c1ad4c48f8380143:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMDI1OTRmZjUyMjg5ZDk3Mzk4N2YzNmRkYzc4OGI1YmVhOTU5Y2YxNWJlMDQ3MWQ2YTEzMDRhNTA3MDMzNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ODc2ZTAwOTg2ODRmNGJjMTYwNjI4YzM0MDExZWRhNDhiODUzYTk2NTdhYjc5ZWFkYzhkODhkNjVlZTNhMjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkNjU0Mzk0MmFmMzllNWZmMDBkMDBhOGFlOTYzNTVkMWM0MmViZTgyZWQyOTVhNGM5NTA3YjNlOWY3NWQzMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjZDJmNTA2N2IyNmRmYzUzODA4MzgyNTBkMGIwZTQzMDA3YzkyMTYzNDQ2NmVjZjY3MGE3ZjlkNWE4ODMxNmEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_9c0bc4e1e6204180b2ba91ac86e8d27a",
+      "statement": "ModelProviderAgent.getModelProviderAgent throws IllegalArgumentException(\"At least one configuration must be provided\") when both the ArchitectureConfiguration and the CodeConfiguration are null, while the direct constructor (used by ArtemisPreprocessing) accepts both being null and then contributes no informant. The architecture extractor is selected by ModelFormat in ArchitectureConfiguration.extractor(): PCM → PcmExtractor, UML → UmlExtractor, COMPONENT_LISTING → ComponentListingArchitectureExtractor, and ACM throws IllegalArgumentException(\"ACM model is not supported for this project.\"). Code configurations have two CodeConfigurationType modes: DIRECTORY extracts from a code folder via AllLanguagesExtractor, ACM_FILE reads a previously persisted code model file (and requires a metamodel).",
+      "evidence": [
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/agents/ArchitectureConfiguration.java#L32-L45",
+          "version": "repo-lines-v1:sha256:85241f774be67167ca618a11bd658bcb7b82268010cf78452391edadadc6a338:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxMGI2NzgyMDc3MTViNWM1NzdlZTIxNmUwY2I0ZWM3OWYxYzU3ZTEzNjJhZjAyODQxZDk5MzIyMTllNjZkOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://tlr/stages-tlr/model-provider/src/main/java/edu/kit/kastel/mcse/ardoco/tlr/models/agents/ModelProviderAgent.java#L33-L73",
+          "version": "repo-lines-v1:sha256:3cbcdc00eaf144840b532d7523becb68d1dfa5e29149f2ff7a6a0ea18f089f16:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzZTNmYWRkMmM4OTNiNWEzZDcyYjgyMjY3M2ExZmVmYjliOGIyY2IwODgwMGI5NTdlNDEwNjBjYTliZDVlNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ZGFlMGE0OTcyODIzNzRkNzAyZmIxYWE2MmZiZTJkNzFkMzVkMzNkNDhjM2U0ZjM1MjQ4ODVmNTAyYzYxNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-07T17:43:23.884Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T14:58:00.527Z"
   }
 }
