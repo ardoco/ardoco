@@ -50,8 +50,11 @@ public abstract class ArtemisConnectionInformant extends Informant {
     private final Map<NamedArchitectureEntity, List<Embedding>> namedArchitectureEntityEmbeddings = new LinkedHashMap<>();
     private @Nullable EmbeddingCreator embeddingCreator;
 
+    /** The embedding platform used unless the configuration selects another one. */
+    static final EmbeddingPlatform DEFAULT_EMBEDDING_PLATFORM = EmbeddingPlatform.OPENAI;
+
     @Configurable
-    private EmbeddingPlatform embeddingPlatform = EmbeddingPlatform.OPENAI;
+    private EmbeddingPlatform embeddingPlatform = DEFAULT_EMBEDDING_PLATFORM;
     @Configurable
     private String embeddingModelName = "text-embedding-3-large";
 

@@ -87,6 +87,19 @@ public abstract class AbstractConfigurable implements IConfigurable {
      * @return the key of the field
      */
     public static String getKeyOfField(AbstractConfigurable configurable, Class<?> currentClassInHierarchy, Field field) {
+        return getKeyOfField(configurable.getClass(), currentClassInHierarchy, field);
+    }
+
+    /**
+     * Returns the key (for the configuration file) of a field for objects of the given class. If the field is marked as ChildClassConfigurable, the key is
+     * based on the given class. Otherwise, the key is based on the class where the field is defined.
+     *
+     * @param configurableClass       the class of the configurable objects
+     * @param currentClassInHierarchy the class where the field is defined
+     * @param field                   the field
+     * @return the key of the field
+     */
+    public static String getKeyOfField(Class<? extends AbstractConfigurable> configurableClass, Class<?> currentClassInHierarchy, Field field) {
         Configurable configurableAnnotation = field.getAnnotation(Configurable.class);
         ChildClassConfigurable childClassConfigurableAnnotation = field.getAnnotation(ChildClassConfigurable.class);
 
@@ -94,7 +107,7 @@ public abstract class AbstractConfigurable implements IConfigurable {
             throw new IllegalStateException("You cannot define a key for a field that is marked as ChildClassConfigurable.");
         }
 
-        String classOfDefinition = childClassConfigurableAnnotation == null ? currentClassInHierarchy.getSimpleName() : configurable.getClass().getSimpleName();
+        String classOfDefinition = childClassConfigurableAnnotation == null ? currentClassInHierarchy.getSimpleName() : configurableClass.getSimpleName();
 
         return configurableAnnotation.key().isBlank() ? (classOfDefinition + CLASS_ATTRIBUTE_CONNECTOR + field.getName()) : configurableAnnotation.key();
     }

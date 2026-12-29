@@ -1,0 +1,64 @@
+name: CLI Release
+
+on:
+  release:
+    types: [published]
+
+  # Attach the CLI to an existing release manually
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag of the release to attach the CLI jar to (e.g., v2.3.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  cli-jar:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - name: Determine Java version
+        id: jve
+        shell: bash
+        run: |
+          for expr in maven.compiler.target maven.compiler.release java.version; do
+            v=$(mvn -B -q -N help:evaluate -DforceStdout -Dexpression="$expr" 2>/dev/null || true)
+            v=${v#1.}
+            if [[ "$v" =~ ^[0-9]+ ]]; then
+              echo "java_major_version=${BASH_REMATCH[0]}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "::error::Could not determine the Java version from the POM"
+          exit 1
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: ${{ steps.jve.outputs.java_major_version }}
+          cache: 'maven'
+      - name: Build the CLI
+        run: mvn -B -pl cli -am package -DskipTests -P cli-jar
+      - name: Locate the CLI jar
+        id: jar
+        shell: bash
+        run: |
+          jar=$(find cli/target -maxdepth 1 -name 'ardoco-cli-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name 'original-*' | head -n 1)
+          if [[ -z "$jar" ]]; then
+            echo "::error::The CLI jar was not built"
+            exit 1
+          fi
+          echo "path=$jar" >> "$GITHUB_OUTPUT"
+      - name: Upload the CLI jar to the release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ env.TAG }}
+          files: ${{ steps.jar.outputs.path }}

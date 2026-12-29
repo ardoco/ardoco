@@ -1,6 +1,8 @@
 /* Licensed under MIT 2024-2026. */
 package edu.kit.kastel.mcse.ardoco.tlr.models.informants;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
@@ -17,6 +19,7 @@ import edu.kit.kastel.mcse.ardoco.llm.chat.CachingChatModel;
 import edu.kit.kastel.mcse.ardoco.llm.chat.ChatModelPlatform;
 import edu.kit.kastel.mcse.ardoco.llm.chat.ChatModelProvider;
 import edu.kit.kastel.mcse.ardoco.llm.chat.LlmConfiguration;
+import edu.kit.kastel.mcse.ardoco.llm.util.Bifrost;
 
 /**
  * The chat models available to ARDoCo. Model creation, authentication, and response caching are provided by
@@ -36,11 +39,11 @@ public enum LargeLanguageModel {
     GPT_5_4_MINI("GPT-5.4 mini", ChatModelPlatform.OPENAI, "gpt-5.4-mini-2026-03-17", 0.0), //
     GPT_5_4("GPT-5.4", ChatModelPlatform.OPENAI, "gpt-5.4-2026-03-05", 0.0), //
     GPT_5("GPT-5", ChatModelPlatform.OPENAI, "gpt-5-2025-08-07", 1.0), //
-    OPENAI_GENERIC(Environment.getEnv("OPENAI_MODEL_NAME"), ChatModelPlatform.OPENAI, Environment.getEnv("OPENAI_MODEL_NAME"), 0.0), //
+    OPENAI_GENERIC("OPENAI_MODEL_NAME", ChatModelPlatform.OPENAI), //
     // OLLAMA
-    OLLAMA_GENERIC(Environment.getEnv("OLLAMA_MODEL_NAME"), ChatModelPlatform.OLLAMA, Environment.getEnv("OLLAMA_MODEL_NAME"), 0.0), //
+    OLLAMA_GENERIC("OLLAMA_MODEL_NAME", ChatModelPlatform.OLLAMA), //
     // BIFROST
-    BIFROST_GENERIC(Environment.getEnv("BIFROST_MODEL_NAME"), ChatModelPlatform.BIFROST, Environment.getEnv("BIFROST_MODEL_NAME"), 0.0);
+    BIFROST_GENERIC("BIFROST_MODEL_NAME", ChatModelPlatform.BIFROST);
 
     private static final Logger logger = LoggerFactory.getLogger(LargeLanguageModel.class);
 
@@ -50,12 +53,24 @@ public enum LargeLanguageModel {
     private final ChatModelPlatform platform;
     private final @Nullable String modelName;
     private final double temperature;
+    /** The environment variable that names the model; empty for models with a fixed name. */
+    private final String modelNameVariable;
 
-    LargeLanguageModel(@Nullable String humanReadableName, ChatModelPlatform platform, @Nullable String modelName, double temperature) {
+    LargeLanguageModel(String humanReadableName, ChatModelPlatform platform, String modelName, double temperature) {
         this.humanReadableName = humanReadableName;
         this.platform = platform;
         this.modelName = modelName;
         this.temperature = temperature;
+        this.modelNameVariable = "";
+    }
+
+    /** Creates a generic model whose name is read from the given environment variable. */
+    LargeLanguageModel(String modelNameVariable, ChatModelPlatform platform) {
+        this.humanReadableName = Environment.getEnv(modelNameVariable);
+        this.platform = platform;
+        this.modelName = this.humanReadableName;
+        this.temperature = 0.0;
+        this.modelNameVariable = modelNameVariable;
     }
 
     public @Nullable String getHumanReadableName() {
@@ -87,29 +102,46 @@ public enum LargeLanguageModel {
     }
 
     public boolean isGeneric() {
-        return this.name().endsWith("_GENERIC");
+        return !modelNameVariable.isEmpty();
     }
 
     public boolean isOpenAi() {
         return platform == ChatModelPlatform.OPENAI;
     }
 
+    /**
+     * Returns the environment variables that have to be set to use this model: the credentials and the host of its platform, as read by {@code llm-access},
+     * and, for {@link #isGeneric() generic} models, the variable that names the model. Optional variables (e.g., {@code OPENAI_ORGANIZATION_ID} or the
+     * Ollama authentication) are not included.
+     *
+     * @return the names of the required environment variables
+     */
+    public List<String> requiredEnvironmentVariables() {
+        List<String> variables = new ArrayList<>(platformVariables());
+        if (isGeneric()) {
+            variables.add(modelNameVariable);
+        }
+        return List.copyOf(variables);
+    }
+
+    private List<String> platformVariables() {
+        return switch (platform) {
+            case OPENAI -> List.of("OPENAI_API_KEY");
+            case OLLAMA -> List.of("OLLAMA_HOST");
+            case BIFROST -> List.of(Bifrost.URL_VARIABLE, Bifrost.API_KEY_VARIABLE);
+            case BLABLADOR -> List.of("BLABLADOR_API_KEY");
+            case DEEPSEEK -> List.of("DEEPSEEK_API_KEY");
+            case OPENWEBUI -> List.of("OPENWEBUI_URL", "OPENWEBUI_API_KEY");
+        };
+    }
+
     private ChatModelProvider createProvider() {
         return new ChatModelProvider(LlmConfiguration.builder(platform)
-                .modelName(Objects.requireNonNull(modelName, () -> this.name() + " has no model name; set " + modelNameVariable()))
+                .modelName(Objects.requireNonNull(modelName, () -> this.name() + " has no model name; set " + modelNameVariable))
                 .seed(SEED)
                 .temperature(temperature)
                 .environment(Environment::getEnv)
                 .build());
-    }
-
-    private String modelNameVariable() {
-        return switch (platform) {
-            case OPENAI -> "OPENAI_MODEL_NAME";
-            case OLLAMA -> "OLLAMA_MODEL_NAME";
-            case BIFROST -> "BIFROST_MODEL_NAME";
-            default -> throw new IllegalStateException("Unsupported platform " + platform);
-        };
     }
 
     private static int loadSeed() {
