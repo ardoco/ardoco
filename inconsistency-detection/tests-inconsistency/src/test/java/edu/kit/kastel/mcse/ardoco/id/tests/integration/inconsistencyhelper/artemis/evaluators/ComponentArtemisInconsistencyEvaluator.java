@@ -84,6 +84,33 @@ public class ComponentArtemisInconsistencyEvaluator implements ArtemisInconsiste
         return results.toImmutable();
     }
 
+    /**
+     * Evaluates TEAM detection on a run in which no model element was held back. Since the model is complete, no TEAM inconsistencies are expected, i.e., the
+     * gold standard is empty and every detected sentence (sentences with unlinked named entities) counts as a false positive.
+     *
+     * @param project the project
+     * @param result  the result of the run without holdback
+     * @return the classification result against an empty gold standard
+     */
+    public SingleClassificationResult<String> evaluateTeamWithoutHoldback(ComponentArtemisInconsistencyTask project, ArdocoResult result) {
+        Set<String> expectedSentences = Set.of();
+        Set<String> actualSentences = collectDetectedTeamSentences(result);
+
+        return ClassificationMetricsCalculator.getInstance()
+                .calculateMetrics(actualSentences, expectedSentences, result.getSimplePreprocessingData().getText().getLines().size());
+    }
+
+    private Set<String> collectDetectedTeamSentences(ArdocoResult result) {
+        var artemisConnectionState = result.getArtemisConnectionState(new ArtemisTarget(Metamodel.ARCHITECTURE_WITH_COMPONENTS, NamedEntityType.COMPONENT));
+
+        return artemisConnectionState.getUnlinkedNamedEntities()
+                .stream()
+                .map(NamedArchitectureEntity::getOccurrences)
+                .flatMap(java.util.Collection::stream)
+                .map(occ -> occ.getSentenceNumber() + "")
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
     private Set<String> collectDetectedTeamSentencesForHeldBackElement(ArdocoResult result, ArchitectureItem heldBackElement) {
         var artemisConnectionState = result.getArtemisConnectionState(new ArtemisTarget(Metamodel.ARCHITECTURE_WITH_COMPONENTS, NamedEntityType.COMPONENT));
 

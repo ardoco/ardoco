@@ -37,7 +37,7 @@ class ArtemisInTransarcIT extends AbstractArdocoIT {
     @ParameterizedTest(name = "{0}")
     @EnumSource(TransarcEvaluationProject.class)
     void evaluateSadSamCodeTlrIT(TransarcEvaluationProject project) {
-        LargeLanguageModel llmForNer = LargeLanguageModel.GPT_5;
+        LargeLanguageModel llmForNer = LargeLanguageModel.GPT_5_5;
         var evaluation = new ArtemisInTransarcEvaluation(project, llmForNer);
         var results = evaluation.runTraceLinkEvaluation();
         Assertions.assertNotNull(results);
@@ -48,7 +48,7 @@ class ArtemisInTransarcIT extends AbstractArdocoIT {
     @ParameterizedTest(name = "{0}")
     @EnumSource(TransarcEvaluationProject.class)
     void evaluateSadSamCodeTlrMultiIT(TransarcEvaluationProject project) {
-        LargeLanguageModel llmForNer = LargeLanguageModel.GPT_5;
+        LargeLanguageModel llmForNer = LargeLanguageModel.GPT_5_5;
 
         List<SingleClassificationResult<String>> results = Lists.mutable.empty();
         for (int i = 0; i < NUMBER_OF_RUNS; i++) {
