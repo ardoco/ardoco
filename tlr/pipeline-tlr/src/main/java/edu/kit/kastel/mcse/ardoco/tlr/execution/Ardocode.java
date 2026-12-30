@@ -33,6 +33,7 @@ public class Ardocode extends ArdocoRunner {
         if (codeConfiguration.metamodel() != null) {
             throw new IllegalArgumentException("Metamodel shall not be set in configurations. The runner defines the metamodels.");
         }
+        applyPersistenceConfiguration(additionalConfigs);
         definePipeline(inputText, codeConfiguration, additionalConfigs);
         setOutputDirectory(outputDir);
         isSetUp = true;

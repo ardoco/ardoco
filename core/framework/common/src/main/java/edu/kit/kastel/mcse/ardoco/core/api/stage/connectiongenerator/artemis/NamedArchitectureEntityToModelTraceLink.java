@@ -51,6 +51,15 @@ public final class NamedArchitectureEntityToModelTraceLink extends TraceLink<Nam
         return this.confidence.getConfidence();
     }
 
+    /**
+     * Returns a copy of the confidence of this link with its aggregation function and claims.
+     *
+     * @return a copy of the confidence
+     */
+    public Confidence getConfidenceCopy() {
+        return this.confidence.createCopy();
+    }
+
     @Override
     public String toString() {
         NamedArchitectureEntityOccurrence namedArchitectureEntityOccurrence = this.getFirstEndpoint();

@@ -31,6 +31,7 @@ public class Arcotl extends ArdocoRunner {
             throw new IllegalArgumentException("Metamodel shall not be set in configurations. The runner define the metamodels.");
         }
 
+        applyPersistenceConfiguration(additionalConfigs);
         definePipeline(architectureConfiguration, codeConfiguration, additionalConfigs);
         setOutputDirectory(outputDir);
         isSetUp = true;

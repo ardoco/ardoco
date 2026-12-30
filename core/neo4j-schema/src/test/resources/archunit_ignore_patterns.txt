@@ -1,0 +1,2 @@
+# Spring Data defines the collection types of repository methods, so the repositories of this module may use List, Set and Map.
+Method <edu\.kit\.kastel\.mcse\.ardoco\.core\.neo4jschema\.repository\..*> has raw (return type|parameter types) .*

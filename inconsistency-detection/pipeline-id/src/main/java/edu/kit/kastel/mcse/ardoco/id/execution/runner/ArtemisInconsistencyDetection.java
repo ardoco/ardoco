@@ -38,8 +38,8 @@ public class ArtemisInconsistencyDetection extends ArdocoRunner {
 
     public void setUp(File inputText, @Nullable ArchitectureConfiguration architectureConfiguration, @Nullable CodeConfiguration codeConfiguration,
             ImmutableSortedMap<String, String> additionalConfigs, File outputDir, LargeLanguageModel llm, List<ArtemisNerStrategy> strategies) {
-        setOutputDirectory(outputDir);
         setUp(inputText, architectureConfiguration, codeConfiguration, additionalConfigs, llm, strategies);
+        setOutputDirectory(outputDir);
     }
 
     public void setUp(File inputText, @Nullable ArchitectureConfiguration architectureConfiguration, @Nullable CodeConfiguration codeConfiguration,
@@ -50,6 +50,7 @@ public class ArtemisInconsistencyDetection extends ArdocoRunner {
         }
 
         LlmCache.ensureConfigured();
+        applyPersistenceConfiguration(additionalConfigs);
         var text = CommonUtilities.readInputText(inputText);
         if (text.isBlank()) {
             throw new IllegalArgumentException("Cannot deal with empty input text. Maybe there was an error reading the file.");

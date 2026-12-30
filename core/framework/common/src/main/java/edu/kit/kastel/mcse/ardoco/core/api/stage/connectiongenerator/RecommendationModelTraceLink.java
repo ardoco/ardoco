@@ -1,4 +1,4 @@
-/* Licensed under MIT 2021-2025. */
+/* Licensed under MIT 2021-2026. */
 package edu.kit.kastel.mcse.ardoco.core.api.stage.connectiongenerator;
 
 import java.io.Serial;
@@ -61,6 +61,15 @@ public final class RecommendationModelTraceLink extends TraceLink<RecommendedIns
      */
     public double getConfidence() {
         return this.confidence.getConfidence();
+    }
+
+    /**
+     * Returns a copy of the confidence of this link with its aggregation function and claims.
+     *
+     * @return a copy of the confidence
+     */
+    public Confidence getConfidenceCopy() {
+        return this.confidence.createCopy();
     }
 
     @Override
