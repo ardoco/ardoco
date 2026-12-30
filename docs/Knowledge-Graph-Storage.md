@@ -11,7 +11,7 @@ ArDoCo can write the results of a run into a Neo4j knowledge graph and export th
 
 ## Requirements
 
-- **A Neo4j 5 database used only by ArDoCo.** Every knowledge-graph run deletes all data in its database, at the start and at the end of the run (see [What Happens in a Run](#what-happens-in-a-run)).
+- **A Neo4j 5 database used only by ArDoCo.** Every knowledge-graph run starts only on an empty database and deletes all data in it when it ends, so runs must not share a database at the same time (see [What Happens in a Run](#what-happens-in-a-run)).
 - **The module `neo4j-schema`** (group `io.github.ardoco.core`) on the runtime classpath. It provides the Neo4j backend; without it, a knowledge-graph run fails at set-up with a message asking for a module that provides a `PersistenceHandlerProvider`.
 
 The tests use the image `neo4j:5.26.28`. A database without authentication on the default Bolt port:
@@ -42,7 +42,7 @@ runner.run();
 ```
 
 - The default is `memory`, also when the key is absent. Any other value is rejected with an error that names the valid values.
-- The pipeline runners apply the storage setting in their `setUp` (`applyPersistenceConfiguration`); three runners do not yet, see [Known Limits](#known-limits).
+- The pipeline runners apply the storage setting in their `setUp` (`applyPersistenceConfiguration`).
 - **One storage setting per JVM:** the setting is global. If another runner with a different storage mode, connection or configuration is set up between the set-up and the run of a runner, that run fails before any write. Set up and run one runner at a time.
 
 ## Settings
@@ -56,21 +56,22 @@ runner.run();
 | Export path | `PersistenceBridge::knowledgeGraphExportPath` | `ARDOCO_KNOWLEDGE_GRAPH_EXPORT_PATH` | see [The Export File](#the-export-file) |
 | Allow wipe | `PersistenceBridge::knowledgeGraphAllowWipe` | `ARDOCO_KNOWLEDGE_GRAPH_ALLOW_WIPE` | `false` |
 
-- A configuration key wins over its environment variable. For the connection settings and allow wipe, a blank value counts as not set.
+- A configuration key wins over its environment variable. For the connection settings, the export path and allow wipe, a blank value counts as not set.
 - Environment variables are also read from a `.env` file in the working directory; its values win over the system environment. The file `sample.env` in the repository lists the variables of this page.
 - **Secrets are not stored in the graph:** the run configuration saved in the `RunMetadata` node drops every key whose field name (the part after the last `::`) contains `password`, `secret`, `token`, `credential` or `apikey` or ends with `key`, and masks the user info in uri values. To notice a changed connection, ArDoCo keeps only a SHA-256 digest of the password, in memory.
 
 ## What Happens in a Run
 
-1. **Before the run**, ArDoCo checks the database and deletes all data in it, because a crashed earlier run cannot clean up after itself.
-   - An empty database is cleaned without a warning.
-   - Data with a `RunMetadata` node was left by an earlier ArDoCo run and is deleted with a warning.
-   - Other data is deleted only if the allow-wipe setting is `true`. Otherwise the run stops before any write and leaves the database untouched.
+1. **Before the run**, ArDoCo checks that the database is empty. A run starts only on an empty database.
+   - Any other database, also one with data of an earlier ArDoCo run, is refused: the run stops before any write and leaves the database untouched.
+   - Only if the allow-wipe setting is `true`, all data in the database is deleted with a warning and the run starts.
 2. **During the run**, the run first writes a `RunMetadata` node and a `Project` node. Each pipeline step then runs in one write scope: noun mappings, recommended instances, named entities, trace links, inconsistencies and noun-mapping deletions are collected and written right after the step, in this order, in batches of at most 2000 items. Each architecture and code model is written once when it is added, the preprocessed text when it is stored in the DataRepository.
 3. **After a successful run**, ArDoCo writes the finish time into the `RunMetadata` node, exports the graph and deletes all data in the database.
 4. **After a failed run**, ArDoCo deletes all data in the database (best effort) and the run fails with no partial results.
 
-A trace link whose source or target is missing in the graph, or found more than once, is an error and fails the run.
+- **One database per run:** every deletion deletes the whole database, so runs at the same time on one database are not supported. The check before the run does not lock the database: two runs that start at the same moment can both find it empty.
+- **After a killed run**, its data stays in the database and the next run is refused. Empty the database, or allow the wipe once.
+- **Trace links:** a trace link whose source or target is missing in the graph, or found more than once, is an error and fails the run. A failed save of trace links stores none of its links.
 
 ## The Export File
 
@@ -185,6 +186,7 @@ In the TransArC pipeline, the final documentation-to-code result has no relation
 **Details kept in the graph:**
 
 - **Code items:** control elements keep `startLine`, `endLine` and `calleeNames`, datatypes `startLine` and `endLine`, compilation units and assemblies `importedModuleNames`, under the names of the code model file. A list that is missing in the model file stays absent in the graph; an empty list stays empty.
+- **Ids of sentences:** the `ardocoId` of a `Sentence` node of the preprocessed text is the sentence number and the hash code of the text, separated by a colon, for example `1:25`.
 - **Content order of the models:** `contentIds` of `CodeModel` and `ArchitectureModel` lists the ids of the model's content in the order of the model.
 - **Claims behind a confidence:** `RecommendedInstance` nodes and the `TRACES_TO` relationships of recommendation and named-entity links carry `aggregationFunction` (the name of the aggregation function) and three lists in claim order: `claimants` (the class name of each claimant), `claimValues` and `claimMethods` (the method of the claimant that made the claim).
 - **Order of the mappings:** `index` on `HAS_NAME_MAPPING` and `HAS_TYPE_MAPPING` is the position of the noun mapping in the recommended instance's name or type mapping list, each mapping counted once.
@@ -201,7 +203,7 @@ No pipeline step reads from the graph. The Neo4j backend can read a stored text,
 
 ## Tests
 
-- The Neo4j tests start the database with **Testcontainers**, so a build needs a running Docker. Without Docker, these tests fail with a message that names Docker.
+- The Neo4j tests start the database with **Testcontainers** and need a running Docker. Without Docker, these tests are skipped with a message that names Docker. With the environment variable `CI=true` or with `-Dardoco.neo4j.requireDocker=true`, they fail instead, so that a build server cannot skip them unnoticed.
 - `-Dardoco.neo4j.testDatabase=local` runs the tests in `tests-tlr` against a local Neo4j at `bolt://127.0.0.1:7687` instead of a container; `-Dardoco.neo4j.allowWipe=true` allows them to clear a non-empty local database.
 - The **memory-versus-graph test** `MemoryVsNeo4jConsistencyTest` runs each case once in memory mode and once in knowledge-graph mode and compares the outputs and the exported graph. It is opt-in because it runs eleven cases in both modes and takes several minutes:
 
@@ -235,6 +237,7 @@ mvn test -pl core/neo4j-schema -am
   - `PersistenceHandlerProvider`: finds the connection settings and creates the handler;
   - `PersistenceStorage` (`memory`, `knowledgegraph`) and `RunMetadataFilter` (the secret filter of the run metadata).
 - **Neo4j backend** in `core/neo4j-schema`, package `edu.kit.kastel.mcse.ardoco.core.neo4jschema`. `Neo4jPersistenceHandlerProvider` is registered in `META-INF/services/edu.kit.kastel.mcse.ardoco.core.common.persistence.PersistenceHandlerProvider`, and `PersistenceBridge` finds it with `ServiceLoader`. The runner modules do not depend on this module at compile time.
+- **Architecture rules:** `Neo4jSchemaArchitectureTest` checks the module against ArDoCo's basic architecture rules and three rules of its own: no production code of the core, trace link recovery and inconsistency detection modules on its class path depends on it, its entities do not use its services, repositories and mappers, and it does not depend on the execution or the trace link stages.
 - **Runner hook:** each runner calls `applyPersistenceConfiguration(additionalConfigs)` in its `setUp`, before the pipeline is defined. `Ardoco.run()` holds the run lifecycle described above.
 - **Batched writes:** `Pipeline` runs each pipeline step inside `PersistenceBridge.withDeferredWrites(...)`. Nested scopes join the outer one; on failure, the collected writes are dropped, because the run's failure wipes the database anyway.
 - **A new backend** implements `PersistenceHandlerProvider` (`connection` and `createHandler`) and `PersistenceHandler`, and registers the provider in its own `META-INF/services` file. `PersistenceBridge` uses the first provider that `ServiceLoader` finds.
@@ -244,8 +247,7 @@ mvn test -pl core/neo4j-schema -am
 - **Noun mappings keep their aggregated values:** a `NounMapping` node stores its probabilities, not the claims behind them.
 - **Details that ArDoCo's model readers drop are not in the graph:** for example the ids, parameters and return types of PCM signatures and the ids of UML operations. The readers create the architecture methods without them, so they are not in the in-memory model and the graph cannot store them.
 - **Claimants come back as stand-ins:** a graph cannot hold the claimant objects. It stores their class names, and a named-entity link read back has one fixed stand-in claimant.
-- **LLM pipelines not verified:** the LLM-based pipelines (ArTEMiS, ArTEMiS in ExArch, ArTEMiS in TransArC, ExArch) write to the graph through the same hooks, but they are not verified end to end in knowledge-graph mode. Testing them needs custom LLM endpoints, see [issue #224](https://github.com/ardoco/ardoco/issues/224).
-- **LLM-only inconsistency-detection runners not wired:** `ArtemisInconsistencyDetection`, `ProgrammingLanguageInconsistencyDetection` and `ArchitecturalStylePatternInconsistencyDetection` do not apply the storage setting yet.
+- **LLM pipelines not verified:** the LLM-based pipelines (ArTEMiS, ArTEMiS in ExArch, ArTEMiS in TransArC, ExArch) write to the graph through the same hooks, but they are not verified end to end in knowledge-graph mode. The LLM-based inconsistency-detection runners (`ArtemisInconsistencyDetection`, `ProgrammingLanguageInconsistencyDetection` and `ArchitecturalStylePatternInconsistencyDetection`) are not verified end to end in this mode either. Testing them needs custom LLM endpoints, see [issue #224](https://github.com/ardoco/ardoco/issues/224).
 - **Some evaluation code models lack type-reference lists:** the evaluation code models in the repository have empty type-reference lists, because they were extracted before the code extractor was fixed. The graph stores what the models contain.
 
 ## Related Documentation
